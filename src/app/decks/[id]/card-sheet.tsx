@@ -2,8 +2,8 @@
 
 import { MAX_MANA_VALUE } from "@/lib/deck/mana-values";
 import type { SplitPart } from "@/lib/deck/splits";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { ManaCost } from "@/components/mana-cost";
 import { addCardToDeck } from "@/lib/deck/add-to-deck";
 import { BOARD_LABELS, type Board, type CardSummary, type DeckLine } from "@/lib/deck/model";
@@ -377,7 +377,7 @@ export function CardSheet(props: Props) {
 
 /** "Add to another deck…": lists the user's other decks; picking one adds the card to its mainboard. */
 function OtherDecks({ deckId, line, onDone }: { deckId: string; line: DeckLine; onDone: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [decks, setDecks] = useState<{ id: string; name: string }[] | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -385,22 +385,17 @@ function OtherDecks({ deckId, line, onDone }: { deckId: string; line: DeckLine; 
     (async () => {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
-      const { data } = await supabase
-        .from("decks")
-        .select("id, name")
-        .eq("owner_id", user?.id ?? "")
-        .neq("id", deckId)
-        .order("updated_at", { ascending: false });
+      } = await api.auth.user();
+      const { data } = await api.decks.mine(user?.id ?? "", deckId);
       setDecks((data ?? []) as { id: string; name: string }[]);
     })();
-  }, [supabase, deckId]);
+  }, [api, deckId]);
 
   const [board, setBoard] = useState<"main" | "maybe">("main");
 
   async function add(target: { id: string; name: string }) {
     setStatus(`Adding to ${target.name}…`);
-    const r = await addCardToDeck(supabase, target.id, line.card, board);
+    const r = await addCardToDeck(api, target.id, line.card, board);
     setStatus(r.ok ? `Added ${line.card.name} to ${target.name}${board === "maybe" ? "'s maybeboard" : ""}.` : r.reason);
   }
 

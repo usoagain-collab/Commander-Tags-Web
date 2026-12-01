@@ -2,9 +2,9 @@
 
 // The wish list page (v2): cards you want to buy, with copies, foil, a note, the total price and an export.
 // Every change saves directly (it's a shopping list, not a deck, so there's no undo).
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { CardSummary } from "@/lib/deck/model";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { AddCardBox } from "@/components/add-card-box";
 import { CardDropTarget } from "@/components/card-drop-target";
 import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
@@ -25,7 +25,7 @@ export function WishlistView({
   priceLabel?: string | null;
   priceSource?: PriceSource;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [rows, setRows] = useState(initial);
   const [sort, setSort] = useState<Sort>("added");
   const [message, setMessage] = useState<string | null>(loadError ? `Couldn't load your wish list: ${loadError}` : null);
@@ -39,7 +39,7 @@ export function WishlistView({
   async function change(id: string, patch: Partial<Pick<WishRow, "quantity" | "foil" | "note">>) {
     const before = rows;
     setRows((rs) => rs.map((r) => (r.oracle_id === id ? { ...r, ...patch } : r)));
-    const { error } = await supabase.from("wishlist").update(patch).eq("owner_id", userId).eq("oracle_id", id);
+    const { error } = await api.wishlist.update(userId, id, patch);
     if (error) {
       setRows(before);
       setMessage(`Couldn't save that: ${error.message}`);
@@ -48,7 +48,7 @@ export function WishlistView({
   async function remove(id: string) {
     const before = rows;
     setRows((rs) => rs.filter((r) => r.oracle_id !== id));
-    const { error } = await supabase.from("wishlist").delete().eq("owner_id", userId).eq("oracle_id", id);
+    const { error } = await api.wishlist.remove(userId, id);
     if (error) {
       setRows(before);
       setMessage(`Couldn't remove that: ${error.message}`);
@@ -64,7 +64,7 @@ export function WishlistView({
     }
     const row: WishRow = { oracle_id: card.oracle_id, quantity: 1, foil: false, note: null, added_at: new Date().toISOString(), card: priceCard(card, priceSource) };
     setRows((rs) => [row, ...rs]);
-    const { error } = await supabase.from("wishlist").upsert({ owner_id: userId, oracle_id: card.oracle_id, quantity: 1 }, { onConflict: "owner_id,oracle_id" });
+    const { error } = await api.wishlist.addOne(userId, card.oracle_id);
     if (error) {
       setRows((rs) => rs.filter((r) => r.oracle_id !== card.oracle_id));
       return setMessage(`Couldn't add that: ${error.message}`);

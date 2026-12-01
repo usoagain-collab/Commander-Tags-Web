@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import type { Json } from "@/api/db";
 import {
   GROUP_LABELS,
   SORT_LABELS,
@@ -18,7 +19,7 @@ import { PREVIEW_LABELS, type PreviewMode } from "@/lib/tags/layout-prefs";
  * whole object, so changing one setting can't overwrite another that was changed a moment earlier.
  */
 export function useTagViewPrefs(savedTagView: Record<string, unknown>, userId: string | null) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [prefs, setPrefs] = useState<Record<string, unknown>>(savedTagView);
   const first = useRef(true);
 
@@ -30,10 +31,10 @@ export function useTagViewPrefs(savedTagView: Record<string, unknown>, userId: s
     if (!userId) return;
     // Supabase only sends a query once something awaits it, so the await here is what makes the save happen.
     const timer = setTimeout(async () => {
-      await supabase.from("profiles").update({ tag_view: prefs }).eq("id", userId);
+      await api.profiles.update(userId, { tag_view: prefs as NonNullable<Json> });
     }, 400);
     return () => clearTimeout(timer);
-  }, [prefs, supabase, userId]);
+  }, [prefs, api, userId]);
 
   const update = useCallback((patch: Record<string, unknown>) => setPrefs((p) => ({ ...p, ...patch })), []);
   return [prefs, update] as const;
@@ -41,7 +42,7 @@ export function useTagViewPrefs(savedTagView: Record<string, unknown>, userId: s
 
 /** Hidden tags ("o:<slug>" / "a:<slug>"), saved to profiles.hidden_tags. */
 export function useHiddenTags(initial: string[], userId: string | null) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [hidden, setHidden] = useState<Set<string>>(() => new Set(initial));
   const first = useRef(true);
 
@@ -52,10 +53,10 @@ export function useHiddenTags(initial: string[], userId: string | null) {
     }
     if (!userId) return;
     const timer = setTimeout(async () => {
-      await supabase.from("profiles").update({ hidden_tags: [...hidden] }).eq("id", userId);
+      await api.profiles.update(userId, { hidden_tags: [...hidden] });
     }, 400);
     return () => clearTimeout(timer);
-  }, [hidden, supabase, userId]);
+  }, [hidden, api, userId]);
 
   const toggle = useCallback(
     (key: string) =>

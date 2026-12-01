@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Api } from "@/api";
 import { TagTree } from "@/lib/tags/tree";
 import { archetypesFor, leadsFromFront, shownTags, spinCommanders } from "./spin";
 import type { Archetype } from "@/lib/cutter/archetypes";
@@ -45,9 +45,8 @@ describe("spin the wheel", () => {
       { oracle_id: "d", type_line: "Legendary Creature — Dragon" },
     ];
     let i = 0;
-    const query = { select: () => query, eq: () => query, not: () => query, gte: () => query, order: () => query, limit: async () => ({ data: [cards[i++ % cards.length]], error: null }) };
-    const supabase = { from: () => query } as unknown as SupabaseClient;
-    const picked = await spinCommanders(supabase, { count: 3, random: () => 0.5 });
+    const api = { cards: { commanderAtRank: async () => ({ data: [cards[i++ % cards.length]], error: null }) } } as unknown as Api;
+    const picked = await spinCommanders(api, { count: 3, random: () => 0.5 });
     expect(picked.map((c) => c.oracle_id)).toEqual(["a", "c", "d"]);
   });
 });

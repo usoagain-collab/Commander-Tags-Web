@@ -2,8 +2,8 @@
 
 // Change log timeline: every card added, removed, recounted or moved, newest first, grouped by edit.
 // The database records it on its own (deck_change_log, migration 0030); this only reads it.
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { readTimeline, timeAgo, type LogRow, type TimelineEdit, type TimelineItem } from "@/lib/deck/change-log";
 import { BOARD_LABELS, type Board } from "@/lib/deck/model";
 
@@ -11,7 +11,7 @@ const PAGE = 20; // edits shown at first; the database keeps the newest 150 card
 const ITEMS = 8; // cards shown per edit before "Show all"
 
 export function ChangeTimeline({ deckId, savedTick }: { deckId: string; savedTick: number | null }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [edits, setEdits] = useState<TimelineEdit[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
@@ -20,13 +20,7 @@ export function ChangeTimeline({ deckId, savedTick }: { deckId: string; savedTic
     if (savedTick === null) return;
     let live = true;
     (async () => {
-      const { data, error } = await supabase
-        .from("deck_change_log")
-        // "*" so the label and note columns (migration 0034) come along when they exist, and nothing breaks before.
-        .select("*")
-        .eq("deck_id", deckId)
-        .order("id", { ascending: false })
-        .limit(150);
+      const { data, error } = await api.decks.changeLog(deckId);
       if (!live) return;
       if (error) return setError(`Couldn't load the timeline: ${error.message}`);
       setError(null);
@@ -35,7 +29,7 @@ export function ChangeTimeline({ deckId, savedTick }: { deckId: string; savedTic
     return () => {
       live = false;
     };
-  }, [supabase, deckId, savedTick]);
+  }, [api, deckId, savedTick]);
 
   if (error) return <p className="text-sm text-red-400">{error}</p>;
   if (edits === null) return <p className="text-sm opacity-60">Loading…</p>;

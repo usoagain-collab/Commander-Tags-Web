@@ -3,8 +3,8 @@
 // Card language (v2): localized pictures for the printings on screen. Known answers are read straight from
 // localized_printings; the rest go to /api/localized a batch at a time, which asks Scryfall and saves them.
 // Answers are kept for the visit, so moving around the site doesn't ask twice.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useCallback, useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
 import { localizeCard, type CardLang, type Localized } from "./card-language";
 import type { CardSummary } from "./model";
 
@@ -13,7 +13,7 @@ const asking = new Set<string>();
 const BATCH = 100;
 
 export function useLocalized(lang: CardLang, printingIds: (string | null | undefined)[]) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [version, setVersion] = useState(0);
   const key = [...new Set(printingIds.filter((x): x is string => !!x))].sort().join(",");
 
@@ -28,7 +28,7 @@ export function useLocalized(lang: CardLang, printingIds: (string | null | undef
     (async () => {
       // 1. Answers someone already looked up.
       for (let i = 0; i < todo.length; i += BATCH) {
-        const { data } = await supabase.from("localized_printings").select("printing_id, localized_id, image_v").eq("lang", lang).in("printing_id", todo.slice(i, i + BATCH));
+        const { data } = await api.cards.localized(lang, todo.slice(i, i + BATCH));
         for (const r of data ?? []) store.set(r.printing_id, r.localized_id ? { localized_id: r.localized_id, image_v: r.image_v } : null);
       }
       if (live) setVersion((n) => n + 1);
@@ -49,7 +49,7 @@ export function useLocalized(lang: CardLang, printingIds: (string | null | undef
     return () => {
       live = false;
     };
-  }, [lang, key, supabase]);
+  }, [lang, key, api]);
 
   // A new function after each answer, so anything memoized on it redraws with the new pictures.
   return useCallback(

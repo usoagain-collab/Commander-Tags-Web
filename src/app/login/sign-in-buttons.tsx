@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 type Provider = "discord" | "google";
 
@@ -12,9 +12,9 @@ export function SignInButtons({ next }: { next: string }) {
   async function signIn(provider: Provider) {
     setPending(provider);
     setError(null);
-    const supabase = createClient();
+    const api = browserApi();
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
+    const { error } = await api.auth.signInWithOAuth({ provider, options: { redirectTo } });
     if (error) {
       setError(error.message);
       setPending(null);

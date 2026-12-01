@@ -4,7 +4,7 @@
 // API returns at most 1,000 rows per request). Used by the Collection page, owned marks in decks, the unowned
 // price, Search's "Only cards I own", the card sheet's buttons and bulk "Mark owned". Changes save directly.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { groupRows, rowKey, type OwnedRow } from "./collection";
 import { deltaChanges } from "./locations";
 
@@ -19,7 +19,7 @@ const CONFLICT = `${CONFLICT_OLD},location_id`;
 export type OwnedTarget = Pick<OwnedRow, "oracle_id" | "printing_id" | "finish" | "printing_info" | "location_id">;
 
 export function useCollection(userId: string | null) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [rows, setRows] = useState<Map<string, OwnedRow>>(new Map());
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,10 +36,10 @@ export function useCollection(userId: string | null) {
       const all = new Map<string, OwnedRow>();
       let columns = LOCATED;
       for (let from = 0; ; from += PAGE) {
-        let { data, error } = await supabase.from("collection_cards").select(columns).order("id").range(from, from + PAGE - 1);
+        let { data, error } = await api.collection.page(columns, from, from + PAGE - 1);
         if (error && columns === LOCATED && /location_id/.test(error.message)) {
           columns = COLUMNS;
-          ({ data, error } = await supabase.from("collection_cards").select(columns).order("id").range(from, from + PAGE - 1));
+          ({ data, error } = await api.collection.page(columns, from, from + PAGE - 1));
         }
         if (!live) return;
         // Before migration 0040 the table doesn't exist: no marks, nothing breaks.
@@ -55,7 +55,7 @@ export function useCollection(userId: string | null) {
     return () => {
       live = false;
     };
-  }, [supabase, userId, version]);
+  }, [api, userId, version]);
 
   /**
    * Sets several rows to these quantities (0 deletes), shown at once and saved in batches. On failure the earlier
@@ -99,19 +99,16 @@ export function useCollection(userId: string | null) {
         return `Couldn't update your collection: ${message}`;
       };
       for (let i = 0; i < upserts.length; i += 500) {
-        const { error } = await supabase.from("collection_cards").upsert(upserts.slice(i, i + 500), { onConflict: located ? CONFLICT : CONFLICT_OLD });
+        const { error } = await api.collection.upsert(upserts.slice(i, i + 500) as unknown as Parameters<typeof api.collection.upsert>[0], located ? CONFLICT : CONFLICT_OLD);
         if (error) return fail(error.message);
       }
       for (const t of deletes) {
-        let q = supabase.from("collection_cards").delete().eq("oracle_id", t.oracle_id).eq("finish", t.finish);
-        q = t.printing_id ? q.eq("printing_id", t.printing_id) : q.is("printing_id", null);
-        if (located) q = t.location_id ? q.eq("location_id", t.location_id) : q.is("location_id", null);
-        const { error } = await q;
+        const { error } = await api.collection.removeRow(t, located);
         if (error) return fail(error.message);
       }
       return null;
     },
-    [supabase, userId, located],
+    [api, userId, located],
   );
 
   /**
@@ -127,11 +124,11 @@ export function useCollection(userId: string | null) {
   /** Clears the whole collection (Import → Replace). */
   const clear = useCallback(async () => {
     if (!userId) return "Sign in to track your collection.";
-    const { error } = await supabase.from("collection_cards").delete().eq("owner_id", userId);
+    const { error } = await api.collection.clear(userId);
     if (error) return `Couldn't clear your collection: ${error.message}`;
     setRows(new Map());
     return null;
-  }, [supabase, userId]);
+  }, [api, userId]);
 
   const list = useMemo(() => [...rows.values()], [rows]);
   const owned = useMemo(() => groupRows(list), [list]);

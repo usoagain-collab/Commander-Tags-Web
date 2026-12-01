@@ -5,8 +5,7 @@
 // see (your own decks, plus public ones such as the precons), so it needs no database change. The other deck's
 // roles come from its card tags and its manual categories, with this deck's role list and hidden roles.
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
+import { browserApi } from "@/api/browser";
 import { compareDecks, compareRoles, type CompareLine, type CompareRow } from "@/lib/deck/compare";
 import type { CardSummary } from "@/lib/deck/model";
 import { useTagData } from "@/lib/tags/use-tag-data";
@@ -34,7 +33,7 @@ type Props = {
 };
 
 export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderIds, roles, roleCounts, rolesOfCard, onAddToMaybe, maybeIds, initialOther, onClose }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [options, setOptions] = useState<Option[] | null>(null);
   const [otherId, setOtherId] = useState("");
   const [otherRows, setOtherRows] = useState<OtherRow[] | null>(null);
@@ -48,17 +47,11 @@ export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderI
     (async () => {
       const [mine, precons, matches] = await Promise.all([
         userId
-          ? supabase.from("decks").select("id, name").eq("owner_id", userId).neq("id", deckId).order("updated_at", { ascending: false })
+          ? api.decks.mine(userId, deckId)
           : Promise.resolve({ data: [], error: null }),
-        supabase.from("decks").select("id, name, set_name:precon->>set_name, release:precon->>release").not("precon", "is", null).eq("visibility", "public"),
+        api.decks.preconOptions(),
         commanderKey
-          ? supabase
-              .from("deck_cards")
-              .select("deck_id, decks!inner(id)")
-              .eq("board", "commander")
-              .in("oracle_id", commanderKey.split(","))
-              .not("decks.precon", "is", null)
-              .limit(50)
+          ? api.decks.preconsLedBy(commanderKey.split(","))
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (!live) return;
@@ -82,7 +75,7 @@ export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderI
     };
     // initialOther is only read when the panel opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase, deckId, userId, commanderKey]);
+  }, [api, deckId, userId, commanderKey]);
 
   // The picked deck's cards, and details for any card this deck doesn't have.
   useEffect(() => {
@@ -90,13 +83,13 @@ export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderI
     let live = true;
     setOtherRows(null);
     (async () => {
-      const { data, error } = await supabase.from("deck_cards").select("oracle_id, board, quantity, category").eq("deck_id", otherId);
+      const { data, error } = await api.decks.rows(otherId);
       if (!live) return;
       if (error) return setError(`Couldn't load that deck: ${error.message}`);
       const got = (data ?? []) as OtherRow[];
       const missing = got.map((r) => r.oracle_id).filter((id) => !cards[id]);
       try {
-        const found = missing.length ? await fetchSummaries(supabase, missing) : [];
+        const found = missing.length ? await api.cards.summaries(missing) : [];
         if (!live) return;
         setExtra((x) => ({ ...x, ...Object.fromEntries(found.map((c) => [c.oracle_id, c])) }));
         setOtherRows(got);
@@ -110,7 +103,7 @@ export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderI
     };
     // Cards change on every edit; the other deck only needs loading again when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase, otherId]);
+  }, [api, otherId]);
 
   const all = useMemo(() => ({ ...extra, ...cards }), [extra, cards]);
   const otherIds = useMemo(() => [...new Set((otherRows ?? []).map((r) => r.oracle_id))], [otherRows]);

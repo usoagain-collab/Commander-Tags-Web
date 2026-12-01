@@ -15,8 +15,9 @@ import {
   type StatDeck,
   type StatUser,
 } from "@/lib/admin/stats";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import type { Api } from "@/api";
+import { getCurrentUser } from "@/api/server";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function loadUsers(admin: ReturnType<typeof createAdminClient>): Promise<StatUser[]> {
+async function loadUsers(admin: Api): Promise<StatUser[]> {
   const out: StatUser[] = [];
   for (let page = 1; ; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    const { data, error } = await admin.accounts.listUsers(page);
     if (error) throw new Error(error.message);
     out.push(...data.users.map((u) => ({ id: u.id, email: u.email ?? null, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at ?? null })));
     if (data.users.length < 1000) return out;
@@ -40,10 +41,10 @@ async function loadUsers(admin: ReturnType<typeof createAdminClient>): Promise<S
 }
 
 // PostgREST returns at most 1,000 rows per request, so read in pages.
-async function loadDecks(admin: ReturnType<typeof createAdminClient>): Promise<(StatDeck & NewDeck)[]> {
+async function loadDecks(admin: Api): Promise<(StatDeck & NewDeck)[]> {
   const out: (StatDeck & NewDeck)[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("decks").select("id, name, visibility, owner_id, created_at, updated_at").order("id").range(from, from + 999);
+    const { data, error } = await admin.siteAdmin.decksPage(from, from + 999);
     if (error) throw new Error(error.message);
     out.push(...(data ?? []));
     if (!data || data.length < 1000) return out;
@@ -59,7 +60,7 @@ const shortDay = (day: string) =>
 
 export default async function AdminStatsPage({ searchParams }: { searchParams: Promise<{ decks?: string }> }) {
   const me = await requireAdmin();
-  const admin = createAdminClient();
+  const admin = adminApi();
   // ?decks=week or ?decks=YYYY-MM-DD opens "who made them" for that number.
   const asked = (await searchParams).decks;
   const pick = asked === "week" || isDayKey(asked) ? asked : null;
@@ -74,7 +75,7 @@ export default async function AdminStatsPage({ searchParams }: { searchParams: P
     if (pick) makers = newDecksByAccount(users, decks, now, pick);
     const ids = [...new Set([...stats.recent.map((r) => r.id), ...makers.map((m) => m.id)])];
     if (ids.length) {
-      const { data } = await admin.from("profiles").select("id, display_name").in("id", ids);
+      const { data } = await admin.siteAdmin.names(ids);
       names = new Map((data ?? []).map((p) => [p.id as string, (p.display_name as string | null) ?? ""]));
     }
   } catch (e) {

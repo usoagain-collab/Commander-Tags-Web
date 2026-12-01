@@ -3,8 +3,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { checkinSecret, checkLink, monthKey, monthName, type CheckinAnswer } from "@/lib/checkin/checkin";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
 import { CheckinForm } from "./checkin-form";
 
 export const dynamic = "force-dynamic";
@@ -19,12 +19,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Sear
 
   let initial: CheckinAnswer | null = null;
   if (who && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const { data } = await createAdminClient()
-      .from("checkin_answers")
-      .select("liked, easy, better, note")
-      .eq("user_id", who)
-      .eq("month", month)
-      .maybeSingle();
+    const { data } = await adminApi().checkin.answer(who, month);
     initial = data ?? null;
   }
 

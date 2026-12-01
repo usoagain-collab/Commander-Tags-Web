@@ -2,7 +2,7 @@
 // also run (basic lands left out, as in Compare). Reads only what row-level security lets anyone see, so it needs
 // no migration. It looks at the 60 most recently changed public decks with the same commander; past that it wants
 // a database function that does the counting.
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Api } from "@/api";
 import { compareDecks, type CompareRow } from "./compare";
 
 export const SIMILAR_SCAN = 60;
@@ -27,17 +27,9 @@ export function rankSimilar(mine: CompareRow[], candidates: SimilarCandidate[], 
 }
 
 /** The public decks led by any of these commanders (this deck left out), with their cards. */
-export async function loadSimilarCandidates(supabase: SupabaseClient, deckId: string, commanderIds: string[]): Promise<SimilarCandidate[]> {
+export async function loadSimilarCandidates(api: Api, deckId: string, commanderIds: string[]): Promise<SimilarCandidate[]> {
   if (!commanderIds.length) return [];
-  const { data, error } = await supabase
-    .from("decks")
-    .select("id, name, updated_at, precon, deck_cards!inner(oracle_id)")
-    .eq("visibility", "public")
-    .eq("deck_cards.board", "commander")
-    .in("deck_cards.oracle_id", commanderIds)
-    .neq("id", deckId)
-    .order("updated_at", { ascending: false })
-    .limit(SIMILAR_SCAN);
+  const { data, error } = await api.browse.publicDecksLedBy(commanderIds, deckId, SIMILAR_SCAN);
   if (error) throw new Error(error.message);
   type Row = { id: string; name: string; updated_at: string; precon: unknown };
   const decks = [...new Map(((data ?? []) as Row[]).map((d) => [d.id, d])).values()];
@@ -46,14 +38,7 @@ export async function loadSimilarCandidates(supabase: SupabaseClient, deckId: st
   const reads = [];
   for (let i = 0; i < decks.length; i += DECKS_PER_READ) {
     const ids = decks.slice(i, i + DECKS_PER_READ).map((d) => d.id);
-    reads.push(
-      supabase
-        .from("deck_cards")
-        .select("deck_id, oracle_id, board, quantity")
-        .in("deck_id", ids)
-        .in("board", ["commander", "companion", "main"])
-        .limit(1000),
-    );
+    reads.push(api.browse.cardsOf(ids, ["commander", "companion", "main"]));
   }
   for (const { data: cr, error: ce } of await Promise.all(reads)) {
     if (ce) throw new Error(ce.message);

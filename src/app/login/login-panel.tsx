@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { signedInHint } from "@/lib/look/look-client";
 import { safeNext } from "@/lib/safe-next";
 import { SignInButtons } from "./sign-in-buttons";
@@ -26,8 +26,8 @@ export function LoginFromUrl({ devLogin }: { devLogin: boolean }) {
     if (!signedInHint()) return;
     let live = true;
     // getSession refreshes an old token and clears a dead one, so a stale cookie can't bounce between pages.
-    void createClient()
-      .auth.getSession()
+    void browserApi()
+      .auth.session()
       .then(({ data }) => {
         if (live && data.session) router.replace(target);
       });

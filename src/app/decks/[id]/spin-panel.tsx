@@ -2,16 +2,16 @@
 
 // Spin the wheel (v2): five random commanders on the frosted overlay, each with its full card, its tags and the
 // archetypes those tags point to. Choosing one makes it the commander; Spin again deals five new ones.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { archetypesFor, shownTags, spinCommanders, SPIN_COUNT } from "@/lib/commanders/spin";
 import type { CardSummary } from "@/lib/deck/model";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { prettyTag } from "@/lib/tags/pretty";
 import type { TagTree } from "@/lib/tags/tree";
 import { GlassOverlay } from "./glass-overlay";
 
 export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; onChoose: (card: CardSummary) => void; onClose: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [cards, setCards] = useState<CardSummary[] | null>(null);
   const [tags, setTags] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<string | null>(null);
@@ -23,16 +23,16 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
     setCards(null);
     setError(null);
     try {
-      const picked = await spinCommanders(supabase, { exclude: dealt.current });
+      const picked = await spinCommanders(api, { exclude: dealt.current });
       picked.forEach((c) => dealt.current.add(c.oracle_id));
-      const res = picked.length ? await supabase.rpc("card_tags_for", { oracle_ids: picked.map((c) => c.oracle_id) }) : { data: null };
+      const res = picked.length ? await api.tags.forCards(picked.map((c) => c.oracle_id)) : { data: null };
       setTags(((res.data as { o?: Record<string, string[]> } | null)?.o ?? {}) as Record<string, string[]>);
       setCards(picked);
       setSpins((n) => n + 1);
     } catch (e) {
       setError(`Couldn't spin: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }, [supabase]);
+  }, [api]);
 
   // Once per opening (React's development mode runs effects twice).
   const started = useRef(false);

@@ -1,7 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getProfileLook } from "@/lib/supabase/profile";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { serverApi, getProfileLook, getCurrentUser } from "@/api/server";
 import { readPreviewMode } from "@/lib/tags/layout-prefs";
 import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
 import { readCustomRoles, readTargets, withoutBracketTargets } from "@/lib/tags/role-settings";
@@ -24,15 +22,15 @@ import { SettingsGroup, SettingsNav } from "./settings-groups";
 export const metadata = { title: "Settings · Deck Genome" };
 
 export default async function SettingsPage() {
-  const [supabase, user] = await Promise.all([createClient(), getCurrentUser()]);
+  const [api, user] = await Promise.all([serverApi(), getCurrentUser()]);
   if (!user) redirect("/login?next=/settings");
 
   const [{ data }, look, { data: auth }, checkin] = await Promise.all([
-    supabase.from("profiles").select("tag_view, cutter_prefs, default_role_targets, custom_roles").eq("id", user.id).single(),
+    api.profiles.settings(user.id),
     getProfileLook(),
-    supabase.auth.getUser(),
+    api.auth.user(),
     // Read on its own: before migration 0063 the column is missing and the switch stays hidden.
-    supabase.from("profiles").select("checkin_emails").eq("id", user.id).maybeSingle(),
+    api.profiles.checkinEmails(user.id),
   ]);
   const hasPassword = (auth.user?.identities ?? []).some((i) => i.provider === "email");
 

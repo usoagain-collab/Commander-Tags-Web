@@ -3,10 +3,9 @@
 // Suggest changes (V3, migration 0061). A visitor picks cards to add and cut and sends them with a note; the owner
 // sees open suggestions and applies them (one change, one undo), sends the adds to the maybeboard, or dismisses them.
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { Avatar } from "@/components/avatar";
 import { timeAgo } from "@/lib/deck/change-log";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
 import { parseKey, type CardSummary, type Entries } from "@/lib/deck/model";
 import { SUGGEST_CARDS_MAX, SUGGEST_NOTE_MAX, suggestionSummary, type ChangeSuggestion, type Suggestions } from "@/lib/deck/suggestions";
 import { Panel } from "./deck-text-panel";
@@ -34,7 +33,7 @@ export function SuggestionsPanel({
   onUse: (adds: CardSummary[], cuts: CardSummary[], how: "apply" | "maybe") => boolean;
   onClose: () => void;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   // Card details for every card named in a suggestion that isn't already loaded with the deck.
   const [extra, setExtra] = useState<Record<string, CardSummary>>({});
   const missing = useMemo(() => {
@@ -45,13 +44,13 @@ export function SuggestionsPanel({
   useEffect(() => {
     if (!missingKey) return;
     let live = true;
-    fetchSummaries(supabase, missingKey.split(","))
+    api.cards.summaries(missingKey.split(","))
       .then((list) => live && setExtra((m) => ({ ...m, ...Object.fromEntries(list.map((c) => [c.oracle_id, c])) })))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [supabase, missingKey]);
+  }, [api, missingKey]);
   const card = (id: string) => cards[id] ?? extra[id];
 
   const [error, setError] = useState<string | null>(null);

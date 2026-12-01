@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Api } from "@/api";
 import { deckCoverage, type Coverage } from "./coverage";
 import type { FaceRow, GameCard, GameDeck } from "./defs";
 
@@ -26,29 +26,29 @@ type Row = { deck_id: string; oracle_id: string; board: string; quantity: number
 type Summary = { oracle_id: string; name: string; layout: string; type_line: string; image_normal: string | null };
 type Face = FaceRow & { oracle_id: string; face_index: number };
 
-async function inBatches<T>(ids: string[], read: (part: string[]) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+async function inBatches<T>(ids: string[], read: (part: string[]) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
   const out: T[] = [];
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await read(ids.slice(i, i + 100));
     if (error) throw new Error(error.message);
-    out.push(...(data ?? []));
+    out.push(...((data ?? []) as T[]));
   }
   return out;
 }
 
-async function deckRows(sb: SupabaseClient, deckIds: string[]): Promise<Row[]> {
-  return inBatches<Row>(deckIds, (part) => sb.from("deck_cards").select("deck_id, oracle_id, board, quantity").in("deck_id", part).in("board", ["commander", "main"]).limit(10000));
+async function deckRows(api: Api, deckIds: string[]): Promise<Row[]> {
+  return inBatches<Row>(deckIds, (part) => api.engine.deckRows(part));
 }
 
-async function summaries(sb: SupabaseClient, ids: string[]): Promise<Map<string, Summary>> {
-  const rows = await inBatches<Summary>(ids, (part) => sb.from("card_summaries").select("oracle_id, name, layout, type_line, image_normal").in("oracle_id", part));
+async function summaries(api: Api, ids: string[]): Promise<Map<string, Summary>> {
+  const rows = await inBatches<Summary>(ids, (part) => api.engine.cardNames(part));
   return new Map(rows.map((r) => [r.oracle_id, r]));
 }
 
 /** Coverage for each deck (commander and mainboard). */
-export async function coverageOf(sb: SupabaseClient, deckIds: string[]): Promise<Map<string, Coverage>> {
-  const rows = await deckRows(sb, deckIds);
-  const cards = await summaries(sb, [...new Set(rows.map((r) => r.oracle_id))]);
+export async function coverageOf(api: Api, deckIds: string[]): Promise<Map<string, Coverage>> {
+  const rows = await deckRows(api, deckIds);
+  const cards = await summaries(api, [...new Set(rows.map((r) => r.oracle_id))]);
   const out = new Map<string, Coverage>();
   for (const id of deckIds) {
     const mine = rows.filter((r) => r.deck_id === id);
@@ -64,12 +64,12 @@ export async function coverageOf(sb: SupabaseClient, deckIds: string[]): Promise
 }
 
 /** Full decks for a game: printed faces, scripts and pictures. */
-export async function loadGameDecks(sb: SupabaseClient, decks: { id: string; name: string }[]): Promise<GameDeck[]> {
-  const rows = await deckRows(sb, decks.map((d) => d.id));
+export async function loadGameDecks(api: Api, decks: { id: string; name: string }[]): Promise<GameDeck[]> {
+  const rows = await deckRows(api, decks.map((d) => d.id));
   const ids = [...new Set(rows.map((r) => r.oracle_id))];
   const [cards, faces] = await Promise.all([
-    summaries(sb, ids),
-    inBatches<Face>(ids, (part) => sb.from("card_faces").select("oracle_id, face_index, name, mana_cost, type_line, oracle_text, power, toughness, loyalty, defense, colors").in("oracle_id", part)),
+    summaries(api, ids),
+    inBatches<Face>(ids, (part) => api.engine.faces(part)),
   ]);
   const facesOf = new Map<string, Face[]>();
   for (const f of faces.sort((a, b) => a.face_index - b.face_index)) facesOf.set(f.oracle_id, [...(facesOf.get(f.oracle_id) ?? []), f]);

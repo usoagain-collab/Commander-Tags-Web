@@ -4,14 +4,14 @@
 // After a save, the editor sends a bare "changed" ping on it, with no cards or names in it. Whoever else has
 // the deck open fetches it again through the normal page load, where row-level security decides what they see.
 // No table is published to Realtime and nothing is stored, so this needs no migration.
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { createClient } from "@/lib/supabase/client";
+import type { RealtimeChannel } from "@/api/db";
+import { useCallback, useEffect, useRef } from "react";
+import { browserApi } from "@/api/browser";
 import { cobuildChannel } from "./cobuild";
 
 /** `enabled`: this deck is built by more than one person. `onChanged` runs when someone else saved. */
 export function useCobuildLive(deckId: string, enabled: boolean, onChanged: () => void) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const channel = useRef<RealtimeChannel | null>(null);
   const ready = useRef(false);
   const handler = useRef(onChanged);
@@ -19,7 +19,7 @@ export function useCobuildLive(deckId: string, enabled: boolean, onChanged: () =
 
   useEffect(() => {
     if (!enabled) return;
-    const ch = supabase.channel(cobuildChannel(deckId), { config: { broadcast: { self: false } } });
+    const ch = api.realtime.channel(cobuildChannel(deckId), { config: { broadcast: { self: false } } });
     channel.current = ch;
     ch.on("broadcast", { event: "changed" }, () => handler.current()).subscribe((s) => {
       ready.current = s === "SUBSCRIBED";
@@ -27,9 +27,9 @@ export function useCobuildLive(deckId: string, enabled: boolean, onChanged: () =
     return () => {
       ready.current = false;
       channel.current = null;
-      void supabase.removeChannel(ch);
+      void api.realtime.remove(ch);
     };
-  }, [enabled, deckId, supabase]);
+  }, [enabled, deckId, api]);
 
   // A burst of saves sends one ping.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

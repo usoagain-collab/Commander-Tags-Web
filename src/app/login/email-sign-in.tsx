@@ -5,7 +5,7 @@
 // through the same /auth/callback link the OAuth buttons use.
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -24,17 +24,17 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
     e.preventDefault();
     setPending(true);
     setError(null);
-    const supabase = createClient();
+    const api = browserApi();
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await api.auth.signInWithPassword({ email, password });
         if (error) throw error;
         // A full load, so the server-rendered header picks up the new session.
         window.location.assign(next);
         return;
       }
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await api.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: callback(next), data: { name: name.trim().slice(0, 40) || undefined } },
@@ -55,7 +55,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
         }
         setSent(`We sent a link to ${email}. Open it to finish creating your account.`);
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: callback("/auth/new-password") });
+        const { error } = await api.auth.resetPassword(email, callback("/auth/new-password"));
         if (error) throw error;
         setSent(`If ${email} has an account, a link to set a new password is on its way.`);
       }

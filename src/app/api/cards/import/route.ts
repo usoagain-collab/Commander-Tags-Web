@@ -2,8 +2,8 @@
 // data is fetched live by its Scryfall id and saved to the cards table, so it can be added to a deck right away.
 // Its tags arrive with the next nightly import. Signed-in users only; the write uses the server-only key.
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { serverApi } from "@/api/server";
+import { adminApi } from "@/api/admin";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USER_AGENT = "DeckGenome/0.1 (spoiler fallback; https://deckgenome.com)";
@@ -21,10 +21,10 @@ const joinFaces = (c: ScryfallCard, key: "type_line" | "oracle_text" | "mana_cos
   c[key] ?? ((c.card_faces ?? []).map((f) => f[key]).filter((s): s is string => s !== undefined).join(sep) || null);
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
+  const api = await serverApi();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await api.auth.user();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
   const { id } = (await request.json().catch(() => ({}))) as { id?: string };
@@ -64,12 +64,12 @@ export async function POST(request: Request) {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ error: "Fetching new cards isn't set up on this server yet. It will appear after the nightly update." }, { status: 503 });
   }
-  const admin = createAdminClient();
+  const admin = adminApi();
   // Insert only if missing: never overwrite a card the nightly import already loaded.
-  const { error } = await admin.from("cards").upsert(row, { onConflict: "oracle_id", ignoreDuplicates: true });
+  const { error } = await admin.cards.insertIfMissing(row);
   if (error) return NextResponse.json({ error: `Couldn't save the card: ${error.message}` }, { status: 500 });
 
-  const { data: summary, error: readError } = await supabase.from("card_summaries").select("*").eq("oracle_id", oracleId).maybeSingle();
+  const { data: summary, error: readError } = await api.cards.summary(oracleId);
   if (readError || !summary) return NextResponse.json({ error: "Saved, but couldn't read it back." }, { status: 500 });
   return NextResponse.json({ card: summary });
 }

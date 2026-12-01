@@ -1,14 +1,14 @@
 // Opening a playgroup invite link (V3, migration 0062): shows the playgroup and a Join button.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { serverApi } from "@/api/server";
 import { joinPlaygroup } from "../../actions";
 
 export const metadata = { title: "Join a playgroup · Deck Genome" };
 
 export default async function JoinPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ error?: string }> }) {
-  const [{ code }, { error: problem }, supabase] = await Promise.all([params, searchParams, createClient()]);
-  const { data, error } = await supabase.rpc("playgroup_invite", { p_code: code.slice(0, 64) });
+  const [{ code }, { error: problem }, api] = await Promise.all([params, searchParams, serverApi()]);
+  const { data, error } = await api.playgroups.invite(code.slice(0, 64));
   const invite = !error && data && typeof data === "object" ? (data as { id: string; name: string; members: number; joined: boolean }) : null;
   if (invite?.joined) redirect(`/playgroups/${invite.id}`);
 

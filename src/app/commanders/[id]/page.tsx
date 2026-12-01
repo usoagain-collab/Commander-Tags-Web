@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
-import { anonClient } from "@/lib/supabase/anon";
+import { anonApi } from "@/api/anon";
 import { ArtCredit } from "@/components/art-credit";
 import { ManaSymbol } from "@/components/mana-cost";
 import { createDeck } from "@/app/decks/actions";
@@ -15,20 +15,20 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const load = unstable_cache(
   async (id: string) => {
-    const supabase = anonClient();
-    const { data: card, error } = await supabase.from("card_summaries").select("*").eq("oracle_id", id).maybeSingle();
+    const api = anonApi();
+    const { data: card, error } = await api.cards.summary(id);
     if (error) throw new Error(error.message);
-    if (!card || !(card as CardSummary).can_be_commander) return null;
+    if (!card || !(card as unknown as CardSummary).can_be_commander) return null;
     const [tagRes, decks] = await Promise.all([
-      supabase.rpc("card_tags_for", { oracle_ids: [id] }),
-      loadPublicDecks(supabase, { colors: "", bracket: null, precons: true, page: 1 }, [id]),
+      api.tags.forCards([id]),
+      loadPublicDecks(api, { colors: "", bracket: null, precons: true, page: 1 }, [id]),
     ]);
     const slugs: string[] = (tagRes.data as { o?: Record<string, string[]> } | null)?.o?.[id] ?? [];
     const { data: tags } = slugs.length
-      ? await supabase.from("tags").select("slug, label, size").eq("kind", "oracle").in("slug", slugs)
+      ? await api.tags.oracleTagInfo(slugs)
       : { data: [] as { slug: string; label: string; size: number }[] };
     return {
-      card: card as CardSummary & { oracle_text?: string | null },
+      card: card as unknown as CardSummary & { oracle_text?: string | null },
       // Rarer tags say more about a card, so they come first.
       tags: ((tags ?? []) as { slug: string; label: string; size: number }[]).sort((a, b) => a.size - b.size).slice(0, 30),
       precons: decks.decks.filter((d) => d.precon),

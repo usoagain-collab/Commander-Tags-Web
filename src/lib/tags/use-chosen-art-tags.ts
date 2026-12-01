@@ -3,7 +3,7 @@
 // Art tags key on the illustration, so they follow a card's chosen printing. The deck's tags arrive with the default
 // illustrations; this swaps in the art tags of chosen ones as soon as they load.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { parseKey, type Printings } from "@/lib/deck/model";
 import type { ArtTag, TagData } from "./use-tag-data";
 
@@ -19,7 +19,7 @@ export function chosenIllustrations(printings: Printings): Record<string, string
 }
 
 export function useChosenArtTags(tags: TagData, printings: Printings): TagData {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [byArt, setByArt] = useState<Record<string, ArtTag[]>>({});
   const asked = useRef(new Set<string>());
   const chosen = useMemo(() => chosenIllustrations(printings), [printings]);
@@ -29,7 +29,7 @@ export function useChosenArtTags(tags: TagData, printings: Printings): TagData {
     if (!missing.length) return;
     missing.forEach((id) => asked.current.add(id));
     (async () => {
-      const { data, error } = await supabase.rpc("art_tags_for_illustrations", { p_ids: missing });
+      const { data, error } = await api.tags.forIllustrations(missing);
       if (error) {
         missing.forEach((id) => asked.current.delete(id));
         return;
@@ -38,7 +38,7 @@ export function useChosenArtTags(tags: TagData, printings: Printings): TagData {
       // An illustration with no art tags is an answer too: the card then shows none.
       setByArt((prev) => ({ ...prev, ...Object.fromEntries(missing.map((id) => [id, found[id] ?? []])) }));
     })();
-  }, [chosen, supabase]);
+  }, [chosen, api]);
 
   return useMemo(() => {
     const artTags = { ...tags.artTags };

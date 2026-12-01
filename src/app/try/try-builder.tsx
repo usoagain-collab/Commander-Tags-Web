@@ -3,7 +3,7 @@
 // Opens the guest deck from local storage, then hands it to the ordinary editor in guest mode.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { signedInHint } from "@/lib/look/look-client";
 import { DeckEditor } from "@/app/decks/[id]/deck-editor";
 import { emptyGuestDeck, GUEST_DECK_ID, GUEST_KEY, readGuestDeck, type GuestDeck } from "@/lib/deck/guest-deck";
@@ -28,8 +28,8 @@ export function TryBuilder() {
     // cookie, so a stale one just opens the builder.
     if (!signedInHint()) open();
     else
-      void createClient()
-        .auth.getSession()
+      void browserApi()
+        .auth.session()
         .then(({ data }) => (data.session ? router.replace("/try/save") : open()), open);
     return () => {
       live = false;

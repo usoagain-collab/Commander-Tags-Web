@@ -2,12 +2,12 @@
 
 // A name box that finds any card (banned and preview ones too) and hands back the one you pick.
 // Used by Collection and Wish list.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CardSummary } from "@/lib/deck/model";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 export function AddCardBox({ onPick, placeholder = "＋ Add a card…", label }: { onPick: (card: CardSummary) => void; placeholder?: string; label: string }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [text, setText] = useState("");
   const [results, setResults] = useState<CardSummary[]>([]);
 
@@ -16,14 +16,14 @@ export function AddCardBox({ onPick, placeholder = "＋ Add a card…", label }:
     if (q.length < 2) return setResults([]);
     let live = true;
     const timer = setTimeout(async () => {
-      const { data } = await supabase.rpc("search_cards", { q, lim: 8, p_any_legality: true });
+      const { data } = await api.cards.search({ q, lim: 8, p_any_legality: true });
       if (live) setResults((data ?? []) as CardSummary[]);
     }, 150);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [text, supabase]);
+  }, [text, api]);
 
   return (
     <div className="relative w-full sm:w-80">

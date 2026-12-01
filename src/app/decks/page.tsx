@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { serverApi, getCurrentUser } from "@/api/server";
 import { createDeck } from "./actions";
 import type { DeckTile } from "./deck-row";
 import { DeckList } from "./deck-list";
@@ -16,20 +15,16 @@ export const metadata = { title: "My decks · Deck Genome" };
 type Summary = { oracle_id: string; name: string; image_art_crop: string | null; artist: string | null; color_identity: string[] };
 
 export default async function DecksPage({ searchParams }: { searchParams: Promise<{ folder?: string | string[] }> }) {
-  const [supabase, user, params] = await Promise.all([createClient(), getCurrentUser(), searchParams]);
+  const [api, user, params] = await Promise.all([serverApi(), getCurrentUser(), searchParams]);
 
   // RLS allows public decks plus the user's own; this page shows only their own.
-  const { data: decks, error } = await supabase
-    .from("decks")
-    .select("id, name, updated_at, visibility, cover_oracle_id, deck_cards(quantity, board, oracle_id, printing_id, printing_info)")
-    .eq("owner_id", user!.id)
-    .order("updated_at", { ascending: false });
+  const { data: decks, error } = await api.decks.myTiles(user!.id);
 
   // Folders (V3, migration 0056). Read apart from the decks, so the page still works before that migration has run:
   // the folder reads fail and no folder controls show.
   const [folderRes, placeRes] = await Promise.all([
-    supabase.from("deck_folders").select("id, name"),
-    supabase.from("decks").select("id, folder_id").eq("owner_id", user!.id),
+    api.folders.list(),
+    api.decks.myFolderPlaces(user!.id),
   ]);
   const foldersReady = !folderRes.error && !placeRes.error;
   const folders: Folder[] = foldersReady ? byFolderName((folderRes.data ?? []) as Folder[]) : [];
@@ -38,11 +33,11 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
   const pick = pickFolder(folderParam, folders);
 
   // Decks you build with a friend (V3 co-build, migration 0064). Before that migration this fails and nothing shows.
-  const { data: cobuildRaw } = await supabase.rpc("my_cobuild_decks");
+  const { data: cobuildRaw } = await api.cobuild.myDecks();
   const together = readCobuildDecks(cobuildRaw);
 
   // Your default printings, for the art on each tile.
-  const { data: defaults } = await supabase.from("preferred_printings").select("oracle_id, printing_id, printing_info");
+  const { data: defaults } = await api.cards.preferredPrintings();
   const defaultOf = new Map((defaults ?? []).map((p) => [p.oracle_id as string, p.printing_id as string]));
   const defaultArtistOf = new Map((defaults ?? []).map((p) => [p.oracle_id as string, ((p.printing_info as { artist?: string | null } | null)?.artist ?? null)]));
 
@@ -52,10 +47,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
   const commanderIds = [...new Set((decks ?? []).flatMap((d) => rowsOf(d).filter((r) => r.board === "commander" || r.oracle_id === d.cover_oracle_id).map((r) => r.oracle_id)))];
   const commanders = new Map<string, Summary>();
   for (let i = 0; i < commanderIds.length; i += 100) {
-    const { data } = await supabase
-      .from("card_summaries")
-      .select("oracle_id, name, image_art_crop, artist, color_identity")
-      .in("oracle_id", commanderIds.slice(i, i + 100));
+    const { data } = await api.browse.tileCards(commanderIds.slice(i, i + 100));
     for (const c of (data ?? []) as Summary[]) commanders.set(c.oracle_id, c);
   }
 

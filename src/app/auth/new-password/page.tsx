@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { getCurrentUser } from "@/api/server";
 import { NewPasswordForm } from "./new-password-form";
 
 export const metadata = { title: "Set a password · Deck Genome" };

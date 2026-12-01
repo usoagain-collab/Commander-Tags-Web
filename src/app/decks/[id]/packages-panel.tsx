@@ -2,9 +2,8 @@
 
 // Packages (V3): save a group of this deck's cards (picked cards, a role, or one of your tags) and add any saved
 // package to this deck in one go.
-import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
+import { useState } from "react";
+import { browserApi } from "@/api/browser";
 import type { CardSummary } from "@/lib/deck/model";
 import { PACKAGE_NAME_MAX, packageFromLines, usePackages, type CardPackage, type PackageCard } from "@/lib/deck/packages";
 import { Panel } from "./deck-text-panel";
@@ -22,7 +21,7 @@ type Props = {
 };
 
 export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const packages = usePackages(userId);
   const [source, setSource] = useState(sources[0]?.key ?? "");
   const [name, setName] = useState("");
@@ -38,7 +37,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
   const ensureCards = async (p: CardPackage) => {
     const missing = p.cards.map((c) => c.oracle_id).filter((id) => !all[id]);
     if (!missing.length) return all;
-    const found = await fetchSummaries(supabase, missing);
+    const found = await api.cards.summaries(missing);
     const got = Object.fromEntries(found.map((c) => [c.oracle_id, c]));
     setExtra((x) => ({ ...x, ...got }));
     return { ...all, ...got };

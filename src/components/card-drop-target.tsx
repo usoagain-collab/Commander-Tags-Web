@@ -3,8 +3,8 @@
 // Drag a card image from a Scryfall tab onto a page that keeps a list of cards (Collection, Wish list).
 // While dragging, one big target says where the card goes; dropping anywhere on the page counts.
 // The deck page has its own three-zone version (`decks/[id]/drop-overlay.tsx`).
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
 import type { CardSummary } from "@/lib/deck/model";
 import type { ChosenPrinting } from "@/lib/deck/printing";
 import { looksDroppable, readDrop } from "@/lib/drop/scryfall-drop";
@@ -19,7 +19,7 @@ type Props = {
 };
 
 export function CardDropTarget({ label, hint, onCard, onMessage }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const depth = useRef(0); // dragenter/dragleave fire for every child element, so count them
@@ -29,7 +29,7 @@ export function CardDropTarget({ label, hint, onCard, onMessage }: Props) {
     if (!ref) return onMessage("That doesn't look like a card. Drag a card image from Scryfall.");
     setBusy(true);
     try {
-      const result = await resolveDrop(ref, supabase);
+      const result = await resolveDrop(ref, api);
       if (result.ok) await onCard(result.card, result.printing);
       else onMessage(result.reason);
     } finally {
