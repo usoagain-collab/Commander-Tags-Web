@@ -266,7 +266,7 @@ class Checker {
       else {
         this.selector(`${path}.rider.spells`, r.spells, scope);
         if (a.spend !== undefined) this.err(`${path}.rider`, "a rider's mana may be spent on anything, so it doesn't go with spend");
-        if (r.effect !== undefined) this.steps(`${path}.rider.effect`, r.effect, new Set(scope));
+        if (r.effect !== undefined) this.steps(`${path}.rider.effect`, r.effect, new Set([...scope, "spell"])); // engine 0.33.0: $spell is the spell the mana paid for
         if (r.counters !== undefined) {
           const c = r.counters;
           if (!isObj(c) || typeof c.kind !== "string" || c.amount === undefined || Object.keys(c).length !== 2) this.err(`${path}.rider.counters`, "counters is { kind, amount }");
@@ -1345,7 +1345,7 @@ class Checker {
           else x.forEach((s, i) => this.selector(`${p}[${i}]`, s, scope));
           break;
         case "with":
-          if (!isObj(x) || !(typeof x.keyword === "string" || typeof x.counter === "string")) this.err(p, "with is { keyword } or { counter }");
+          if (!isObj(x) || !(typeof x.keyword === "string" || typeof x.counter === "string")) this.err(p, "with is { keyword, ...its parameters } or { counter }");
           else if (typeof x.keyword === "string" && !(x.keyword in KEYWORDS)) this.err(`${p}.keyword`, `"${x.keyword}" is not a keyword`);
           break;
         case "attachedTo":

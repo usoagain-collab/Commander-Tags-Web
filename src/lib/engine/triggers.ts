@@ -141,7 +141,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
     }
     const all = group(d.when, hits);
     if (!all.length) continue;
-    if (d.thisTurn !== undefined) {
+    // engine 0.33.0: `once` with thisTurn ("when you next cast an instant or sorcery spell this turn"): the first time only
+    if (d.thisTurn !== undefined && !d.once) {
       for (const hit of all) found.push(fromDelayed(s0, d, hit));
       continue;
     }

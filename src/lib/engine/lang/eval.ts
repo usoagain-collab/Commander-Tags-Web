@@ -285,7 +285,9 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "with": {
         const w = v as { keyword?: string; counter?: string };
         // engine 0.30.0: "as though it had flash" isn't having flash
-        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword && !(x as { asThough?: boolean }).asThough)) return false;
+        // engine 0.33.0: other fields name the keyword's parameters ({ keyword: "landwalk", of: { subtype: "Island" } } is islandwalk)
+        const params = Object.entries(w).filter(([k]) => k !== "keyword" && k !== "counter");
+        if (w.keyword && !c.keywords.some((x) => x.keyword === w.keyword && !(x as { asThough?: boolean }).asThough && params.every(([k, pv]) => JSON.stringify((x as Record<string, unknown>)[k]) === JSON.stringify(pv)))) return false;
         if (w.counter === "any" ? !Object.values(o.counters).some((n) => n > 0) : w.counter && !((o.counters[w.counter] ?? 0) > 0)) return false; // "any": with counters on it
         break;
       }

@@ -332,7 +332,8 @@ export const BLOCKS: BlockDef[] = [
   block("addTokens", "replace", "614.1a", "now", { token: f("token", true), count: f("number") }, { shorthand: "token", core: false }),
   block("instead", "replace", "614.1a, 616.2", "now", { do: f("steps", true) }, { shorthand: "do" }),
   // engine 0.15.0: thisTurn: "whenever [event] this turn": it triggers each time until the turn ends (603.7c)
-  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool") }, { core: false }),
+  // engine 0.33.0: once (with thisTurn): only the first time this turn ("when you next cast a spell this turn")
+  block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool"), once: f("bool") }, { core: false }),
   // 603.12: "When you do, ...": `if` is the "if you do" condition, checked now
   block("reflexive", "delayed", "603.12", "now", { if: f("condition"), targets: f("any"), effect: f("steps", true) }, { core: false }),
   block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),

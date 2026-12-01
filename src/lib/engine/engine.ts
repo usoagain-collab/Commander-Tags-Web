@@ -65,7 +65,7 @@ import { unlockActions, unlockDoor, unlockRefusal } from "./room";
 import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRefusal, turnFaceUp } from "./face-down";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
-import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers } from "./replace";
+import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers, simultaneously } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, pairedOf, setObj, setSeat, setTapped } from "./state";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { Action, Characteristics, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
@@ -1073,8 +1073,11 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
     }
     const sagas = sagasToSacrifice(s); // 715.4
     if (losers.length === 0 && dying.length === 0 && destroyed.length === 0 && gone.length === 0 && unattach.length === 0 && annihilate.length === 0 && sagas.length === 0 && reprotect.length === 0) return s;
-    for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
-    for (const id of new Set(dying)) {
+    // engine 0.33.0: these happen at once (704.3), so a permanent leaving here still replaces the others' events
+    const before = s;
+    simultaneously(before, () => {
+      for (const id of sagas) if (maybeObj(s, id)?.zone === "battlefield" && !dying.includes(id)) [s] = sacrificeObject(s, ev, id);
+      for (const id of new Set(dying)) {
       if (maybeObj(s, id)?.zone !== "battlefield") continue;
       const aura = chars(s, id).subtypes.includes("Aura");
       let nid: ObjectId;
@@ -1084,7 +1087,8 @@ export function stateBasedActions(s0: GameState, ev: GameEvent[]): GameState {
       if (aura && maybeObj(s, nid)?.zone === "graveyard" && s.pendingTriggers.some((t) => t.source === id))
         s = { ...s, pendingTriggers: s.pendingTriggers.map((t) => (t.source === id ? { ...t, source: nid, trigger: { ...t.trigger, moved: { ...(t.trigger.moved ?? {}), [id]: nid } } } : t)) };
     }
-    for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
+      for (const id of new Set(destroyed)) if (!dying.includes(id) && maybeObj(s, id)?.zone === "battlefield") [s] = destroyObject(s, ev, id);
+    });
     for (const id of gone) if (maybeObj(s, id)) s = ceaseToExist(s, ev, id);
     for (const id of unattach) if (maybeObj(s, id)) s = setObj(s, { ...obj(s, id), attachedTo: null });
     for (const id of annihilate) {

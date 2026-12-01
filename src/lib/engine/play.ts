@@ -169,6 +169,12 @@ function sacrificeCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any
   return s.zones.battlefield.filter((id) => controllerOf(s, id) === seat && !cantBeSacrificed(s, id) && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
 }
 
+/** engine 0.33.0: what a mana ability's "Discard a card" can discard: cards in hand (not the source) that match. */
+function manaDiscardCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any): ObjectId[] {
+  const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
+  return (s.zones.hand[seat] ?? []).filter((id) => id !== self && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
+}
+
 /** 701.26a: what a mana ability's "Tap an untapped creature you control" can tap (Springleaf Drum). */
 function manaTapCandidates(s: GameState, seat: Seat, self: ObjectId, parts: CostPart[]): ObjectId[] {
   const p = parts.find((q) => "tapUntapped" in q) as { tapUntapped: any } | undefined;
@@ -259,26 +265,31 @@ export function activateManaAbility(
   }
   // 605.3a, 601.2h: "Sacrifice a creature" in a mana ability's cost: the player picks what to sacrifice.
   // 701.26a: "Tap an untapped creature you control" is chosen the same way (the answer's objects are tapped).
-  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p);
+  // engine 0.33.0: "Discard a card" (Skirge Familiar) is chosen the same way; the answer's cards are discarded.
+  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p || ("discard" in p && (p.discard as any)?.all !== true));
   const tapping = sacParts.length > 0 && "tapUntapped" in sacParts[0];
+  const discarding = sacParts.length > 0 && "discard" in sacParts[0];
   let sacrificed: ObjectId[] = [];
   let tapped: ObjectId[] = [];
+  let discarded: ObjectId[] = [];
   if (sacParts.length) {
-    const spec = tapping ? (sacParts[0] as any).tapUntapped : (sacParts[0] as any).sacrifice;
+    const spec = tapping ? (sacParts[0] as any).tapUntapped : discarding ? (sacParts[0] as any).discard : (sacParts[0] as any).sacrifice;
     const n = typeof spec.count === "number" ? spec.count : 1;
-    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : sacrificeCandidates(s0, seat, id, spec);
-    if (tapping && candidates.length < n) {
+    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : discarding ? manaDiscardCandidates(s0, seat, id, spec) : sacrificeCandidates(s0, seat, id, spec);
+    if ((tapping || discarding) && candidates.length < n) {
       // 601.2h, 734: the activation began and its cost can't be paid, so it is undone (nothing was tapped)
-      ev.push({ type: "castRolledBack", seat, reason: `nothing untapped to tap for it (${n} needed)` });
+      ev.push({ type: "castRolledBack", seat, reason: discarding ? `not enough cards to discard (${n} needed)` : `nothing untapped to tap for it (${n} needed)` });
       return s0;
     }
+    const verb = tapping ? "untapped to tap" : discarding ? "to discard" : "to sacrifice";
     if (!more.sacrifice) {
       const [s1, did] = nextDecisionId(s0);
-      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping ? "cost" : "sacrifice", prompt: tapping ? `Choose ${n} untapped to tap` : `Choose ${n} to sacrifice`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: false };
+      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping || discarding ? "cost" : "sacrifice", prompt: `Choose ${n} ${verb}`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: discarding };
       return { ...s1, pendingDecision: decision, manaPaying: { seat, object: id, ability, ...(color ? { color } : {}), mana: bundle, resume: s0.pendingDecision } };
     }
-    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return tapping ? `choose ${n} untapped to tap` : `choose ${n} to sacrifice`;
+    if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return `choose ${n} ${verb}`;
     if (tapping) tapped = more.sacrifice;
+    else if (discarding) discarded = more.sacrifice;
     else sacrificed = more.sacrifice;
   }
   // 605.4a (engine 0.28.0): a triggered mana ability this sets off that adds "one mana of any color" (Fertile
@@ -291,6 +302,11 @@ export function activateManaAbility(
   if (more.triggerColor !== undefined && !["W", "U", "B", "R", "G"].includes(more.triggerColor)) return "choose one of W, U, B, R, G";
   let s = s0;
   for (const x of tapped) s = setTapped(s, ev, x, true);
+  for (const x of discarded) {
+    let nid: ObjectId;
+    [s, nid] = moveObject(s, ev, x, "graveyard");
+    ev.push({ type: "discard", seat, object: nid });
+  }
   for (const p of m.parts) {
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
@@ -537,7 +553,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
 /** Activated abilities the seat could start activating, as actions (602.1). */
 export function activateActions(s: GameState, seat: Seat): Action[] {
   const out: Action[] = [];
-  const ids = [...s.zones.battlefield, ...(s.zones.hand[seat] ?? []), ...(s.zones.graveyard[seat] ?? [])];
+  // engine 0.33.0: abilities that work in the command zone (Derevi's "{2}: put Derevi onto the battlefield from the command zone")
+  const command = s.zones.command.filter((id) => maybeObj(s, id)?.owner === seat && maybeObj(s, id)?.def.layout !== "emblem");
+  const ids = [...s.zones.battlefield, ...(s.zones.hand[seat] ?? []), ...(s.zones.graveyard[seat] ?? []), ...command];
   for (const id of ids) {
     activatedAbilitiesOf(chars(s, id).abilities).forEach((_, ability) => {
       if (!activateRefusal(s, seat, id, ability)) out.push({ kind: "activate", object: id, ability });
@@ -999,7 +1017,9 @@ function ask(s0: GameState, d: Omit<Decision, "id" | "seat" | "hiddenFromOthers"
 function castCtx(s: GameState, c: CastInProgress): EvalCtx {
   const o = obj(s, c.object);
   // engine 0.17.0 (603.3d): a trigger's bindings (`as:`) are known while its targets are chosen (Kogla, Scrap Trawler)
-  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
+  // engine 0.33.0 (107.3m): an enters trigger's targets can depend on the X its source was cast with (as on resolution)
+  const src = c.x === undefined ? triggerSourceCast(s, o) : undefined;
+  return { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? src?.x ?? 0, castWith: src ? [...new Set([...castingWords(s, o, c), ...castWords(src)])] : castingWords(s, o, c) };
 }
 
 /**

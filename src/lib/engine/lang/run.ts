@@ -21,7 +21,7 @@ import { cantBeSacrificed, cantLose, cantWin, landsPerTurn, lifeFloor, lifeLocke
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped } from "../state";
 import { addRestricted, noteOrigins } from "../spend";
-import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent } from "../replace";
+import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent, simultaneously } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, PlayerControl, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
@@ -241,12 +241,14 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
 function sacrificeAll(s0: GameState, ev: GameEvent[], ids: ObjectId[]): [GameState, ObjectId[]] {
   let s = s0;
   const out: ObjectId[] = [];
-  for (const id of ids) {
-    if (maybeObj(s, id)?.zone !== "battlefield") continue;
-    let nid: ObjectId;
-    [s, nid] = sacrificeObject(s, ev, id);
-    out.push(nid);
-  }
+  simultaneously(s0, () => {
+    for (const id of ids) {
+      if (maybeObj(s, id)?.zone !== "battlefield") continue;
+      let nid: ObjectId;
+      [s, nid] = sacrificeObject(s, ev, id);
+      out.push(nid);
+    }
+  });
   return [s, out];
 }
 
@@ -1040,12 +1042,14 @@ const HANDLERS: Record<string, Handler> = {
     // 701.8a: "destroy all" destroys them at the same time, so who is indestructible is decided before any leave
     // (Wrath of God takes Bastion Protector, but the commander it made indestructible stays).
     const ids = onField(s0, objectsArg(s0, ctx, a)).filter((id) => !hasKeyword(s0, id, "indestructible"));
-    for (const id of ids) {
-      if (!maybeObj(s, id)) continue;
-      let nid: ObjectId | null;
-      [s, nid] = destroyObject(s, ev, id, !!a.noRegenerate);
-      if (nid !== null) moved.push(nid);
-    }
+    simultaneously(s0, () => {
+      for (const id of ids) {
+        if (!maybeObj(s, id)) continue;
+        let nid: ObjectId | null;
+        [s, nid] = destroyObject(s, ev, id, !!a.noRegenerate);
+        if (nid !== null) moved.push(nid);
+      }
+    });
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -1771,6 +1775,7 @@ HANDLERS.delayed = (s, ev, ctx, a) => {
     vars: { ...ctx.r.vars },
     moved: { ...ctx.r.moved },
     ...(a.thisTurn === true ? { thisTurn: s.turn.number } : {}),
+    ...(a.thisTurn === true && a.once === true ? { once: true } : {}),
   };
   ev.push({ type: "delayedCreated", seat: ctx.controller, source: ctx.self });
   return { s: { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] } };

@@ -616,6 +616,8 @@ export type DelayedTrigger = {
   moved: Record<number, number>;
   /** engine 0.15.0: "whenever ... this turn": triggers each time during this turn number, then ends (603.7c) */
   thisTurn?: number;
+  /** engine 0.33.0: with thisTurn, triggers only the first time this turn ("when you next ... this turn"). */
+  once?: boolean;
 };
 
 /** A triggered ability waiting to be put on the stack the next time a player would receive priority (603.3). */

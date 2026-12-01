@@ -402,6 +402,19 @@ function grantsReplacementAbility(def: CardDef): boolean {
   return v;
 }
 
+/** engine 0.33.0: the state before the batch of simultaneous events being applied now (innermost last). */
+const simultaneous: GameState[] = [];
+
+/** Runs `f` as one batch of simultaneous events starting from `s0` (see candidates). */
+export function simultaneously<T>(s0: GameState, f: () => T): T {
+  simultaneous.push(s0);
+  try {
+    return f();
+  } finally {
+    simultaneous.pop();
+  }
+}
+
 function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   const out: Candidate[] = [];
   const subject = subjectOf(p);
@@ -412,14 +425,14 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   // engine 0.28.0 (613.1f): a replacement ability granted by a layer 6 effect works like a printed one
   let grantedAbility: boolean | undefined;
   const anyGranted = () => (grantedAbility ??= s.zones.battlefield.some((id) => grantsReplacementAbility(obj(s, id).def)));
-  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean) => {
+  const consider = (o: GameObject, zone: ZoneName, asItEnters: boolean, cs: GameState = s) => {
     if (!mayReplace(o.def) && !(asItEnters && granted) && !((asItEnters || zone === "battlefield") && anyGranted())) return;
     // On the battlefield, the abilities it has after layers (Humility can take a replacement away); elsewhere, printed.
     // As it enters (614.12), the abilities it will have there, after other permanents' effects (Blood Moon, Humility).
     const list = asItEnters
       ? chars(onBattlefield(s, o), o.id).abilities
-      : zone === "battlefield" && maybeObj(s, o.id)
-        ? chars(s, o.id).abilities
+      : zone === "battlefield" && maybeObj(cs, o.id)
+        ? chars(cs, o.id).abilities
         : printedAbilities(o);
     for (const inst of list) {
       const { ability: printed, face, index } = inst;
@@ -436,7 +449,7 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
         if (entering && o.id === subject && o.zone !== "battlefield") continue;
         if (zone !== az && !(selfPattern && o.id === subject)) continue;
       }
-      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(s, o.id).controller) : o.owner;
+      const controller = zone === "battlefield" || zone === "stack" ? (asItEnters ? o.controller : chars(cs, o.id).controller) : o.owner;
       // engine 0.25.0: a spell entering from the stack reads how it was cast ("if its impending cost was paid", 702.176a)
       const ctx: EvalCtx = { controller, self: o.id, vars: {}, x: 0, castWith: asItEnters && maybeObj(s, o.id)?.zone === "stack" ? castWords(o.castInfo, !!o.isCopy) : [], moved: {} };
       const hit = matchEvent(s, ctx, w, p);
@@ -460,6 +473,10 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
   };
 
   for (const id of s.zones.battlefield) consider(obj(s, id), "battlefield", false);
+  // engine 0.33.0 (614.12-style look-back, Kalitas and Liesa rulings): in a batch of simultaneous events (destroy all,
+  // state-based deaths, sacrifices), a permanent that already left in the same batch still replaces the others
+  const look = simultaneous[simultaneous.length - 1];
+  if (look && look !== s) for (const id of look.zones.battlefield) if (!maybeObj(s, id) && maybeObj(look, id)) consider(obj(look, id), "battlefield", false, look);
   const z = s.zones;
   const other: [ZoneName, ObjectId[]][] = [
     ["stack", z.stack],
