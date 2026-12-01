@@ -1,0 +1,158 @@
+{
+  "card": "35a17b42-9d3f-49ef-8218-2780c5ef5f08",
+  "name": "Soothing of Sméagol",
+  "tests": [
+    {
+      "name": "Soothing of Sméagol: returns seat 1's Hill Giant to its hand, the Ring tempts seat 0 and Savannah Lions becomes a legendary Ring-bearer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soothing of Sméagol"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soothing of Sméagol"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "ringTempts",
+          "times": 1
+        },
+        {
+          "chars": "Savannah Lions",
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Soothing of Sméagol"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soothing of Sméagol targets only nontoken creatures: seat 1's token Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soothing of Sméagol"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soothing of Sméagol"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soothing of Sméagol on seat 0's own Grizzly Bears: back to hand, the Ring still tempts with no creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Soothing of Sméagol"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Soothing of Sméagol"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "event": "ringTempts",
+          "times": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

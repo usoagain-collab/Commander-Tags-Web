@@ -1,0 +1,277 @@
+{
+  "card": "0998768a-1632-4da1-8310-352582501c4b",
+  "name": "Rise of the Dread Marn",
+  "tests": [
+    {
+      "name": "Rise of the Dread Marn: seat 1's Hill Giant and seat 0's Grizzly Bears died this turn, two 2/2 black Zombie Berserkers",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Shock",
+              "Rise of the Dread Marn"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rise of the Dread Marn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Berserker"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Zombie Berserker",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie",
+            "Berserker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Dread Marn: only a token Elvish Scout died, no Zombies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock",
+              "Rise of the Dread Marn"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              {
+                "card": "Elvish Scout",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rise of the Dread Marn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie Berserker"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rise of the Dread Marn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Dread Marn foretold for {2}; not castable the same turn; next turn after Lightning Bolt kills Hill Giant it is cast for {B}: one Zombie Berserker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rise of the Dread Marn",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Rise of the Dread Marn"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Rise of the Dread Marn",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Rise of the Dread Marn"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Rise of the Dread Marn",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Berserker"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rise of the Dread Marn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Dread Marn can't be foretold with only one Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rise of the Dread Marn"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "foretell",
+            "card": "Rise of the Dread Marn"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rise of the Dread Marn"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

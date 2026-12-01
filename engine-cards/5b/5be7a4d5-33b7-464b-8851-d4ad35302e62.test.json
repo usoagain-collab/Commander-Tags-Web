@@ -1,0 +1,243 @@
+{
+  "card": "5be7a4d5-33b7-464b-8851-d4ad35302e62",
+  "name": "Dragon-Cursed Halls",
+  "tests": [
+    {
+      "name": "Dragon-Cursed Halls {1},{T}: Grizzly Bears gains the Treasure trigger; Bears and Hill Giant hit, only one Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon-Cursed Halls",
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dragon-Cursed Halls",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "tapped": "Dragon-Cursed Halls"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Dragon-Cursed Halls: the targeted Grizzly Bears is blocked by Tall Spider, no combat damage to a player, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon-Cursed Halls",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dragon-Cursed Halls",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragon-Cursed Halls' ability can't be paid without another mana source (rolled back); Halls itself taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragon-Cursed Halls",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dragon-Cursed Halls",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Dragon-Cursed Halls",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Dragon-Cursed Halls",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Dragon-Cursed Halls"
+        }
+      ]
+    },
+    {
+      "name": "Dragon-Cursed Halls tapped: its {1},{T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dragon-Cursed Halls",
+                "tapped": true
+              },
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dragon-Cursed Halls",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

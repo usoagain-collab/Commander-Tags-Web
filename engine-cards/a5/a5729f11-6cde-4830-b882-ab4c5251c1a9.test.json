@@ -1,0 +1,293 @@
+{
+  "card": "a5729f11-6cde-4830-b882-ab4c5251c1a9",
+  "name": "Lorehold Charm",
+  "tests": [
+    {
+      "name": "Lorehold Charm mode 1: seat 1 sacrifices a nontoken artifact of its choice (Trinket); its Treasure token isn't offered, seat 0's Mind Stone stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lorehold Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mind Stone"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring",
+              "Trinket",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lorehold Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Sol Ring",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Treasure",
+                "Mind Stone"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Sol Ring",
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lorehold Charm mode 1: seat 1 has only a Treasure token, nothing is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lorehold Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lorehold Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Lorehold Charm mode 2: return Grizzly Bears (MV 2) from the graveyard; Sol Ring is offered, Hill Giant (MV 4) isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lorehold Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lorehold Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Sol Ring"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Sol Ring",
+            "Lorehold Charm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lorehold Charm mode 3: seat 0's Grizzly Bears gets +1/+1 and trample until end of turn; seat 1's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lorehold Charm"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lorehold Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample"
+              ]
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "card": "e19d5071-4ea1-4883-b067-a21e553f96e0",
+  "name": "Hidden Courtyard",
+  "tests": [
+    {
+      "name": "Hidden Courtyard enters tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Courtyard"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Hidden Courtyard"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hidden Courtyard"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Hidden Courtyard"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Hidden Courtyard"
+        }
+      ]
+    },
+    {
+      "name": "Hidden Courtyard {4}{W}, {T}, sacrifice: discover 4 skips Plains, casts Grizzly Bears free; Plains goes to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Courtyard",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Hidden Courtyard",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hidden Courtyard"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hidden Courtyard"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Plains"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Hidden Courtyard's discover can't be paid with only four Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Courtyard",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hidden Courtyard",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hidden Courtyard"
+          ]
+        },
+        {
+          "tapped": "Hidden Courtyard",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hidden Courtyard's discover is sorcery-speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Courtyard",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Hidden Courtyard",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hidden Courtyard"
+          ]
+        }
+      ]
+    }
+  ]
+}

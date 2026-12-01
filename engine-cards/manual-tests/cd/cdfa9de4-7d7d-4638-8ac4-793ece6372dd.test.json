@@ -1,0 +1,281 @@
+{
+  "card": "cdfa9de4-7d7d-4638-8ac4-793ece6372dd",
+  "name": "Changing Loyalty",
+  "tests": [
+    {
+      "name": "Changing Loyalty on seat 1's Hill Giant (no replicate); Murder kills it and it returns under seat 0's control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Changing Loyalty",
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Changing Loyalty"
+        },
+        {
+          "number": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Changing Loyalty",
+              "to": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Changing Loyalty",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Changing Loyalty has flash: cast during seat 1's turn on its Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Changing Loyalty"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Changing Loyalty",
+          "seat": 0
+        },
+        {
+          "number": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Changing Loyalty",
+          "to": "Hill Giant"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Changing Loyalty"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Changing Loyalty replicate {2} paid once: the copy enchants Grizzly Bears, the original Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Changing Loyalty"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Changing Loyalty"
+        },
+        {
+          "number": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Changing Loyalty replicated once can't be paid with three Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Changing Loyalty"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Changing Loyalty"
+        },
+        {
+          "number": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Changing Loyalty"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "card": "a2aa2c8f-7058-4020-9881-663b104ea051",
+  "name": "Grimgrin, Corpse-Born",
+  "tests": [
+    {
+      "name": "Grimgrin enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grimgrin, Corpse-Born"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grimgrin, Corpse-Born"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grimgrin, Corpse-Born"
+          ]
+        },
+        {
+          "tapped": "Grimgrin, Corpse-Born"
+        }
+      ]
+    },
+    {
+      "name": "Grimgrin doesn't untap during your untap step (your Grizzly Bears does)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grimgrin, Corpse-Born",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grimgrin, Corpse-Born"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Grimgrin: sacrifice another creature (Grizzly Bears, not itself): untaps and gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grimgrin, Corpse-Born",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grimgrin, Corpse-Born",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Grimgrin, Corpse-Born"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grimgrin, Corpse-Born",
+          "is": false
+        },
+        {
+          "counters": "Grimgrin, Corpse-Born",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grimgrin, Corpse-Born",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grimgrin attacks: destroys seat 1's Hill Giant (not your Grizzly Bears), gets a counter, deals 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grimgrin, Corpse-Born",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grimgrin, Corpse-Born": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Grimgrin, Corpse-Born"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Grimgrin, Corpse-Born",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

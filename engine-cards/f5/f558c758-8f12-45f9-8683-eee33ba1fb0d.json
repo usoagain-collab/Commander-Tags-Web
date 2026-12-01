@@ -1,0 +1,104 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f558c758-8f12-45f9-8683-eee33ba1fb0d",
+  "name": "G'raha Tia, Scion Reborn",
+  "oracleHash": "28b4e5689bf7cdac",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "lifelink"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "not": {
+                "type": "creature"
+              }
+            },
+            "as": {
+              "spell": "sp"
+            }
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "life": "you"
+                  },
+                  ">=",
+                  {
+                    "manaValue": "$sp",
+                    "lki": true
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "onceEachTurn": true,
+                    "prompt": "Pay X life, where X is that spell's mana value, to create a 1/1 Hero token with X +1/+1 counters?",
+                    "do": [
+                      {
+                        "payLife": {
+                          "amount": {
+                            "manaValue": "$sp",
+                            "lki": true
+                          },
+                          "as": "paid"
+                        }
+                      },
+                      {
+                        "if": "$paid",
+                        "then": [
+                          {
+                            "createToken": {
+                              "token": "hero",
+                              "as": "h"
+                            }
+                          },
+                          {
+                            "addCounters": {
+                              "kind": "+1/+1",
+                              "amount": {
+                                "manaValue": "$sp",
+                                "lki": true
+                              },
+                              "on": "$h"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "hero",
+      "name": "Hero",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Hero"
+      ],
+      "colors": [],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}

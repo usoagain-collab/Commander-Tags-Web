@@ -1,0 +1,184 @@
+{
+  "card": "904b3db5-70bc-4d49-9887-f504aff8666f",
+  "name": "Emerald Charm",
+  "tests": [
+    {
+      "name": "Emerald Charm mode 1: untap tapped Sol Ring",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emerald Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              {
+                "card": "Sol Ring",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emerald Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sol Ring",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Emerald Charm mode 2: destroys seat 1's Charm Bauble; Pacifism (an Aura) and Grizzly Bears aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emerald Charm"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Grizzly Bears",
+              {
+                "card": "Pacifism",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emerald Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Pacifism",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Pacifism"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emerald Charm mode 3: seat 1's Sky Drake loses flying until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emerald Charm"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emerald Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Sky Drake",
+              "lacks": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Sky Drake",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

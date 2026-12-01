@@ -1,0 +1,266 @@
+{
+  "card": "212af747-2ac1-4d33-9456-8b3cc8988f5d",
+  "name": "Find // Finality",
+  "tests": [
+    {
+      "name": "Find returns Grizzly Bears and Hill Giant from your graveyard to your hand (Lightning Bolt and seat 1's Savannah Lions aren't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Find // Finality"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Find"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Lightning Bolt",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt",
+            "Find // Finality"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Find (hybrid {B/G}{B/G} paid with two Forests) returns up to two: just one Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Find // Finality"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Find"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Find // Finality"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finality: two +1/+1 counters on Hill Giant, then all creatures get -4/-4: Giant (1/1) survives, Grizzly Bears and Savannah Lions die, Big Colossus is 3/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Find // Finality"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Finality"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Find // Finality"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finality, declining the counters: Hill Giant dies to -4/-4 too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Find // Finality"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Finality"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Find // Finality"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

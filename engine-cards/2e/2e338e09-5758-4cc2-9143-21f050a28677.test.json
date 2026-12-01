@@ -1,0 +1,313 @@
+{
+  "card": "2e338e09-5758-4cc2-9143-21f050a28677",
+  "name": "Viewpoint Synchronization",
+  "tests": [
+    {
+      "name": "Viewpoint Synchronization: three basic lands (not Hill Giant or Zagoth Triome); Island and Plains onto the battlefield tapped, Swamp to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Viewpoint Synchronization"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Plains",
+              "Zagoth Triome",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Viewpoint Synchronization"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Zagoth Triome"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Plains"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Viewpoint Synchronization with only two basic lands found: both go onto the battlefield tapped, none to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Viewpoint Synchronization"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Viewpoint Synchronization"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Plains"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Viewpoint Synchronization freerunning {2}{G} after your commander Grizzly Bears dealt combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Viewpoint Synchronization"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              }
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Viewpoint Synchronization",
+          "via": "freerunning"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Viewpoint Synchronization: no freerunning after a plain Grizzly Bears hit; the full {4}{G} with three Forests rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Viewpoint Synchronization"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Viewpoint Synchronization",
+            "via": "freerunning"
+          }
+        },
+        {
+          "cast": "Viewpoint Synchronization"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Viewpoint Synchronization"
+          ]
+        }
+      ]
+    }
+  ]
+}

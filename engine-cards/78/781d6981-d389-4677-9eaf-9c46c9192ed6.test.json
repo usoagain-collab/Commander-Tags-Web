@@ -1,0 +1,216 @@
+{
+  "card": "781d6981-d389-4677-9eaf-9c46c9192ed6",
+  "name": "Dreadmaw's Ire",
+  "tests": [
+    {
+      "name": "Dreadmaw's Ire on attacking Grizzly Bears: 4/4 trample, deals 4, then destroys seat 1's Sol Ring (seat 0's Mind Stone not offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreadmaw's Ire"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              "Mind Stone"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Dreadmaw's Ire"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            },
+            {
+              "choices": [
+                "Sol Ring"
+              ],
+              "notChoices": [
+                "Mind Stone"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dreadmaw's Ire needs an attacking creature: cast in main phase 1 with only an untapped Grizzly Bears, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreadmaw's Ire"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dreadmaw's Ire"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dreadmaw's Ire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dreadmaw's Ire wears off: seat 1 has no artifact (trigger does nothing); on seat 1's turn Grizzly Bears is 2/2 without trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dreadmaw's Ire"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Dreadmaw's Ire"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "card": "e0709843-0a91-4a21-9512-d7481707f3c9",
+  "name": "Carth the Lion",
+  "tests": [
+    {
+      "name": "Carth enters: of the top seven, Jace Beleren (not Grizzly Bears) to hand, the rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Carth the Lion"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Jace Beleren",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Carth the Lion"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Jace Beleren"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Jace Beleren"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Jace Beleren"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carth: Jace Beleren's +2 costs an additional +1: loyalty 3 to 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carth the Lion",
+              {
+                "card": "Jace Beleren",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace Beleren",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Jace Beleren",
+              "kind": "loyalty",
+              "is": 6
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Jace Beleren",
+          "kind": "loyalty",
+          "is": 6
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Carth: Jace Beleren's -1 nets 0: loyalty stays 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carth the Lion",
+              {
+                "card": "Jace Beleren",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace Beleren",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Jace Beleren",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Carth: your Jace Beleren dying to Lightning Bolt triggers the look: Liliana of the Veil to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Carth the Lion",
+              {
+                "card": "Jace Beleren",
+                "counters": {
+                  "loyalty": 1
+                }
+              },
+              "Mountain"
+            ],
+            "library": [
+              "Liliana of the Veil",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Jace Beleren"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Liliana of the Veil"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Liliana of the Veil"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jace Beleren",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

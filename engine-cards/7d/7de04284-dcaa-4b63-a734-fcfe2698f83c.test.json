@@ -1,0 +1,232 @@
+{
+  "card": "7de04284-dcaa-4b63-a734-fcfe2698f83c",
+  "name": "Dizzy Spell",
+  "tests": [
+    {
+      "name": "Dizzy Spell gives seat 1's Hill Giant -3/-0 until end of turn (0/3, back to 3/3 next turn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dizzy Spell"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dizzy Spell"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 0,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dizzy Spell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dizzy Spell transmute {1}{U}{U}: discard it, find a card with mana value 1 (Elvish Scout or Quick Thought, not Grizzly Bears, Hill Giant or Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dizzy Spell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Elvish Scout",
+              "Quick Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dizzy Spell",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Dizzy Spell"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout",
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Dizzy Spell transmute: only as a sorcery (refused on seat 1's turn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dizzy Spell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Dizzy Spell",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dizzy Spell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dizzy Spell transmute {1}{U}{U} can't be paid with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dizzy Spell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dizzy Spell",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dizzy Spell"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

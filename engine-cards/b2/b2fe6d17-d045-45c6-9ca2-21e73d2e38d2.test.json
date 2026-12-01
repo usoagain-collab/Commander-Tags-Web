@@ -1,0 +1,254 @@
+{
+  "card": "b2fe6d17-d045-45c6-9ca2-21e73d2e38d2",
+  "name": "Edward Kenway",
+  "tests": [
+    {
+      "name": "Edward Kenway end step: tapped Edward and tapped Siren Stormtamer (Pirates) make 2 Treasures; tapped Hill Giant and untapped Spectral Sailor don't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Edward Kenway",
+                "tapped": true
+              },
+              {
+                "card": "Siren Stormtamer",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Spectral Sailor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edward Kenway end step: nothing tapped, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Edward Kenway",
+              "Siren Stormtamer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Edward Kenway: crewed Cryptcaller Chariot (a Vehicle) hits seat 1: their top card Grizzly Bears is exiled face down and you may cast it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Edward Kenway",
+              "Cryptcaller Chariot",
+              "Hill Giant",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cryptcaller Chariot",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Cryptcaller Chariot": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                35
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "faceDown": "Grizzly Bears",
+              "is": true
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Edward Kenway attacking himself (not a Vehicle) exiles nothing from seat 1's library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Edward Kenway"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Edward Kenway": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "card": "68e45c07-96c5-4f87-a816-d9fa4f119740",
+  "name": "Gemcutter Buccaneer",
+  "tests": [
+    {
+      "name": "Gemcutter Buccaneer enters: a tapped Treasure that is also Equipment",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemcutter Buccaneer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gemcutter Buccaneer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Treasure"
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Treasure",
+            "Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gemcutter Buccaneer: another Pirate (Siren Stormtamer) entering makes a tapped Treasure; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siren Stormtamer",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gemcutter Buccaneer",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siren Stormtamer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Treasure"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Gemcutter Buccaneer: equip Pirate {1} puts the Treasure on Siren Stormtamer (+2/+0); Grizzly Bears isn't a Pirate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gemcutter Buccaneer",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Siren Stormtamer",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Treasure",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Siren Stormtamer",
+                "Gemcutter Buccaneer"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Siren Stormtamer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Treasure",
+          "to": "Siren Stormtamer"
+        },
+        {
+          "chars": "Siren Stormtamer",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gemcutter Buccaneer: equip {3} puts the Treasure on Grizzly Bears (4/2); with only two Mountains it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gemcutter Buccaneer",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Treasure",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Treasure",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Gemcutter Buccaneer: equip {3} with three Mountains: Grizzly Bears 4/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gemcutter Buccaneer",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Treasure",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Treasure",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

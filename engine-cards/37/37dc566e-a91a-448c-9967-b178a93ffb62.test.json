@@ -1,0 +1,225 @@
+{
+  "card": "37dc566e-a91a-448c-9967-b178a93ffb62",
+  "name": "The Master of Keys",
+  "tests": [
+    {
+      "name": "The Master of Keys X=2: enters with two +1/+1 counters (5/5 flying) and mills four",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Master of Keys"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Master of Keys"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Master of Keys",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "The Master of Keys",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "The Master of Keys",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "The Master of Keys X=0: no counters, mills nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Master of Keys"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Master of Keys"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Master of Keys",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "The Master of Keys: Charm Bauble escapes from the graveyard for {1} and exiling three other cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Master of Keys",
+              "Island"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble",
+          "via": "escape"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "notChoices": [
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "The Master of Keys: Charm Bauble with only two other cards can't escape; Grizzly Bears (not an enchantment) never can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Master of Keys",
+              "Island"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Charm Bauble"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

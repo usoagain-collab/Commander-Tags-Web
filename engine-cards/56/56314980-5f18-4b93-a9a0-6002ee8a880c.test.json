@@ -1,0 +1,248 @@
+{
+  "card": "56314980-5f18-4b93-a9a0-6002ee8a880c",
+  "name": "Shriekwood Devourer",
+  "tests": [
+    {
+      "name": "Shriekwood Devourer: attacking with Grizzly Bears alone (power 2) untaps up to two lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shriekwood Devourer",
+              "Grizzly Bears",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Shriekwood Devourer attacking (power 7): untaps all three tapped lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shriekwood Devourer",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shriekwood Devourer": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Shriekwood Devourer has trample: blocked by Grizzly Bears, 5 damage tramples over",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shriekwood Devourer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Shriekwood Devourer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Shriekwood Devourer"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shriekwood Devourer: two attackers make one trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shriekwood Devourer",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

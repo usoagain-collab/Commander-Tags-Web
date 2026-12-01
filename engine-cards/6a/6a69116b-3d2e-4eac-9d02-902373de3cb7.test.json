@@ -1,0 +1,261 @@
+{
+  "card": "6a69116b-3d2e-4eac-9d02-902373de3cb7",
+  "name": "Endurance Bobblehead",
+  "tests": [
+    {
+      "name": "Endurance Bobblehead {T}: add one mana of any color (R); once tapped, its {3},{T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endurance Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Endurance Bobblehead",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "refused": {
+            "activate": "Endurance Bobblehead",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Endurance Bobblehead"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Endurance Bobblehead {3},{T}: one Bobblehead so two targets are refused; Grizzly Bears gets +1/+0 and indestructible and survives seat 1's Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endurance Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endurance Bobblehead",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "targets": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Savannah Lions",
+              "lacks": [
+                "indestructible"
+              ]
+            },
+            {
+              "tapped": "Endurance Bobblehead"
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Endurance Bobblehead: seat 1's Hill Giant isn't offered; with Agility Bobblehead too, X is 2 so Grizzly Bears and Savannah Lions both get +1/+0 and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endurance Bobblehead",
+              "Agility Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Endurance Bobblehead",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Endurance Bobblehead's {3},{T} ability is refused on seat 1's turn (sorcery speed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endurance Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Endurance Bobblehead",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "tapped": "Endurance Bobblehead",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

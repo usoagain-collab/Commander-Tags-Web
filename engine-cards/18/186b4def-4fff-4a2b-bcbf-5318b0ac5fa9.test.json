@@ -1,0 +1,198 @@
+{
+  "card": "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9",
+  "name": "Garruk Wildspeaker",
+  "tests": [
+    {
+      "name": "Garruk Wildspeaker +1: untap two target lands (two tapped Forests); loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Garruk Wildspeaker",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Garruk Wildspeaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "counters": "Garruk Wildspeaker",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Garruk Wildspeaker −1: a 3/3 green Beast; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Garruk Wildspeaker"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Garruk Wildspeaker",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Beast",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Beast"
+          ]
+        },
+        {
+          "counters": "Garruk Wildspeaker",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Garruk Wildspeaker −4 at 4 loyalty: your Grizzly Bears 5/5 with trample, seat 1's Hill Giant unchanged; Garruk dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Garruk Wildspeaker",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Garruk Wildspeaker",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Garruk Wildspeaker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Garruk Wildspeaker −4 is refused at 3 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Garruk Wildspeaker",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Garruk Wildspeaker",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Garruk Wildspeaker",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

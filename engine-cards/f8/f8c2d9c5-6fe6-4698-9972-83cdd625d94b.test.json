@@ -1,0 +1,179 @@
+{
+  "card": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
+  "name": "Defiant Strike",
+  "tests": [
+    {
+      "name": "Defiant Strike: Grizzly Bears gets +1/+0 (3/2) and seat 0 draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Defiant Strike"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Defiant Strike"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Defiant Strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Defiant Strike: its target bounced in response, so it does nothing and draws no card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Defiant Strike",
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Defiant Strike"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Defiant Strike",
+            "Unsummon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Defiant Strike's +1/+0 on seat 1's Hill Giant ends at end of turn: 4/3 now, 3/3 on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Defiant Strike"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Defiant Strike"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 4,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}
