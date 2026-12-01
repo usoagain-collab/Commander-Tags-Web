@@ -21,7 +21,7 @@ export const LAYOUT_SUPPORT: Record<Layout, "works" | "shape"> = {
   flip: "shape",
   room: "shape",
   prepare: "works", // engine 0.31.0: the prepare spell is used only by its copy (723.3c, 723.4)
-  meld: "shape",
+  meld: "works", // engine 0.36.0: the meld block (701.42, 712.4); the melded face is written in the script
   prototype: "shape",
   class: "shape",
   case: "shape",

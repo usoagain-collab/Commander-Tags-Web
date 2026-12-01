@@ -80,12 +80,16 @@ const EVENTS = [
   "unblocked", // 509.3g (engine 0.24.0): "whenever [a creature] attacks and isn't blocked" (object, player, defender)
   "commitsCrime", // 700.13 (engine 0.25.0): "whenever [a player] commits a crime" (player)
   "becomesMonarch", // 726 (engine 0.25.0): "whenever [a player] becomes the monarch" (player)
+  "takesInitiative", // 727 (engine 0.36.0): "whenever [a player] takes the initiative" (player)
+  "completesDungeon", // 309.7 (engine 0.36.0): "whenever [a player] completes a dungeon" (player)
+  "entersRoom", // 309.4c (engine 0.36.0): a dungeon's room ability (built-in dungeons only)
   "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index)
   "state", // 603.8 (engine 0.26.0): a state trigger, { event: "state", if: <condition> } ("when this has no ice counters on it")
   // engine 0.34.0: keyword actions (player; mills: cards = a selector for the milled cards; flipsCoin: won)
   "scries",
   "surveils",
   "mills",
+  "manifestsDread", // engine 0.36.0 (701.62)
   "proliferates",
   "flipsCoin",
   "rollsDie", // 706 (engine 0.34.0): "whenever you roll a die" (player; as: { amount } = the result)
@@ -736,6 +740,9 @@ class Checker {
       if (v.event !== "beginStep") this.err(`${path}.extraTurn`, "extraTurn goes on a beginStep pattern");
       else this.number(`${path}.extraTurn`, v.extraTurn, scope);
     }
+    // engine 0.36.0 (603.2): "for the first time each turn": the first matching event this turn, counted from the turn's
+    // start (true), or the first for that player ("perPlayer") or that object ("perObject")
+    if (v.firstTimeEachTurn !== undefined && ![true, "perPlayer", "perObject"].includes(v.firstTimeEachTurn as never)) this.err(`${path}.firstTimeEachTurn`, 'firstTimeEachTurn is true, "perPlayer" or "perObject"');
     // 603.2c (engine 0.17.0): a count-grouped damage trigger once per player dealt damage
     if (v.perPlayer !== undefined && ((v.event !== "damage" && v.event !== "unblocked") || v.perPlayer !== true || !isObj(v.as) || !("count" in v.as))) this.err(`${path}.perPlayer`, "perPlayer: true goes on a damage pattern whose as: binds count (\"one or more ... deal combat damage to a player\", once per player)");
     // engine 0.24.0: a zoneChange pattern's from may be a list of zones; owner is whose card moved
@@ -1157,9 +1164,39 @@ class Checker {
         return this.player(`${path}.creaturesDied`, arg, scope);
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
+      case "turnCount": // engine 0.36.0: what happened this turn (or last turn), from turn memory
+        return this.turnCountSpec(`${path}.${k}`, arg, scope);
+      case "castLastTurn": // engine 0.36.0: spells cast last turn (true = by anyone, or a player)
+        if (arg === true || arg === "anyone") return;
+        return this.player(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn, domain, timesKicked, timesSquadPaid)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, turnCount, castLastTurn, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn, domain, timesKicked, timesSquadPaid)`);
     }
+  }
+
+  /** engine 0.36.0: a turnCount spec (lang/eval.ts turnCount). */
+  private turnCountSpec(path: string, v: Json, scope: Scope) {
+    if (!isObj(v)) return this.err(path, 'turnCount is { of: "moves" | "sacrifices" | "discards" | "mills" | "searches" | "counters" | "damage", ... }');
+    const OF: Record<string, string[]> = {
+      moves: ["from", "to", "player", "owner", "types", "notTypes", "subtypes", "token"],
+      sacrifices: ["player", "types", "subtypes", "token"],
+      discards: ["player"],
+      mills: ["player", "types"],
+      searches: ["player", "library"],
+      counters: ["player", "kind", "onPlayer"],
+      damage: ["player", "to", "combat", "types", "subtypes", "toPlayers", "distinctTargets"],
+    };
+    const of = v.of as string;
+    if (!(of in OF)) return this.err(`${path}.of`, `of is ${Object.keys(OF).join(", ")}`);
+    for (const k of Object.keys(v)) if (k !== "of" && k !== "lastTurn" && !OF[of].includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" for ${of} (allowed: ${OF[of].join(", ")}, lastTurn)`);
+    for (const k of ["player", "owner", "to", "library"]) {
+      const x = v[k];
+      if (x === undefined || (k === "to" && of === "moves")) continue;
+      if (typeof x === "string" && ["each", "anyone", "opponents", ...PLAYER_REL].includes(x)) continue;
+      this.player(`${path}.${k}`, x, scope);
+    }
+    for (const k of ["from", "to"]) if (of === "moves" && v[k] !== undefined) this.value(`${path}.${k}`, v[k], { kind: "zone" }, scope);
+    for (const k of ["token", "combat", "onPlayer", "toPlayers", "distinctTargets", "lastTurn"]) if (v[k] !== undefined && typeof v[k] !== "boolean") this.err(`${path}.${k}`, `${k} is true or false`);
   }
 
   private count(path: string, v: Json, scope: Scope) {
@@ -1221,6 +1258,18 @@ class Checker {
       case "samePlayer":
         if (!Array.isArray(arg) || arg.length !== 2) return this.err(`${path}.samePlayer`, "samePlayer is [player, player]");
         return arg.forEach((x, i) => this.player(`${path}.samePlayer[${i}]`, x, scope));
+      case "initiative": // 727.1 (engine 0.36.0): "if you have the initiative"
+        return this.player(`${path}.initiative`, arg, scope);
+      case "completedDungeon": // 309.7 (engine 0.36.0): a player, or { player, name } (completed that dungeon)
+        if (isObj(arg)) {
+          for (const x of Object.keys(arg)) if (x !== "player" && x !== "name") this.err(`${path}.completedDungeon.${x}`, `unknown field "${x}" (allowed: player, name)`);
+          if (arg.player !== undefined) this.player(`${path}.completedDungeon.player`, arg.player, scope);
+          if (arg.name !== undefined && typeof arg.name !== "string") this.err(`${path}.completedDungeon.name`, "name is a dungeon name");
+          return;
+        }
+        return this.player(`${path}.completedDungeon`, arg, scope);
+      case "thisTurn": // engine 0.36.0: { thisTurn: <turnCount spec> }: it happened one or more times this turn
+        return this.turnCountSpec(`${path}.thisTurn`, arg, scope);
       case "cityBlessing": // 702.131: "if you have the city's blessing"
       case "monarch": // 726.1 (engine 0.25.0): "if you're the monarch"
       case "attacked": // 508.1: "if you attacked this turn" (raid)
@@ -1302,16 +1351,16 @@ class Checker {
           if (!words(x) || !(Array.isArray(x) ? x : [x]).every((c) => COLORS_WORDS.includes(c as string))) this.err(p, `color takes ${COLORS_WORDS.join(", ")}`);
           break;
         case "owner":
+        case "controller":
           if (isObj(x)) {
-            this.player(p, x, scope); // engine 0.28.0: a player expression, like { controllerOf: "$a" }
+            this.player(p, x, scope); // engine 0.28.0: a player expression, like { controllerOf: "$a" } (controller too since 0.36.0)
             break;
           }
-        // falls through
-        case "controller":
-          if (typeof x !== "string" || !(PLAYER_REL.includes(x) || this.ref(p, x, scope))) this.err(p, `${k} is you, opponent, notYou, any, or a $player`);
+          // engine 0.36.0: "defending" and "active" (eval.ts relation() reads them since 0.35.0)
+          if (typeof x !== "string" || !([...PLAYER_REL, "defending", "active"].includes(x) || this.ref(p, x, scope))) this.err(p, `${k} is you, opponent, notYou, any, defending, active, or a $player`);
           break;
         case "player":
-          if (typeof x !== "string" || !(["any", "you", "opponent", "each"].includes(x) || this.ref(p, x, scope))) this.err(p, "player is any, you, opponent, or a $player");
+          if (typeof x !== "string" || !(["any", "you", "opponent", "each", "active", "defending"].includes(x) || this.ref(p, x, scope))) this.err(p, "player is any, you, opponent, active, defending, or a $player");
           break;
         case "castFrom":
         case "wasCastFrom": // engine 0.28.0: a permanent that was cast from that zone
@@ -1378,6 +1427,7 @@ class Checker {
         case "attackedThisTurn": // 508.1: was declared as an attacker this turn
         case "enteredThisTurn": // entered the battlefield this turn
         case "drawnThisTurn": // engine 0.26.0: a card in a hand drawn this turn
+        case "milledThisTurn": // engine 0.36.0: milled this turn
         case "ringBearer": // 701.54a (engine 0.23.0): is its controller's Ring-bearer
         case "commander": // 903.3: is a commander
         case "blocking": // 509.1g: is blocking
@@ -1389,6 +1439,19 @@ class Checker {
         case "mostLife": // 119.1 (engine 0.24.0), players only: has the most life or is tied for the most
         case "lki": // engine 0.17.0: an object that left its zone still matches by its last known characteristics
           if (typeof x !== "boolean") this.err(p, "should be true or false");
+          break;
+        case "movedThisTurn": // engine 0.36.0: got where it is by a move this turn: true, or { from?, to? }
+          if (typeof x === "boolean") break;
+          if (!isObj(x) || Object.keys(x).some((q) => q !== "from" && q !== "to")) this.err(p, "movedThisTurn is true or { from?, to? } (zones)");
+          else for (const q of ["from", "to"]) if (x[q] !== undefined) this.value(`${p}.${q}`, x[q], { kind: "zone" }, scope);
+          break;
+        case "dealtDamageThisTurn": // engine 0.36.0: this object dealt damage this turn: true, or { to?, combat? }
+          if (typeof x === "boolean") break;
+          if (!isObj(x) || Object.keys(x).some((q) => q !== "to" && q !== "combat")) this.err(p, "dealtDamageThisTurn is true or { to?, combat? }");
+          else if (x.to !== undefined && !(typeof x.to === "string" && PLAYER_REL.includes(x.to))) this.player(`${p}.to`, x.to, scope);
+          break;
+        case "countersPutThisTurn": // engine 0.36.0: a counter (of this kind) was put on it this turn
+          if (typeof x !== "boolean" && typeof x !== "string") this.err(p, "countersPutThisTurn is true or a counter kind");
           break;
         case "withCounter": // 122.1 (engine 0.24.0): has at least one counter of this kind ("for as long as it has a vow counter on it")
           if (typeof x !== "string" || !x) this.err(p, 'withCounter is a counter kind, like "vow"');
@@ -1435,7 +1498,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, drawnThisTurn, named, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, goaded, marked, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, drawnThisTurn, movedThisTurn, milledThisTurn, dealtDamageThisTurn, countersPutThisTurn, named, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, goaded, marked, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }

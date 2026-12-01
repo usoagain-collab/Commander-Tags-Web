@@ -14,7 +14,8 @@ import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "
 import { addEffect, continuousFrom, freezeExcept, type NewEffect } from "../effects";
 import { creatureTypeNamed } from "../creature-types";
 import { copiableValues, isCreatureType } from "../layers";
-import { pmapGet, pmapSet } from "../pmap";
+import { pmapDelete, pmapGet, pmapSet } from "../pmap";
+import { completeDungeon, dungeonChoices, dungeonOf, enterDungeon, moveMarker, nextRooms, roomName, takeInitiative } from "../dungeons";
 import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type PayStep } from "../mana";
 import { eliminate } from "../players";
 import { cantBeSacrificed, cantLose, cantWin, damageUnpreventable, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
@@ -858,7 +859,7 @@ function countersArg(s: GameState, ctx: EvalCtx, v: Json): Record<string, number
 function lifeAmount(s: GameState, seat: Seat, p: unknown): number {
   const v = (p as { payLife: Json }).payLife;
   if (typeof v === "number") return v;
-  const n = numberOf(s, { controller: seat, self: s.resolving?.self ?? -1, vars: s.resolving?.vars ?? {}, x: 0, castWith: [] }, v);
+  const n = numberOf(s, { controller: seat, self: s.resolving?.self ?? -1, vars: s.resolving?.vars ?? {}, x: s.resolving?.x ?? 0, castWith: s.resolving?.castWith ?? [] }, v); // engine 0.36.0: X of the resolving spell (Killing Wave)
   return Number.isFinite(n) ? Math.max(0, n) : 0;
 }
 
@@ -1422,7 +1423,7 @@ const HANDLERS: Record<string, Handler> = {
       }
       if (chosen.length >= n) {
         for (const c of chosen) ev.push({ type: "manaAdded", seat, mana: c, amount: 1 });
-        return { s: setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, chosen) }) };
+        return { s: poolWith(s, seat, chosen, a.lasts) };
       }
       const left = COLORS.filter((c) => !chosen.includes(c));
       return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: `Choose a different color of mana (${n - chosen.length} left)`, options: [], default: { color: left[0] } }), data: chosen as unknown as Val } };
@@ -1434,7 +1435,7 @@ const HANDLERS: Record<string, Handler> = {
       if (asked) {
         if (!("color" in asked) || !colors.includes(asked.color)) return `choose one of ${colors.join(", ")}`;
         ev.push({ type: "manaAdded", seat, mana: asked.color, amount: 1 });
-        s1 = setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, [asked.color]) });
+        s1 = poolWith(s, seat, [asked.color], a.lasts);
       }
       const rest = asked ? left - 1 : left;
       if (rest <= 0) return { s: s1 };
@@ -1469,9 +1470,7 @@ const HANDLERS: Record<string, Handler> = {
     for (const m of new Set(bundle)) ev.push({ type: "manaAdded", seat, mana: m, amount: bundle.filter((x) => x === m).length });
     // engine 0.18.0 (106.4): "Until end of turn, you don't lose this mana as steps and phases end" / "This mana lasts
     // until end of combat": the mana stays in the pool through those step ends
-    const lasts: "turn" | "combat" | null = a.lasts === "endOfTurn" ? "turn" : a.lasts === "endOfCombat" ? "combat" : null;
-    const lasting = lasts ? [...(s.seats[seat].lastingMana ?? []), ...[...new Set(bundle)].map((m) => ({ mana: m, amount: bundle.filter((x) => x === m).length, until: lasts }))] : undefined;
-    return { s: setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, bundle), ...(lasting ? { lastingMana: lasting } : {}) }) };
+    return { s: poolWith(s, seat, bundle, a.lasts) };
   },
 
   payLife(s, ev, ctx, a) {
@@ -1550,8 +1549,12 @@ const HANDLERS: Record<string, Handler> = {
     for (const id of onField(s, objectsArg(s, ctx, a))) {
       const o = obj(s, id);
       if (o.def.layout !== "transform") continue; // 701.28c: only a transforming double-faced permanent transforms
+      // 701.28f (engine 0.36.0): an ability of this permanent transforms it only if it hasn't transformed since the
+      // ability was put on the stack (Dowsing Device with two artifacts entering at once)
+      const res = s.resolving ? maybeObj(s, s.resolving.object) : undefined;
+      if (res?.ability && res.ability.sourceCard === o.cardId && o.transformedAt !== undefined && o.transformedAt > res.timestamp) continue;
       const upFace = o.status.upFace === 0 ? 1 : 0;
-      s = { ...setObj(s, { ...o, status: { ...o.status, upFace, transformed: upFace === 1 }, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+      s = { ...setObj(s, { ...o, status: { ...o.status, upFace, transformed: upFace === 1 }, timestamp: s.nextTimestamp, transformedAt: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
       // 614.1c (engine 0.29.0): "As this creature transforms into [its other face], ...": the face it becomes says
       // what happens with the transformation itself (Sephiroth's emblem), for the permanent's controller
       for (const r of o.def.script?.faces[upFace]?.abilities ?? []) {
@@ -2015,15 +2018,71 @@ HANDLERS.manifest = (s0, ev, ctx, a) => {
   let s = s0;
   const seat = seatOf(s, ctx, a.player);
   if (seat === null) return { s };
+  const lib = a.library !== undefined ? seatOf(s, ctx, a.library) : seat;
+  if (lib === null) return { s };
   const n = a.amount === undefined ? 1 : numberOf(s, ctx, a.amount);
   const out: ObjectId[] = [];
-  for (let i = 0; i < n && s.zones.library[seat].length; i++) {
-    const top = s.zones.library[seat][s.zones.library[seat].length - 1];
+  for (let i = 0; i < n && s.zones.library[lib].length; i++) {
+    const top = s.zones.library[lib][s.zones.library[lib].length - 1];
     let nid: ObjectId;
     [s, nid] = moveObject(s, ev, top, "battlefield", { controller: seat, faceDown: "manifest" });
     if (maybeObj(s, nid)?.zone === "battlefield") out.push(nid);
   }
   return { s, bind: bindAs(a, asRefs(out)) };
+};
+
+// 701.42 (engine 0.36.0): meld. Both permanents are exiled; if both are then in exile, they become one melded
+// permanent (712.4), its characteristics from the `into` token entry, its mana value the total of the two cards'
+// (712.4c), owned and controlled by you. Leaving the battlefield, each card goes to that zone (state.ts placeObject).
+HANDLERS.meld = (s0, ev, ctx, a) => {
+  const one = onField(s0, refsOf(s0, ctx, a.object ?? "self"))[0];
+  const two = onField(s0, objectsArg(s0, ctx, { objects: a.with }))[0];
+  if (one === undefined || two === undefined || one === two) return { s: s0, bind: bindAs(a, []) };
+  const mine = (id: ObjectId) => obj(s0, id).owner === ctx.controller && chars(s0, id).controller === ctx.controller;
+  if (!mine(one) || !mine(two)) return { s: s0, bind: bindAs(a, []) }; // 701.42a: you must own and control both
+  const spec = tokenScript(s0, ctx, a.into);
+  if (!spec) return { s: s0, bind: bindAs(a, []) };
+  const cards = [one, two].map((id) => ({ cardId: obj(s0, id).cardId, def: obj(s0, id).def, owner: obj(s0, id).owner }));
+  const [s1, out] = moveAll(s0, ev, [one, two], "exile");
+  let s = s1;
+  if (out.length !== 2 || out.some((id) => maybeObj(s, id)?.zone !== "exile")) return { s, bind: bindAs(a, []) }; // 701.42b
+  const base = tokenDef(spec);
+  const cost = cards.map((c) => c.def.faces[0].manaCost ?? "").join("");
+  const def: CardDef = { ...base, oracleId: `meld:${spec.name}`, layout: "meld", faces: [{ ...base.faces[0], manaCost: cost || null }] };
+  const first = obj(s, out[0]);
+  s = setObj(s, { ...first, def, meldedFrom: cards });
+  const rest = out[1];
+  s = { ...s, objects: pmapDelete(s.objects, rest), zones: { ...s.zones, exile: s.zones.exile.filter((x) => x !== rest) } };
+  const moved = moveObject(s, ev, out[0], "battlefield", { controller: ctx.controller });
+  s = moved[0];
+  const nid = moved[1];
+  return { s, bind: bindAs(a, maybeObj(s, nid)?.zone === "battlefield" ? asRefs([nid]) : []) };
+};
+
+// 701.62a (engine 0.36.0): "manifest dread": the player looks at the top two cards of their library, manifests one
+// (701.40) and puts the other into their graveyard. With one card left, it is manifested. `as` binds the manifested
+// permanent; a "manifestsDread" event follows (701.62b-c triggers).
+HANDLERS.manifestDread = (s0, ev, ctx, a, answer, data) => {
+  const seat = seatOf(s0, ctx, a.player);
+  if (seat === null) return { s: s0 };
+  const top = topOfLibrary(s0, seat, 2);
+  if (!top.length) return { s: s0, bind: bindAs(a, []) };
+  let pick: ObjectId;
+  if (top.length === 1) pick = top[0];
+  else if (!answer) {
+    return { s: s0, ask: { decision: decision({ seat, kind: "chooseObjects", purpose: "choose", prompt: "Manifest dread: choose the card to manifest (the other goes to your graveyard)", candidates: top, min: 1, max: 1, default: { objects: [top[0]] }, hiddenFromOthers: true }), data: idsData(top) } };
+  } else {
+    const picked = pickObjects(answer, dataIds(data), 1, 1);
+    if (typeof picked === "string") return picked;
+    pick = picked[0];
+  }
+  const [s1, nid] = moveObject(s0, ev, pick, "battlefield", { controller: seat, faceDown: "manifest" });
+  let s = s1;
+  const rest = top.filter((id) => id !== pick && maybeObj(s, id)?.zone === "library");
+  if (rest.length) [s] = moveAll(s, ev, rest, "graveyard");
+  const made = maybeObj(s, nid)?.zone === "battlefield" ? [nid] : [];
+  ev.push({ type: "keywordAction", action: "manifestDread", seat, amount: made.length, objects: made });
+  return { s, bind: bindAs(a, asRefs(made)) };
 };
 
 // 701.54a (engine 0.23.0): "the Ring tempts you": the player chooses a creature they control as their Ring-bearer
@@ -2043,6 +2102,40 @@ HANDLERS.ringTempts = (s, ev, ctx, a, answer, data) => {
   }
   const picked = pickObjects(answer, dataIds(data), 1, 1);
   return typeof picked === "string" ? picked : { s: ringTempts(s, ev, seat, picked[0]) };
+};
+
+// 701.49 (engine 0.36.0): venture into the dungeon (dungeons.ts). No dungeon: choose one (only Undercity with into:
+// "Undercity", 701.49d; never Undercity otherwise) and enter its topmost room. Else move to a room an arrow leads to,
+// choosing when there are two. On the bottommost room: complete it, then choose a new one (701.49c).
+HANDLERS.venture = (s0, ev, ctx, a, answer, data) => {
+  const seat = seatOf(s0, ctx, a.player) ?? ctx.controller;
+  if (s0.seats[seat]?.lost) return { s: s0 };
+  let s = s0;
+  let cur = dungeonOf(s, seat);
+  // the answer says which phase it belongs to: data "pick" = choosing a new dungeon, "room" = choosing a room
+  if (cur && nextRooms(cur).length === 0 && data !== "pick") {
+    s = completeDungeon(s, ev, cur);
+    cur = undefined;
+  }
+  if (!cur) {
+    const names = dungeonChoices(a.into as string | undefined);
+    if (names.length === 1) return { s: enterDungeon(s, ev, seat, names[0]) };
+    if (!answer || data !== "pick") return { s, ask: { decision: decision({ seat, kind: "chooseModes", purpose: "option", prompt: `Choose a dungeon: ${names.join(", ")}`, min: 1, max: 1, default: { modes: [0] } }), data: "pick" } };
+    if (!("modes" in answer) || answer.modes.length !== 1 || !names[answer.modes[0]]) return `choose one of ${names.join(", ")} (modes: [index])`;
+    return { s: enterDungeon(s, ev, seat, names[answer.modes[0]]) };
+  }
+  const next = nextRooms(cur);
+  if (next.length === 1) return { s: moveMarker(s, ev, cur, next[0]) };
+  const names = next.map((r) => roomName(cur!, r));
+  if (!answer || data !== "room") return { s, ask: { decision: decision({ seat, kind: "chooseModes", purpose: "option", prompt: `Venture: choose a room: ${names.join(", ")}`, min: 1, max: 1, default: { modes: [0] } }), data: "room" } };
+  if (!("modes" in answer) || answer.modes.length !== 1 || next[answer.modes[0]] === undefined) return `choose one of ${names.join(", ")} (modes: [index])`;
+  return { s: moveMarker(s, ev, cur, next[answer.modes[0]]) };
+};
+
+// 727.3 (engine 0.36.0): a player takes the initiative (dungeons.ts)
+HANDLERS.takeInitiative = (s, ev, ctx, a) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  return { s: takeInitiative(s, ev, seat) };
 };
 
 // 726.3 (engine 0.25.0): a player becomes the monarch; the current monarch stops being it (monarch.ts).
@@ -2120,11 +2213,12 @@ HANDLERS.discover = (s0, ev, ctx, a) => {
   }
   const push: Step[] = [];
   if (hit !== null) {
-    push.push({ may: { prompt: `Discover ${n}: cast ${chars(s, hit).name} without paying its mana cost? (otherwise it goes to your hand)`, do: [{ __castFree: { object: hit } }] } });
+    // engine 0.36.0: the discovering player (not the spell's controller) chooses and casts (701.57a, Zoyowa's Justice)
+    push.push({ may: { player: "$__discoverer", prompt: `Discover ${n}: cast ${chars(s, hit).name} without paying its mana cost? (otherwise it goes to your hand)`, do: [{ __castFree: { object: hit, player: "$__discoverer" } }] } });
     push.push({ __discoverHand: { object: hit } });
   }
   push.push({ putOnBottom: { objects: "$__discovered", random: true } });
-  return { s, push, bind: { __discovered: asRefs(exiled), ...(typeof a.as === "string" ? { [a.as]: hit !== null ? asRefs([hit]) : [] } : {}) } };
+  return { s, push, bind: { __discoverer: [{ p: seat }], __discovered: asRefs(exiled), ...(typeof a.as === "string" ? { [a.as]: hit !== null ? asRefs([hit]) : [] } : {}) } };
 };
 // 701.57a: the discovered card goes to its owner's hand if it wasn't cast (still in exile).
 HANDLERS.__discoverHand = (s, ev, ctx, a) => {
@@ -2266,7 +2360,8 @@ BLOCK_BY_NAME.__gift = { name: "__gift", group: "structure", rule: "702.174", ru
 HANDLERS.__castFree = (s, ev, ctx, a) => {
   const id = a.object as ObjectId;
   if (maybeObj(s, id)?.zone !== "exile") return { s };
-  return { s: castFree(s, ev, ctx.controller, id, { free: true }) };
+  const caster = a.player !== undefined ? (seatOf(s, ctx, a.player) ?? ctx.controller) : ctx.controller;
+  return { s: castFree(s, ev, caster, id, { free: true }) };
 };
 // 702.170 (engine 0.29.0): "exile target spell. It becomes plotted": the card goes to exile, plotted, and its owner
 // may cast it without paying its mana cost on a later turn, only as a sorcery (702.170d). A copy of a spell can't
@@ -2837,16 +2932,28 @@ function ruleEffectFrom(s: GameState, ctx: EvalCtx & { r: Resolution }, rule: Js
   return { ...continuousFrom(s, ctx, { duration: duration ?? null }, effectName(s, ctx)), parts: [{ layer: "rule", op: "rule", arg: rule }], ...(uses ? { uses } : {}) };
 }
 
+/** 106.4 (engine 0.18.0, 0.36.0 for every addMana form): mana that "lasts until end of turn / combat" is added to the pool and remembered. */
+function poolWith(s: GameState, seat: Seat, bundle: ManaType[], lastsSpec: Json | undefined): GameState {
+  const lasts: "turn" | "combat" | null = lastsSpec === "endOfTurn" ? "turn" : lastsSpec === "endOfCombat" ? "combat" : null;
+  const lasting = lasts ? [...(s.seats[seat].lastingMana ?? []), ...[...new Set(bundle)].map((m) => ({ mana: m, amount: bundle.filter((x) => x === m).length, until: lasts }))] : undefined;
+  return setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, bundle), ...(lasting ? { lastingMana: lasting } : {}) });
+}
+
 /**
  * 508.4 (engine 0.34.0): "put onto the battlefield attacking" with no player named, from a source that isn't attacking:
  * its controller chooses which opponent the creatures attack (asked only with 2 or more opponents left; planeswalkers
  * and battles aren't offered yet). The answer turns `attacking: true` into that player.
  */
 function attackPick(s: GameState, ctx: EvalCtx, a: A, answer: Choice | undefined, controller: Seat): { a: A } | { ask: Ask } | string {
-  if (a.attacking !== true || !s.combat || s.combat.attackers.some((x) => x.id === ctx.self)) return { a };
+  if (a.attacking !== true || !s.combat) return { a };
+  // engine 0.36.0: from an attacking source too, the controller chooses (508.4); the default is the player the
+  // source attacks (Najeela with two or more opponents used to copy the source's defender)
+  const src = s.combat.attackers.find((x) => x.id === ctx.self)?.target;
+  if (src && !("p" in src)) return { a }; // the source attacks a planeswalker or battle: keep that
   const opps = apnap(s).filter((p) => p !== controller && !s.seats[p].lost);
   if (opps.length <= 1) return { a };
-  if (!answer) return { ask: { decision: decision({ seat: controller, kind: "chooseOpponent", prompt: "Choose the player they attack (508.4)", default: { player: opps[0] } }), data: opps.map((p) => ({ p })) } };
+  const first = src && "p" in src && opps.includes(src.p) ? src.p : opps[0];
+  if (!answer) return { ask: { decision: decision({ seat: controller, kind: "chooseOpponent", prompt: "Choose the player they attack (508.4)", default: { player: first } }), data: opps.map((p) => ({ p })) } };
   if (!("player" in answer) || !opps.includes(answer.player)) return "choose an opponent to attack";
   return { a: { ...a, attacking: `$__atk${answer.player}` } };
 }

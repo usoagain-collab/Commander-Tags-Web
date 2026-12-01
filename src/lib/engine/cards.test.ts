@@ -26,7 +26,7 @@ describe("printed card data", () => {
 
   it("says which layouts are only shape so far", () => {
     const shapeOnly = Object.entries(LAYOUT_SUPPORT).filter(([, v]) => v === "shape").map(([k]) => k);
-    expect(shapeOnly).toEqual(["flip", "room", "meld", "prototype", "class", "case", "leveler", "omen", "emblem"]);
+    expect(shapeOnly).toEqual(["flip", "room", "prototype", "class", "case", "leveler", "omen", "emblem"]);
     expect(ROOM.faces).toHaveLength(2); // both halves are stored
   });
 });
