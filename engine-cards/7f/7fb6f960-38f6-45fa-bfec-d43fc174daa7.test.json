@@ -1,0 +1,166 @@
+{
+  "card": "7fb6f960-38f6-45fa-bfec-d43fc174daa7",
+  "name": "Font of Fertility",
+  "tests": [
+    {
+      "name": "Font of Fertility {1}{G}, sacrifice: a basic Plains onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Font of Fertility",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Font of Fertility",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Font of Fertility"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "lacks": [
+            "Font of Fertility"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Font of Fertility with only one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Font of Fertility",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Font of Fertility",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Font of Fertility"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Font of Fertility with no basic land in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Font of Fertility",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Font of Fertility",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Font of Fertility"
+          ]
+        }
+      ]
+    }
+  ]
+}

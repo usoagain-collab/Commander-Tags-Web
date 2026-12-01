@@ -1,0 +1,177 @@
+{
+  "card": "9bb82829-05e8-4cdd-91e4-b837a620bfc8",
+  "name": "Claim the Firstborn",
+  "tests": [
+    {
+      "name": "Claim the Firstborn takes seat 1's tapped Grizzly Bears: untapped, with haste; it attacks seat 1 for 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Claim the Firstborn"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "sick": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Claim the Firstborn"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "controller": 0
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Claim the Firstborn: control of Grizzly Bears returns to seat 1 at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Claim the Firstborn"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Claim the Firstborn"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Claim the Firstborn targets only creatures with mana value 3 or less (Grizzly Bears, Ornithopter; not Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Claim the Firstborn"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Ornithopter",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Claim the Firstborn"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "77dd6ce0-91fc-4e71-99ff-47cdf3359067",
+  "name": "Yuna's Decision",
+  "oracleHash": "62dcde64fa4c2e0e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Continue the Pilgrimage — Sacrifice a creature. If you do, draw a card, then you may put a creature card and/or a land card from your hand onto the battlefield.",
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "type": "creature"
+                      },
+                      "count": 1,
+                      "player": "you",
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": "$sac",
+                    "then": [
+                      {
+                        "draw": 1
+                      },
+                      {
+                        "choose": {
+                          "select": {
+                            "zone": "hand",
+                            "owner": "you",
+                            "kind": "card",
+                            "type": [
+                              "creature",
+                              "land"
+                            ]
+                          },
+                          "count": {
+                            "min": 0,
+                            "max": 2
+                          },
+                          "group": {
+                            "eachOf": [
+                              {
+                                "type": "creature"
+                              },
+                              {
+                                "type": "land"
+                              }
+                            ]
+                          },
+                          "prompt": "Put a creature card and/or a land card from your hand onto the battlefield",
+                          "as": "put"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$put",
+                          "to": "battlefield"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "Find Another Way — Return one or two target permanent cards from your graveyard to your hand.",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": [
+                        "artifact",
+                        "creature",
+                        "enchantment",
+                        "land",
+                        "planeswalker",
+                        "battle"
+                      ]
+                    },
+                    "count": {
+                      "min": 1,
+                      "max": 2
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "move": {
+                      "objects": "$t",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "card": "c0efafc6-8ffb-4908-ae64-3f391722370a",
+  "name": "Carnage, Crimson Chaos",
+  "tests": [
+    {
+      "name": "Carnage enters: return Grizzly Bears (mana value 2, not Hill Giant at 4) to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Carnage, Crimson Chaos"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Carnage, Crimson Chaos"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Carnage, Crimson Chaos"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "keywords": "Carnage, Crimson Chaos",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carnage: the returned Grizzly Bears must attack next turn, and is sacrificed after dealing combat damage to a player",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Carnage, Crimson Chaos"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Carnage, Crimson Chaos"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Carnage, Crimson Chaos"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carnage: discarded to Faithless Looting, then cast from the graveyard with mayhem {B}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Carnage, Crimson Chaos"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Carnage, Crimson Chaos",
+            "Island"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Carnage, Crimson Chaos"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Carnage, Crimson Chaos",
+          "via": "mayhem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Carnage, Crimson Chaos"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Carnage, Crimson Chaos"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Carnage in the graveyard without being discarded this turn can't use mayhem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Carnage, Crimson Chaos"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Carnage, Crimson Chaos",
+            "via": "mayhem"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Carnage, Crimson Chaos"
+          ]
+        }
+      ]
+    }
+  ]
+}

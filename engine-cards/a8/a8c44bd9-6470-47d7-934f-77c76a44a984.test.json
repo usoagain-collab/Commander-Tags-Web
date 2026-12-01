@@ -1,0 +1,243 @@
+{
+  "card": "a8c44bd9-6470-47d7-934f-77c76a44a984",
+  "name": "Sanar, Unfinished Genius // Wild Idea",
+  "tests": [
+    {
+      "name": "Sanar enters prepared; the Wild Idea copy finds Slow Thought (Quick Thought offered too, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sanar, Unfinished Genius"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Island",
+              "Mountain",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Quick Thought",
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sanar, Unfinished Genius"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Wild Idea"
+              ]
+            },
+            {
+              "chars": "Sanar, Unfinished Genius",
+              "power": 0,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "cast": "Wild Idea"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought",
+                "Slow Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sanar, Unfinished Genius"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sanar {T}: after casting Quick Thought this turn, create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sanar, Unfinished Genius",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Sanar, Unfinished Genius",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Sanar, Unfinished Genius"
+        }
+      ]
+    },
+    {
+      "name": "Sanar {T} is refused when you haven't cast an instant or sorcery this turn (Grizzly Bears doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sanar, Unfinished Genius",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Sanar, Unfinished Genius",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Sanar, Unfinished Genius",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sanar {T}: a tapped Sanar can't make a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Sanar, Unfinished Genius",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Sanar, Unfinished Genius",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

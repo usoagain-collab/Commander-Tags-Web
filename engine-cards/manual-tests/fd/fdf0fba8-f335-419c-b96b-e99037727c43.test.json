@@ -1,0 +1,252 @@
+{
+  "card": "fdf0fba8-f335-419c-b96b-e99037727c43",
+  "name": "Kinscaer Sentry",
+  "tests": [
+    {
+      "name": "Kinscaer Sentry attacks alone (X=1): puts Savannah Lions (MV 1) in tapped and attacking; Grizzly Bears (MV 2) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Kinscaer Sentry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kinscaer Sentry": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Savannah Lions"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Kinscaer Sentry attacking with Grizzly Bears (X=2): Goblin Raider (MV 2) offered, Hill Giant (MV 4) isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Kinscaer Sentry",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kinscaer Sentry": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kinscaer Sentry has first strike and lifelink: blocked by Grizzly Bears, it kills the Bears and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kinscaer Sentry"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kinscaer Sentry": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Kinscaer Sentry"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Kinscaer Sentry",
+          "is": 0
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "keywords": "Kinscaer Sentry",
+          "has": [
+            "first strike",
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

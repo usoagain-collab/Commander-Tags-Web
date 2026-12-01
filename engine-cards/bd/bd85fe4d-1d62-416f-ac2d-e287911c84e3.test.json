@@ -1,0 +1,128 @@
+{
+  "card": "bd85fe4d-1d62-416f-ac2d-e287911c84e3",
+  "name": "Crystal Ball",
+  "tests": [
+    {
+      "name": "Crystal Ball {1},{T}: scry 2, Swamp on top and Forest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Ball",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Swamp",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crystal Ball",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Swamp"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Swamp",
+            "Plains"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "tapped": "Crystal Ball"
+        }
+      ]
+    },
+    {
+      "name": "Crystal Ball: a tapped Crystal Ball can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crystal Ball",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Crystal Ball",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Crystal Ball with no mana for {1} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Ball"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crystal Ball",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Crystal Ball",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

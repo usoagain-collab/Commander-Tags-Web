@@ -1,0 +1,194 @@
+{
+  "card": "7b1599c0-bb4f-48f8-a358-dc60166b13e7",
+  "name": "Vishgraz, the Doomhive",
+  "tests": [
+    {
+      "name": "Vishgraz enters: three 1/1 colorless Phyrexian Mite artifact creature tokens with toxic 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vishgraz, the Doomhive"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vishgraz, the Doomhive"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 9
+        },
+        {
+          "chars": "Phyrexian Mite",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Mite",
+          "has": [
+            "toxic"
+          ]
+        },
+        {
+          "chars": "Vishgraz, the Doomhive",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Vishgraz, the Doomhive",
+          "has": [
+            "menace",
+            "toxic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vishgraz (toxic 1) deals 3 to seat 1, who gets a poison counter: Vishgraz becomes 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vishgraz, the Doomhive"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vishgraz, the Doomhive": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "event": "counters"
+        },
+        {
+          "chars": "Vishgraz, the Doomhive",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Vishgraz's Phyrexian Mite tokens can't block",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vishgraz, the Doomhive"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vishgraz, the Doomhive"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Phyrexian Mite",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Mite"
+          ]
+        }
+      ]
+    }
+  ]
+}

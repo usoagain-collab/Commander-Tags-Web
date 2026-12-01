@@ -1,0 +1,213 @@
+{
+  "card": "2207fb3f-45a1-401b-99e9-f75723495c3f",
+  "name": "Rendmaw, Creaking Nest",
+  "tests": [
+    {
+      "name": "Rendmaw enters: each player creates a tapped 2/2 black Bird with flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rendmaw, Creaking Nest"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rendmaw, Creaking Nest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Bird"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Bird@1"
+        },
+        {
+          "chars": "Bird",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Bird",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Rendmaw, Creaking Nest",
+          "has": [
+            "reach",
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rendmaw: casting Ruby Golem (artifact creature) makes Birds for both players; Hill Giant and a land don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem",
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Rendmaw, Creaking Nest",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Bird"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird",
+            "Ruby Golem",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rendmaw: seat 1's goaded Bird must attack on its turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rendmaw, Creaking Nest"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rendmaw, Creaking Nest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Bird": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "card": "a28ef7a5-4b47-4429-838b-a64a7c0701d0",
+  "name": "Call to the Netherworld",
+  "tests": [
+    {
+      "name": "Call to the Netherworld returns black Dusk Imp to hand; green Grizzly Bears isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Call to the Netherworld"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Dusk Imp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Call to the Netherworld"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Call to the Netherworld"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Call to the Netherworld with no black creature card in the graveyard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Call to the Netherworld"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Call to the Netherworld"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Call to the Netherworld"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Call to the Netherworld madness {0}: discarded to Thrill of Possibility, cast for free, returns Dusk Imp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility",
+              "Call to the Netherworld"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrill of Possibility"
+        },
+        {
+          "choose": [
+            "Call to the Netherworld"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Call to the Netherworld"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Dusk Imp"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Call to the Netherworld"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Call to the Netherworld",
+            "Thrill of Possibility"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "card": "1a168ba5-8e11-41dd-8f8a-8cb23bbde056",
+  "name": "Xanathar, Guild Kingpin",
+  "tests": [
+    {
+      "name": "Xanathar: at your upkeep target seat 1; in your main phase you cast their top card Grizzly Bears, paying with Swamps (any color)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xanathar, Guild Kingpin",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Island"
+          ],
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Xanathar: seat 1 can't cast spells (Quick Thought) during your turn once the upkeep trigger resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xanathar, Guild Kingpin"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Quick Thought"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Xanathar: you may play seat 1's top card when it's a land (Forest), using your land drop",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Xanathar, Guild Kingpin"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest@1"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Forest",
+          "controller": 0
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

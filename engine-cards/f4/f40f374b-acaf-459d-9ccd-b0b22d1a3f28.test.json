@@ -1,0 +1,217 @@
+{
+  "card": "f40f374b-acaf-459d-9ccd-b0b22d1a3f28",
+  "name": "Great Arashin City",
+  "tests": [
+    {
+      "name": "Great Arashin City enters untapped when you control a Plains, and taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Arashin City"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Great Arashin City"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Great Arashin City",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Great Arashin City"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Great Arashin City enters tapped with only a Swamp, then taps for {B} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Great Arashin City"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Great Arashin City"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Great Arashin City"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Great Arashin City"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Great Arashin City: {1}{B}, {T}, exile Grizzly Bears (not Forest) from your graveyard: a 1/1 white Spirit",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Great Arashin City",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Great Arashin City",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Spirit",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Great Arashin City"
+        }
+      ]
+    },
+    {
+      "name": "Great Arashin City: with no creature card in your graveyard the Spirit ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Great Arashin City",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Great Arashin City",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "tapped": "Great Arashin City",
+          "is": false
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

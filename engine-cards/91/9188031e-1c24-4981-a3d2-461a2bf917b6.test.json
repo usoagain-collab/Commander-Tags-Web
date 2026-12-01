@@ -1,0 +1,231 @@
+{
+  "card": "9188031e-1c24-4981-a3d2-461a2bf917b6",
+  "name": "Archfiend of the Dross",
+  "tests": [
+    {
+      "name": "Archfiend of the Dross enters with four oil counters and has flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archfiend of the Dross"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archfiend of the Dross"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Archfiend of the Dross",
+          "kind": "oil",
+          "is": 4
+        },
+        {
+          "keywords": "Archfiend of the Dross",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Archfiend of the Dross",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Archfiend of the Dross: at your upkeep 4 oil counters become 3, you don't lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Archfiend of the Dross",
+                "counters": {
+                  "oil": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Archfiend of the Dross",
+          "kind": "oil",
+          "is": 3
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Archfiend of the Dross: removing the last oil counter at your upkeep makes you lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Archfiend of the Dross",
+                "counters": {
+                  "oil": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archfiend of the Dross: seat 1's Grizzly Bears dies, seat 1 loses 2; your own Grizzly Bears dying costs nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Archfiend of the Dross",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

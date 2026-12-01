@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "24fd1f47-bb15-45c6-a7b1-ba8eb3bb8b1d",
+  "name": "Vaan, Street Thief",
+  "oracleHash": "583f216c90ab61bd",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "subtype": [
+                "Scout",
+                "Pirate",
+                "Rogue"
+              ],
+              "controller": "you"
+            },
+            "to": {
+              "kind": "player"
+            },
+            "perPlayer": true,
+            "as": {
+              "count": "n",
+              "target": "tp"
+            }
+          },
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "$tp"
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "castSpell": {
+                "objects": "$ex",
+                "prompt": "You may cast it",
+                "as": "cast"
+              }
+            },
+            {
+              "if": {
+                "not": "$cast"
+              },
+              "then": [
+                {
+                  "createToken": "Treasure"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "owner": "notYou"
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": {
+                  "select": {
+                    "subtype": [
+                      "Scout",
+                      "Pirate",
+                      "Rogue"
+                    ],
+                    "controller": "you"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

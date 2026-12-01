@@ -1,0 +1,211 @@
+{
+  "card": "59324efc-65b7-4b31-89c5-17aed5c7eeb1",
+  "name": "Den Protector",
+  "tests": [
+    {
+      "name": "Den Protector cast face down (megamorph) for {3} is a 2/2; turned up for {1}{G} it gets a +1/+1 counter and returns Hill Giant from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Den Protector"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Den Protector",
+          "via": "morph"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Den Protector",
+              "is": true
+            },
+            {
+              "chars": "Den Protector",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "special": "turnFaceUp",
+          "card": "Den Protector",
+          "via": "morph"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Den Protector",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Den Protector",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "faceDown": "Den Protector",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Den Protector: Elvish Scout (power 1) can't block it; Grizzly Bears (power 2) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Den Protector"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Den Protector": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Elvish Scout",
+                "Den Protector@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Den Protector@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Den Protector"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Den Protector cast face up normally: no return trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Den Protector"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Den Protector"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Den Protector",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

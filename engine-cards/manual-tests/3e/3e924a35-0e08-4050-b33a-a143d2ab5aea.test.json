@@ -1,0 +1,241 @@
+{
+  "card": "3e924a35-0e08-4050-b33a-a143d2ab5aea",
+  "name": "Starscream, Power Hungry // Starscream, Seeker Leader",
+  "tests": [
+    {
+      "name": "Starscream, Power Hungry: when seat 1's Grizzly Bears deals combat damage to seat 0, Starscream converts to the Vehicle (not a creature on seat 1's turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starscream, Power Hungry"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "face": "Starscream, Power Hungry",
+          "is": 1
+        },
+        {
+          "chars": "Starscream, Power Hungry",
+          "name": "Starscream, Seeker Leader",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starscream, Power Hungry: monarch (from Dawnglade Regent) draws at end step, so target opponent loses 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starscream, Power Hungry",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Dawnglade Regent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawnglade Regent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Starscream, Power Hungry: drawing while not the monarch does nothing (intervening if)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Starscream, Power Hungry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "keywords": "Starscream, Power Hungry",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Starscream, Seeker Leader (back face) is a creature on your turn (living metal) with flying, menace, haste; its combat damage makes seat 1 the monarch and it doesn't convert",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Starscream, Power Hungry // Starscream, Seeker Leader",
+                "face": 1,
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Starscream, Seeker Leader",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 2,
+              "toughness": 3
+            },
+            {
+              "keywords": "Starscream, Seeker Leader",
+              "has": [
+                "flying",
+                "menace",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Starscream, Seeker Leader": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "event": "becomesMonarch"
+        },
+        {
+          "face": "Starscream, Seeker Leader",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}
