@@ -2,10 +2,10 @@
 // Picking a random EDHREC rank and taking the first commander at or after it is one fast index walk (about 0.1 s),
 // so no new database function is needed. Each pick also shows its tags and the starter archetypes they point to.
 import type { Api } from "@/api";
-import type { CardSummary } from "@/lib/deck/model";
-import { ARCHETYPES, GENERAL_KEY, type Archetype } from "@/lib/cutter/archetypes";
-import { oKey, themeOk } from "@/lib/tags/themes";
-import type { TagTree } from "@/lib/tags/tree";
+import type { CardSummary } from "@/core/deck/model";
+import { ARCHETYPES, GENERAL_KEY, type Archetype } from "@/core/cutter/archetypes";
+import { oKey, themeOk } from "@/core/tags/themes";
+import type { TagTree } from "@/core/tags/tree";
 
 /** EDHREC ranks run to about 33,000 (Nov 2026); a rank past the last commander just rolls again. */
 export const MAX_RANK = 33000;

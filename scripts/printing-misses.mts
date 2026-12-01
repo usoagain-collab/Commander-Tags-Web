@@ -2,7 +2,7 @@
 // with what margin, site captures and video clips apart. Usage: node scripts/run-ts.mjs scripts/printing-misses.mts [--test]
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { detail, isPromoSet, preparePrinting, printingCandidates, votePrinting, withPromoPrior, PH, PW, toGray, type Gray } from "@/lib/scan/model/printing";
+import { detail, isPromoSet, preparePrinting, printingCandidates, votePrinting, withPromoPrior, PH, PW, toGray, type Gray } from "@/core/scan/model/printing";
 
 const DIR = "ml/data/cache/printing";
 interface Cand { id: string; face: number; set: string; number: string; lang: string; score: number }

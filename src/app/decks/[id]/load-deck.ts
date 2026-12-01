@@ -4,11 +4,11 @@
 // what you can read; an unlisted deck opened from a share link comes through shared_deck (Phase 7a).
 import { cache } from "react";
 import { serverApi, getCurrentUser } from "@/api/server";
-import type { CardSummary } from "@/lib/deck/model";
-import type { ChosenPrinting } from "@/lib/deck/printing";
-import type { DeckToken } from "@/lib/deck/token-merge";
+import type { CardSummary } from "@/core/deck/model";
+import type { ChosenPrinting } from "@/core/deck/printing";
+import type { DeckToken } from "@/core/deck/token-merge";
 import type { InitialTags } from "@/lib/tags/use-tag-data";
-import type { ComboRow } from "@/lib/brackets/evaluate";
+import type { ComboRow } from "@/core/brackets/evaluate";
 import type { Visibility } from "./deck-editor";
 
 export type DeckRow = {

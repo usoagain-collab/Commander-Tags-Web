@@ -1,12 +1,12 @@
 "use client";
 
 // Suggestions (Phase 4a). Asks suggestion_pool() (migration 0012) for candidates, scores them in the browser
-// against the deck's theme tags and under-target roles (src/lib/suggest/score.ts), and shows why each card fits.
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+// against the deck's theme tags and under-target roles (src/core/suggest/score.ts), and shows why each card fits.
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { prettyTag } from "@/lib/tags/pretty";
-import type { Board, CardSummary } from "@/lib/deck/model";
+import { prettyTag } from "@/core/tags/pretty";
+import type { Board, CardSummary } from "@/core/deck/model";
 import {
   pickStaples,
   scorePool,
@@ -16,16 +16,16 @@ import {
   type Scored,
   type SuggestSettings,
   type SuggestStyle,
-} from "@/lib/suggest/score";
-import { candidateIssues, type ComboRow, type EvaluateInput, type Finding } from "@/lib/brackets/evaluate";
-import type { BracketNumber } from "@/lib/brackets/rules";
+} from "@/core/suggest/score";
+import { candidateIssues, type ComboRow, type EvaluateInput, type Finding } from "@/core/brackets/evaluate";
+import type { BracketNumber } from "@/core/brackets/rules";
 import { cardFlag } from "./bracket-panel";
 import { FiltersBox } from "./filters-box";
 import { HiddenNote, RESULT_GRID, ResultCard, ShowingChip, type HiddenReason } from "./result-card";
-import { appendSyntax, EMPTY_FILTERS, filterSyntax, type FilterForm } from "@/lib/search/filters";
-import { buildQuery } from "@/lib/search/query";
-import { scryfallOracleIds } from "@/lib/scryfall/oracle-ids";
-import { angleQuery, onePerReason, spreadByReason, type Angle, type WordingPlan } from "@/lib/search/wording-pairs";
+import { appendSyntax, EMPTY_FILTERS, filterSyntax, type FilterForm } from "@/core/search/filters";
+import { buildQuery } from "@/core/search/query";
+import { scryfallOracleIds } from "@/core/scryfall/oracle-ids";
+import { angleQuery, onePerReason, spreadByReason, type Angle, type WordingPlan } from "@/core/search/wording-pairs";
 import { AngleButtons } from "./wording-ui";
 
 /** What the suggestions are for: a role, a tag, or the deck overall. */

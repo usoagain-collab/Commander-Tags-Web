@@ -8,12 +8,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { printingAt, printingImage, printingsOfArt, type CatalogPrinting } from "@/lib/scan/model/catalog";
-import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide";
+import { printingAt, printingImage, printingsOfArt, type CatalogPrinting } from "@/core/scan/model/catalog";
+import { DECIDE, judge, type Look, type Verdict } from "@/core/scan/model/decide";
 import { loadScanner, scannerBase, SCANNER_VERSION, type Scanner } from "@/lib/scan/model/runtime";
-import { MODEL_RESULTS_KEY, modelResultsText, readModelResults, summarizeModel, type CaptureMeta, type ModelResult } from "@/lib/scan/model/results";
+import { MODEL_RESULTS_KEY, modelResultsText, readModelResults, summarizeModel, type CaptureMeta, type ModelResult } from "@/core/scan/model/results";
 import { searchCards, type Printing } from "@/lib/scan/pipeline";
-import { printingCandidates } from "@/lib/scan/model/printing";
+import { printingCandidates } from "@/core/scan/model/printing";
 import { flattenGray, runPrintingStep, warmPrinting } from "@/lib/scan/model/printing-browser";
 import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";
 
@@ -26,7 +26,7 @@ interface Shot {
   present: number;
 }
 // The printing step: among the winning artwork's printings, which one (compares the corner, copyright and frame
-// with each printing's Scryfall picture; src/lib/scan/model/printing.ts).
+// with each printing's Scryfall picture; src/core/scan/model/printing.ts).
 type PrintStep =
   | { state: "running"; count: number }
   | { state: "done"; pick: CatalogPrinting; margin: number; ms: number; count: number }

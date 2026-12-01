@@ -4,8 +4,8 @@
 // The cutting-room floor lives only here (session storage for this tab, so a refresh keeps it); Apply saves every
 // cut and swap as one edit: one Ctrl+Z, one Timeline entry labeled "Smart Cutter" with each card's reason.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { candidateIssues, type ComboRow, type EvaluateInput, type Finding } from "@/lib/brackets/evaluate";
-import type { BracketNumber } from "@/lib/brackets/rules";
+import { candidateIssues, type ComboRow, type EvaluateInput, type Finding } from "@/core/brackets/evaluate";
+import type { BracketNumber } from "@/core/brackets/rules";
 import {
   archetypeLabel,
   chooseArchetype,
@@ -15,19 +15,19 @@ import {
   cheatTargets,
   type CutterCard,
   type DetectedArchetype,
-} from "@/lib/cutter/archetype";
-import { ARCHETYPES } from "@/lib/cutter/archetypes";
-import { cutReason, explainCut } from "@/lib/cutter/explain";
-import { keepScores, roleCountsOf, suggestCuts, type CardScore, type CutterContext } from "@/lib/cutter/score";
-import { DISMISS_REASONS, H2H_LIMIT, type CutterPrefs, type CutterState } from "@/lib/cutter/state";
-import { pickSwap, pickTwoForOne, twoForOnePairs, type Pair, type SwapPick } from "@/lib/cutter/swaps";
-import type { CardSummary, DeckLine } from "@/lib/deck/model";
+} from "@/core/cutter/archetype";
+import { ARCHETYPES } from "@/core/cutter/archetypes";
+import { cutReason, explainCut } from "@/core/cutter/explain";
+import { keepScores, roleCountsOf, suggestCuts, type CardScore, type CutterContext } from "@/core/cutter/score";
+import { DISMISS_REASONS, H2H_LIMIT, type CutterPrefs, type CutterState } from "@/core/cutter/state";
+import { pickSwap, pickTwoForOne, twoForOnePairs, type Pair, type SwapPick } from "@/core/cutter/swaps";
+import type { CardSummary, DeckLine } from "@/core/deck/model";
 import { browserApi } from "@/api/browser";
-import type { PoolCard } from "@/lib/suggest/score";
-import { roleColor } from "@/lib/tags/pretty";
-import { isLand, type ResolvedRole } from "@/lib/tags/roles";
-import type { TagKey, ThemeTag } from "@/lib/tags/themes";
-import type { TagTree } from "@/lib/tags/tree";
+import type { PoolCard } from "@/core/suggest/score";
+import { roleColor } from "@/core/tags/pretty";
+import { isLand, type ResolvedRole } from "@/core/tags/roles";
+import type { TagKey, ThemeTag } from "@/core/tags/themes";
+import type { TagTree } from "@/core/tags/tree";
 import { GlassOverlay } from "./glass-overlay";
 
 export type CutItem = { card: CardSummary; quantity: number; reason: string };

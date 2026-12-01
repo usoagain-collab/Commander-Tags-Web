@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
 import { signedInHint } from "@/lib/look/look-client";
 import { DeckEditor } from "@/app/decks/[id]/deck-editor";
-import { emptyGuestDeck, GUEST_DECK_ID, GUEST_KEY, readGuestDeck, type GuestDeck } from "@/lib/deck/guest-deck";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
-import { withoutBracketTargets } from "@/lib/tags/role-settings";
-import { readSuggestSettings } from "@/lib/suggest/score";
-import { readCutterPrefs, readCutterState } from "@/lib/cutter/state";
+import { emptyGuestDeck, GUEST_DECK_ID, GUEST_KEY, readGuestDeck, type GuestDeck } from "@/core/deck/guest-deck";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
+import { withoutBracketTargets } from "@/core/tags/role-settings";
+import { readSuggestSettings } from "@/core/suggest/score";
+import { readCutterPrefs, readCutterState } from "@/core/cutter/state";
 
 export function TryBuilder() {
   const router = useRouter();

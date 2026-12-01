@@ -3,7 +3,7 @@
 // Co-build (V3, migration 0064): the editor's Build together panel calls the co-build functions through this hook.
 import { useCallback, useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { cobuildError, readCobuild, type CobuildInfo } from "./cobuild";
+import { cobuildError, readCobuild, type CobuildInfo } from "@/core/deck/cobuild";
 
 export type Cobuild = {
   /** null while loading; false before migration 0064 runs, when signed out, or with no access. */

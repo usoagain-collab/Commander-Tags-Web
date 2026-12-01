@@ -4,9 +4,9 @@
 // browser asks it for combos touching the deck's cards, then loads the missing cards' details to check colors.
 import { useEffect, useMemo, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { CardSummary } from "@/lib/deck/model";
-import type { ComboRow } from "./evaluate";
-import { combosOneAway, type OneAway } from "./one-away";
+import type { CardSummary } from "@/core/deck/model";
+import type { ComboRow } from "@/core/brackets/evaluate";
+import { combosOneAway, type OneAway } from "@/core/brackets/one-away";
 
 export function useCombosOneAway(ids: string[], identity: Set<string> | null, enabled: boolean) {
   const api = browserApi();

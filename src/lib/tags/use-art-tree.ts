@@ -4,8 +4,8 @@
 // the top-tags panel is in Flavor mode, since Gameplay never shows art tags.
 import { useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { artTreeFrom } from "./themes";
-import type { TagTree } from "./tree";
+import { artTreeFrom } from "@/core/tags/themes";
+import type { TagTree } from "@/core/tags/tree";
 
 export function useArtTree(artSlugs: string[], artN: number | undefined, enabled: boolean): TagTree | null {
   const api = browserApi();

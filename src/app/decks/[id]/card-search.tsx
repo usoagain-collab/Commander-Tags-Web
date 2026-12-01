@@ -1,9 +1,9 @@
 "use client";
 
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { entryKey, type Board, type CardSummary, type Entries } from "@/lib/deck/model";
+import { entryKey, type Board, type CardSummary, type Entries } from "@/core/deck/model";
 import { importCard } from "@/lib/scryfall/import-card";
 import {
   buildQuery,
@@ -14,7 +14,7 @@ import {
   scryfallSearchUrl,
   tagTokenAt,
   type TagToken,
-} from "@/lib/search/query";
+} from "@/core/search/query";
 import {
   appendSyntax,
   CHEAT_SHEET,
@@ -27,9 +27,9 @@ import {
   type FilterForm,
   type SearchOrder,
   type SortDir,
-} from "@/lib/search/filters";
-import { loadCatalog, matchCatalog } from "@/lib/scryfall/catalog";
-import { wordingQuery } from "@/lib/search/wording";
+} from "@/core/search/filters";
+import { loadCatalog, matchCatalog } from "@/core/scryfall/catalog";
+import { wordingQuery } from "@/core/search/wording";
 import { WordingChips } from "./wording-ui";
 import { FiltersBox } from "./filters-box";
 import { HiddenNote, RESULT_GRID, ResultCard, ShowingChip, type HiddenReason } from "./result-card";

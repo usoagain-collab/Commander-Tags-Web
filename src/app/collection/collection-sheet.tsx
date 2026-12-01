@@ -2,17 +2,17 @@
 
 // One card in your collection (v2): every printing you own with its own count and finish, a way to add another
 // printing, and "Which printing?" for copies whose printing is unknown. Printings load live from Scryfall.
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { StorePriceList } from "@/components/store-prices";
 import { useEffect, useState } from "react";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
-import { rowKey, rowUnitPrice, type Finish, type OwnedRow } from "@/lib/deck/collection";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import type { CardSummary } from "@/lib/deck/model";
-import { hasFoil, printingImage, type ChosenPrinting } from "@/lib/deck/printing";
-import type { OwnedTarget } from "@/lib/deck/use-collection";
-import { fetchPrintings } from "@/lib/scryfall/printings";
-import { locationName, planMove, type CollectionLocation } from "@/lib/deck/locations";
+import { rowKey, rowUnitPrice, type Finish, type OwnedRow } from "@/core/deck/collection";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
+import type { CardSummary } from "@/core/deck/model";
+import { hasFoil, printingImage, type ChosenPrinting } from "@/core/deck/printing";
+import type { OwnedTarget } from "@/core/deck/collection";
+import { fetchPrintings } from "@/core/scryfall/printings";
+import { locationName, planMove, type CollectionLocation } from "@/core/deck/locations";
 import { HowMany } from "./move-ui";
 
 const money = (n: number) => `$${n.toFixed(2)}`;

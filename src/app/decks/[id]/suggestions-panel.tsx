@@ -5,9 +5,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { browserApi } from "@/api/browser";
 import { Avatar } from "@/components/avatar";
-import { timeAgo } from "@/lib/deck/change-log";
-import { parseKey, type CardSummary, type Entries } from "@/lib/deck/model";
-import { SUGGEST_CARDS_MAX, SUGGEST_NOTE_MAX, suggestionSummary, type ChangeSuggestion, type Suggestions } from "@/lib/deck/suggestions";
+import { timeAgo } from "@/core/deck/change-log";
+import { parseKey, type CardSummary, type Entries } from "@/core/deck/model";
+import { SUGGEST_CARDS_MAX, SUGGEST_NOTE_MAX, suggestionSummary, type ChangeSuggestion } from "@/core/deck/suggestions";
+import { type Suggestions } from "@/lib/deck/suggestions";
 import { Panel } from "./deck-text-panel";
 import { QuickAdd } from "./quick-add";
 

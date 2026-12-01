@@ -2,13 +2,13 @@
 
 // Auto build land base (v2): previews the lands it would add, then adds them as one undoable edit.
 // Candidates come from our card data (most played first) with their tags, so fetch lands count for the colors
-// they find. The picking rules live in src/lib/deck/land-base.ts.
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+// they find. The picking rules live in src/core/deck/land-base.ts.
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { useEffect, useMemo, useState } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
-import { BASIC_NAMES, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/lib/deck/land-base";
-import type { CardSummary } from "@/lib/deck/model";
-import type { Color } from "@/lib/deck/stats";
+import { BASIC_NAMES, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/core/deck/land-base";
+import type { CardSummary } from "@/core/deck/model";
+import type { Color } from "@/core/deck/stats";
 import { browserApi } from "@/api/browser";
 import { GlassOverlay } from "./glass-overlay";
 

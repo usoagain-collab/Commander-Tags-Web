@@ -3,16 +3,16 @@
 // Read-only. Run: npm run cutter:check            (the Omo test deck and every "QA: …" deck)
 //            npm run cutter:check -- <deck id> …  (just those decks)
 import pg from "pg";
-import { estimateBracket, overTarget } from "@/lib/brackets/evaluate";
-import { BRACKET_RULES, type BracketNumber } from "@/lib/brackets/rules";
-import { archetypeLabel, cheatTargets, detectArchetypes, type CutterCard } from "@/lib/cutter/archetype";
-import { ARCHETYPES, archetypeSlugs } from "@/lib/cutter/archetypes";
-import { keepScores, suggestCuts, type CardScore, type CutterContext } from "@/lib/cutter/score";
-import type { CardSummary, DeckLine } from "@/lib/deck/model";
-import { buildRoleDefs, hiddenRoleKeys, readCustomRoles, readTargets } from "@/lib/tags/role-settings";
-import { isLand, resolveRoles, rolesOf } from "@/lib/tags/roles";
-import { cardKeys, themeTags, type ThemeCard } from "@/lib/tags/themes";
-import { TagTree } from "@/lib/tags/tree";
+import { estimateBracket, overTarget } from "@/core/brackets/evaluate";
+import { BRACKET_RULES, type BracketNumber } from "@/core/brackets/rules";
+import { archetypeLabel, cheatTargets, detectArchetypes, type CutterCard } from "@/core/cutter/archetype";
+import { ARCHETYPES, archetypeSlugs } from "@/core/cutter/archetypes";
+import { keepScores, suggestCuts, type CardScore, type CutterContext } from "@/core/cutter/score";
+import type { CardSummary, DeckLine } from "@/core/deck/model";
+import { buildRoleDefs, hiddenRoleKeys, readCustomRoles, readTargets } from "@/core/tags/role-settings";
+import { isLand, resolveRoles, rolesOf } from "@/core/tags/roles";
+import { cardKeys, themeTags, type ThemeCard } from "@/core/tags/themes";
+import { TagTree } from "@/core/tags/tree";
 
 const OMO = "7364f160-46e9-4365-a779-53969cc0f445";
 const url = process.env.SUPABASE_DB_URL;

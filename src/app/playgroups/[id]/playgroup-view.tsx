@@ -21,7 +21,7 @@ import {
   SEATS_MAX,
   type Playgroup,
   type SeatDraft,
-} from "@/lib/playgroups/playgroups";
+} from "@/core/playgroups/playgroups";
 
 const emptySeat = (user_id = ""): SeatDraft => ({ user_id, guest: false, guest_name: "", deck_id: "", deck_name: "", won: false });
 

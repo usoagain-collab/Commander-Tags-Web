@@ -4,7 +4,7 @@
 // the last change. Not part of Ctrl+Z, which stays for card edits (Phase 3 plan).
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { CustomRole } from "./role-settings";
+import type { CustomRole } from "@/core/tags/role-settings";
 
 export function useRoleSettings(deckId: string, initialTargets: Record<string, number>, initialCustom: CustomRole[], readOnly: boolean) {
   const api = browserApi();

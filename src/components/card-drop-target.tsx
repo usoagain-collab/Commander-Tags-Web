@@ -5,8 +5,8 @@
 // The deck page has its own three-zone version (`decks/[id]/drop-overlay.tsx`).
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { CardSummary } from "@/lib/deck/model";
-import type { ChosenPrinting } from "@/lib/deck/printing";
+import type { CardSummary } from "@/core/deck/model";
+import type { ChosenPrinting } from "@/core/deck/printing";
 import { looksDroppable, readDrop } from "@/lib/drop/scryfall-drop";
 import { resolveDrop } from "@/lib/drop/resolve";
 

@@ -1,6 +1,6 @@
 // A playtest card's picture, shared by the desktop and phone tables: the face that's showing (the back face once
 // flipped), or the card back when it's face down.
-import { faceImage, faceName, type Instance } from "@/lib/playtest/game";
+import { faceImage, faceName, type Instance } from "@/core/playtest/game";
 
 const ROUND = "rounded-[4.75%/3.5%]";
 

@@ -6,7 +6,7 @@ import { chars } from "@/lib/engine/chars";
 import { printedFace } from "@/lib/engine/cards";
 import { pmapGet } from "@/lib/engine/pmap";
 import type { Action, Choice, Decision, GameState, ObjectId, Ref } from "@/lib/engine/types";
-import { actionLabel, nameOf, refName } from "@/lib/engine-table/labels";
+import { actionLabel, nameOf, refName } from "@/core/engine-table/labels";
 
 const HUMAN = 0;
 export type PanelProps = { d: Decision; s: GameState; names: string[]; send: (a: Action) => void; answer: (c: Choice) => void; affordable: (a: Action) => boolean;

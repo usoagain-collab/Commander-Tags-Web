@@ -38,8 +38,8 @@ import {
   type PreferredPrintings,
   type Printings,
   type TagCards,
-} from "@/lib/deck/model";
-import { groupLines, readViewSettings, sortLines, type ViewSettings } from "@/lib/deck/grouping";
+} from "@/core/deck/model";
+import { groupLines, readViewSettings, sortLines, type ViewSettings } from "@/core/deck/grouping";
 import { useAutosave, type SaveStatus } from "@/lib/deck/use-autosave";
 import {
   buildRoleDefs,
@@ -50,17 +50,17 @@ import {
   withoutBracketTargets,
   withRoleHidden,
   type CustomRole,
-} from "@/lib/tags/role-settings";
-import { isLand, resolveRoles, rolesOf } from "@/lib/tags/roles";
-import { BASIC_NAMES, isBasicLand, landBaseChange, type LandBasePlan } from "@/lib/deck/land-base";
-import { COLORS, pipsOf, type Color } from "@/lib/deck/stats";
+} from "@/core/tags/role-settings";
+import { isLand, resolveRoles, rolesOf } from "@/core/tags/roles";
+import { BASIC_NAMES, isBasicLand, landBaseChange, type LandBasePlan } from "@/core/deck/land-base";
+import { COLORS, pipsOf, type Color } from "@/core/deck/stats";
 import { LandBasePanel, landBaseAbout } from "./land-base-panel";
 import { useRoleSettings } from "@/lib/tags/use-role-settings";
 import { useTagData, type InitialTags } from "@/lib/tags/use-tag-data";
 import { useArtTree } from "@/lib/tags/use-art-tree";
 import { usePreferredPrintings } from "@/lib/deck/use-preferred-printings";
 import { useChosenArtTags } from "@/lib/tags/use-chosen-art-tags";
-import { printingIdFromImage, printingPrice, type ChosenPrinting } from "@/lib/deck/printing";
+import { printingIdFromImage, printingPrice, type ChosenPrinting } from "@/core/deck/printing";
 import {
   aKey,
   deckKeyCounts,
@@ -72,10 +72,10 @@ import {
   treeCard,
   type ThemeCard,
   type ThemeTag,
-} from "@/lib/tags/themes";
-import { roleNameFromLabel } from "@/lib/tags/role-settings";
-import { assignSubgroups, landSubgroup, subgroupCandidates, subgroupTitle } from "@/lib/tags/role-subgroups";
-import { myTagHighlight, tagsOfCard, type MyTag } from "@/lib/tags/my-tags";
+} from "@/core/tags/themes";
+import { roleNameFromLabel } from "@/core/tags/role-settings";
+import { assignSubgroups, landSubgroup, subgroupCandidates, subgroupTitle } from "@/core/tags/role-subgroups";
+import { myTagHighlight, tagsOfCard, type MyTag } from "@/core/tags/my-tags";
 import { useMyTags } from "@/lib/tags/use-my-tags";
 import { browserApi } from "@/api/browser";
 import type { Json } from "@/api/db";
@@ -90,30 +90,30 @@ import { DeckView, type DeckItem, type ViewSection } from "./deck-views";
 import { BulkBar } from "./bulk-bar";
 import { DropOverlay } from "./drop-overlay";
 import { BracketBadge, BracketPanel, cardFlag } from "./bracket-panel";
-import { estimateBracket, overTarget, type ComboRow } from "@/lib/brackets/evaluate";
-import { BRACKET_RULES, type BracketNumber } from "@/lib/brackets/rules";
+import { estimateBracket, overTarget, type ComboRow } from "@/core/brackets/evaluate";
+import { BRACKET_RULES, type BracketNumber } from "@/core/brackets/rules";
 import { useBracketTarget, useCombosWithin } from "@/lib/brackets/use-bracket";
 import { HistoryPanel } from "./history-panel";
 import { ComparePanel } from "./compare-panel";
 import { SimilarPanel } from "./similar-panel";
 import { PackagesPanel, type PackageSource } from "./packages-panel";
-import { planAddPackage } from "@/lib/deck/packages";
+import { planAddPackage } from "@/core/deck/packages";
 import { GameLogPanel } from "./game-log-panel";
 import { useGameLog } from "@/lib/deck/game-log";
 import { WelcomeTour } from "./welcome-tour";
-import { GUEST_KEY, guestSnapshot } from "@/lib/deck/guest-deck";
+import { GUEST_KEY, guestSnapshot } from "@/core/deck/guest-deck";
 import { shouldShowTour } from "@/lib/tour/steps";
 import { SharePanel } from "./share-panel";
 import { CobuildPanel } from "./cobuild-panel";
 import { DeckScanPanel } from "./scan-panel";
 import type { ScanOutcome } from "@/components/card-scanner";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
 import { useRouter } from "next/navigation";
 import { useCobuild } from "@/lib/deck/use-cobuild";
 import { useCobuildLive } from "@/lib/deck/use-cobuild-live";
 import { StatsPanel } from "./stats-panel";
 import { SuggestPanel, type SuggestSource } from "./suggest-panel";
-import { themeGroups, type PoolCard, type SuggestSettings } from "@/lib/suggest/score";
+import { themeGroups, type PoolCard, type SuggestSettings } from "@/core/suggest/score";
 import { useSuggestSettings } from "@/lib/suggest/use-suggest-settings";
 import { useDismissed } from "@/lib/suggest/use-dismissed";
 import { CategoryPicker, MyTagsPanel, PanelMyTags, SheetMyTags } from "./my-tags-ui";
@@ -123,7 +123,7 @@ import { RailHandle } from "./rail-handle";
 import { besidePosition, RAIL_COLLAPSED, RAIL_DEFAULT, railStage, railWidthOf, readPreviewMode, type RailStage } from "@/lib/tags/layout-prefs";
 import { highlightValue, TopTags } from "./top-tags";
 import { SummaryBar } from "./summary-bar";
-import { prettyTag, roleColor } from "@/lib/tags/pretty";
+import { prettyTag, roleColor } from "@/core/tags/pretty";
 import { Avatar } from "@/components/avatar";
 import { DeckHero, MoreMenu, Toast } from "./deck-hero";
 import { GenomeStrip, type GenomeGroup } from "@/components/genome-strip";
@@ -131,34 +131,35 @@ import { SpinPanel } from "./spin-panel";
 import type { Builder } from "./load-deck";
 import { copyDeck, renameDeckFromPage } from "../actions";
 import { deckAccentVars } from "@/lib/ui/deck-colors";
-import { bracketRolesOf, estimatePower } from "@/lib/brackets/power";
-import { applyManaValues, withManaValue, type ManaValues } from "@/lib/deck/mana-values";
+import { bracketRolesOf, estimatePower } from "@/core/brackets/power";
+import { applyManaValues, withManaValue, type ManaValues } from "@/core/deck/mana-values";
 import { useWishlist } from "@/lib/deck/use-wishlist";
 import { useCardNotes } from "@/lib/deck/card-notes";
 import { CardNoteField } from "./card-note-field";
-import { isFoilFinish, ownedCopies, ownedMatch, unownedPrice } from "@/lib/deck/collection";
-import { markOwnedChanges, shownParts, targetFor, type ShownPart } from "@/lib/deck/collection-targets";
+import { isFoilFinish, ownedCopies, ownedMatch, unownedPrice } from "@/core/deck/collection";
+import { markOwnedChanges, shownParts, targetFor, type ShownPart } from "@/core/deck/collection-targets";
 import { useCollection } from "@/lib/deck/use-collection";
-import { pinOwnedPrintings, readOwnedPrintings } from "@/lib/deck/owned-printing";
-import { readCardLang } from "@/lib/deck/card-language";
+import { pinOwnedPrintings, readOwnedPrintings } from "@/core/deck/owned-printing";
+import { readCardLang } from "@/core/deck/card-language";
 import { useLocalized } from "@/lib/deck/use-localized";
-import { artCount, totalPriceWithSplits, type SplitPart, type Splits } from "@/lib/deck/splits";
-import { priceCards, pricePrintings, readPriceSource } from "@/lib/deck/store-prices";
-import { priceSplits } from "@/lib/deck/deck-totals";
-import { applyOrder, mergeOrder, readOrder } from "@/lib/tags/order";
+import { artCount, totalPriceWithSplits, type SplitPart, type Splits } from "@/core/deck/splits";
+import { priceCards, pricePrintings, readPriceSource } from "@/core/deck/store-prices";
+import { priceSplits } from "@/core/deck/deck-totals";
+import { applyOrder, mergeOrder, readOrder } from "@/core/tags/order";
 import { CutterPanel, type AddItem, type CutItem } from "./cutter-panel";
-import { belowTargetText, belowTargetWarning } from "@/lib/cutter/score";
-import type { CutterCard } from "@/lib/cutter/archetype";
-import type { CutterPrefs, CutterState } from "@/lib/cutter/state";
+import { belowTargetText, belowTargetWarning } from "@/core/cutter/score";
+import type { CutterCard } from "@/core/cutter/archetype";
+import type { CutterPrefs, CutterState } from "@/core/cutter/state";
 import { useCutterPrefs, useCutterState } from "@/lib/cutter/use-cutter";
-import { archetypeLabel, detectArchetypes } from "@/lib/cutter/archetype";
-import { ARCHETYPES, GENERAL_KEY } from "@/lib/cutter/archetypes";
-import { NO_PLAYS, PLAYS_ASK_MAX_CARDS, introPicks, isAutomatic, playsTags, playsToSave, steerThemes, type Plays } from "@/lib/tags/plays";
-import { CUTTER } from "@/lib/cutter/config";
+import { archetypeLabel, detectArchetypes } from "@/core/cutter/archetype";
+import { ARCHETYPES, GENERAL_KEY } from "@/core/cutter/archetypes";
+import { NO_PLAYS, PLAYS_ASK_MAX_CARDS, introPicks, isAutomatic, playsTags, playsToSave, steerThemes, type Plays } from "@/core/tags/plays";
+import { CUTTER } from "@/core/cutter/config";
 import { PlaysEditor, PlaysLine, type PlaysHeadline } from "./plays-line";
 import { DeckSocialSection } from "./deck-social";
 import { SuggestionsPanel } from "./suggestions-panel";
-import { planSuggestion, useSuggestions } from "@/lib/deck/suggestions";
+import { planSuggestion } from "@/core/deck/suggestions";
+import { useSuggestions } from "@/lib/deck/suggestions";
 
 type State = {
   entries: Entries;

@@ -4,7 +4,7 @@ import { anonApi } from "@/api/anon";
 import { DeletedNotice } from "@/components/deleted-notice";
 import { ArtCredit } from "@/components/art-credit";
 import { GenomeStrip, type GenomeGroup } from "@/components/genome-strip";
-import { roleColor } from "@/lib/tags/pretty";
+import { roleColor } from "@/core/tags/pretty";
 import { recentPublicDecks } from "@/lib/browse/cached";
 import { PublicDeckTile } from "@/components/public-deck-tile";
 import type { DeckTile } from "@/lib/browse/public-decks";

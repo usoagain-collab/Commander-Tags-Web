@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
 import { ManaConfetti } from "./mana-confetti";
 import { ArtCredit } from "@/components/art-credit";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 
 const WUBRG = ["W", "U", "B", "R", "G"];
 

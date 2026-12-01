@@ -13,7 +13,7 @@ import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import pg from "pg";
 import { from as copyFrom } from "pg-copy-streams";
-import { fetchWithRetry } from "../src/lib/scryfall/fetch-retry.ts";
+import { fetchWithRetry } from "../src/core/scryfall/fetch-retry.ts";
 
 const USER_AGENT = "DeckGenome/0.1 (daily bulk import; https://deckgenome.com)";
 

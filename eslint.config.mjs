@@ -9,6 +9,35 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
+// Core logic walls (refactor M4); tests may read fixture files with Node modules.
+const NO_NODE = { group: ["node:*", "fs", "fs/*", "path", "os", "crypto", "child_process", "stream", "url", "util", "zlib", "http", "https"], message: "src/core runs on phones too: no Node modules." };
+const coreRules = (isTest) => ({
+  // Core logic (refactor M4): src/core/ is plain TypeScript that a phone app can reuse as it is. No React, Next,
+  // Supabase or Node modules, no browser globals; it imports only itself and the rules engine. React hooks and
+  // server or browser-only helpers live in src/lib/, database calls in src/api/. Checked on its own by
+  // `npm run typecheck:core` (tsconfig.core.json has no DOM types).
+  files: isTest ? ["src/core/**/*.test.ts"] : ["src/core/**/*.ts"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          { group: ["react", "react-*", "next", "next/*", "@supabase/*", "@vercel/*", "server-only", "client-only"], message: "src/core stays free of UI, server and database code." },
+          ...(isTest ? [] : [NO_NODE]),
+          { regex: "^@/(?!core(/|$)|lib/engine(/|$))", message: "src/core imports only src/core and the rules engine. Hooks belong in src/lib, database calls in src/api." },
+        ],
+      },
+    ],
+    "no-restricted-globals": [
+      "error",
+      ...["window", "document", "localStorage", "sessionStorage", "navigator", "location", "process", "Buffer"].map((name) => ({
+        name,
+        message: "src/core runs in the browser, on the server and in a phone app: pass this in from src/lib instead.",
+      })),
+    ],
+  },
+});
+
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
@@ -59,6 +88,8 @@ const eslintConfig = [
       ],
     },
   },
+  coreRules(false),
+  coreRules(true),
   {
     // Playwright fixtures hand their value on through a callback named "use" by convention; it is not a React hook.
     files: ["e2e/**/*.ts"],

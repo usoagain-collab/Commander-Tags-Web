@@ -1,20 +1,20 @@
 "use client";
 
-import { MAX_MANA_VALUE } from "@/lib/deck/mana-values";
-import type { SplitPart } from "@/lib/deck/splits";
+import { MAX_MANA_VALUE } from "@/core/deck/mana-values";
+import type { SplitPart } from "@/core/deck/splits";
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
 import { ManaCost } from "@/components/mana-cost";
 import { addCardToDeck } from "@/lib/deck/add-to-deck";
-import { BOARD_LABELS, type Board, type CardSummary, type DeckLine } from "@/lib/deck/model";
-import type { ResolvedRole } from "@/lib/tags/roles";
+import { BOARD_LABELS, type Board, type CardSummary, type DeckLine } from "@/core/deck/model";
+import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagData } from "@/lib/tags/use-tag-data";
 import { CommanderLegality, LegalityAndRulings, RulesText, useCardDetails } from "./card-details";
 import { CardTags } from "./card-tags";
-import { printingImage, printingPrice, type ChosenPrinting } from "@/lib/deck/printing";
+import { printingImage, printingPrice, type ChosenPrinting } from "@/core/deck/printing";
 import { StorePriceList } from "@/components/store-prices";
 import { PrintingPicker } from "./printing-picker";
-import { TUTORS_KEY } from "@/lib/tags/role-settings";
+import { TUTORS_KEY } from "@/core/tags/role-settings";
 import { TutorBadge, TutorNote } from "./tutor-label";
 import { WordingSearch } from "./wording-ui";
 

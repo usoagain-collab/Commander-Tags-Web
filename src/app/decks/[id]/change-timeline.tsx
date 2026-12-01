@@ -4,8 +4,8 @@
 // The database records it on its own (deck_change_log, migration 0030); this only reads it.
 import { useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { readTimeline, timeAgo, type LogRow, type TimelineEdit, type TimelineItem } from "@/lib/deck/change-log";
-import { BOARD_LABELS, type Board } from "@/lib/deck/model";
+import { readTimeline, timeAgo, type LogRow, type TimelineEdit, type TimelineItem } from "@/core/deck/change-log";
+import { BOARD_LABELS, type Board } from "@/core/deck/model";
 
 const PAGE = 20; // edits shown at first; the database keeps the newest 150 card changes
 const ITEMS = 8; // cards shown per edit before "Show all"

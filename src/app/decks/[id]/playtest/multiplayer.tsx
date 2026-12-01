@@ -4,7 +4,7 @@
 // or join one; then everyone at the table sees each other's board, life, hand size and commanders, passes the
 // turn in join order, and tracks the commander damage they take. Each player runs their own deck and game.
 import { useState } from "react";
-import { COMMANDER_DAMAGE_LIMIT, lostToCommander, MAX_PLAYERS, readCode, roomCode, type PlayerView } from "@/lib/playtest/room";
+import { COMMANDER_DAMAGE_LIMIT, lostToCommander, MAX_PLAYERS, readCode, roomCode, type PlayerView } from "@/core/playtest/room";
 import type { Room } from "@/lib/playtest/use-room";
 import { GlassOverlay } from "../glass-overlay";
 

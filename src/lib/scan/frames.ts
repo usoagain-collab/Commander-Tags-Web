@@ -5,10 +5,10 @@
 // top, past the bottom onto the table), so the first frame of each card measures the edges again at 640 px and the
 // difference corrects every later frame; the strips are cut taller and trimmed to their text (stripCrops).
 
-import { homography, houghCorners, type Pt, warp } from "./image";
-import { StripStack, warpGray } from "./stack";
+import { homography, houghCorners, type Pt, warp } from "@/core/scan/image";
+import { StripStack, warpGray } from "@/core/scan/stack";
 import { STRIP, stripCrops, TALL } from "./pipeline";
-import type { Quad4 } from "./track";
+import type { Quad4 } from "@/core/scan/track";
 
 const CARD_W = 630;
 const CARD_H = 880;

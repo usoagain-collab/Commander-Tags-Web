@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { mergeTokens, type DeckToken } from "./token-merge";
+import { mergeTokens, type DeckToken } from "@/core/deck/token-merge";
 
 export type { DeckToken };
 

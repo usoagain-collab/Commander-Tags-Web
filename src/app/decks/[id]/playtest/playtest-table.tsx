@@ -1,6 +1,6 @@
 "use client";
 
-// The playtest table (Phase 6a): solo goldfish on any screen. All game logic lives in src/lib/playtest/game.ts; this
+// The playtest table (Phase 6a): solo goldfish on any screen. All game logic lives in src/core/playtest/game.ts; this
 // file draws the wide-screen table and the shared dialogs, and turns drags, clicks and keys into those functions.
 // Narrow, short or touch screens get the layout in phone-table.tsx. The game is kept in session storage, so a refresh
 // doesn't lose it (this tab only; nothing goes to the database).
@@ -46,7 +46,7 @@ import {
   type GameState,
   type Instance,
   type Zone,
-} from "@/lib/playtest/game";
+} from "@/core/playtest/game";
 
 const DRAG_TYPE = "application/x-ctw-iid";
 const storageKey = (deckId: string) => `playtest:${deckId}`;

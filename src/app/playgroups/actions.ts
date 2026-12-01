@@ -4,7 +4,7 @@
 // functions in the database, which check everything again.
 import { redirect } from "next/navigation";
 import { serverApi } from "@/api/server";
-import { playgroupError } from "@/lib/playgroups/playgroups";
+import { playgroupError } from "@/core/playgroups/playgroups";
 
 export async function createPlaygroup(formData: FormData) {
   const api = await serverApi();

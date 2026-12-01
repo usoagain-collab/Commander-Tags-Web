@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FOLDER_NAME_MAX, NO_FOLDER, folderNameTaken, type Folder } from "@/lib/decks/folders";
+import { FOLDER_NAME_MAX, NO_FOLDER, folderNameTaken, type Folder } from "@/core/decks/folders";
 import { createFolder, deleteFolder, renameFolder } from "./folder-actions";
 
 type Props = { folders: Folder[]; counts: Record<string, number>; total: number; current: string | null; noFolder: boolean };

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { serverApi, getProfileLook, getCurrentUser } from "@/api/server";
 import { readPreviewMode } from "@/lib/tags/layout-prefs";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
-import { readCustomRoles, readTargets, withoutBracketTargets } from "@/lib/tags/role-settings";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
+import { readCustomRoles, readTargets, withoutBracketTargets } from "@/core/tags/role-settings";
 import { AccountSetting } from "./account-setting";
 import { AvatarSetting } from "./avatar-setting";
 import { CheckinSetting } from "./checkin-setting";
@@ -10,12 +10,12 @@ import { CutterSetting } from "./cutter-setting";
 import { NameSetting } from "./name-setting";
 import { PreviewSetting } from "./preview-setting";
 import { CardLanguageSetting } from "./card-language-setting";
-import { readCardLang } from "@/lib/deck/card-language";
+import { readCardLang } from "@/core/deck/card-language";
 import { RolesSetting } from "./roles-setting";
 import { PriceSetting } from "./price-setting";
 import { OwnedPrintingSetting } from "./owned-printing-setting";
-import { readOwnedPrintings } from "@/lib/deck/owned-printing";
-import { readPriceSource } from "@/lib/deck/store-prices";
+import { readOwnedPrintings } from "@/core/deck/owned-printing";
+import { readPriceSource } from "@/core/deck/store-prices";
 import { ThemeSetting } from "./theme-setting";
 import { SettingsGroup, SettingsNav } from "./settings-groups";
 

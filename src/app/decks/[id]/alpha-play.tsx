@@ -3,7 +3,7 @@
 // way into a game against bots. Counted by copies, commander included; basic lands count as covered.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Coverage } from "@/lib/engine-table/coverage";
+import type { Coverage } from "@/core/engine-table/coverage";
 
 export function AlphaPlay({ deckId, size }: { deckId: string; size: number }) {
   const [c, setC] = useState<Coverage | null>(null);

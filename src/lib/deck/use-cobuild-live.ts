@@ -7,7 +7,7 @@
 import type { RealtimeChannel } from "@/api/db";
 import { useCallback, useEffect, useRef } from "react";
 import { browserApi } from "@/api/browser";
-import { cobuildChannel } from "./cobuild";
+import { cobuildChannel } from "@/core/deck/cobuild";
 
 /** `enabled`: this deck is built by more than one person. `onChanged` runs when someone else saved. */
 export function useCobuildLive(deckId: string, enabled: boolean, onChanged: () => void) {

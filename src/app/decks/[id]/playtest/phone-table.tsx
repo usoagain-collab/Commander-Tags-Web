@@ -29,7 +29,7 @@ import {
   type Instance,
   type Zone,
   pilesOf,
-} from "@/lib/playtest/game";
+} from "@/core/playtest/game";
 
 type Update = (fn: (g: GameState) => GameState) => void;
 type MoveCard = (iid: string, to: Zone, opts?: Parameters<typeof move>[3]) => void;

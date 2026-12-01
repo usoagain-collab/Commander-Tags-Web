@@ -1,15 +1,15 @@
 "use client";
 
 // Moving cards between binders and boxes on the Collection page (David, Nov 25, 2026: moving was too hard).
-// Three ways, all ending in planMoveCounts (src/lib/deck/locations.ts), one save per move:
+// Three ways, all ending in planMoveCounts (src/core/deck/locations.ts), one save per move:
 // - drag a card (or every selected card) onto a binder chip or onto the tray that rises while dragging;
 // - right-click a card for a Move to menu;
 // - Select, tap cards (or Ctrl/Cmd-click), then Move to in the bar at the bottom. This is the way on phones.
 // Whenever a card being moved has more than one copy, HowMany asks how many (all by default), also in the card sheet.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
-import type { CollectionLocation } from "@/lib/deck/locations";
-import { LOCATION_KINDS } from "@/lib/deck/locations";
+import type { CollectionLocation } from "@/core/deck/locations";
+import { LOCATION_KINDS } from "@/core/deck/locations";
 
 /** Drag type for cards moved inside the page, so the Scryfall drop overlay ignores them. */
 export const MOVE_TYPE = "application/x-ctw-collection";

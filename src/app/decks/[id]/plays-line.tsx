@@ -1,13 +1,13 @@
 "use client";
 
-// The "Plays" line under the deck name and its editor (v2, David, Nov 11, 2026). Logic in src/lib/tags/plays.ts.
+// The "Plays" line under the deck name and its editor (v2, David, Nov 11, 2026). Logic in src/core/tags/plays.ts.
 import { useState } from "react";
-import { archetypeLabel, type DetectedArchetype } from "@/lib/cutter/archetype";
-import { GENERAL_KEY } from "@/lib/cutter/archetypes";
-import { CUTTER } from "@/lib/cutter/config";
-import { prettyTag } from "@/lib/tags/pretty";
-import { PLAYS_MAX_TAGS, PLAYS_MAX_TEXT, PLAYS_WEIGHT, cleanText, type Plays } from "@/lib/tags/plays";
-import type { TagKey, ThemeTag } from "@/lib/tags/themes";
+import { archetypeLabel, type DetectedArchetype } from "@/core/cutter/archetype";
+import { GENERAL_KEY } from "@/core/cutter/archetypes";
+import { CUTTER } from "@/core/cutter/config";
+import { prettyTag } from "@/core/tags/pretty";
+import { PLAYS_MAX_TAGS, PLAYS_MAX_TEXT, PLAYS_WEIGHT, cleanText, type Plays } from "@/core/tags/plays";
+import type { TagKey, ThemeTag } from "@/core/tags/themes";
 import { GlassOverlay } from "./glass-overlay";
 
 /** Archetypes listed before "Show all": at most this many, scoring at least the Smart Cutter's floor. */

@@ -4,8 +4,8 @@
 // One result tile (the image and name open the card sheet; the buttons sit under the image, never on it),
 // one grid, and the "Showing" line that says in words what the list below is.
 import type { ReactNode } from "react";
-import type { Board, CardSummary } from "@/lib/deck/model";
-import { statusLabel } from "@/lib/deck/model";
+import type { Board, CardSummary } from "@/core/deck/model";
+import { statusLabel } from "@/core/deck/model";
 
 /** The grid every result list uses: two columns on phones, as many 170 px columns as fit above that. */
 export const RESULT_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4";

@@ -1,11 +1,11 @@
 "use client";
 
-import type { Splits } from "@/lib/deck/splits";
+import type { Splits } from "@/core/deck/splits";
 import { useMemo, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { BOARD_LABELS, BOARDS, type CardSummary, type Change, type Entries, type Printings } from "@/lib/deck/model";
-import { foilFor } from "@/lib/deck/printing";
-import { fetchPrintingsByRef, printingRef } from "@/lib/scryfall/printings";
+import { BOARD_LABELS, BOARDS, type CardSummary, type Change, type Entries, type Printings } from "@/core/deck/model";
+import { foilFor } from "@/core/deck/printing";
+import { fetchPrintingsByRef, printingRef } from "@/core/scryfall/printings";
 import {
   EXPORT_FORMATS,
   EXPORT_NOTES,
@@ -16,7 +16,7 @@ import {
   type IgnoredLine,
   type ImportReport,
   type ParsedLine,
-} from "@/lib/deck/text-format";
+} from "@/core/deck/text-format";
 
 type ImportProps = {
   entries: Entries;

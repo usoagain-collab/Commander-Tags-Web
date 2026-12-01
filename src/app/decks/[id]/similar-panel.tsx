@@ -5,9 +5,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { loadSimilarCandidates, rankSimilar, type SimilarDeck } from "@/lib/deck/similar";
-import type { CompareRow } from "@/lib/deck/compare";
-import type { CardSummary } from "@/lib/deck/model";
+import { rankSimilar, type SimilarDeck } from "@/core/deck/similar";
+import { loadSimilarCandidates } from "@/lib/deck/similar";
+import type { CompareRow } from "@/core/deck/compare";
+import type { CardSummary } from "@/core/deck/model";
 import { Panel } from "./deck-text-panel";
 
 type Props = {

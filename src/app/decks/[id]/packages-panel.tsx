@@ -4,8 +4,9 @@
 // package to this deck in one go.
 import { useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { CardSummary } from "@/lib/deck/model";
-import { PACKAGE_NAME_MAX, packageFromLines, usePackages, type CardPackage, type PackageCard } from "@/lib/deck/packages";
+import type { CardSummary } from "@/core/deck/model";
+import { PACKAGE_NAME_MAX, packageFromLines, type CardPackage, type PackageCard } from "@/core/deck/packages";
+import { usePackages } from "@/lib/deck/packages";
 import { Panel } from "./deck-text-panel";
 
 export type PackageSource = { key: string; label: string; lines: Parameters<typeof packageFromLines>[0] };

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CARD_LANGS, type CardLang } from "@/lib/deck/card-language";
+import { CARD_LANGS, type CardLang } from "@/core/deck/card-language";
 import { browserApi } from "@/api/browser";
 
 /** Card language (v2): pictures in this language where the printing exists in it. Saved in profiles.tag_view. */

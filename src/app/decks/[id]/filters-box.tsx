@@ -4,7 +4,7 @@
 // Search adds the syntax to the search box and searches. Same look, same fields, same buttons.
 import { useState, type ReactNode } from "react";
 import { FilterFields, type FilterField } from "./filter-fields";
-import { appendSyntax, filterSyntax, type FilterForm } from "@/lib/search/filters";
+import { appendSyntax, filterSyntax, type FilterForm } from "@/core/search/filters";
 
 export function FiltersBox(props: {
   fields: FilterField[];

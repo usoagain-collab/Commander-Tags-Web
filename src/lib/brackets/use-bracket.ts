@@ -4,8 +4,8 @@
 // Ctrl+Z) and the two-card combos inside the deck (combos_within, re-asked when the deck's cards change).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { ComboRow } from "./evaluate";
-import type { BracketNumber } from "./rules";
+import type { ComboRow } from "@/core/brackets/evaluate";
+import type { BracketNumber } from "@/core/brackets/rules";
 
 export function useBracketTarget(deckId: string, initial: BracketNumber, readOnly: boolean) {
   const api = browserApi();

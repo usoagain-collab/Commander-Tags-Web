@@ -4,7 +4,7 @@
 // like My tags). Before the migration the read fails and `ready` stays false, so the page shows no binders.
 import { useCallback, useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { defaultStyle, readLocations, type CollectionLocation, type LocationKind, type LocationStyle } from "./locations";
+import { defaultStyle, readLocations, type CollectionLocation, type LocationKind, type LocationStyle } from "@/core/deck/locations";
 
 export function useLocations(userId: string | null) {
   const api = browserApi();

@@ -5,7 +5,7 @@
 // their tags fetched as soon as they appear.
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { TagTree, tagTreeUrl, type TagTreePayload } from "./tree";
+import { TagTree, tagTreeUrl, type TagTreePayload } from "@/core/tags/tree";
 
 export type ArtTag = [slug: string, label: string, size: number];
 /** What card_tags_for returns, plus the ids it was asked about. */

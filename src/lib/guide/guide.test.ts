@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
 import { GUIDE_STEPS, startingTargets } from "./guide";
 
 describe("first deck guide", () => {

@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { adminApi } from "@/api/admin";
 import { getCurrentUser } from "@/api/server";
-import { CARD_LANGS, type Localized, type OtherLang } from "@/lib/deck/card-language";
+import { CARD_LANGS, type Localized, type OtherLang } from "@/core/deck/card-language";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USER_AGENT = "DeckGenome/0.1 (card language; https://deckgenome.com)";

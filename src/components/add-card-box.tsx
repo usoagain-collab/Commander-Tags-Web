@@ -3,7 +3,7 @@
 // A name box that finds any card (banned and preview ones too) and hands back the one you pick.
 // Used by Collection and Wish list.
 import { useEffect, useState } from "react";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 import { browserApi } from "@/api/browser";
 
 export function AddCardBox({ onPick, placeholder = "＋ Add a card…", label }: { onPick: (card: CardSummary) => void; placeholder?: string; label: string }) {

@@ -7,10 +7,10 @@
 // - Files come from Cloudflare R2 (scripts/upload-scanner-r2.mjs), or the Supabase bucket "scanner" as a fallback, and
 //   are kept in the browser's Cache Storage, so they download once per version (about 50 MB since v0.1.1).
 
-import { homography, warp, type Pt } from "@/lib/scan/image";
-import { readCatalog, type Catalog } from "./catalog";
-import { cropBox, quadWidth } from "./decide";
-import { expandQ8 } from "./q8";
+import { homography, warp, type Pt } from "@/core/scan/image";
+import { readCatalog, type Catalog } from "@/core/scan/model/catalog";
+import { cropBox, quadWidth } from "@/core/scan/model/decide";
+import { expandQ8 } from "@/core/scan/model/q8";
 
 export const SCANNER_VERSION = "v0.1.1";
 const ORT_VERSION = "1.23.2";

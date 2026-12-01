@@ -1,9 +1,9 @@
 "use client";
 
-import { prettyTag } from "@/lib/tags/pretty";
+import { prettyTag } from "@/core/tags/pretty";
 import { useRef, useState } from "react";
 import { AnchoredPopover, useAnchoredPopover } from "@/components/anchored-popover";
-import type { ThemeSettings, ThemeTag, TreeCard } from "@/lib/tags/themes";
+import type { ThemeSettings, ThemeTag, TreeCard } from "@/core/tags/themes";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
 
 type Props = {

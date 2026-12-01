@@ -6,9 +6,9 @@
 import { revalidatePath } from "next/cache";
 import { sqlNull } from "@/api/db";
 import { serverApi } from "@/api/server";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
-import { withoutBracketTargets } from "@/lib/tags/role-settings";
-import type { SavePayload } from "@/lib/deck/model";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
+import { withoutBracketTargets } from "@/core/tags/role-settings";
+import type { SavePayload } from "@/core/deck/model";
 
 export async function saveGuestDeck(name: string, payload: SavePayload): Promise<{ id: string } | { error: string }> {
   const api = await serverApi();

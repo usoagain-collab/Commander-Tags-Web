@@ -4,10 +4,10 @@
 // reasons, curve overrides, custom archetypes and the extra tools in the Cutter; plus combo protection and the
 // warning before a manual removal puts a role below target (both modes). Saved half a second after a change.
 import { useState } from "react";
-import { ARCHETYPES, GENERAL_KEY, type Archetype, type Curve } from "@/lib/cutter/archetypes";
-import { CURVE_LABELS } from "@/lib/cutter/archetype";
-import { DEFAULT_WEIGHTS, type CutterWeights } from "@/lib/cutter/config";
-import { readCutterPrefs } from "@/lib/cutter/state";
+import { ARCHETYPES, GENERAL_KEY, type Archetype, type Curve } from "@/core/cutter/archetypes";
+import { CURVE_LABELS } from "@/core/cutter/archetype";
+import { DEFAULT_WEIGHTS, type CutterWeights } from "@/core/cutter/config";
+import { readCutterPrefs } from "@/core/cutter/state";
 import { useCutterPrefs } from "@/lib/cutter/use-cutter";
 
 const WEIGHT_NAMES: { key: keyof CutterWeights; name: string; about: string }[] = [

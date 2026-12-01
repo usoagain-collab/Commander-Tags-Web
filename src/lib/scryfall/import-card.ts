@@ -2,7 +2,7 @@
 
 // Asks the server to fetch a card that isn't in our data yet (spoiler fallback, /api/cards/import) and returns
 // its CardSummary, ready to add to a deck.
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 
 export async function importCard(scryfallId: string): Promise<{ ok: true; card: CardSummary } | { ok: false; reason: string }> {
   try {

@@ -2,9 +2,9 @@
 
 import { OwnedBadge, type OwnedMark } from "./owned-badge";
 import { useState } from "react";
-import type { ViewMode } from "@/lib/deck/grouping";
-import type { DeckLine } from "@/lib/deck/model";
-import type { MyTag } from "@/lib/tags/my-tags";
+import type { ViewMode } from "@/core/deck/grouping";
+import type { DeckLine } from "@/core/deck/model";
+import type { MyTag } from "@/core/tags/my-tags";
 import { CardLine } from "./card-line";
 import { MyTagChips } from "./my-tags-ui";
 import { TutorBadge } from "./tutor-label";

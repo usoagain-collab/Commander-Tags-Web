@@ -1,7 +1,7 @@
 // "Build your first deck" guide (V3; spec.md Future note): one page at /guide that walks a new builder through every
 // tool in order, from making the deck to sharing it. The role targets shown come from the code itself
 // (STANDARD_ROLES and DEFAULT_ROLE_TARGETS), so the guide can't drift from what new decks start with.
-import { STANDARD_ROLES } from "@/lib/tags/roles";
+import { STANDARD_ROLES } from "@/core/tags/roles";
 
 export type GuideStep = { id: string; title: string; points: string[] };
 

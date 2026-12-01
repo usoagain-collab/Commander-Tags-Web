@@ -3,8 +3,8 @@
 // Bulk edit (step 3g): the bar at the bottom of the screen while selecting. Every action is one edit:
 // one save and one Ctrl+Z. Buttons are at least 44px tall so the bar works on phones.
 import { useState } from "react";
-import type { Board } from "@/lib/deck/model";
-import type { MyTag } from "@/lib/tags/my-tags";
+import type { Board } from "@/core/deck/model";
+import type { MyTag } from "@/core/tags/my-tags";
 
 type Props = {
   count: number;

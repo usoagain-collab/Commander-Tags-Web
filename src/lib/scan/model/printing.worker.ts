@@ -7,7 +7,7 @@
 // - "frame": one flattened frame for a key; voted on in the background as soon as the worker is free, newest first.
 // - "vote": the final answer for a key from the given frames. Frames already voted on are reused; only the rest are
 //   worked out now. Carries the pictures too in case the prep for that key never arrived.
-import { detail, preparePrinting, votePrinting, PH, PW, type PrintingPick, type PrintingPrep } from "./printing";
+import { detail, preparePrinting, votePrinting, PH, PW, type PrintingPick, type PrintingPrep } from "@/core/scan/model/printing";
 
 export interface PrintingFrame {
   fid: number;

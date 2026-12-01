@@ -1,7 +1,7 @@
 // Playgroups (V3, migration 0062): your playgroups, and a box to make one. Friends join with an invite link.
 import Link from "next/link";
 import { serverApi } from "@/api/server";
-import { readMyPlaygroups, PLAYGROUP_NAME_MAX } from "@/lib/playgroups/playgroups";
+import { readMyPlaygroups, PLAYGROUP_NAME_MAX } from "@/core/playgroups/playgroups";
 import { createPlaygroup } from "./actions";
 
 export const metadata = { title: "Playgroups · Deck Genome" };

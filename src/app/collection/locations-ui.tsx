@@ -2,12 +2,12 @@
 
 // Binders and boxes on the Collection page (v2, migration 0067): the location chips, a new-binder form, each
 // binder's own header (color, texture, cover art, note), its Customize panel and the Binder pages layout.
-// The look of a binder is the owner's: everything here reads LocationStyle (src/lib/deck/locations.ts).
+// The look of a binder is the owner's: everything here reads LocationStyle (src/core/deck/locations.ts).
 import { useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
 import { MOVE_TYPE } from "./move-ui";
 import { ArtCredit } from "@/components/art-credit";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
-import { COLLECTION_GROUP_LABELS, COLLECTION_SORT_LABELS, type CollectionItem } from "@/lib/deck/collection-view";
+import { COLLECTION_GROUP_LABELS, COLLECTION_SORT_LABELS, type CollectionItem } from "@/core/deck/collection-view";
 import {
   CARD_SIZE_LABELS,
   LAYOUT_LABELS,
@@ -26,9 +26,9 @@ import {
   type LocationView,
   type PocketSize,
   type Texture,
-} from "@/lib/deck/locations";
-import type { CardSummary } from "@/lib/deck/model";
-import { printingImage } from "@/lib/deck/printing";
+} from "@/core/deck/locations";
+import type { CardSummary } from "@/core/deck/model";
+import { printingImage } from "@/core/deck/printing";
 
 /** The binder's cover color with its texture, as a CSS background. */
 export function textureStyle(color: string, texture: Texture): CSSProperties {

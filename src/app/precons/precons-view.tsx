@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
-import { printingImage } from "@/lib/deck/printing";
+import { printingImage } from "@/core/deck/printing";
 import { ArtCredit } from "@/components/art-credit";
 
 export type PreconTile = {

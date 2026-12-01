@@ -6,8 +6,8 @@
 // roles come from its card tags and its manual categories, with this deck's role list and hidden roles.
 import { useEffect, useMemo, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { compareDecks, compareRoles, type CompareLine, type CompareRow } from "@/lib/deck/compare";
-import type { CardSummary } from "@/lib/deck/model";
+import { compareDecks, compareRoles, type CompareLine, type CompareRow } from "@/core/deck/compare";
+import type { CardSummary } from "@/core/deck/model";
 import { useTagData } from "@/lib/tags/use-tag-data";
 import { Panel } from "./deck-text-panel";
 

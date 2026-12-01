@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GenomeStrip } from "@/components/genome-strip";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Folder } from "@/lib/decks/folders";
+import type { Folder } from "@/core/decks/folders";
 import { moveDeckToFolder } from "./folder-actions";
 import { ManaSymbol } from "@/components/mana-cost";
 import { ArtCredit } from "@/components/art-credit";

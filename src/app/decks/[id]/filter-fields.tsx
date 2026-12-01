@@ -1,9 +1,9 @@
 "use client";
 
 // Guided Scryfall filters (v2, Nov 8, 2026), shared by the Search panel's Filters drawer and the Suggest panel.
-// Each field writes syntax through filterSyntax (src/lib/search/filters.ts), shown under the fields as it's built.
+// Each field writes syntax through filterSyntax (src/core/search/filters.ts), shown under the fields as it's built.
 import type { ReactNode } from "react";
-import { FILTER_TYPES, RARITIES, type ColorMode, type FilterForm } from "@/lib/search/filters";
+import { FILTER_TYPES, RARITIES, type ColorMode, type FilterForm } from "@/core/search/filters";
 
 export type FilterField = "colors" | "types" | "text" | "mv" | "price" | "keyword" | "set" | "since" | "noReserved" | "instantSpeed" | "rarity";
 

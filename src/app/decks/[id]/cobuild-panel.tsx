@@ -4,7 +4,7 @@
 // sees who builds it, and can take someone out or turn the link off. A co-builder sees who builds it and can leave.
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { builderName, cobuildLink, COBUILDERS_MAX } from "@/lib/deck/cobuild";
+import { builderName, cobuildLink, COBUILDERS_MAX } from "@/core/deck/cobuild";
 import { useCobuild } from "@/lib/deck/use-cobuild";
 import { Panel } from "./deck-text-panel";
 

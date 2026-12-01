@@ -3,7 +3,7 @@
 // Adds one card to a deck that isn't open in the editor (drops on "My decks", "Add to another deck…").
 // Reads that deck's current copies of the card first, so the singleton and copy-limit rules still apply.
 import type { Api } from "@/api";
-import { entryKey, planAdd, toSaveRows, type Board, type CardSummary, type Entries } from "./model";
+import { entryKey, planAdd, toSaveRows, type Board, type CardSummary, type Entries } from "@/core/deck/model";
 
 export async function addCardToDeck(
   api: Api,

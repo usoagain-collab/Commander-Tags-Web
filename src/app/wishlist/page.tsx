@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { serverApi, getCurrentUser } from "@/api/server";
 import { WishlistView, type WishRow } from "./wishlist-view";
-import { priceCard, priceSourceLabel, readPriceSource } from "@/lib/deck/store-prices";
+import { priceCard, priceSourceLabel, readPriceSource } from "@/core/deck/store-prices";
 
 export const metadata = { title: "Wish list · Deck Genome" };
 

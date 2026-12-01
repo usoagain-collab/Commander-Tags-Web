@@ -3,13 +3,13 @@
 // Bracket targeting in the editor (Phase 5b): the header badge, the one place that says the deck is above its
 // target, and the Bracket panel it opens (target picker and every finding). Nothing is ever blocked.
 import { useState } from "react";
-import { bracketSections, estimateLabel, overTarget, type BracketEstimate, type Finding } from "@/lib/brackets/evaluate";
-import { BRACKETS, COMBO_TAG_NAMES, type BracketNumber } from "@/lib/brackets/rules";
-import type { CardSummary, DeckLine } from "@/lib/deck/model";
+import { bracketSections, estimateLabel, overTarget, type BracketEstimate, type Finding } from "@/core/brackets/evaluate";
+import { BRACKETS, COMBO_TAG_NAMES, type BracketNumber } from "@/core/brackets/rules";
+import type { CardSummary, DeckLine } from "@/core/deck/model";
 import { useCombosOneAway } from "@/lib/brackets/use-one-away";
 import { GlassOverlay } from "./glass-overlay";
-import { bandWords, type PowerEstimate } from "@/lib/brackets/power";
-import { SPEED, turnWords } from "@/lib/brackets/speed";
+import { bandWords, type PowerEstimate } from "@/core/brackets/power";
+import { SPEED, turnWords } from "@/core/brackets/speed";
 
 /** Below this many cards, "on target" says more than the cards can prove (stress test, Nov 2026). */
 export const BRACKET_VERDICT_MIN = 60;

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { GUEST_KEY, guestSavePayload, hasCards, readGuestDeck } from "@/lib/deck/guest-deck";
+import { GUEST_KEY, guestSavePayload, hasCards, readGuestDeck } from "@/core/deck/guest-deck";
 import { saveGuestDeck } from "./actions";
 
 export function SaveGuestDeck() {

@@ -4,10 +4,10 @@
 // printing he really scanned so every method gets scored. See src/lib/scan/ for the logic.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CARD_RATIO, houghCorners } from "@/lib/scan/image";
-import { LAB_KEY, pct, readLabResults, resultsText, summarize, type LabResult } from "@/lib/scan/lab-results";
+import { CARD_RATIO, houghCorners } from "@/core/scan/image";
+import { LAB_KEY, pct, readLabResults, resultsText, summarize, type LabResult } from "@/core/scan/lab-results";
 import { cardByName, loadImage, nameIndex, ocrWorker, printingKey, printingsOf, rank, scanCard, searchCards, straighten, type Printing, type Ranked, type ScanOutput, type Straightened } from "@/lib/scan/pipeline";
-import { isLocked, plausibleQuad, quadMove, startTrack, stepTrack, TRACK, type Quad4, type TrackState } from "@/lib/scan/track";
+import { isLocked, plausibleQuad, quadMove, startTrack, stepTrack, TRACK, type Quad4, type TrackState } from "@/core/scan/track";
 import { FrameCollector } from "@/lib/scan/frames";
 
 const LANGS: [string, string][] = [
@@ -155,7 +155,7 @@ export function ScanLab() {
   useEffect(() => () => streamRef.current?.getTracks().forEach((t) => t.stop()), []);
 
   // Live outline: find the card in the video about 7 times a second while the camera is on and nothing is scanning,
-  // through the tracker (src/lib/scan/track.ts), so it holds steady and locks once the card stays put.
+  // through the tracker (src/core/scan/track.ts), so it holds steady and locks once the card stays put.
   const [track, setTrack] = useState<TrackState>(startTrack);
   const live = track.shown;
   const liveRef = useRef<Quad4 | null>(null);

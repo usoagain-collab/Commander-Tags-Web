@@ -5,9 +5,9 @@ import { ManaCost } from "@/components/mana-cost";
 import { OwnedBadge } from "./owned-badge";
 import type { DeckItem } from "./deck-views";
 import { MyTagChips } from "./my-tags-ui";
-import { roleColor } from "@/lib/tags/pretty";
+import { roleColor } from "@/core/tags/pretty";
 import { TutorChip } from "./tutor-label";
-import { shortNote } from "@/lib/deck/card-notes";
+import { shortNote } from "@/core/deck/card-notes";
 
 type Props = {
   item: DeckItem;
