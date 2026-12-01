@@ -14,13 +14,13 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (59)
+## Same ability written in 3+ scripts (60)
 
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
-- **{"effect":[{"draw":2}],"kind":"spell"}** in 8 cards: Corrupted Conviction, Demand Answers, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites
+- **{"effect":[{"draw":2}],"kind":"spell"}** in 10 cards: Corrupted Conviction, Costly Plunder, Demand Answers, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites, Winged Words
   - `{"effect":[{"draw":2}],"kind":"spell"}`
-- **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 7 cards: Abstergo Entertainment, Daily Bugle Building, Heap Gate, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
+- **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 8 cards: Abstergo Entertainment, Capital City, Daily Bugle Building, Heap Gate, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
   - `{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"cont** in 6 cards: Ashaya, Soul of the Wild, Beanstalk Giant // Fertile Footsteps, Cultivator Colossus, Greensleeves, Maro-Sorcerer, Lumra, Bellow of the Woods, Ulvenwald Hydra
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"controller":"you","type":"land"}}]},"kind":"cda"}`
@@ -34,6 +34,8 @@ None.
   - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"objec** in 5 cards: Enduring Courage, Enduring Curiosity, Enduring Innocence, Enduring Tenacity, Enduring Vitality
   - `{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"object":"self","underControlOf":{"ownerOf":"self"}}}],"kind":"triggered","when":{"event":"dies","object":{"self":true,"type":"creature"}}}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 5 cards: Fervor, Fires of Yavimaya, Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":[{"keyword":"haste"}]},"layer":"6"}}],"kind":"static"}`
 - **{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}** in 4 cards: Conduit Pylons, Crystal Grotto, Planar Nexus, The Mycosynth Gardens
   - `{"add":{"anyColor":1},"cost":["{1}","tap"],"kind":"mana"}`
 - **{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}** in 4 cards: Holdout Settlement, Scene of the Crime, Springleaf Drum, Survivors' Encampment
@@ -54,8 +56,6 @@ None.
   - `{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"move":{"objects":"$found","to":"hand"}},{"shuffle":"you"}],"kind":"spell"}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1** in 4 cards: Bitterthorn, Nissa's Animus, Goldvein Pick, Springheart Nantuko, Sword of the Animist
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
-- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 4 cards: Fires of Yavimaya, Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden
-  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":[{"keyword":"haste"}]},"layer":"6"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Coldsteel Heart, Crossroads Village, Uncharted Haven, Valgavoth's Lair
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
@@ -128,6 +128,8 @@ None.
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"** in 3 cards: Ashling, Flame Dancer, Electro, Assaulting Battery, Leyline Tyrant
   - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"s** in 3 cards: Archon of Emeria, Eidolon of Rhetoric, Rule of Law
+  - `{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch

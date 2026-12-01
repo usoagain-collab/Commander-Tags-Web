@@ -1,0 +1,260 @@
+{
+  "card": "f4629329-a79b-4460-a1bc-9ae0f59adf5a",
+  "name": "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
+  "tests": [
+    {
+      "name": "Joshua enters: discard Forest and Swamp, then draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
+              "Forest",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain"
+            ],
+            "library": [
+              "Plains",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Joshua, Phoenix's Dominant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Joshua {3}{R}{W}, {T}: returns transformed as Phoenix with a lore counter; chapter I deals 2 to the opponent and Phoenix's lifelink gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Joshua, Phoenix's Dominant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Phoenix, Warden of Fire",
+              "is": 1
+            },
+            {
+              "counters": "Phoenix, Warden of Fire",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "keywords": "Phoenix, Warden of Fire",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        },
+        {
+          "chars": "Phoenix, Warden of Fire",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Joshua's transform ability is sorcery speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Joshua, Phoenix's Dominant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Joshua, Phoenix's Dominant",
+          "is": 0
+        },
+        {
+          "tapped": "Joshua, Phoenix's Dominant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Phoenix chapter III: returns Hill Giant and Grizzly Bears (total mana value 6), then Phoenix comes back as Joshua",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
+                "face": 1,
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "main1"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Joshua, Phoenix's Dominant"
+          ]
+        },
+        {
+          "face": "Joshua, Phoenix's Dominant",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "counters": "Joshua, Phoenix's Dominant",
+          "kind": "lore",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

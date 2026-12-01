@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e8fbcafd-3617-4cd7-b55d-457fb7b60162",
+  "name": "Tidus, Yuna's Guardian",
+  "oracleHash": "529df1b6945b94fe",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "a",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "zone": "battlefield"
+              }
+            },
+            {
+              "id": "b",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "zone": "battlefield"
+              },
+              "differentFrom": "$a"
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Move a counter from the first target onto the second?",
+                "do": [
+                  {
+                    "moveCounters": {
+                      "from": "$a",
+                      "to": "$b",
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature",
+              "controller": "you",
+              "with": {
+                "counter": "any"
+              }
+            },
+            "to": {
+              "kind": "player"
+            },
+            "perPlayer": true,
+            "as": {
+              "count": "n"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Draw a card and proliferate?",
+                "onceEachTurn": true,
+                "do": [
+                  {
+                    "draw": 1
+                  },
+                  {
+                    "proliferate": {}
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Cheer is an ability word."
+}

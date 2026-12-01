@@ -1,0 +1,172 @@
+{
+  "card": "2c96ab90-155b-4bf4-acc9-65a2f0cd3189",
+  "name": "Capital City",
+  "tests": [
+    {
+      "name": "Capital City {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Capital City"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Capital City",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Capital City"
+        }
+      ]
+    },
+    {
+      "name": "Capital City {1},{T}: add one mana of any color (green), paid with an Island's {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Capital City",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Capital City",
+          "ability": 1,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Capital City"
+        }
+      ]
+    },
+    {
+      "name": "Capital City cycling {2} from hand: discard it, draw Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Capital City"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Capital City",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Capital City"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Capital City cycling with only one Island ({1} of {2}) rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Capital City"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Capital City",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Capital City"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

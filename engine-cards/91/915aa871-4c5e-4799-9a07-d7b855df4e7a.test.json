@@ -1,0 +1,351 @@
+{
+  "card": "915aa871-4c5e-4799-9a07-d7b855df4e7a",
+  "name": "Ignite the Future",
+  "tests": [
+    {
+      "name": "Ignite the Future exiles the top three; you cast Grizzly Bears from exile and play Plains from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ignite the Future"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Ignite the Future"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Plains",
+                "Hill Giant"
+              ]
+            },
+            {
+              "librarySize": 3
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ignite the Future"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ignite the Future: the exiled cards can be played on your next turn, not the turn after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ignite the Future"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ignite the Future"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ignite the Future by flashback {7}{R}: cast Big Colossus from exile without paying its mana cost; Ignite is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Ignite the Future"
+            ],
+            "library": [
+              "Big Colossus",
+              "Plains",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ignite the Future",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Big Colossus",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Ignite the Future",
+            "Plains",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ignite the Future's flashback {7}{R} can't be paid with seven Mountains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Ignite the Future"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ignite the Future",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ignite the Future"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Ignite the Future cast from hand: the exiled Hill Giant still costs its mana (can't be cast free)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ignite the Future"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ignite the Future"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Hill Giant",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

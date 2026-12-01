@@ -1,0 +1,183 @@
+{
+  "card": "cc4f1023-09e4-4f27-8712-be72e9694a80",
+  "name": "Tempting Contract",
+  "tests": [
+    {
+      "name": "Tempting Contract: the opponent takes a Treasure at your upkeep, so you get one too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tempting Contract"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Tempting Contract"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Tempting Contract: the opponent declines, so nobody gets a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tempting Contract"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Tempting Contract with two opponents: one takes a Treasure and one declines, so you get exactly one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tempting Contract"
+            ]
+          },
+          {},
+          {}
+        ],
+        "active": 2
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Tempting Contract doesn't trigger on an opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tempting Contract"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

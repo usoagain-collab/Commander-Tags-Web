@@ -1,0 +1,236 @@
+{
+  "card": "c22e5fc6-9b4e-4197-b472-70d168eb4330",
+  "name": "Redemption Arc",
+  "tests": [
+    {
+      "name": "Redemption Arc on the opponent's Hill Giant: it has indestructible and Murder doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Redemption Arc",
+              "Murder"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Redemption Arc"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "attached": "Redemption Arc",
+          "to": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Redemption Arc: the goaded Hill Giant must attack, and a player other than the Arc's controller (seat 2, not seat 0)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Redemption Arc",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hill Giant": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redemption Arc {1}{W}: exile the enchanted creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Redemption Arc",
+                "attachedTo": "Hill Giant"
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Redemption Arc",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Redemption Arc"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redemption Arc {1}{W} with one Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Redemption Arc",
+                "attachedTo": "Hill Giant"
+              },
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Redemption Arc",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

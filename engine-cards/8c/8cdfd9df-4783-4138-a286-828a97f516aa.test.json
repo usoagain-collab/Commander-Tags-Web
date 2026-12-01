@@ -1,0 +1,173 @@
+{
+  "card": "8cdfd9df-4783-4138-a286-828a97f516aa",
+  "name": "Costly Plunder",
+  "tests": [
+    {
+      "name": "Costly Plunder: sacrifice Trinket (artifact), draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Costly Plunder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Costly Plunder"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Costly Plunder"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Costly Plunder: offers artifacts and creatures, not an enchantment or land; sacrifice Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Costly Plunder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Trinket",
+              "Grizzly Bears",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Costly Plunder"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Costly Plunder with nothing to sacrifice rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Costly Plunder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Costly Plunder"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Costly Plunder"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

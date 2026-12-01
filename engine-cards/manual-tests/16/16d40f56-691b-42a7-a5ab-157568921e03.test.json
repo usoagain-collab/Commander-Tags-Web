@@ -1,0 +1,238 @@
+{
+  "card": "16d40f56-691b-42a7-a5ab-157568921e03",
+  "name": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+  "tests": [
+    {
+      "name": "Ral, Monsoon Mage: Disenchant ({1}{W}) costs {W}, cast with one Plains on the opponent's turn (no coin flip then)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disenchant",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Disenchant"
+          ]
+        },
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ral, Leyline Prodigy +1: Slow Thought ({1}{B}) then costs {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+                "face": 1,
+                "counters": {
+                  "loyalty": 2
+                }
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral, Leyline Prodigy",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Ral, Leyline Prodigy",
+              "kind": "loyalty",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "noEvent": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "Ral, Leyline Prodigy -2 with a blue permanent (Blue Drake): 2 damage to the opponent and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+                "face": 1,
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Blue Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral, Leyline Prodigy",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Ral, Leyline Prodigy",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Ral, Leyline Prodigy -2 without another blue permanent: kills the opponent's Grizzly Bears, no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+                "face": 1,
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral, Leyline Prodigy",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Ral, Leyline Prodigy",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

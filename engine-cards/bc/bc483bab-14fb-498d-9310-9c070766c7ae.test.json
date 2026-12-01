@@ -1,0 +1,194 @@
+{
+  "card": "bc483bab-14fb-498d-9310-9c070766c7ae",
+  "name": "Darksteel Reactor",
+  "tests": [
+    {
+      "name": "Darksteel Reactor: at your upkeep you may put a charge counter on it (yes: 1 counter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Darksteel Reactor"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Darksteel Reactor",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Reactor: declining the upkeep trigger leaves it with its 3 charge counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Darksteel Reactor",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Darksteel Reactor",
+          "kind": "charge",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Reactor: going from 19 to 20 charge counters wins the game for its controller",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Darksteel Reactor",
+                "counters": {
+                  "charge": 19
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Darksteel Reactor",
+              "kind": "charge",
+              "is": 20
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        },
+        {
+          "lost": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darksteel Reactor is indestructible: Disenchant doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Darksteel Reactor",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Darksteel Reactor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Darksteel Reactor"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Disenchant"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

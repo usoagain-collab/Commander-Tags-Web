@@ -1,0 +1,223 @@
+{
+  "card": "f61c0fc0-7241-455e-bbf5-f1f3862d46e3",
+  "name": "Brightcap Badger // Fungus Frolic",
+  "tests": [
+    {
+      "name": "Fungus Frolic (Brightcap Badger's Adventure) creates two 1/1 green Saprolings, then the card waits in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brightcap Badger // Fungus Frolic"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Brightcap Badger",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "chars": "Saproling",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Brightcap Badger"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Brightcap Badger"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brightcap Badger gives a Fungus (Insidious Fungus) {T}: Add {G}; Grizzly Bears gets nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brightcap Badger // Fungus Frolic",
+              "Insidious Fungus",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears"
+          }
+        },
+        {
+          "mana": "Insidious Fungus"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Insidious Fungus"
+        }
+      ]
+    },
+    {
+      "name": "Brightcap Badger makes a Saproling at your end step; next turn the Saproling taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brightcap Badger // Fungus Frolic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Saproling"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Saproling"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Brightcap Badger cast from exile after its Adventure",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Brightcap Badger // Fungus Frolic",
+                "onAdventure": true
+              }
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Brightcap Badger",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Brightcap Badger"
+          ]
+        },
+        {
+          "chars": "Brightcap Badger",
+          "power": 3,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

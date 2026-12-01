@@ -1,0 +1,256 @@
+{
+  "card": "bce30fd0-ed1e-495d-9149-6a4c81c45c7b",
+  "name": "Axgard Armory",
+  "tests": [
+    {
+      "name": "Axgard Armory enters tapped, then taps for {W} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Axgard Armory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Axgard Armory"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Axgard Armory"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Axgard Armory"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Axgard Armory"
+        }
+      ]
+    },
+    {
+      "name": "Axgard Armory {1}{R}{R}{W},{T}, sacrifice: finds Rancor (Aura) and Lightning Greaves (Equipment), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Axgard Armory",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Rancor",
+              "Lightning Greaves",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Axgard Armory",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Axgard Armory"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Rancor"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Rancor",
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rancor",
+            "Lightning Greaves"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Axgard Armory"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Axgard Armory with only an Aura in the library: finds Rancor alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Axgard Armory",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Rancor",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Axgard Armory",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Rancor"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rancor"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Axgard Armory's ability needs {R}{R}: with one Mountain it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Axgard Armory",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Axgard Armory",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Axgard Armory"
+          ]
+        },
+        {
+          "tapped": "Axgard Armory",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

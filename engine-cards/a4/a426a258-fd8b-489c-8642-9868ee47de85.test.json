@@ -1,0 +1,263 @@
+{
+  "card": "a426a258-fd8b-489c-8642-9868ee47de85",
+  "name": "Golgari Thug",
+  "tests": [
+    {
+      "name": "Golgari Thug dies: put target creature card (Hill Giant) from your graveyard on top of your library; Forest isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Golgari Thug",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Golgari Thug"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Golgari Thug"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant",
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Golgari Thug",
+            "Forest",
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golgari Thug's dies trigger can put Golgari Thug itself on top of your library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Golgari Thug",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Golgari Thug"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Golgari Thug"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Golgari Thug"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Golgari Thug"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golgari Thug dredge 4: instead of the draw, mill four and return it to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Golgari Thug"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Golgari Thug"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Golgari Thug"
+          ],
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golgari Thug dredge 4 needs four cards in the library: with three the draw just happens",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Golgari Thug"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Golgari Thug"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}
