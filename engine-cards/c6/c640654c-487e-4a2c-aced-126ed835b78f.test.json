@@ -1,0 +1,272 @@
+{
+  "card": "c640654c-487e-4a2c-aced-126ed835b78f",
+  "name": "Unlicensed Hearse",
+  "tests": [
+    {
+      "name": "Unlicensed Hearse's {T}: exile Grizzly Bears and Hill Giant from seat 1's graveyard; it becomes 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unlicensed Hearse"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unlicensed Hearse",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Unlicensed Hearse",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Unlicensed Hearse"
+        }
+      ]
+    },
+    {
+      "name": "Unlicensed Hearse: the targets must come from a single graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unlicensed Hearse"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unlicensed Hearse",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Unlicensed Hearse: crew 2 with Hill Giant makes it a creature, 1/1 after exiling one card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unlicensed Hearse",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unlicensed Hearse",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Unlicensed Hearse",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Unlicensed Hearse",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Unlicensed Hearse",
+          "types": [
+            "Creature",
+            "Artifact"
+          ],
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Unlicensed Hearse: crew 2 can't be paid by Ornithopter (power 0): refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unlicensed Hearse",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Unlicensed Hearse",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        },
+        {
+          "chars": "Unlicensed Hearse",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unlicensed Hearse: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Unlicensed Hearse",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Unlicensed Hearse",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

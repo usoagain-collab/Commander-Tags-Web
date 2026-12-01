@@ -1,0 +1,223 @@
+{
+  "card": "fde7645a-5f02-4d5f-b38c-8390f325899e",
+  "name": "Druid's Deliverance",
+  "tests": [
+    {
+      "name": "Druid's Deliverance prevents seat 1's Hill Giant's combat damage to you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Druid's Deliverance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Druid's Deliverance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Druid's Deliverance populates the Grizzly Bears token, not nontoken Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Druid's Deliverance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Druid's Deliverance"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Druid's Deliverance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Druid's Deliverance with two creature tokens: populate copies the chosen Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Druid's Deliverance"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              {
+                "card": "Savannah Lions",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Druid's Deliverance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Druid's Deliverance with no creature token: nothing is created; noncombat damage isn't prevented",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Druid's Deliverance",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Druid's Deliverance"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

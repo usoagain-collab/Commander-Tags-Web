@@ -1,0 +1,178 @@
+{
+  "card": "704723f3-0490-4d96-930a-aacc6d19ba8d",
+  "name": "Seeker of Skybreak",
+  "tests": [
+    {
+      "name": "Seeker of Skybreak untaps your tapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seeker of Skybreak",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seeker of Skybreak",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Seeker of Skybreak"
+        }
+      ]
+    },
+    {
+      "name": "Seeker of Skybreak can untap the opponent's Hill Giant, but a tapped Forest isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Seeker of Skybreak",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Seeker of Skybreak",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Seeker of Skybreak: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Seeker of Skybreak",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Seeker of Skybreak",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Seeker of Skybreak: summoning sick, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Seeker of Skybreak",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Seeker of Skybreak",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Seeker of Skybreak",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "card": "19ba0f2d-4de3-49a0-be7d-da0aa220cd8a",
+  "name": "Sorcerer Class",
+  "tests": [
+    {
+      "name": "Sorcerer Class enters: draw two, then discard two (Hill Giant and Forest)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sorcerer Class",
+              "Forest"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sorcerer Class"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Sorcerer Class level 2 ({U}{R}): Grizzly Bears taps for {U}, which pays for Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sorcerer Class",
+              "Island",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorcerer Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Sorcerer Class level 2: the creatures' mana can't pay for creature spell Blue Drake (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "Sorcerer Class",
+              "Island",
+              "Mountain",
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorcerer Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Blue Drake"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sorcerer Class level 3: first Quick Thought deals 1 to each opponent, the second deals 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sorcerer Class",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorcerer Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Sorcerer Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

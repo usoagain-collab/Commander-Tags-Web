@@ -1,0 +1,82 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7c3a8766-e440-48c5-a561-197490efdba5",
+  "name": "Heirloom Blade",
+  "oracleHash": "684044f53fb8cc8d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "attachedTo": "self"
+                },
+                "do": {
+                  "modifyPT": [
+                    3,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "is": {
+                "attachedTo": "self"
+              }
+            },
+            "as": {
+              "object": "c"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Reveal cards until a creature card that shares a creature type with it?",
+                "do": [
+                  {
+                    "revealUntil": {
+                      "select": {
+                        "kind": "card",
+                        "type": "creature",
+                        "sharesCreatureType": "$c"
+                      },
+                      "as": "hit",
+                      "rest": "others"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$hit",
+                      "to": "hand"
+                    }
+                  },
+                  {
+                    "putOnBottom": {
+                      "objects": "$others",
+                      "random": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "equip",
+          "cost": "{1}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "card": "f3c40943-1d7c-4ea2-b34f-8df8b6775701",
+  "name": "Animal Sanctuary",
+  "tests": [
+    {
+      "name": "Animal Sanctuary taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Animal Sanctuary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Animal Sanctuary"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Animal Sanctuary"
+        }
+      ]
+    },
+    {
+      "name": "Animal Sanctuary {2},{T}: +1/+1 counter on a Cat (Savannah Lions); a Snake is a choice too, a Bear and a Giant aren't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Animal Sanctuary",
+              "Island",
+              "Island",
+              "Savannah Lions",
+              "Sakura-Tribe Elder",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Animal Sanctuary",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions",
+                "Sakura-Tribe Elder"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Animal Sanctuary"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "counters": "Sakura-Tribe Elder",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Animal Sanctuary"
+        }
+      ]
+    },
+    {
+      "name": "Animal Sanctuary: a tapped one can't use its counter ability; with only one Island the {2} can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Animal Sanctuary",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Animal Sanctuary",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Animal Sanctuary",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Animal Sanctuary's {2},{T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Animal Sanctuary",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Animal Sanctuary",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

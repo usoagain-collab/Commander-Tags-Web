@@ -1,0 +1,208 @@
+{
+  "card": "6832f9e2-294a-44a2-8af9-eb16ccfdfc36",
+  "name": "Empowered Autogenerator",
+  "tests": [
+    {
+      "name": "Empowered Autogenerator enters tapped; its mana ability is refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Empowered Autogenerator"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Empowered Autogenerator"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "mana": "Empowered Autogenerator",
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Empowered Autogenerator"
+          ]
+        },
+        {
+          "tapped": "Empowered Autogenerator"
+        },
+        {
+          "counters": "Empowered Autogenerator",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Empowered Autogenerator: {T} puts its first charge counter on and adds {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Empowered Autogenerator"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Empowered Autogenerator",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Empowered Autogenerator",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Empowered Autogenerator"
+        }
+      ]
+    },
+    {
+      "name": "Empowered Autogenerator with two charge counters: {T} makes three and adds {G}{G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Empowered Autogenerator",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Empowered Autogenerator",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Empowered Autogenerator",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "pool": {
+            "G": 3,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empowered Autogenerator after entering tapped: next turn it taps for {W}, then for {B} the turn after with two counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Empowered Autogenerator"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Empowered Autogenerator"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Empowered Autogenerator",
+          "color": "W"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "W": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Empowered Autogenerator",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 2,
+            "W": 0
+          }
+        },
+        {
+          "counters": "Empowered Autogenerator",
+          "kind": "charge",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

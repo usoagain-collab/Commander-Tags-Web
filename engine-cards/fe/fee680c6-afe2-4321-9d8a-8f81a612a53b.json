@@ -1,0 +1,151 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "fee680c6-afe2-4321-9d8a-8f81a612a53b",
+  "name": "Sorin, Imperious Bloodlord",
+  "oracleHash": "b3637e0e39937ce1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "deathtouch"
+                    },
+                    {
+                      "keyword": "lifelink"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$t",
+                  "subtype": "Vampire"
+                }
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": 1,
+                    "on": "$t"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "sacrifice": {
+                "select": {
+                  "controller": "you",
+                  "subtype": "Vampire"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "as": "s"
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    {
+                      "count": "$s"
+                    },
+                    ">",
+                    0
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "creature",
+                            "planeswalker",
+                            "battle"
+                          ]
+                        },
+                        {
+                          "kind": "player"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": 3,
+                      "to": "$t"
+                    }
+                  },
+                  {
+                    "gainLife": 3
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "creature",
+                  "subtype": "Vampire"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a Vampire creature card from your hand onto the battlefield",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

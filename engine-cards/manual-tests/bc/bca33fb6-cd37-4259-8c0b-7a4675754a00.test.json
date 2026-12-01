@@ -1,0 +1,231 @@
+{
+  "card": "bca33fb6-cd37-4259-8c0b-7a4675754a00",
+  "name": "Hunting Velociraptor",
+  "tests": [
+    {
+      "name": "Hunting Velociraptor's first strike: blocked by Grizzly Bears, the Bears die before dealing damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hunting Velociraptor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hunting Velociraptor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hunting Velociraptor"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hunting Velociraptor"
+          ]
+        },
+        {
+          "damage": "Hunting Velociraptor",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Hunting Velociraptor (a Dinosaur) dealt combat damage: Ripjaw Raptor is cast for prowl {2}{R} with three Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ripjaw Raptor"
+            ],
+            "battlefield": [
+              "Hunting Velociraptor",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hunting Velociraptor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Ripjaw Raptor",
+          "via": "prowl"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ripjaw Raptor"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hunting Velociraptor: no combat damage dealt yet, so prowl isn't available",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ripjaw Raptor"
+            ],
+            "battlefield": [
+              "Hunting Velociraptor",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Ripjaw Raptor",
+            "via": "prowl"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ripjaw Raptor"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hunting Velociraptor: a non-Dinosaur (Hill Giant) gets no prowl even after combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Hunting Velociraptor",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hunting Velociraptor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Hill Giant",
+            "via": "prowl"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

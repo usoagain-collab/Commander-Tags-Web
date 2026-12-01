@@ -1,0 +1,168 @@
+{
+  "card": "f707dfb5-dfa9-471b-ac29-5435c30069cc",
+  "name": "Hero's Heirloom",
+  "tests": [
+    {
+      "name": "Hero's Heirloom equipped to Grizzly Bears (not legendary): 4/3, no trample or haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hero's Heirloom",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hero's Heirloom",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hero's Heirloom",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hero's Heirloom on a legendary creature (Lone Legend, summoning sick): 3/2 with trample and haste, attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hero's Heirloom",
+              {
+                "card": "Lone Legend",
+                "sick": true
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hero's Heirloom",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Lone Legend",
+              "power": 3,
+              "toughness": 2
+            },
+            {
+              "keywords": "Lone Legend",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hero's Heirloom: equip {2} with one land is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hero's Heirloom",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hero's Heirloom",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Hero's Heirloom",
+          "to": null
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

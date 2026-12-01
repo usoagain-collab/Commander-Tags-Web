@@ -1,0 +1,241 @@
+{
+  "card": "533d5bf9-0912-451f-a3f4-3842b0a75b1d",
+  "name": "Golbez, Crystal Collector",
+  "tests": [
+    {
+      "name": "Golbez: casting Trinket (an artifact) surveils 1, Hill Giant goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Golbez, Crystal Collector",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Golbez's end step with four artifacts: Hill Giant returns to your hand, the opponent loses nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Golbez, Crystal Collector",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golbez's end step with eight artifacts (three players): Hill Giant returns and each opponent loses 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Golbez, Crystal Collector",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golbez's end step with three artifacts: no trigger, Hill Giant stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Golbez, Crystal Collector",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

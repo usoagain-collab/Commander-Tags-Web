@@ -1,0 +1,279 @@
+{
+ "card": "491dc110-b459-412e-8a0b-45e5744ee8d1",
+ "name": "Mystic Reflection",
+ "tests": [
+  {
+   "name": "Mystic Reflection on seat 1's Hill Giant: my Grizzly Bears cast next enters as a copy of Hill Giant (3/3)",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Mystic Reflection",
+       "Grizzly Bears"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Forest",
+       "Forest"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "mana": "Island"
+    },
+    {
+     "mana": "Island"
+    },
+    {
+     "cast": "Mystic Reflection"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "chars": "Grizzly Bears",
+     "name": "Hill Giant",
+     "power": 3,
+     "toughness": 3,
+     "controller": 0,
+     "subtypes": [
+      "Giant"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mystic Reflection works only the next time: Savannah Lions entering after the copied Grizzly Bears stays a 2/1 Lions",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Mystic Reflection",
+       "Grizzly Bears",
+       "Savannah Lions"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Forest",
+       "Forest",
+       "Plains"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "mana": "Island"
+    },
+    {
+     "mana": "Island"
+    },
+    {
+     "cast": "Mystic Reflection"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "cast": "Savannah Lions"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "chars": "Grizzly Bears",
+     "name": "Hill Giant",
+     "power": 3
+    },
+    {
+     "chars": "Savannah Lions",
+     "name": "Savannah Lions",
+     "power": 2,
+     "toughness": 1
+    }
+   ]
+  },
+  {
+   "name": "Mystic Reflection can't target a legendary creature (Lone Legend), only nonlegendary ones (Grizzly Bears)",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Mystic Reflection"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Lone Legend",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Mystic Reflection"
+    }
+   ],
+   "expect": [
+    {
+     "choices": [
+      "Grizzly Bears"
+     ],
+     "notChoices": [
+      "Lone Legend"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mystic Reflection foretold for {2} can't be cast that turn; on turn 3 cast for {U}, then Grizzly Bears enters as Hill Giant",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Mystic Reflection",
+       "Grizzly Bears"
+      ],
+      "battlefield": [
+       "Island",
+       "Island",
+       "Forest",
+       "Forest"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "special": "foretell",
+     "card": "Mystic Reflection"
+    },
+    {
+     "check": [
+      {
+       "faceDown": "Mystic Reflection",
+       "is": true
+      },
+      {
+       "legal": {
+        "kind": "cast",
+        "card": "Mystic Reflection"
+       },
+       "is": false
+      }
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 1,
+      "step": "main1"
+     }
+    },
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "main1"
+     }
+    },
+    {
+     "mana": "Island"
+    },
+    {
+     "cast": "Mystic Reflection",
+     "via": "foretell"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "tapped": "Island",
+       "is": true
+      }
+     ]
+    },
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "chars": "Grizzly Bears",
+     "name": "Hill Giant",
+     "power": 3,
+     "toughness": 3
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Mystic Reflection"
+     ]
+    }
+   ]
+  }
+ ]
+}

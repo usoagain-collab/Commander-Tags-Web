@@ -1,0 +1,207 @@
+{
+ "card": "e69279f6-50a1-4db5-83be-30a2ea7fc6a9",
+ "name": "Trash for Treasure",
+ "tests": [
+  {
+   "name": "Trash for Treasure: sacrifice Trinket, return Ruby Golem from my graveyard to the battlefield",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Trash for Treasure"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Trinket"
+      ],
+      "graveyard": [
+       "Ruby Golem"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Trash for Treasure"
+    },
+    {
+     "targets": [
+      "Ruby Golem"
+     ]
+    },
+    {
+     "choose": [
+      "Trinket"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Ruby Golem"
+     ],
+     "lacks": [
+      "Trinket"
+     ]
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Trinket",
+      "Trash for Treasure"
+     ],
+     "count": 2
+    }
+   ]
+  },
+  {
+   "name": "Trash for Treasure targets only artifact cards in my graveyard (Ruby Golem; not Grizzly Bears or seat 1's Trinket)",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Trash for Treasure"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Sol Ring"
+      ],
+      "graveyard": [
+       "Ruby Golem",
+       "Grizzly Bears"
+      ]
+     },
+     {
+      "graveyard": [
+       "Trinket"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Trash for Treasure"
+    }
+   ],
+   "expect": [
+    {
+     "choices": [
+      "Ruby Golem"
+     ],
+     "notChoices": [
+      "Grizzly Bears",
+      "Trinket"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trash for Treasure with no artifact card in my graveyard can't target the artifact it would sacrifice: rolled back",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Trash for Treasure"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Trinket"
+      ],
+      "graveyard": [
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Trash for Treasure"
+    }
+   ],
+   "expect": [
+    {
+     "event": "castRolledBack"
+    },
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Trash for Treasure"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Trinket"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trash for Treasure with no artifact to sacrifice: rolled back",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Trash for Treasure"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Grizzly Bears"
+      ],
+      "graveyard": [
+       "Ruby Golem"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Trash for Treasure"
+    },
+    {
+     "targets": [
+      "Ruby Golem"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "event": "castRolledBack"
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Ruby Golem"
+     ]
+    },
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Trash for Treasure"
+     ]
+    }
+   ]
+  }
+ ]
+}

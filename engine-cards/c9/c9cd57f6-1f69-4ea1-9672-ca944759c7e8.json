@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c9cd57f6-1f69-4ea1-9672-ca944759c7e8",
+  "name": "Desecrate Reality",
+  "oracleHash": "ab1ac5a1df6d2ec7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "controller": "opponent",
+                "manaValue": {
+                  "even": true
+                }
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "minus": [
+                    {
+                      "playersInGame": true
+                    },
+                    1
+                  ]
+                }
+              },
+              "group": {
+                "distinct": "controller"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "manaSpent": {
+                      "of": "self",
+                      "color": "C"
+                    }
+                  },
+                  ">=",
+                  3
+                ]
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": [
+                        "artifact",
+                        "creature",
+                        "enchantment",
+                        "land",
+                        "planeswalker",
+                        "battle"
+                      ],
+                      "manaValue": {
+                        "odd": true
+                      }
+                    },
+                    "count": 1,
+                    "prompt": "Return a permanent card with an odd mana value from your graveyard to the battlefield",
+                    "as": "r"
+                  }
+                },
+                {
+                  "returnToBattlefield": {
+                    "objects": "$r"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

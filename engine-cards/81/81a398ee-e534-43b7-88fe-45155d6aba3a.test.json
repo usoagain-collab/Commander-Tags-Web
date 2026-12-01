@@ -1,0 +1,227 @@
+{
+ "card": "81a398ee-e534-43b7-88fe-45155d6aba3a",
+ "name": "Eviscerator's Insight",
+ "tests": [
+  {
+   "name": "Eviscerator's Insight: sacrifice Trinket (artifact) as the extra cost, draw two",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Eviscerator's Insight"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Trinket",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Eviscerator's Insight"
+    },
+    {
+     "check": [
+      {
+       "choices": [
+        "Trinket",
+        "Grizzly Bears"
+       ],
+       "notChoices": [
+        "Swamp"
+       ]
+      }
+     ]
+    },
+    {
+     "choose": [
+      "Trinket"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "handSize": 2
+    },
+    {
+     "librarySize": 8
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Trinket",
+      "Eviscerator's Insight"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Eviscerator's Insight with no artifact or creature to sacrifice: the cast rolls back",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Eviscerator's Insight"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Charm Bauble"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Eviscerator's Insight"
+    }
+   ],
+   "expect": [
+    {
+     "event": "castRolledBack"
+    },
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Eviscerator's Insight"
+     ]
+    },
+    {
+     "stack": 0
+    },
+    {
+     "handSize": 1
+    }
+   ]
+  },
+  {
+   "name": "Eviscerator's Insight flashback {4}{B} from the graveyard, sacrificing Grizzly Bears: draw two, then it's exiled",
+   "setup": {
+    "seats": [
+     {
+      "graveyard": [
+       "Eviscerator's Insight"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Swamp",
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Eviscerator's Insight",
+     "via": "flashback"
+    },
+    {
+     "choose": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "handSize": 2
+    },
+    {
+     "zone": "exile",
+     "has": [
+      "Eviscerator's Insight"
+     ]
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ],
+     "lacks": [
+      "Eviscerator's Insight"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Eviscerator's Insight flashback with only four lands can't be paid: rolled back",
+   "setup": {
+    "seats": [
+     {
+      "graveyard": [
+       "Eviscerator's Insight"
+      ],
+      "battlefield": [
+       "Swamp",
+       "Swamp",
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Eviscerator's Insight",
+     "via": "flashback"
+    },
+    {
+     "choose": [
+      "Grizzly Bears"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "event": "castRolledBack"
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Eviscerator's Insight"
+     ],
+     "lacks": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "handSize": 0
+    }
+   ]
+  }
+ ]
+}
