@@ -1,0 +1,252 @@
+{
+  "card": "6058fab1-9878-42b7-93be-b0a5aa99bd6d",
+  "name": "Vesuvan Duplimancy",
+  "tests": [
+    {
+      "name": "Vesuvan Duplimancy: Giant Growth on my Grizzly Bears makes a token copy of the Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Vesuvan Duplimancy",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 4
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Giant Growth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vesuvan Duplimancy: the copy of legendary Ancient Dragon isn't legendary, so both stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Vesuvan Duplimancy",
+              "Forest",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Vesuvan Duplimancy: Nature's Claim on my Trinket copies the Trinket first, then the original is destroyed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nature's Claim"
+            ],
+            "battlefield": [
+              "Vesuvan Duplimancy",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nature's Claim"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Nature's Claim"
+          ]
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vesuvan Duplimancy: Giant Growth on seat 1's Hill Giant (not mine) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Vesuvan Duplimancy",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

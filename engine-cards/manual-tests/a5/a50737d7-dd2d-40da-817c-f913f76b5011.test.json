@@ -1,0 +1,268 @@
+{
+  "card": "a50737d7-dd2d-40da-817c-f913f76b5011",
+  "name": "Hidden Strings",
+  "tests": [
+    {
+      "name": "Hidden Strings taps seat 1's Hill Giant and untaps your tapped Forest (no creature to encode on, so it goes to the graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Strings"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hidden Strings"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hidden Strings"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hidden Strings: the second target must be another permanent (Hill Giant isn't offered again)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Strings"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hidden Strings"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions"
+        }
+      ]
+    },
+    {
+      "name": "Hidden Strings cipher: encoded on Grizzly Bears; when Bears deals combat damage, a free copy untaps seat 1's Hill Giant and Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Strings"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hidden Strings"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hidden Strings"
+              ]
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Forest@1",
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hidden Strings"
+          ]
+        }
+      ]
+    }
+  ]
+}

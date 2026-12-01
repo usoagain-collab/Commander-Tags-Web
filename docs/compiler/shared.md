@@ -14,18 +14,14 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (48)
+## Same ability written in 3+ scripts (47)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
-- **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 5 cards: Cancel, Counterspell, Flare of Denial, Force of Will, Saw It Coming
-  - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 5 cards: Dictate of Kruphix, Kami of the Crescent Moon, Nekusar, the Mindrazer, Rites of Flourishing, Spiteful Visions
   - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 4 cards: Fate Unraveler, Nekusar, the Mindrazer, Razorkin Needlehead, Underworld Dreams
   - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
-- **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creat** in 4 cards: Bitter Triumph, Bone Shards, Fell the Profane // Fell Mire, Hero's Downfall
-  - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creature","planeswalker"]}}]}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage"** in 4 cards: Enduring Curiosity, Ohran Frostfang, The Indomitable, Toski, Bearer of Secrets
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage","source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
 - **{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell",** in 4 cards: Frenzied Baloth, Prowling Serpopard, Rhythm of the Wild, Surrak Dragonclaw
@@ -50,24 +46,24 @@ None.
   - `{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with":{"prevent":"all"}}}],"kind":"spell"}`
 - **{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}** in 3 cards: Flare of Duplication, Reiterate, Reverberate
   - `{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}}],"kind":"spell","targets":[{"select":{"kind":"spell","type":["instant","sorcery"]}}]}`
-- **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 3 cards: Dovin's Veto, Fierce Guardianship, Negate
-  - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell","not":{"type":"creature"}}}]}`
 - **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":** in 3 cards: Knuckles the Echidna, Professional Face-Breaker, Storm the Vault // Vault of Catlacan
   - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":"n"},"combat":true,"event":"damage","perPlayer":true,"source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
 - **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attac** in 3 cards: Captain Lannery Storm, Decadent Dragon // Expensive Taste, Goldspan Dragon
   - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attacks","object":"self"}}`
 - **{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}** in 3 cards: Dragon Fodder, Empty the Warrens, Krenko's Command
   - `{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}`
-- **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":"creatu** in 3 cards: Fell, Hagra Mauling // Hagra Broodpit, Murder
-  - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":"creature"}}]}`
-- **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artif** in 3 cards: Disenchant, Krosan Grip, Naturalize
-  - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
+- **{"effect":[{"dealDamage":{"amount":1,"to":"$t"}}],"kind":"triggered","targets":[** in 3 cards: Bristling Backwoods, Eroded Canyon, Jagged Barrens
+  - `{"effect":[{"dealDamage":{"amount":1,"to":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"dealDamage":{"amount":1,"to":{"select":{"kind":"player","player":"o** in 3 cards: Electrostatic Field, Erebor Flamesmith, Exalted Flamer of Tzeentch
+  - `{"effect":[{"dealDamage":{"amount":1,"to":{"select":{"kind":"player","player":"opponent"}}}}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":["instant","sorcery"]}}}`
 - **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 3 cards: Day of Judgment, Supreme Verdict, Vanquish the Horde
   - `{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","obj** in 3 cards: Argothian Enchantress, Enchantress's Presence, Satyr Enchanter
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":"enchantment"}}}`
 - **{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"sp** in 3 cards: Big Score, Pirate's Pillage, Unexpected Windfall
   - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
+- **{"effect":[{"exile":{"as":"ex","object":"self"}},{"returnToBattlefield":{"object** in 3 cards: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, The Legend of Roku // Avatar Roku, The Legend of Yangchen // Avatar Yangchen
+  - `{"effect":[{"exile":{"as":"ex","object":"self"}},{"returnToBattlefield":{"object":"$ex","transformed":true,"underControlOf":"you"}}],"kind":"triggered","when":{"chapter":3,"event":"chapter"}}`
 - **{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"ha** in 3 cards: Commit // Memory, Echo of Eons, Timetwister
   - `{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"hand"},"to":"library"}},{"move":{"select":{"owner":"$p","zone":"graveyard"},"to":"library"}},{"shuffle":"$p"}],"player":"each"}},{"forEach":{"as":"q","do":[{"draw":{"amount":7,"player":"$q"}}],"player":"each"}}],"kind":"sp`
 - **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
@@ -102,6 +98,8 @@ None.
   - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"hasteForAbilities":{"controller":"you","type":"creat** in 3 cards: Shang-Chi, Master of Kung Fu, Thousand-Year Elixir, Tyvar, Jubilant Brawler
+  - `{"effects":[{"ruleEffect":{"hasteForAbilities":{"controller":"you","type":"creature"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"** in 3 cards: Ashling, Flame Dancer, Electro, Assaulting Battery, Leyline Tyrant
   - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"s** in 3 cards: Archon of Emeria, Eidolon of Rhetoric, Rule of Law

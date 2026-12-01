@@ -1,0 +1,257 @@
+{
+  "card": "af6438b9-3fde-45c9-af69-dff686c1e0de",
+  "name": "Virtue of Courage // Embereth Blaze",
+  "tests": [
+    {
+      "name": "Embereth Blaze deals 2 to seat 1, then Virtue of Courage waits in exile on its adventure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Virtue of Courage // Embereth Blaze"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Virtue of Courage",
+          "face": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Virtue of Courage"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Virtue of Courage"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Courage: Lightning Bolt deals 3 to seat 1, exile the top three; play the Island and cast Grizzly Bears from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Virtue of Courage",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Island",
+                "Hill Giant"
+              ]
+            },
+            {
+              "librarySize": 1
+            }
+          ]
+        },
+        {
+          "play": "Island"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Courage: Lightning Bolt to seat 1's Hill Giant (not an opponent) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Virtue of Courage",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Courage: combat damage to seat 1 doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Courage",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

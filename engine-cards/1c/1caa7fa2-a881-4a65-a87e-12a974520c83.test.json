@@ -1,0 +1,222 @@
+{
+  "card": "1caa7fa2-a881-4a65-a87e-12a974520c83",
+  "name": "Grim Servant",
+  "tests": [
+    {
+      "name": "Grim Servant with Dusk Imp (devotion to black 2): finds a card with mana value 2 or less, you lose 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grim Servant"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Dusk Imp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grim Servant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Big Colossus"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Grim Servant alone (devotion 1): Grizzly Bears (mana value 2) isn't offered, Savannah Lions is",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grim Servant"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grim Servant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grim Servant is a 3/2 with menace: one blocker alone can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Servant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grim Servant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Grim Servant"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grim Servant",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Grim Servant",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

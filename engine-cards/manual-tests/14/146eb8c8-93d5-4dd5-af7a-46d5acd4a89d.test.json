@@ -1,0 +1,326 @@
+{
+  "card": "146eb8c8-93d5-4dd5-af7a-46d5acd4a89d",
+  "name": "Vivien, Champion of the Wilds",
+  "tests": [
+    {
+      "name": "Vivien, Champion of the Wilds: you cast Grizzly Bears on seat 1's turn as though it had flash",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Vivien, Champion of the Wilds",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Grizzly Bears",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vivien, Champion of the Wilds: only creature spells get flash; Slow Thought (a sorcery) is refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Vivien, Champion of the Wilds",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vivien, Champion of the Wilds +1: Grizzly Bears gains reach and vigilance until your next turn; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vivien, Champion of the Wilds",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vivien, Champion of the Wilds",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "reach",
+                "vigilance"
+              ]
+            },
+            {
+              "counters": "Vivien, Champion of the Wilds",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "reach",
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "reach",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vivien, Champion of the Wilds −2: exile Grizzly Bears face down from the top three, the rest to the bottom; cast it from exile",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vivien, Champion of the Wilds",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vivien, Champion of the Wilds",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Island",
+                "Forest"
+              ],
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "faceDown": "Grizzly Bears"
+            },
+            {
+              "top": [
+                "Plains"
+              ]
+            },
+            {
+              "librarySize": 3
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "counters": "Vivien, Champion of the Wilds",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Vivien, Champion of the Wilds −2 exiling Trinket (not a creature card): it can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vivien, Champion of the Wilds",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Trinket",
+              "Island",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vivien, Champion of the Wilds",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Forest"
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Trinket"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

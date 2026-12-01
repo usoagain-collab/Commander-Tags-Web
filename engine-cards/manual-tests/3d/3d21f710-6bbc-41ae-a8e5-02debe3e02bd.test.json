@@ -1,0 +1,185 @@
+{
+  "card": "3d21f710-6bbc-41ae-a8e5-02debe3e02bd",
+  "name": "Hushbringer",
+  "tests": [
+    {
+      "name": "Hushbringer: your Burglar Rat entering doesn't trigger, seat 1 keeps its card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hushbringer",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Burglar Rat"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Burglar Rat"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Burglar Rat"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Hushbringer: Haywire Mite dying (Lightning Bolt) doesn't trigger, no life gained",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hushbringer",
+              "Haywire Mite",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hushbringer doesn't stop a land entering: Lotus Cobra's landfall still triggers",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hushbringer",
+              "Lotus Cobra"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Hushbringer is a 1/2 with flying and lifelink: 1 damage gains 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hushbringer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Hushbringer",
+              "has": [
+                "flying",
+                "lifelink"
+              ]
+            },
+            {
+              "chars": "Hushbringer",
+              "power": 1,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hushbringer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

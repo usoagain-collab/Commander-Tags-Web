@@ -1,0 +1,171 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "521a63cf-5e83-4649-9800-c62b2fc474d6",
+  "name": "The Legend of Yangchen // Avatar Yangchen",
+  "oracleHash": "5ad5a7107f63ecbf",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "effect": [
+            {
+              "choose": {
+                "player": "you",
+                "select": {
+                  "kind": "permanent",
+                  "controller": "opponent",
+                  "manaValue": {
+                    ">=": 3
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Choose up to one permanent with mana value 3 or greater an opponent controls",
+                "as": "mypick"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "pick": "picked"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "player": "$p",
+                      "select": {
+                        "kind": "permanent",
+                        "controller": "opponent",
+                        "manaValue": {
+                          ">=": 3
+                        }
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "prompt": "Choose up to one permanent with mana value 3 or greater an opponent of the Saga's controller controls",
+                      "as": "pick"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "exile": {
+                "objects": {
+                  "union": [
+                    "$mypick",
+                    "$picked"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "targets": [
+            {
+              "id": "o",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Have target opponent draw three cards? If you do, draw three cards.",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 3,
+                      "player": "$o"
+                    }
+                  },
+                  {
+                    "draw": 3
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": "you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "nth": 2
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                },
+                "other": true
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "airbend": "$t"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "88075828-a76e-412d-b738-182f50e3a133",
+  "name": "Demonic Junker",
+  "oracleHash": "907271a8ca15afbe",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "affinity",
+          "for": {
+            "type": "artifact"
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "playersInGame": true
+                }
+              },
+              "group": {
+                "distinct": "controller"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "let": {
+                "mine": {
+                  "test": {
+                    "exists": {
+                      "is": "$t",
+                      "type": "creature",
+                      "controller": "you",
+                      "zone": "battlefield"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "destroy": {
+                "objects": "$t"
+              }
+            },
+            {
+              "if": {
+                "and": [
+                  "$mine",
+                  {
+                    "exists": {
+                      "is": "$t",
+                      "lki": true,
+                      "type": "creature",
+                      "controller": "you",
+                      "not": {
+                        "zone": "battlefield"
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": 2,
+                    "on": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "crew",
+          "amount": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "card": "700ef9c8-698b-45f7-a1fd-dec74e553224",
+  "name": "Shang-Chi, Master of Kung Fu",
+  "tests": [
+    {
+      "name": "Shang-Chi taps for two mana of one color even the turn it arrives (its own haste-like ability)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shang-Chi, Master of Kung Fu",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shang-Chi, Master of Kung Fu",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "tapped": "Shang-Chi, Master of Kung Fu"
+        }
+      ]
+    },
+    {
+      "name": "Shang-Chi lets a summoning-sick Llanowar Elves tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shang-Chi, Master of Kung Fu",
+              {
+                "card": "Llanowar Elves",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Llanowar Elves"
+        }
+      ]
+    },
+    {
+      "name": "Shang-Chi's mana can't be spent on Grizzly Bears (a spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Shang-Chi, Master of Kung Fu"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shang-Chi, Master of Kung Fu",
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shang-Chi's {B}{B} pays Nirkana Revenant's {B} ability twice: 6/6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shang-Chi, Master of Kung Fu",
+              "Nirkana Revenant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shang-Chi, Master of Kung Fu",
+          "color": "B"
+        },
+        {
+          "activate": "Nirkana Revenant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Nirkana Revenant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Nirkana Revenant",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    }
+  ]
+}
