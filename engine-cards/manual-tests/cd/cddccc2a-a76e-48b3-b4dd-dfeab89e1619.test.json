@@ -1,0 +1,293 @@
+{
+  "card": "cddccc2a-a76e-48b3-b4dd-dfeab89e1619",
+  "name": "Cosmic Intervention",
+  "tests": [
+    {
+      "name": "Cosmic Intervention: your Grizzly Bears killed by Lightning Bolt is exiled instead, then returns at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cosmic Intervention",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cosmic Intervention"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "lacks": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cosmic Intervention",
+            "Lightning Bolt"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Cosmic Intervention only covers permanents you control: seat 1's Hill Giant killed by Lightning Bolt goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cosmic Intervention",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cosmic Intervention"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Cosmic Intervention without it: Lightning Bolt on your Grizzly Bears puts it in the graveyard (control game)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cosmic Intervention foretold for {2} can't be cast that turn; next turn cast for {1}{W}, then Bolted Grizzly Bears is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cosmic Intervention",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Cosmic Intervention"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Cosmic Intervention",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Cosmic Intervention"
+              },
+              "is": false
+            },
+            {
+              "tapped": "Plains",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Cosmic Intervention",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cosmic Intervention",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

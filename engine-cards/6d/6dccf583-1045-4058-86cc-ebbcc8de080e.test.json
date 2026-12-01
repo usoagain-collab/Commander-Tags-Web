@@ -1,0 +1,269 @@
+{
+  "card": "6dccf583-1045-4058-86cc-ebbcc8de080e",
+  "name": "Artificer Class",
+  "tests": [
+    {
+      "name": "Artificer Class level 1: the first artifact spell (Trinket, {1}) costs nothing; the second Trinket costs {1} and with no lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Artificer Class"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Artificer Class level 1 doesn't reduce a non-artifact spell: Grizzly Bears with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Artificer Class",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Artificer Class becomes level 2: reveal until Trinket, Trinket to hand, the Island and Forest above it to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Artificer Class",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Artificer Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Artificer Class level 3 ({5}{U}): at the beginning of your end step, a token copy of target Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Artificer Class",
+              "Ruby Golem",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Artificer Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Artificer Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 11
+        },
+        {
+          "event": "tokenCreated"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Artificer Class: level 3 can't be gained before level 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Artificer Class",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Artificer Class",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

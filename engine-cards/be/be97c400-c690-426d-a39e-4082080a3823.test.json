@@ -1,0 +1,232 @@
+{
+  "card": "be97c400-c690-426d-a39e-4082080a3823",
+  "name": "Aragorn, King of Gondor",
+  "tests": [
+    {
+      "name": "Aragorn enters: you become the monarch and draw at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aragorn, King of Gondor"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aragorn, King of Gondor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Aragorn attacks (not the monarch): the targeted Hill Giant can't block, Grizzly Bears still can; vigilance keeps Aragorn untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aragorn, King of Gondor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Aragorn, King of Gondor": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Aragorn, King of Gondor",
+              "is": false
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Aragorn, King of Gondor"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Aragorn, King of Gondor"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aragorn attacks while you're the monarch: no creature can block, it hits for 4 with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aragorn, King of Gondor"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aragorn, King of Gondor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Aragorn, King of Gondor": "player:1"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "tapped": "Aragorn, King of Gondor",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

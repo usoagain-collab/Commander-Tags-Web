@@ -1,0 +1,462 @@
+{
+  "card": "650ed75c-20b0-45b8-a4d4-813e0369aaf1",
+  "name": "Elesh Norn // The Argent Etchings",
+  "tests": [
+    {
+      "name": "Elesh Norn: vigilance; the opponent's Lightning Bolt deals 3 to you, they decline {1} and lose 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elesh Norn // The Argent Etchings"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Elesh Norn",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            38
+          ]
+        },
+        {
+          "tapped": "Mountain@1"
+        }
+      ]
+    },
+    {
+      "name": "Elesh Norn: the opponent pays {1} and loses no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elesh Norn // The Argent Etchings"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elesh Norn: {2}{W}, sacrifice three other creatures: returns transformed; chapter I incubates 2 five times and transforms the Incubators into 2/2 Phyrexians",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elesh Norn // The Argent Etchings",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Elesh Norn",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Elesh Norn"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Elesh Norn // The Argent Etchings",
+              "is": 1
+            },
+            {
+              "counters": "Elesh Norn // The Argent Etchings",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Incubator"
+          ],
+          "count": 9
+        },
+        {
+          "counters": "Incubator",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Incubator",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian"
+          ],
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Elesh Norn's transform ability is sorcery speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elesh Norn // The Argent Etchings",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Elesh Norn",
+            "seat": 0,
+            "ability": 0
+          }
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "The Argent Etchings chapter II: your Grizzly Bears gets +1/+1 and double strike, and deals 6 unblocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elesh Norn // The Argent Etchings",
+                "face": 1,
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Elesh Norn // The Argent Etchings",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Argent Etchings chapter III: destroys creatures but not artifacts, lands or Phyrexians, then returns as Elesh Norn front face up",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Elesh Norn // The Argent Etchings",
+                "face": 1,
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Elesh Norn, Grand Cenobite",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elesh Norn, Grand Cenobite",
+            "Trinket",
+            "Forest",
+            "Elesh Norn"
+          ],
+          "count": 4
+        },
+        {
+          "face": "Elesh Norn // The Argent Etchings",
+          "is": 0
+        },
+        {
+          "chars": "Elesh Norn",
+          "types": [
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 7
+        }
+      ]
+    }
+  ]
+}

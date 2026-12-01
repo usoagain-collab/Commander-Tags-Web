@@ -1,0 +1,196 @@
+{
+  "card": "fd751ed4-4002-4cae-9d1d-1fe0f1fd4965",
+  "name": "Avatar Kyoshi, Earthbender",
+  "tests": [
+    {
+      "name": "Avatar Kyoshi at beginning of combat: earthbend 8 on your tapped Forest, then untap it: an 8/8 haste land creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Kyoshi, Earthbender",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Forest",
+          "kind": "+1/+1",
+          "is": 8
+        },
+        {
+          "chars": "Forest",
+          "power": 8,
+          "toughness": 8,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Avatar Kyoshi has hexproof on your turn: seat 1's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Kyoshi, Earthbender"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Avatar Kyoshi, Earthbender",
+              "has": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Avatar Kyoshi, Earthbender"
+              ],
+              "choices": [
+                "player:0"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Avatar Kyoshi has no hexproof on seat 1's turn: seat 1's Lightning Bolt can target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar Kyoshi, Earthbender"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Avatar Kyoshi, Earthbender",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Avatar Kyoshi, Earthbender"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Avatar Kyoshi, Earthbender"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Avatar Kyoshi, Earthbender",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

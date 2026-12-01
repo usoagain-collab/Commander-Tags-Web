@@ -1,0 +1,241 @@
+{
+  "card": "ba922414-878f-4261-9bce-500c5c9e9506",
+  "name": "Contaminant Grafter",
+  "tests": [
+    {
+      "name": "Contaminant Grafter has trample and toxic",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contaminant Grafter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Contaminant Grafter",
+          "has": [
+            "trample",
+            "toxic"
+          ]
+        },
+        {
+          "chars": "Contaminant Grafter",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Contaminant Grafter deals combat damage to seat 1: proliferate puts a second +1/+1 counter on your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contaminant Grafter",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Contaminant Grafter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Contaminant Grafter corrupted: Grafter and Blightbelly Rat (toxic 1 each) plus proliferate give seat 1 three poison; at your end step draw Forest and put it onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contaminant Grafter",
+              "Blightbelly Rat"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Contaminant Grafter": "player:1",
+            "Blightbelly Rat": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                33
+              ]
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Contaminant Grafter corrupted is false with seat 1 at two poison: no draw at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contaminant Grafter"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Contaminant Grafter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "card": "5a3336f1-614a-4b3f-8752-522a34d0417a",
+  "name": "Sam's Desperate Rescue",
+  "tests": [
+    {
+      "name": "Sam's Desperate Rescue returns Grizzly Bears to hand (Slow Thought isn't offered) and the Ring tempts you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sam's Desperate Rescue"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sam's Desperate Rescue"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "ringTempts"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought",
+            "Sam's Desperate Rescue"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Sam's Desperate Rescue: with Hill Giant on the battlefield, it becomes your legendary Ring-bearer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sam's Desperate Rescue"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sam's Desperate Rescue"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "supertypes": [
+            "Legendary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sam's Desperate Rescue with no creature card in your graveyard: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sam's Desperate Rescue"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sam's Desperate Rescue"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "ringTempts"
+        }
+      ]
+    }
+  ]
+}

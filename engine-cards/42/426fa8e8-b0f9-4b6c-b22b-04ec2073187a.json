@@ -1,0 +1,81 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "426fa8e8-b0f9-4b6c-b22b-04ec2073187a",
+  "name": "Undead Butler",
+  "oracleHash": "153a13790cb0c651",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "mill": 3
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile Undead Butler from your graveyard?",
+                "do": [
+                  {
+                    "exile": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "reflexive": {
+                      "if": {
+                        "compare": [
+                          {
+                            "count": "$ex"
+                          },
+                          ">",
+                          0
+                        ]
+                      },
+                      "targets": [
+                        {
+                          "id": "t",
+                          "select": {
+                            "zone": "graveyard",
+                            "owner": "you",
+                            "kind": "card",
+                            "type": "creature"
+                          }
+                        }
+                      ],
+                      "effect": [
+                        {
+                          "move": {
+                            "objects": "$t",
+                            "to": "hand"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

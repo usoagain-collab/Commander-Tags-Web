@@ -1,0 +1,221 @@
+{
+  "card": "a498bc70-36e7-4454-bc44-906893df38b8",
+  "name": "Murderous Redcap",
+  "tests": [
+    {
+      "name": "Murderous Redcap enters: 2 damage (its power) to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murderous Redcap"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murderous Redcap"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murderous Redcap enters: 2 damage kills seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murderous Redcap"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murderous Redcap"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murderous Redcap persist: Lightning Bolt kills it, it returns with a -1/-1 counter as a 1/1 and deals 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Murderous Redcap",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Murderous Redcap"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Murderous Redcap",
+              "kind": "-1/-1",
+              "is": 1
+            },
+            {
+              "chars": "Murderous Redcap",
+              "power": 1,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Murderous Redcap"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Murderous Redcap with a -1/-1 counter doesn't persist again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Murderous Redcap",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Murderous Redcap"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murderous Redcap"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

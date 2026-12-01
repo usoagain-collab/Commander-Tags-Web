@@ -1,0 +1,222 @@
+{
+  "card": "ecfbebc9-7fc7-474e-8c59-8ede800e082e",
+  "name": "Crucible of the Spirit Dragon",
+  "tests": [
+    {
+      "name": "Crucible of the Spirit Dragon {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crucible of the Spirit Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crucible of the Spirit Dragon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Crucible of the Spirit Dragon"
+        }
+      ]
+    },
+    {
+      "name": "Crucible of the Spirit Dragon {1},{T}: put a storage counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crucible of the Spirit Dragon",
+                "counters": {
+                  "storage": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crucible of the Spirit Dragon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Crucible of the Spirit Dragon",
+          "kind": "storage",
+          "is": 2
+        },
+        {
+          "tapped": "Crucible of the Spirit Dragon"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Crucible of the Spirit Dragon: remove two storage counters for {R}{R}, which help cast Ancient Dragon with four Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              {
+                "card": "Crucible of the Spirit Dragon",
+                "counters": {
+                  "storage": 2
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crucible of the Spirit Dragon",
+          "ability": 1,
+          "bundle": "{R}{R}"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            },
+            {
+              "counters": "Crucible of the Spirit Dragon",
+              "kind": "storage",
+              "is": 0
+            },
+            {
+              "tapped": "Crucible of the Spirit Dragon"
+            }
+          ]
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crucible of the Spirit Dragon's stored mana can't pay for Hill Giant (not a Dragon): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Crucible of the Spirit Dragon",
+                "counters": {
+                  "storage": 2
+                }
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crucible of the Spirit Dragon",
+          "ability": 1,
+          "bundle": "{R}{G}"
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crucible of the Spirit Dragon: a tapped one can't add a storage counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crucible of the Spirit Dragon",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Crucible of the Spirit Dragon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Crucible of the Spirit Dragon",
+          "kind": "storage",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

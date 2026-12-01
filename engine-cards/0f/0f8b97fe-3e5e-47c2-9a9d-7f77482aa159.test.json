@@ -1,0 +1,146 @@
+{
+  "card": "0f8b97fe-3e5e-47c2-9a9d-7f77482aa159",
+  "name": "Azami, Lady of Scrolls",
+  "tests": [
+    {
+      "name": "Azami taps itself (a Wizard; not {T}, so summoning sickness doesn't matter) to draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Azami, Lady of Scrolls",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Azami, Lady of Scrolls",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Azami, Lady of Scrolls"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Azami, Lady of Scrolls"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Azami, Lady of Scrolls"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Azami: tap Arcanis the Omnipotent, then Azami, two draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azami, Lady of Scrolls",
+              "Arcanis the Omnipotent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Azami, Lady of Scrolls",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Arcanis the Omnipotent"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Azami, Lady of Scrolls",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Azami, Lady of Scrolls"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "tapped": "Arcanis the Omnipotent"
+        },
+        {
+          "tapped": "Azami, Lady of Scrolls"
+        }
+      ]
+    },
+    {
+      "name": "Azami: with Azami tapped and only Grizzly Bears (not a Wizard) untapped, the cost can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Azami, Lady of Scrolls",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Azami, Lady of Scrolls",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
