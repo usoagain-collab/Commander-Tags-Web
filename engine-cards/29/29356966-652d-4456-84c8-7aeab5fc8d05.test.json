@@ -1,0 +1,210 @@
+{
+  "card": "29356966-652d-4456-84c8-7aeab5fc8d05",
+  "name": "Flubs, the Fool",
+  "tests": [
+    {
+      "name": "Flubs: first land with cards left in hand makes you discard; the additional land with an empty hand draws",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Flubs, the Fool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Flubs, the Fool",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Flubs allows only one additional land: the third land is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Plains",
+              "Island",
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Flubs, the Fool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "refused": {
+            "play": "Island"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Flubs: casting your last card (Grizzly Bears) leaves the hand empty, so you draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Flubs, the Fool",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

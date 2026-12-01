@@ -1,0 +1,218 @@
+{
+  "card": "4dcfd397-9d29-420c-8fd8-c7c2a99de122",
+  "name": "Nullmage Shepherd",
+  "tests": [
+    {
+      "name": "Nullmage Shepherd taps itself and three summoning-sick Grizzly Bears (no {T}) to destroy the opponent's Charm Bauble; tapped Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nullmage Shepherd",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nullmage Shepherd",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Nullmage Shepherd",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Nullmage Shepherd",
+            "Grizzly Bears",
+            "Grizzly Bears",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Nullmage Shepherd"
+        }
+      ]
+    },
+    {
+      "name": "Nullmage Shepherd destroys an artifact (Trinket) with four untapped creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nullmage Shepherd",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nullmage Shepherd",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "choose": [
+            "Nullmage Shepherd",
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Nullmage Shepherd with only three untapped creatures can't pay: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nullmage Shepherd",
+              "Grizzly Bears",
+              "Savannah Lions",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nullmage Shepherd",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Nullmage Shepherd",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

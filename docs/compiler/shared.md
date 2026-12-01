@@ -20,7 +20,7 @@ None.
 - **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
   - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (71)
+## Same ability written in 3+ scripts (77)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -28,6 +28,8 @@ None.
   - `{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 5 cards: Cliffhaven Vampire, Dina, Soul Steeper, Marauding Blight-Priest, South Wind Avatar, Starscape Cleric
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 5 cards: Citadel Siege, Frontier Siege, Monastery Siege, Outpost Siege, Palace Siege
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 4 cards: Abundant Countryside, Ancient Ziggurat, Beastcaller Savant, Herd Heirloom
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
 - **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 4 cards: Constant Mists, Darkness, Fog, Moment's Peace
@@ -42,8 +44,12 @@ None.
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 4 cards: Entropic Battlecruiser, Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Citadel Siege, Frontier Siege, Outpost Siege, Palace Siege
-  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 4 cards: Anthem of Champions, Marshal's Anthem, Mirari's Wake, The Arkenstone // Seek the Heart
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Hickory Woodlot, Peat Bog, Sandstone Needle, Saprazzan Skerry
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"enterWithCounters":{"amount":2,"kind":"depletion"}}]}`
+- **{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"gra** in 4 cards: Katilda, Dawnhart Martyr // Katilda's Rising Dawn, Lunarch Veteran // Luminous Phantom, Malevolent Hermit // Benevolent Geist, Mirrorhall Mimic // Ghastly Mimicry
+  - `{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"graveyard"},"self":true,"with":{"moveTo":"exile"}}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
   - `{"add":"{B}","cost":"{T}","kind":"mana"}`
 - **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
@@ -62,6 +68,8 @@ None.
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
   - `{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}`
+- **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"$t"}}],"kind":"trigge** in 3 cards: Byrke, Long Ear of the Law, Rishkar, Peema Renegade, Together Forever
+  - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"$t"}}],"kind":"triggered","targets":[{"count":{"max":2,"min":0},"select":{"type":"creature"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Chasm Skulker, Clinquant Skymage, Toothy, Imaginary Friend
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"event":"draw","player":"you"}}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
@@ -82,8 +90,12 @@ None.
   - `{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":{"select":{"kind":"player","player":"o** in 3 cards: Electrostatic Field, Erebor Flamesmith, Exalted Flamer of Tzeentch
   - `{"effect":[{"dealDamage":{"amount":1,"to":{"select":{"kind":"player","player":"opponent"}}}}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":["instant","sorcery"]}}}`
+- **{"effect":[{"dealDamage":{"amount":3,"to":"$t"}}],"kind":"spell","targets":[{"se** in 3 cards: Emeritus of Conflict // Lightning Bolt, Lightning Bolt, Lightning Strike
+  - `{"effect":[{"dealDamage":{"amount":3,"to":"$t"}}],"kind":"spell","targets":[{"select":{"anyOf":[{"type":["creature","planeswalker","battle"]},{"kind":"player"}]}}]}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","obj** in 3 cards: Argothian Enchantress, Enchantress's Presence, Satyr Enchanter
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":"enchantment"}}}`
+- **{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"attacks","object":"se** in 3 cards: Balamb Garden, SeeD Academy // Balamb Garden, Airborne, Dream Trawler, Svyelun of Sea and Sky
+  - `{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"attacks","object":"self"}}`
 - **{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"sp** in 3 cards: Big Score, Pirate's Pillage, Unexpected Windfall
   - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
 - **{"effect":[{"exile":{"objects":"$t","untilLeaves":true}}],"kind":"triggered","ta** in 3 cards: Banishing Light, Chains of Custody, White Auracite
@@ -130,8 +142,6 @@ None.
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with":{"counter":"+1/+1"}},"do":{"gainAbility":[{"keyword":"trample"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
-- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Marshal's Anthem, Mirari's Wake, The Arkenstone // Seek the Heart
-  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"select":{"controller":"you","other":true,** in 3 cards: Angel of Invention, King Darien XLVIII, Maja, Bretagard Protector
   - `{"effects":[{"continuous":{"affects":{"select":{"controller":"you","other":true,"type":"creature"}},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}** in 3 cards: Augur of Autumn, Courser of Kruphix, Oracle of Mul Daya
@@ -148,12 +158,16 @@ None.
   - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"s** in 3 cards: Archon of Emeria, Eidolon of Rhetoric, Rule of Law
   - `{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"static"}`
+- **{"kind":"cost","reduce":{"greatestPower":{"controller":"you","type":"creature"}}** in 3 cards: Ghalta the Unstoppable, The Great Henge, The Skullspore Nexus
+  - `{"kind":"cost","reduce":{"greatestPower":{"controller":"you","type":"creature"}}}`
 - **{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":** in 3 cards: Angel of Vitality, Leyline of Hope, Pest Rescuer
   - `{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":"you"},"with":{"addCount":1}}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
 - **{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"p** in 3 cards: Alhammarret's Archive, Bard, King of Dale, Teferi's Ageless Insight
   - `{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"player":"you"},"with":{"instead":[{"draw":2}]}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Vivid Creek, Vivid Grove, Vivid Meadow
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"enterWithCounters":{"amount":2,"kind":"charge"}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"may":{"do":[{"choose":{"as":"orig","prompt":"Choose a creature to copy","select":{"type":"creature","zone":"battlefield"}}},{"continuous":{"affects":"self","do":{"copyOf":"$orig"}}}],"prompt":"Enter as a copy o`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
@@ -162,6 +176,4 @@ None.
   - `{"kind":"replacement","replaces":{"event":"enters","object":{"controller":"you","type":"land"}},"with":{"enterTapped":false}}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal
   - `{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"controller":"you","type":"creature"}},"with":{"multiplyCount":2}}`
-- **{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"gra** in 3 cards: Lunarch Veteran // Luminous Phantom, Malevolent Hermit // Benevolent Geist, Mirrorhall Mimic // Ghastly Mimicry
-  - `{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"graveyard"},"self":true,"with":{"moveTo":"exile"}}`
 

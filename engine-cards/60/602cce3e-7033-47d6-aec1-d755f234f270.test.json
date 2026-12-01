@@ -1,0 +1,162 @@
+{
+  "card": "602cce3e-7033-47d6-aec1-d755f234f270",
+  "name": "Adept Watershaper",
+  "tests": [
+    {
+      "name": "Adept Watershaper: my other tapped creatures have indestructible; not untapped ones, not itself, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Adept Watershaper",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Adept Watershaper",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Adept Watershaper: Wrath of God destroys it and untapped Hill Giant; the tapped Grizzly Bears survive",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Adept Watershaper",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Adept Watershaper",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Adept Watershaper",
+            "Hill Giant",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Adept Watershaper: Grizzly Bears gains indestructible once it taps to attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adept Watershaper",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

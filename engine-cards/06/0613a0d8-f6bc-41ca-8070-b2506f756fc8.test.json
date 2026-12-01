@@ -1,0 +1,250 @@
+{
+  "card": "0613a0d8-f6bc-41ca-8070-b2506f756fc8",
+  "name": "Vihaan, Goldwaker",
+  "tests": [
+    {
+      "name": "Vihaan: my other outlaw (Mocking Sprite, a Rogue) has vigilance and haste; Grizzly Bears, Vihaan and the opponent's Mocking Sprite don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vihaan, Goldwaker",
+              {
+                "card": "Mocking Sprite",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mocking Sprite"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Mocking Sprite@0",
+          "has": [
+            "vigilance",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste",
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Vihaan, Goldwaker",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Mocking Sprite@1",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vihaan at beginning of combat: my new Treasure becomes a 3/3 Construct Assassin, an outlaw, so it attacks at once with vigilance next to the summoning-sick Mocking Sprite",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vihaan, Goldwaker",
+              {
+                "card": "Treasure",
+                "token": true,
+                "sick": true
+              },
+              {
+                "card": "Mocking Sprite",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Treasure",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "subtypes": [
+                "Construct",
+                "Assassin",
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Treasure": "player:1",
+            "Mocking Sprite": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "tapped": "Treasure",
+          "is": false
+        },
+        {
+          "tapped": "Mocking Sprite",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Vihaan: declining leaves the Treasure a noncreature artifact",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vihaan, Goldwaker",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treasure",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vihaan's Treasure creature lasts until end of turn: on the opponent's turn it's not a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vihaan, Goldwaker",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Treasure",
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treasure",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    }
+  ]
+}

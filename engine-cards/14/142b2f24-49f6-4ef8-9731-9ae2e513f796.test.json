@@ -1,0 +1,219 @@
+{
+  "card": "142b2f24-49f6-4ef8-9731-9ae2e513f796",
+  "name": "Croaking Counterpart",
+  "tests": [
+    {
+      "name": "Croaking Counterpart copies seat 1's Hill Giant: seat 0 gets a 1/1 green Frog named Hill Giant (no longer a Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Croaking Counterpart"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Croaking Counterpart"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Hill Giant@0",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Frog"
+          ],
+          "notSubtypes": [
+            "Giant"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Hill Giant@1",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Croaking Counterpart"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Croaking Counterpart can't target a Frog (Spore Frog); Grizzly Bears is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Croaking Counterpart"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Spore Frog"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Croaking Counterpart"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Spore Frog"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Croaking Counterpart flashback {3}{G}{U} from the graveyard copies my Grizzly Bears as a 1/1 Frog, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Croaking Counterpart"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Croaking Counterpart",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Croaking Counterpart"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Croaking Counterpart's flashback can't be paid with four lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Croaking Counterpart"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Croaking Counterpart",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Croaking Counterpart"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

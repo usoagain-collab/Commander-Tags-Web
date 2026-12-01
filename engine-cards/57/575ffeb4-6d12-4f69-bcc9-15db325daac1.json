@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "575ffeb4-6d12-4f69-bcc9-15db325daac1",
+  "name": "Archghoul of Thraben",
+  "oracleHash": "70a08ba0b34eb15a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "anyOf": [
+                {
+                  "self": true
+                },
+                {
+                  "subtype": "Zombie",
+                  "controller": "you",
+                  "other": true
+                }
+              ]
+            }
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 1,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "subtype": "Zombie"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "If it's a Zombie card, you may reveal it and put it into your hand",
+                "as": "c"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "hand"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$c"
+                  },
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Put the card into your graveyard?",
+                    "do": [
+                      {
+                        "move": {
+                          "objects": "$seen",
+                          "to": "graveyard"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

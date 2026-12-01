@@ -1,0 +1,169 @@
+{
+  "card": "931d3dcb-4bbb-4f1a-95e2-7e315faf4158",
+  "name": "Conversion Apparatus",
+  "tests": [
+    {
+      "name": "Conversion Apparatus {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conversion Apparatus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Conversion Apparatus",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Conversion Apparatus"
+        }
+      ]
+    },
+    {
+      "name": "Conversion Apparatus {3},{T}: three energy; next turn {T}, pay {E}{E}{E}: add {G}{G}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conversion Apparatus",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Conversion Apparatus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "counters"
+            },
+            {
+              "tapped": "Conversion Apparatus"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Conversion Apparatus",
+          "ability": 1,
+          "bundle": "{G}{G}{R}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2,
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Conversion Apparatus"
+        }
+      ]
+    },
+    {
+      "name": "Conversion Apparatus with no energy: the {E}{E}{E} mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conversion Apparatus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Conversion Apparatus",
+            "ability": 1,
+            "bundle": "{G}{G}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Conversion Apparatus",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Conversion Apparatus {3},{T} energy ability with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conversion Apparatus",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Conversion Apparatus",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Conversion Apparatus",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "card": "3a49b518-61c8-4dea-8008-c5edf8384581",
+  "name": "Ob Nixilis, the Ascended",
+  "tests": [
+    {
+      "name": "Ob Nixilis enters: destroys the opponent's two tapped creatures (not their untapped Savannah Lions, not my tapped Elvish Scout), I gain 2; at my end step an Angel is made",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ob Nixilis, the Ascended"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Elvish Scout",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ob Nixilis, the Ascended"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                40
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Savannah Lions"
+              ],
+              "count": 1
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel"
+          ]
+        },
+        {
+          "chars": "Angel",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Angel"
+          ]
+        },
+        {
+          "keywords": "Angel",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ob Nixilis enters with no tapped opposing creatures: no life gained, no Angel at my end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ob Nixilis, the Ascended"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ob Nixilis, the Ascended"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Angel"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ob Nixilis: I gain life on the opponent's turn (Gifted Aetherborn's lifelink block), so at their end step I get an Angel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ob Nixilis, the Ascended",
+              "Gifted Aetherborn"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Gifted Aetherborn",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                42,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Angel"
+          ]
+        }
+      ]
+    }
+  ]
+}

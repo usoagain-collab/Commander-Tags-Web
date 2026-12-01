@@ -1,0 +1,184 @@
+{
+  "card": "9e62f30d-3130-416e-b459-48b5f71f8be9",
+  "name": "Pillar of Origins",
+  "tests": [
+    {
+      "name": "Pillar of Origins: cast it choosing Elf, then its mana casts Elvish Scout (an Elf)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pillar of Origins",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pillar of Origins"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Elf"
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pillar of Origins",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "tapped": "Pillar of Origins"
+        }
+      ]
+    },
+    {
+      "name": "Pillar of Origins (chosen Elf): its mana can't help cast Grizzly Bears (a Bear), one Forest isn't enough: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Pillar of Origins",
+                "chosenType": "Elf"
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Pillar of Origins",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Pillar of Origins (chosen Elf): taps for {U}, but that mana can't cast Quick Thought (not a creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Pillar of Origins",
+                "chosenType": "Elf"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Pillar of Origins",
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            },
+            {
+              "tapped": "Pillar of Origins"
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pillar of Origins, tapped, can't use its {T} mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Pillar of Origins",
+                "tapped": true,
+                "chosenType": "Elf"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Pillar of Origins",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

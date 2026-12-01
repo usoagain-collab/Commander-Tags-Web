@@ -1,0 +1,279 @@
+{
+  "card": "646f9ad8-9d18-4b42-954a-e21a62e9f0e8",
+  "name": "Aang's Iceberg",
+  "tests": [
+    {
+      "name": "Aang's Iceberg flashed in on the opponent's turn exiles their Hill Giant (lands can't be targeted)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aang's Iceberg"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Aang's Iceberg"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains",
+                "Aang's Iceberg"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aang's Iceberg"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aang's Iceberg waterbend {3} (Grizzly Bears tapped for {1}): sacrificed, Hill Giant comes back, scry 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aang's Iceberg"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aang's Iceberg"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Aang's Iceberg",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aang's Iceberg"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Aang's Iceberg 'up to one': no target, nothing is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aang's Iceberg"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aang's Iceberg"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Aang's Iceberg waterbend {3} with two Plains and no artifacts or creatures: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aang's Iceberg",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aang's Iceberg",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aang's Iceberg"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

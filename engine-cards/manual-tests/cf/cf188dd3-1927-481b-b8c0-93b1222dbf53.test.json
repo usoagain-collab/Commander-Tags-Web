@@ -1,0 +1,217 @@
+{
+  "card": "cf188dd3-1927-481b-b8c0-93b1222dbf53",
+  "name": "Quicken",
+  "tests": [
+    {
+      "name": "Quicken on seat 1's turn: seat 0 draws a card, then casts the sorcery Slow Thought at instant speed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quicken",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quicken",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears",
+                "Slow Thought"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Slow Thought",
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quicken",
+            "Slow Thought"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quicken only covers the next sorcery: a second Slow Thought on seat 1's turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quicken",
+              "Slow Thought",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quicken",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Slow Thought",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought",
+            "Quicken"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quicken lasts only this turn: cast in seat 0's main phase, Slow Thought is still refused on seat 1's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quicken",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quicken"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quicken"
+          ]
+        }
+      ]
+    }
+  ]
+}
