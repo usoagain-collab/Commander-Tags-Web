@@ -1,6 +1,6 @@
 // Every store's price for a card (v2, Nov 11, 2026): the card sheet and the collection sheet. TCGplayer comes from
 // Scryfall, the others from MTGJSON once a day. Credit for MTGJSON sits in the site footer.
-import { storeList, trendMark, trendText, type PriceTrend, type StorePrices } from "@/lib/deck/store-prices";
+import { storeList, trendMark, trendText, type PriceTrend, type StorePrices } from "@/core/deck/store-prices";
 
 export function StorePriceList({
   tcg,

@@ -4,19 +4,8 @@
 // illustrations; this swaps in the art tags of chosen ones as soon as they load.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { parseKey, type Printings } from "@/lib/deck/model";
+import { chosenIllustrations, type Printings } from "@/core/deck/model";
 import type { ArtTag, TagData } from "./use-tag-data";
-
-/** Each card's chosen illustration. A card on two boards uses its deck printing over its maybeboard one. */
-export function chosenIllustrations(printings: Printings): Record<string, string> {
-  const out: Record<string, string> = {};
-  const entries = Object.entries(printings).sort(([a], [b]) => Number(a.startsWith("maybe|")) - Number(b.startsWith("maybe|")));
-  for (const [k, p] of entries) {
-    const { oracle_id } = parseKey(k);
-    if (p.illustration_id && !out[oracle_id]) out[oracle_id] = p.illustration_id;
-  }
-  return out;
-}
 
 export function useChosenArtTags(tags: TagData, printings: Printings): TagData {
   const api = browserApi();

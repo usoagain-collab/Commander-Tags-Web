@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ManaCost, SymbolText } from "@/components/mana-cost";
-import { fetchCardDetails, type CardDetails, type Legality } from "@/lib/scryfall/card-details";
+import { fetchCardDetails, type CardDetails, type Legality } from "@/core/scryfall/card-details";
 
 /** Loads a card's details from Scryfall (cached per visit). */
 export function useCardDetails(oracleId: string) {

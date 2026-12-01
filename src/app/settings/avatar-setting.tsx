@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 import { browserApi } from "@/api/browser";
 import { refreshLook } from "@/lib/look/look-client";
 

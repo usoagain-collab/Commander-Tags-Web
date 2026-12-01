@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PRICE_SOURCES, type PriceSource } from "@/lib/deck/store-prices";
+import { PRICE_SOURCES, type PriceSource } from "@/core/deck/store-prices";
 import { browserApi } from "@/api/browser";
 
 /** Prices from (v2): which store every price on the site follows. Saved in profiles.tag_view.priceSource. */

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CardSummary } from "@/lib/deck/model";
-import { foilFor, hasFoil, printingIdFromImage, printingImage, type ChosenPrinting } from "@/lib/deck/printing";
-import { fetchPrinting, fetchPrintings } from "@/lib/scryfall/printings";
+import type { CardSummary } from "@/core/deck/model";
+import { foilFor, hasFoil, printingIdFromImage, printingImage, type ChosenPrinting } from "@/core/deck/printing";
+import { fetchPrinting, fetchPrintings } from "@/core/scryfall/printings";
 
 const money = (n: number | null) => (n == null ? null : `$${n.toFixed(2)}`);
 

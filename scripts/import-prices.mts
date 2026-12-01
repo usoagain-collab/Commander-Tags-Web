@@ -15,12 +15,12 @@ import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { createGunzip } from "node:zlib";
 import pg from "pg";
-import { addToTrend, cheapestStores, identifierColumns, printingStores, trendOf, type MtgjsonCardPrices, type TrendAcc } from "@/lib/prices/mtgjson";
-import type { StorePrices } from "@/lib/deck/store-prices";
-import { deckTotals } from "@/lib/deck/deck-totals";
-import { entryKey, type Board, type CardSummary, type Entries, type Printings, type PreferredPrintings } from "@/lib/deck/model";
-import { readSplit, type Splits } from "@/lib/deck/splits";
-import type { ChosenPrinting } from "@/lib/deck/printing";
+import { addToTrend, cheapestStores, identifierColumns, printingStores, trendOf, type MtgjsonCardPrices, type TrendAcc } from "@/core/prices/mtgjson";
+import type { StorePrices } from "@/core/deck/store-prices";
+import { deckTotals } from "@/core/deck/deck-totals";
+import { entryKey, type Board, type CardSummary, type Entries, type Printings, type PreferredPrintings } from "@/core/deck/model";
+import { readSplit, type Splits } from "@/core/deck/splits";
+import type { ChosenPrinting } from "@/core/deck/printing";
 
 const require = createRequire(import.meta.url);
 const { parser } = require("stream-json") as typeof import("stream-json");

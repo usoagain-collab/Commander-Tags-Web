@@ -3,10 +3,10 @@
 // runs on the phone).  3. Look both up on Scryfall.  4. Compare the picture with every printing of the card.
 // Everything here runs in the browser; the photo never leaves the phone.
 
-import { parseCollectorLine, type CollectorLine } from "./collector-line";
-import { buildNameIndex, cleanNameRead, closestName, nameFits, printedNames, setCodeVariants, type NameIndex } from "./names";
-import { cropRows, textBand } from "./stack";
-import { CARD_RATIO, cardCorners, colorDistance, colorGrid, dHash, findCardBounds, homography, houghCorners, locateCardQuad, type Pt, type Quad, warp, hamming, matchScore, otsu, REGIONS, scaleRect, toGray, type Pixels, type Rect } from "./image";
+import { parseCollectorLine, type CollectorLine } from "@/core/scan/collector-line";
+import { buildNameIndex, cleanNameRead, closestName, nameFits, printedNames, setCodeVariants, type NameIndex } from "@/core/scan/names";
+import { cropRows, textBand } from "@/core/scan/stack";
+import { CARD_RATIO, cardCorners, colorDistance, colorGrid, dHash, findCardBounds, homography, houghCorners, locateCardQuad, type Pt, type Quad, warp, hamming, matchScore, otsu, REGIONS, scaleRect, toGray, type Pixels, type Rect } from "@/core/scan/image";
 
 const API = "https://api.scryfall.com";
 // The straightened card keeps the photo's own resolution (630 to 1400 px wide), so the tiny corner text isn't shrunk away.

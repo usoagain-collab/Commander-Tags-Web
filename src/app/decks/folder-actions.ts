@@ -4,7 +4,7 @@
 // to its owner, and a trigger keeps a deck out of anyone else's folder.
 import { revalidatePath } from "next/cache";
 import { serverApi } from "@/api/server";
-import { cleanFolderName } from "@/lib/decks/folders";
+import { cleanFolderName } from "@/core/decks/folders";
 
 type Result = { error: string } | { ok: true; id?: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

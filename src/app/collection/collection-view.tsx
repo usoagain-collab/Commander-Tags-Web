@@ -4,10 +4,10 @@
 // card sheet per card (printings, finishes, counts). Add cards one at a time or import an export from Moxfield,
 // Archidekt, ManaBox or a plain list, keeping each line's printing; export it again as CSV. Decks then mark the
 // cards you own (green = that printing, orange = another one) and price only what you don't.
-import { priceCard, priceCards, readPriceSource } from "@/lib/deck/store-prices";
+import { priceCard, priceCards, readPriceSource } from "@/core/deck/store-prices";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useTagViewPrefs } from "@/app/decks/[id]/deck-toolbar";
-import { exportCollectionCsv, parseCollection, rowUnitPrice } from "@/lib/deck/collection";
+import { exportCollectionCsv, parseCollection, rowUnitPrice } from "@/core/deck/collection";
 import {
   COLLECTION_FILTER_LABELS,
   COLLECTION_GROUP_LABELS,
@@ -20,18 +20,19 @@ import {
   type CollectionItem,
   type CollectionPrefs,
   type CollectionSection,
-} from "@/lib/deck/collection-view";
-import { VIEW_LABELS } from "@/lib/deck/grouping";
-import type { CardSummary } from "@/lib/deck/model";
-import { readCardLang } from "@/lib/deck/card-language";
-import { printingIdFromImage } from "@/lib/deck/printing";
-import { useCollection, type OwnedTarget } from "@/lib/deck/use-collection";
+} from "@/core/deck/collection-view";
+import { VIEW_LABELS } from "@/core/deck/grouping";
+import type { CardSummary } from "@/core/deck/model";
+import { readCardLang } from "@/core/deck/card-language";
+import { printingIdFromImage } from "@/core/deck/printing";
+import { useCollection } from "@/lib/deck/use-collection";
+import type { OwnedTarget } from "@/core/deck/collection";
 import { useLocalized } from "@/lib/deck/use-localized";
 import { browserApi } from "@/api/browser";
 import { AddCardBox } from "@/components/add-card-box";
 import { CardDropTarget } from "@/components/card-drop-target";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import { LAYOUT_LABELS, copiesByLocation, locationForAdds, locationName, movableCopies, planMoveCounts, rowsIn, takeCopies, type LocationLayout, type LocationView } from "@/lib/deck/locations";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
+import { LAYOUT_LABELS, copiesByLocation, locationForAdds, locationName, movableCopies, planMoveCounts, rowsIn, takeCopies, type LocationLayout, type LocationView } from "@/core/deck/locations";
 import { useLocations } from "@/lib/deck/use-locations";
 import { CollectionSheet } from "./collection-sheet";
 import { BinderPages, CustomizeLocation, LocationBar, LocationHeader, NewLocation, SIZE_COLUMNS, SIZE_STACK } from "./locations-ui";

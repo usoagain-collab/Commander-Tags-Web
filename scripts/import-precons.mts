@@ -10,7 +10,7 @@
 // Cards our database doesn't have yet are left out and logged; the next run adds them.
 import { createHash } from "node:crypto";
 import pg from "pg";
-import { isCollectorEdition, PRECON_TYPES, preconRows, type MtgjsonDeck, type MtgjsonDeckEntry, type PreconRow } from "../src/lib/deck/precons.ts";
+import { isCollectorEdition, PRECON_TYPES, preconRows, type MtgjsonDeck, type MtgjsonDeckEntry, type PreconRow } from "../src/core/deck/precons.ts";
 
 const MTGJSON = "https://mtgjson.com/api/v5";
 const USER_AGENT = "DeckGenome/0.1 (nightly precon import; https://deckgenome.com)";

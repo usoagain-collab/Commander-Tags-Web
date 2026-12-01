@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
 import { sqlNull } from "@/api/db";
-import type { SavePayload } from "./model";
+import type { SavePayload } from "@/core/deck/model";
 
 export type SaveStatus = { state: "saved" | "saving" | "error"; error?: string; pending: number };
 

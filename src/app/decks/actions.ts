@@ -6,9 +6,9 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Json } from "@/api/db";
 import { serverApi } from "@/api/server";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
-import { withoutBracketTargets } from "@/lib/tags/role-settings";
-import { cobuildError } from "@/lib/deck/cobuild";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
+import { withoutBracketTargets } from "@/core/tags/role-settings";
+import { cobuildError } from "@/core/deck/cobuild";
 
 async function requireUser() {
   const api = await serverApi();

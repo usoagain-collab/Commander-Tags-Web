@@ -11,13 +11,13 @@
 // scoring and test captures; this one saves nothing but the cards.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { printingAt, printingImage, printingsOfArt, type Catalog, type CatalogPrinting } from "@/lib/scan/model/catalog";
-import { DECIDE, judge, type Look, type Verdict } from "@/lib/scan/model/decide";
+import { printingAt, printingImage, printingsOfArt, type Catalog, type CatalogPrinting } from "@/core/scan/model/catalog";
+import { DECIDE, judge, type Look, type Verdict } from "@/core/scan/model/decide";
 
 /** Without a graphics card a frame takes a second or more, so wait longer before giving up on a sure answer. */
 const SLOW_GIVE_UP_MS = 15_000;
 import { loadScanner, scannerBase, type Scanner } from "@/lib/scan/model/runtime";
-import { printingCandidates } from "@/lib/scan/model/printing";
+import { printingCandidates } from "@/core/scan/model/printing";
 import { feedPrintingFrame, flattenGray, runPrintingStep, warmPrinting } from "@/lib/scan/model/printing-browser";
 import { searchCards } from "@/lib/scan/pipeline";
 import { findTorchCamera, hasTorch, setTorch as setTorchOn } from "@/lib/scan/torch";

@@ -5,8 +5,8 @@
 // price, Search's "Only cards I own", the card sheet's buttons and bulk "Mark owned". Changes save directly.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { groupRows, rowKey, type OwnedRow } from "./collection";
-import { deltaChanges } from "./locations";
+import { groupRows, rowKey, type OwnedRow, type OwnedTarget } from "@/core/deck/collection";
+import { deltaChanges } from "@/core/deck/locations";
 
 const PAGE = 1000;
 const COLUMNS = "id, oracle_id, printing_id, finish, quantity, printing_info, added_at";
@@ -14,9 +14,6 @@ const COLUMNS = "id, oracle_id, printing_id, finish, quantity, printing_info, ad
 const LOCATED = `${COLUMNS}, location_id`;
 const CONFLICT_OLD = "owner_id,oracle_id,printing_id,finish";
 const CONFLICT = `${CONFLICT_OLD},location_id`;
-
-/** A printing of a card in one finish (and binder, once 0067 has run): what a collection row is about. */
-export type OwnedTarget = Pick<OwnedRow, "oracle_id" | "printing_id" | "finish" | "printing_info" | "location_id">;
 
 export function useCollection(userId: string | null) {
   const api = browserApi();

@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AnchoredPopover, useAnchoredPopover } from "@/components/anchored-popover";
 import { browserApi } from "@/api/browser";
-import { rankTags } from "@/lib/search/query";
-import { roleNameFromLabel, roleStatus, statusText, type CustomRole } from "@/lib/tags/role-settings";
-import type { ResolvedRole } from "@/lib/tags/roles";
-import type { TagTree } from "@/lib/tags/tree";
-import { roleColor } from "@/lib/tags/pretty";
+import { rankTags } from "@/core/search/query";
+import { roleNameFromLabel, roleStatus, statusText, type CustomRole } from "@/core/tags/role-settings";
+import type { ResolvedRole } from "@/core/tags/roles";
+import type { TagTree } from "@/core/tags/tree";
+import { roleColor } from "@/core/tags/pretty";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
 
 type Props = {

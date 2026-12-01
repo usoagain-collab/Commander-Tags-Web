@@ -1,7 +1,7 @@
 // One playgroup (V3, migration 0062): members, its invite link, logging games, standings and the game history.
 import { notFound } from "next/navigation";
 import { serverApi, getCurrentUser } from "@/api/server";
-import { readPlaygroup } from "@/lib/playgroups/playgroups";
+import { readPlaygroup } from "@/core/playgroups/playgroups";
 import { PlaygroupView } from "./playgroup-view";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

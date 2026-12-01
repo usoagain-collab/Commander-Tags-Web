@@ -5,8 +5,8 @@
 // Answers are kept for the visit, so moving around the site doesn't ask twice.
 import { useCallback, useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { localizeCard, type CardLang, type Localized } from "./card-language";
-import type { CardSummary } from "./model";
+import { localizeCard, type CardLang, type Localized } from "@/core/deck/card-language";
+import type { CardSummary } from "@/core/deck/model";
 
 const known = new Map<string, Map<string, Localized>>();
 const asking = new Set<string>();

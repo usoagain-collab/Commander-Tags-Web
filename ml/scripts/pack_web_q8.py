@@ -3,7 +3,7 @@
 Reads runs/web-v0.1/ (from export_web.py) and writes runs/web-v0.1.1/:
 - recognizer.graph.onnx: the same fp16 graph with every weight moved out to external data "recognizer.weights".
 - recognizer.q8: those weights, big tensors as 8-bit numbers in blocks of 128 with one fp16 scale per block, small
-  tensors as plain fp16. The phone expands it back to fp16 (src/lib/scan/model/q8.ts, byte for byte the same as
+  tensors as plain fp16. The phone expands it back to fp16 (src/core/scan/model/q8.ts, byte for byte the same as
   recon.onnx here) and hands it to onnxruntime as external data, so the model runs exactly like v0.1 on WebGPU.
   (ONNX's MatMulNBits 8-bit gave the same answers but ran about 10x slower on WebGPU.)
 - corners.onnx, catalog.bin, LICENSE-DINOv2.txt copied as they are, and a new manifest.json.

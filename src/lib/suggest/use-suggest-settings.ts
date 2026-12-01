@@ -4,7 +4,7 @@
 // a second after the last change, like the role sliders. Not part of Ctrl+Z.
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { SuggestSettings } from "./score";
+import type { SuggestSettings } from "@/core/suggest/score";
 
 export function useSuggestSettings(deckId: string, initial: SuggestSettings, readOnly: boolean) {
   const api = browserApi();

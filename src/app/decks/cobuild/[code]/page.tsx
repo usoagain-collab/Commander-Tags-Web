@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { serverApi } from "@/api/server";
-import { builderName, readCobuildInvite } from "@/lib/deck/cobuild";
+import { builderName, readCobuildInvite } from "@/core/deck/cobuild";
 import { joinCobuild } from "../../actions";
 
 export const metadata = { title: "Build a deck together · Deck Genome" };

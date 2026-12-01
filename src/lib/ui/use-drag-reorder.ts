@@ -8,7 +8,7 @@
 // the finger rests on it for HOLD_MS without moving, like rearranging apps on a phone. Until then the row lets the
 // page scroll (touch-action pan-y), and any movement first means a scroll. A mouse drags after a few pixels.
 import { useEffect, useRef, useState } from "react";
-import { moveKey } from "@/lib/tags/order";
+import { moveKey } from "@/core/tags/order";
 
 export const HOLD_MS = 400;
 /** A finger that moves this far before the hold ends is scrolling, not picking up. */

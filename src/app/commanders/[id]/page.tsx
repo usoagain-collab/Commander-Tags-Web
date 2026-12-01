@@ -9,7 +9,7 @@ import { ArtCredit } from "@/components/art-credit";
 import { ManaSymbol } from "@/components/mana-cost";
 import { createDeck } from "@/app/decks/actions";
 import { loadPublicDecks, type DeckTile } from "@/lib/browse/public-decks";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

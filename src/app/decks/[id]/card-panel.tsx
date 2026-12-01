@@ -1,8 +1,8 @@
 "use client";
 
 import { TrendChip } from "@/components/store-prices";
-import type { CardSummary } from "@/lib/deck/model";
-import type { ResolvedRole } from "@/lib/tags/roles";
+import type { CardSummary } from "@/core/deck/model";
+import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagData } from "@/lib/tags/use-tag-data";
 import { CardTags } from "./card-tags";
 

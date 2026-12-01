@@ -1,6 +1,6 @@
 "use client";
 
-import { ownedState } from "@/lib/deck/collection";
+import { ownedState } from "@/core/deck/collection";
 
 export type OwnedMark = { have: number; exact: number; need: number };
 

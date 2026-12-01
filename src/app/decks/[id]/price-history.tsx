@@ -4,7 +4,7 @@
 // (deck_price_history, migration 0053), in the viewer's chosen store, plus today's live total. Plain SVG.
 import { useEffect, useMemo, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { historyLine, priceSourceLabel, type HistoryPoint, type PriceSource } from "@/lib/deck/store-prices";
+import { historyLine, priceSourceLabel, type HistoryPoint, type PriceSource } from "@/core/deck/store-prices";
 
 const usd = (n: number) => `$${n.toFixed(n >= 1000 ? 0 : 2)}`;
 const W = 600;

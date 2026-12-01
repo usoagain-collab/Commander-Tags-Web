@@ -1,6 +1,6 @@
 "use client";
 // Playtester alpha (David, Dec 1, 2026): you against bots on the rules engine. The engine runs here in the browser;
-// bots answer for their seats (src/lib/engine-table/bot.ts) and your priority is passed for you when you can do
+// bots answer for their seats (src/core/engine-table/bot.ts) and your priority is passed for you when you can do
 // nothing useful (driver.ts). The game survives a refresh: its seed and actions sit in session storage.
 // Look (Dec 1, 2026, after David found the first screen bare): a lamp-lit card table, opponents across the top,
 // the stack in the middle, your mat and a fanned hand at the bottom. Cards on the table answer questions too.
@@ -13,10 +13,10 @@ import { view, viewEvents, type ObjectView } from "@/lib/engine/views";
 import { ENGINE_VERSION } from "@/lib/engine/version";
 import type { GameSetup } from "@/lib/engine/setup";
 import type { Action, Choice, Decision, ObjectId, Seat } from "@/lib/engine/types";
-import { newMemo, type BotMemo } from "@/lib/engine-table/bot";
-import { deckDefs, type GameDeck } from "@/lib/engine-table/defs";
-import { advance, canAfford, type PassPrefs } from "@/lib/engine-table/driver";
-import { actionLabel, eventLine, STEP_NAMES } from "@/lib/engine-table/labels";
+import { newMemo, type BotMemo } from "@/core/engine-table/bot";
+import { deckDefs, type GameDeck } from "@/core/engine-table/defs";
+import { advance, canAfford, type PassPrefs } from "@/core/engine-table/driver";
+import { actionLabel, eventLine, STEP_NAMES } from "@/core/engine-table/labels";
 import { DecisionPanel } from "./decisions";
 import { CardFace, FloatingPreview, Medallion, PhaseTrack, Piles, TableCard, ZonePile, ZoneSheet, type CardSize, type CardState } from "./table-parts";
 import css from "./table.module.css";

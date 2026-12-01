@@ -6,7 +6,7 @@
 // undoable edit. Restoring saves the current deck as a version first (apply_deck_changes, migration 0010).
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { BOARD_LABELS, type CardSummary, type Plan } from "@/lib/deck/model";
+import { BOARD_LABELS, type CardSummary, type Plan } from "@/core/deck/model";
 import {
   diffDecks,
   diffSummary,
@@ -18,7 +18,7 @@ import {
   type DeckState,
   type DiffLine,
   type VersionMeta,
-} from "@/lib/deck/versions";
+} from "@/core/deck/versions";
 import { ChangeTimeline } from "./change-timeline";
 import { Panel } from "./deck-text-panel";
 

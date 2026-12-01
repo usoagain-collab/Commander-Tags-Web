@@ -3,11 +3,11 @@
 // The wish list page (v2): cards you want to buy, with copies, foil, a note, the total price and an export.
 // Every change saves directly (it's a shopping list, not a deck, so there's no undo).
 import { useState } from "react";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 import { browserApi } from "@/api/browser";
 import { AddCardBox } from "@/components/add-card-box";
 import { CardDropTarget } from "@/components/card-drop-target";
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 
 export type WishRow = { oracle_id: string; quantity: number; foil: boolean; note: string | null; added_at: string; card: CardSummary };
 type Sort = "added" | "price" | "name";

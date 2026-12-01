@@ -4,8 +4,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Api } from "@/api";
-import { deckCoverage, type Coverage } from "./coverage";
-import type { FaceRow, GameCard, GameDeck } from "./defs";
+import { deckCoverage, type Coverage } from "@/core/engine-table/coverage";
+import type { FaceRow, GameCard, GameDeck } from "@/core/engine-table/defs";
 
 const ROOT = join(process.cwd(), "engine-cards");
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

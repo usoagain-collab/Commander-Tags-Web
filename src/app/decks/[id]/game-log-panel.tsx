@@ -3,7 +3,8 @@
 // Game log (V3): record a game with this deck (date, result, pod, opponents, which cards stood out or flopped),
 // see the record so far, and how each card has done. Flopped cards count as playtest flags.
 import { useState } from "react";
-import { CARD_PICKS_MAX, GAME_NOTE_MAX, OPPONENTS_MAX, cardRecord, localToday, summarize, type GameLog, type GameResult } from "@/lib/deck/game-log";
+import { CARD_PICKS_MAX, GAME_NOTE_MAX, OPPONENTS_MAX, cardRecord, localToday, summarize, type GameResult } from "@/core/deck/game-log";
+import { type GameLog } from "@/lib/deck/game-log";
 import { Panel } from "./deck-text-panel";
 
 type Props = { log: GameLog; deckCards: { oracle_id: string; name: string }[]; nameOf: (id: string) => string; onClose: () => void };

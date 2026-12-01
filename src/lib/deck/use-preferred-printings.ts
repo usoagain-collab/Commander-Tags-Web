@@ -5,8 +5,8 @@
 import { useCallback, useState } from "react";
 import { browserApi } from "@/api/browser";
 import type { Json } from "@/api/db";
-import type { PreferredPrintings } from "./model";
-import type { ChosenPrinting } from "./printing";
+import type { PreferredPrintings } from "@/core/deck/model";
+import type { ChosenPrinting } from "@/core/deck/printing";
 
 export function usePreferredPrintings(initial: PreferredPrintings) {
   const api = browserApi();

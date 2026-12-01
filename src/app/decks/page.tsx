@@ -4,11 +4,11 @@ import { createDeck } from "./actions";
 import type { DeckTile } from "./deck-row";
 import { DeckList } from "./deck-list";
 import { DropHint } from "./drop-hint";
-import { BRACKETS } from "@/lib/brackets/rules";
-import { printingImage } from "@/lib/deck/printing";
-import { byFolderName, folderCounts, inFolder, pickFolder, type Folder } from "@/lib/decks/folders";
+import { BRACKETS } from "@/core/brackets/rules";
+import { printingImage } from "@/core/deck/printing";
+import { byFolderName, folderCounts, inFolder, pickFolder, type Folder } from "@/core/decks/folders";
 import { FolderBar } from "./folder-bar";
-import { readCobuildDecks } from "@/lib/deck/cobuild";
+import { readCobuildDecks } from "@/core/deck/cobuild";
 
 export const metadata = { title: "My decks · Deck Genome" };
 

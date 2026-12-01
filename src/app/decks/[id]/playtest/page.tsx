@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { DeckUnavailable } from "@/components/deck-unavailable";
-import { backImageOf, type DeckCard } from "@/lib/playtest/game";
-import { readCardLang, type Localized } from "@/lib/deck/card-language";
-import { printingIdFromImage, printingImage } from "@/lib/deck/printing";
+import { backImageOf, type DeckCard } from "@/core/playtest/game";
+import { readCardLang, type Localized } from "@/core/deck/card-language";
+import { printingIdFromImage, printingImage } from "@/core/deck/printing";
 import { serverApi, getProfileLook } from "@/api/server";
-import { mergeTokens } from "@/lib/deck/token-merge";
+import { mergeTokens } from "@/core/deck/token-merge";
 import { loadDeck, UUID } from "../load-deck";
 import { PlaytestTable } from "./playtest-table";
 

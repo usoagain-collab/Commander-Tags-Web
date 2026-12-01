@@ -5,7 +5,7 @@
 // profiles.cutter_prefs (power user mode, weights…). Migration 0033.
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { CutterPrefs, CutterState } from "./state";
+import type { CutterPrefs, CutterState } from "@/core/cutter/state";
 
 function useSaved<T>(initial: T, save: ((value: T) => Promise<string | null>) | null) {
   const [value, setValue] = useState(initial);

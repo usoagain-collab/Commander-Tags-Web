@@ -4,10 +4,10 @@
 // archetypes those tags point to. Choosing one makes it the commander; Spin again deals five new ones.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { archetypesFor, shownTags, spinCommanders, SPIN_COUNT } from "@/lib/commanders/spin";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 import { browserApi } from "@/api/browser";
-import { prettyTag } from "@/lib/tags/pretty";
-import type { TagTree } from "@/lib/tags/tree";
+import { prettyTag } from "@/core/tags/pretty";
+import type { TagTree } from "@/core/tags/tree";
 import { GlassOverlay } from "./glass-overlay";
 
 export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; onChoose: (card: CardSummary) => void; onClose: () => void }) {

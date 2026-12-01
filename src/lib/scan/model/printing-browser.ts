@@ -1,9 +1,9 @@
 // The printing step's browser side (Nov 29, 2026): the candidates' Scryfall pictures and the card flattened from
 // the kept frames, both as gray 488 × 680, handed to printing.worker.ts. Browser-only (canvas, Worker).
-import { homography, warp, type Pt } from "@/lib/scan/image";
-import { quadWidth } from "./decide";
-import { printingImage } from "./catalog";
-import { PH, PW, toGray, withPromoPrior } from "./printing";
+import { homography, warp, type Pt } from "@/core/scan/image";
+import { quadWidth } from "@/core/scan/model/decide";
+import { printingImage } from "@/core/scan/model/catalog";
+import { PH, PW, toGray, withPromoPrior } from "@/core/scan/model/printing";
 import type { PrintingAnswer, PrintingJob } from "./printing.worker";
 
 function canvas(w: number, h: number) {

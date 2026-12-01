@@ -1,0 +1,25 @@
+// Similar decks (V3): public decks that share this deck's commander, ranked by how many of this deck's cards they
+// also run (basic lands left out, as in Compare). Reads only what row-level security lets anyone see, so it needs
+// no migration. It looks at the 60 most recently changed public decks with the same commander; past that it wants
+// a database function that does the counting.
+import { compareDecks, type CompareRow } from "./compare";
+
+export const SIMILAR_SCAN = 60;
+export const SIMILAR_SHOWN = 8;
+
+export type SimilarCandidate = { id: string; name: string; precon: boolean; updated_at: string; rows: CompareRow[] };
+export type SimilarDeck = { id: string; name: string; precon: boolean; shared: number; overlap: number };
+
+/** Best match first: the most of this deck's non-basic cards shared, then the newest. Decks sharing none are dropped. */
+export function rankSimilar(mine: CompareRow[], candidates: SimilarCandidate[], isBasic: (oracleId: string) => boolean, limit = SIMILAR_SHOWN): SimilarDeck[] {
+  return candidates
+    .map((c) => {
+      const diff = compareDecks(mine, c.rows, isBasic);
+      const shared = diff.both.filter((l) => !isBasic(l.oracle_id)).length;
+      return { id: c.id, name: c.name, precon: c.precon, shared, overlap: diff.overlap, updated_at: c.updated_at };
+    })
+    .filter((d) => d.shared > 0)
+    .sort((a, b) => b.overlap - a.overlap || b.shared - a.shared || b.updated_at.localeCompare(a.updated_at))
+    .slice(0, limit)
+    .map((d) => ({ id: d.id, name: d.name, precon: d.precon, shared: d.shared, overlap: d.overlap }));
+}

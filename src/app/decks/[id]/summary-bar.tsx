@@ -1,7 +1,7 @@
 "use client";
 
-import { groupByType, type DeckLine } from "@/lib/deck/model";
-import { isLand } from "@/lib/tags/roles";
+import { groupByType, type DeckLine } from "@/core/deck/model";
+import { isLand } from "@/core/tags/roles";
 
 /**
  * Sticky bar at the bottom: deck size, counts by card type, and today's total price.

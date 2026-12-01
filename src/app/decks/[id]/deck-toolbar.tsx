@@ -11,7 +11,7 @@ import {
   type SortBy,
   type ViewMode,
   type ViewSettings,
-} from "@/lib/deck/grouping";
+} from "@/core/deck/grouping";
 import { PREVIEW_LABELS, type PreviewMode } from "@/lib/tags/layout-prefs";
 
 /**

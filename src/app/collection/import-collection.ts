@@ -2,10 +2,10 @@
 // by id (ManaBox, Archidekt) or set and collector number (Moxfield, plain lists). A printing that names a
 // different card than the line's name is ignored, so the copies count as printing unknown.
 import type { Api } from "@/api";
-import { mergeImported, type ImportedCard, type OwnedRow } from "@/lib/deck/collection";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import type { CardSummary } from "@/lib/deck/model";
-import { fetchPrintingsById, fetchPrintingsByRef, printingRef } from "@/lib/scryfall/printings";
+import { mergeImported, type ImportedCard, type OwnedRow } from "@/core/deck/collection";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
+import type { CardSummary } from "@/core/deck/model";
+import { fetchPrintingsById, fetchPrintingsByRef, printingRef } from "@/core/scryfall/printings";
 
 export async function resolveImport(api: Api, parsed: ImportedCard[], progress: (message: string) => void) {
   progress("Looking up the cards…");

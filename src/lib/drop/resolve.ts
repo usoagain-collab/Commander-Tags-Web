@@ -3,10 +3,10 @@
 // Turns a dropped card (see scryfall-drop.ts) into one of our CardSummary rows.
 // Exact ids go through Scryfall's API (one request) to get the oracle_id; a bare name uses our own lookup.
 import type { Api } from "@/api";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 import type { DropRef } from "./scryfall-drop";
-import type { ChosenPrinting } from "@/lib/deck/printing";
-import { oracleIdOf, toPrinting, type ScryfallPrint } from "@/lib/scryfall/printings";
+import type { ChosenPrinting } from "@/core/deck/printing";
+import { oracleIdOf, toPrinting, type ScryfallPrint } from "@/core/scryfall/printings";
 import { importCard } from "@/lib/scryfall/import-card";
 
 /** `printing`: the exact printing that was dragged, when the drop says which. */

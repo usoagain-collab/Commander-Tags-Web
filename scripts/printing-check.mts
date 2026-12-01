@@ -1,9 +1,9 @@
-// Checks the browser's printing step (src/lib/scan/model/printing.ts) against the laptop's reference
+// Checks the browser's printing step (src/core/scan/model/printing.ts) against the laptop's reference
 // (ml/scanner/printing.py) on the frames ml/scripts/printing_frames.py saved, and times it.
 // Needs ml/data (laptop only). Usage: node scripts/run-ts.mjs scripts/printing-check.mts [--test]
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { detail, pickPrinting, preparePrinting, printingCandidates, votePrinting, PH, PW, toGray, type Gray } from "@/lib/scan/model/printing";
+import { detail, pickPrinting, preparePrinting, printingCandidates, votePrinting, PH, PW, toGray, type Gray } from "@/core/scan/model/printing";
 
 const DIR = "ml/data/cache/printing";
 interface Cand { id: string; face: number; set: string; number: string; lang: string; score: number }

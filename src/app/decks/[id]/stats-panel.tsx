@@ -3,8 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 // Deck stats (step 3i), on the same full-screen glass as Bracket: every number and bar is a button that lists its
 // cards beside the charts (a sheet from the bottom on narrow screens). Plain CSS bars, no chart library.
-import type { DeckLine } from "@/lib/deck/model";
-import type { PriceSource } from "@/lib/deck/store-prices";
+import type { DeckLine } from "@/core/deck/model";
+import type { PriceSource } from "@/core/deck/store-prices";
 import { PriceHistory } from "./price-history";
 import {
   COLOR_NAMES,
@@ -23,14 +23,14 @@ import {
   priceBands,
   typeCounts,
   type Color,
-} from "@/lib/deck/stats";
+} from "@/core/deck/stats";
 import { tokenImage, useDeckTokens, type DeckToken } from "@/lib/deck/tokens";
-import { handStats, sampleHand } from "@/lib/deck/hand-stats";
-import { COMMANDER_TURN, commanderTurn, curveCard, rampStep } from "@/lib/deck/commander-turn";
-import { roleColor } from "@/lib/tags/pretty";
+import { handStats, sampleHand } from "@/core/deck/hand-stats";
+import { COMMANDER_TURN, commanderTurn, curveCard, rampStep } from "@/core/deck/commander-turn";
+import { roleColor } from "@/core/tags/pretty";
 import { GlassOverlay } from "./glass-overlay";
-import { isArtifactRamp, landAdvice, rampRisk, tappedLands } from "@/lib/deck/mana-checkup";
-import { deckHealth } from "@/lib/deck/health";
+import { isArtifactRamp, landAdvice, rampRisk, tappedLands } from "@/core/deck/mana-checkup";
+import { deckHealth } from "@/core/deck/health";
 import { useLandText } from "@/lib/deck/use-land-text";
 
 const COLOR_BAR: Record<Color, string> = {

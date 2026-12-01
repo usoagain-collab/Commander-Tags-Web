@@ -6,8 +6,8 @@
 import type { RealtimeChannel } from "@/api/db";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { GameState } from "./game";
-import { activeSeat, MAX_PLAYERS, nextSeat, turnOrder, viewOf, type PlayerView, type Seat } from "./room";
+import type { GameState } from "@/core/playtest/game";
+import { activeSeat, MAX_PLAYERS, nextSeat, turnOrder, viewOf, type PlayerView, type Seat } from "@/core/playtest/room";
 
 const ROOM_KEY = "playtest-room";
 const ID_KEY = "playtest-player";

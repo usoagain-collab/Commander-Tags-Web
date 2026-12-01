@@ -4,10 +4,10 @@ import { useState } from "react";
 import { AddRole } from "@/app/decks/[id]/role-profile";
 import { browserApi } from "@/api/browser";
 import type { Json } from "@/api/db";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
-import { roleColor } from "@/lib/tags/pretty";
-import { customKey, hiddenRoleKeys, TUTORS_KEY, withoutBracketTargets, withRoleHidden, type CustomRole } from "@/lib/tags/role-settings";
-import { STANDARD_ROLES } from "@/lib/tags/roles";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
+import { roleColor } from "@/core/tags/pretty";
+import { customKey, hiddenRoleKeys, TUTORS_KEY, withoutBracketTargets, withRoleHidden, type CustomRole } from "@/core/tags/role-settings";
+import { STANDARD_ROLES } from "@/core/tags/roles";
 
 /**
  * Default roles (v2): the targets, hidden roles and custom roles new decks start with, edited without opening a

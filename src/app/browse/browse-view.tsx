@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
-import { BRACKETS } from "@/lib/brackets/rules";
+import { BRACKETS } from "@/core/brackets/rules";
 import { browseHref, parseBrowseQuery, type BrowseQuery, type DeckTile } from "@/lib/browse/public-decks";
 import { PublicDeckTile } from "@/components/public-deck-tile";
 

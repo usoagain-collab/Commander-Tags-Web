@@ -12,7 +12,7 @@ import {
   type MyTag,
   type MyTagColor,
   type MyTagScope,
-} from "@/lib/tags/my-tags";
+} from "@/core/tags/my-tags";
 import type { MyTagPatch } from "@/lib/tags/use-my-tags";
 
 const SCOPE_LABEL: Record<MyTagScope, string> = { deck: "This deck only", account: "All my decks" };

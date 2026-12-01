@@ -4,8 +4,8 @@
 // Putting a tag on or off a card is NOT done here: that's part of a deck edit (undoable, saved by autosave).
 import { useCallback, useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
-import type { TagCards } from "@/lib/deck/model";
-import { nameProblem, nextColor, readMyTags, sortMyTags, type MyTag, type MyTagColor, type MyTagScope } from "./my-tags";
+import type { TagCards } from "@/core/deck/model";
+import { nameProblem, nextColor, readMyTags, sortMyTags, type MyTag, type MyTagColor, type MyTagScope } from "@/core/tags/my-tags";
 
 export type MyTagPatch = { name?: string; color?: MyTagColor; scope?: MyTagScope };
 

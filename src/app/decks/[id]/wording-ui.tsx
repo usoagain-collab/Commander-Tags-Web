@@ -4,10 +4,10 @@
 // cut from the text. Both open the Search panel with a Scryfall rules-text search (o:"…", the card's name as ~).
 
 import { useEffect, useRef, useState } from "react";
-import { fetchCardDetails, type CardDetails } from "@/lib/scryfall/card-details";
-import { selectionPhrase, wordingPhrases, wordingQuery } from "@/lib/search/wording";
-import { wordingPlan, type Angle, type WordingPlan } from "@/lib/search/wording-pairs";
-import type { CardSummary } from "@/lib/deck/model";
+import { fetchCardDetails, type CardDetails } from "@/core/scryfall/card-details";
+import { selectionPhrase, wordingPhrases, wordingQuery } from "@/core/search/wording";
+import { wordingPlan, type Angle, type WordingPlan } from "@/core/search/wording-pairs";
+import type { CardSummary } from "@/core/deck/model";
 
 const cardText = (details: CardDetails) => details.faces.map((f) => f.oracleText).join("\n");
 

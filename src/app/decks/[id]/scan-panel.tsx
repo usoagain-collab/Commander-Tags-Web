@@ -8,8 +8,8 @@ import { useState } from "react";
 import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/components/card-scanner";
 import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
-import { foilFor, type ChosenPrinting } from "@/lib/deck/printing";
-import type { Board, CardSummary } from "@/lib/deck/model";
+import { foilFor, type ChosenPrinting } from "@/core/deck/printing";
+import type { Board, CardSummary } from "@/core/deck/model";
 
 const COLLECTION_KEY = "scanner:deck-collection";
 

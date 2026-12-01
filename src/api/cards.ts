@@ -1,5 +1,5 @@
 // Card data from the nightly Scryfall import: card_summaries rows, names, rules text, tokens, printings.
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 import type { Database, Db, Json } from "./db";
 
 /** card_summaries rows for these cards, read in batches of 100 (hundreds of ids don't fit in one request URL).

@@ -8,11 +8,11 @@ import { useState } from "react";
 import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/components/card-scanner";
 import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import { foilFor, printingPrice } from "@/lib/deck/printing";
-import { LOCATION_KINDS, locationNameProblem, NAME_MAX, type CollectionLocation, type LocationKind } from "@/lib/deck/locations";
-import type { CardSummary } from "@/lib/deck/model";
-import type { OwnedTarget } from "@/lib/deck/use-collection";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
+import { foilFor, printingPrice } from "@/core/deck/printing";
+import { LOCATION_KINDS, locationNameProblem, NAME_MAX, type CollectionLocation, type LocationKind } from "@/core/deck/locations";
+import type { CardSummary } from "@/core/deck/model";
+import type { OwnedTarget } from "@/core/deck/collection";
 import { createDeck } from "@/app/decks/actions";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
 

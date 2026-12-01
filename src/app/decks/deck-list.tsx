@@ -3,7 +3,7 @@
 // My decks: the tiles, with search and sort once the list is long enough to need them (stress test, Nov 2026).
 import { useEffect, useState } from "react";
 import { DeckRow, type DeckTile } from "./deck-row";
-import type { Folder } from "@/lib/decks/folders";
+import type { Folder } from "@/core/decks/folders";
 
 type Sort = "recent" | "name" | "size";
 const SORT_KEY = "decks:sort";

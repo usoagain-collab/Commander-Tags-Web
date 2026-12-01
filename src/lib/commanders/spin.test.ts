@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Api } from "@/api";
-import { TagTree } from "@/lib/tags/tree";
+import { TagTree } from "@/core/tags/tree";
 import { archetypesFor, leadsFromFront, shownTags, spinCommanders } from "./spin";
-import type { Archetype } from "@/lib/cutter/archetypes";
+import type { Archetype } from "@/core/cutter/archetypes";
 
 const tree = new TagTree({
   n: 1000,

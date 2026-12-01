@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ManaSymbol } from "@/components/mana-cost";
 import { ArtCredit } from "@/components/art-credit";
-import { BRACKETS } from "@/lib/brackets/rules";
+import { BRACKETS } from "@/core/brackets/rules";
 import type { DeckTile } from "@/lib/browse/public-decks";
 
 /** "3 days ago", so the home page shows the site is in use. */

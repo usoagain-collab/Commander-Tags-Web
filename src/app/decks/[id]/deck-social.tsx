@@ -5,8 +5,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { timeAgo } from "@/lib/deck/change-log";
-import { COMMENT_MAX, DESCRIPTION_MAX, HELP_NOTE_MAX, likeLabel, useDeckSocial } from "@/lib/deck/deck-social";
+import { timeAgo } from "@/core/deck/change-log";
+import { COMMENT_MAX, DESCRIPTION_MAX, HELP_NOTE_MAX, likeLabel } from "@/core/deck/deck-social";
+import { useDeckSocial } from "@/lib/deck/deck-social";
 import type { Visibility } from "./deck-editor";
 
 export function DeckSocialSection({
