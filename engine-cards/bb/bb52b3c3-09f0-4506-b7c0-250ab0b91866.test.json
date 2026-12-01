@@ -1,0 +1,198 @@
+{
+  "card": "bb52b3c3-09f0-4506-b7c0-250ab0b91866",
+  "name": "Troop of Ponies",
+  "tests": [
+    {
+      "name": "Troop of Ponies: {2}, {T}, sacrifice: Forest onto the battlefield tapped, Plains to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Troop of Ponies",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Troop of Ponies",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Troop of Ponies"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Troop of Ponies' ability can't be paid with one land: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Troop of Ponies",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Troop of Ponies",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Troop of Ponies"
+          ]
+        },
+        {
+          "tapped": "Troop of Ponies",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Troop of Ponies: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Troop of Ponies",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Troop of Ponies",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Troop of Ponies"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a summoning-sick Troop of Ponies can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Troop of Ponies",
+                "sick": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Troop of Ponies",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Troop of Ponies"
+          ]
+        }
+      ]
+    }
+  ]
+}

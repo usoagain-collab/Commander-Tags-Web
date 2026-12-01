@@ -1,0 +1,267 @@
+{
+  "card": "cfb23c6b-6e4a-4fc9-b3bb-a3ddc2ba06b8",
+  "name": "Captain N'ghathrod",
+  "tests": [
+    {
+      "name": "Captain N'ghathrod (a Horror) deals 3: the opponent mills 3; at your end step Hill Giant milled this turn comes to you (Island isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain N'ghathrod"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Trinket",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Captain N'ghathrod": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant",
+                "Island",
+                "Trinket"
+              ],
+              "count": 3
+            },
+            {
+              "librarySize": 5,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Island",
+            "Trinket"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Captain N'ghathrod: Horrors you control have menace (the Captain does, Grizzly Bears doesn't)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain N'ghathrod",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Captain N'ghathrod",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Captain N'ghathrod's end step: cards in the opponent's graveyard from the start, or destroyed this turn, aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Captain N'ghathrod",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Captain N'ghathrod: a non-Horror (Grizzly Bears) dealing combat damage doesn't mill",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain N'ghathrod",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

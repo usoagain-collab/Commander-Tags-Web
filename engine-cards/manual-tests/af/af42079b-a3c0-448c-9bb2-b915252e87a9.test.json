@@ -1,0 +1,305 @@
+{
+  "card": "af42079b-a3c0-448c-9bb2-b915252e87a9",
+  "name": "Animation Module",
+  "tests": [
+    {
+      "name": "Animation Module: a +1/+1 counter on your Grizzly Bears (Travel Preparations); pay {1}: a 1/1 colorless Servo artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Animation Module",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Servo"
+          ]
+        },
+        {
+          "chars": "Servo",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Animation Module: counters on the opponent's Savannah Lions don't trigger; declining {1} for your Grizzly Bears makes no Servo",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Travel Preparations"
+            ],
+            "battlefield": [
+              "Animation Module",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Travel Preparations"
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "counters": "Savannah Lions",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Servo"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Animation Module {3},{T}: Grizzly Bears with one +1/+1 counter gets another, which triggers the Module (pay {1}: Servo); a tapped Module is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Animation Module",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Animation Module",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "tapped": "Animation Module"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "refused": {
+            "activate": "Animation Module",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Servo"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Animation Module {3},{T}: a -1/-1 counter on the opponent's Hill Giant becomes two (1/1); no Servo trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Animation Module",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Animation Module",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Servo"
+          ]
+        }
+      ]
+    }
+  ]
+}

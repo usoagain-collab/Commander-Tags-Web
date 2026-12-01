@@ -1,0 +1,233 @@
+{
+  "card": "373ccd23-5c98-4368-995a-e6503cd0dbd8",
+  "name": "Elturel Survivors",
+  "tests": [
+    {
+      "name": "Elturel Survivors attacking a player with three Forests is 3/4 and deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elturel Survivors"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Elturel Survivors",
+              "power": 0,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elturel Survivors": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Elturel Survivors",
+              "power": 3,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Elturel Survivors",
+          "power": 0
+        }
+      ]
+    },
+    {
+      "name": "Elturel Survivors trample: 4/4 attacking (four Forests), blocked by Grizzly Bears, 2 tramples over",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elturel Survivors"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elturel Survivors": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Elturel Survivors@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Elturel Survivors",
+          "has": [
+            "trample",
+            "myriad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elturel Survivors myriad (3 players): the token copy attacks seat 2 with its own X (seat 2's four lands) and is exiled at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elturel Survivors"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elturel Survivors": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

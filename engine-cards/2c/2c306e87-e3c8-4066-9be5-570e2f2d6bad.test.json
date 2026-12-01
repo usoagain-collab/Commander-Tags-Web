@@ -1,0 +1,215 @@
+{
+  "card": "2c306e87-e3c8-4066-9be5-570e2f2d6bad",
+  "name": "Moonmist",
+  "tests": [
+    {
+      "name": "Moonmist transforms every Human double-faced card (both players' Rona); Human Squire (single-faced) stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Moonmist"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Rona, Herald of Invasion",
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Rona, Herald of Invasion"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Moonmist"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Rona, Herald of Invasion@0",
+          "is": 1
+        },
+        {
+          "face": "Rona, Herald of Invasion@1",
+          "is": 1
+        },
+        {
+          "chars": "Rona, Tolarian Obliterator@0",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "face": "Human Squire",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Squire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moonmist prevents combat damage by Grizzly Bears (not a Wolf or Werewolf) this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Moonmist"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Moonmist"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moonmist doesn't prevent a Wolf's combat damage: Anara (Wolf, 4) hits, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Moonmist"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Anara, Wolvid Familiar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Moonmist"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Anara, Wolvid Familiar": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moonmist doesn't prevent noncombat damage: Lightning Bolt still deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Moonmist",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Moonmist"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

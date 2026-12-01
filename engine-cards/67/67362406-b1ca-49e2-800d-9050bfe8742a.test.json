@@ -1,0 +1,171 @@
+{
+  "card": "67362406-b1ca-49e2-800d-9050bfe8742a",
+  "name": "Merfolk Looter",
+  "tests": [
+    {
+      "name": "Merfolk Looter: {T}: draw Grizzly Bears, then discard Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Merfolk Looter"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Merfolk Looter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Merfolk Looter"
+        }
+      ]
+    },
+    {
+      "name": "Merfolk Looter with an empty hand discards the card it drew",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merfolk Looter"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Merfolk Looter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Merfolk Looter: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Merfolk Looter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Merfolk Looter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "a summoning-sick Merfolk Looter can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Merfolk Looter",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Merfolk Looter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

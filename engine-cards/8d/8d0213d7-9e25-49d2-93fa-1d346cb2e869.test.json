@@ -1,0 +1,185 @@
+{
+  "card": "8d0213d7-9e25-49d2-93fa-1d346cb2e869",
+  "name": "Akroan Horse",
+  "tests": [
+    {
+      "name": "Akroan Horse enters: the opponent gains control of it; at that opponent's upkeep you get a 1/1 white Soldier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Akroan Horse"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Akroan Horse"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Akroan Horse",
+              "controller": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Akroan Horse"
+          ],
+          "lacks": [
+            "Soldier"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ]
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroan Horse (yours): only at your upkeep, and only the opponent gets a Soldier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akroan Horse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "lacks": [
+                "Soldier"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Soldier"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Akroan Horse has defender: it can't be declared as an attacker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Akroan Horse",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Akroan Horse"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Akroan Horse",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    }
+  ]
+}

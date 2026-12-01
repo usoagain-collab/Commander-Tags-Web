@@ -1,0 +1,296 @@
+{
+  "card": "aaadfe41-b2be-4183-b45e-a70e53a59d2e",
+  "name": "Retrofitter Foundry",
+  "tests": [
+    {
+      "name": "Retrofitter Foundry {2}, {T}: a 1/1 colorless Servo artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Retrofitter Foundry",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Servo",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Servo"
+          ],
+          "colors": []
+        },
+        {
+          "tapped": "Retrofitter Foundry"
+        }
+      ]
+    },
+    {
+      "name": "Retrofitter Foundry: make a Servo, untap for {3}, then {1}, {T}, sacrifice the Servo: a 1/1 flying Thopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Retrofitter Foundry",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Retrofitter Foundry",
+              "is": false
+            }
+          ]
+        },
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Servo"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Servo"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thopter",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Servo"
+          ]
+        },
+        {
+          "chars": "Thopter",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "keywords": "Thopter",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Retrofitter Foundry"
+        }
+      ]
+    },
+    {
+      "name": "Retrofitter Foundry {T}, sacrifice a Thopter (Ornithopter): a 4/4 Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Retrofitter Foundry",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 3
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Construct",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "tapped": "Retrofitter Foundry"
+        }
+      ]
+    },
+    {
+      "name": "Retrofitter Foundry: tapped, its Servo ability is refused; with no Servo the Thopter ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Retrofitter Foundry",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Retrofitter Foundry",
+            "ability": 1
+          }
+        },
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Retrofitter Foundry",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Retrofitter Foundry untap {3} can't be paid with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Retrofitter Foundry",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retrofitter Foundry",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Retrofitter Foundry"
+        }
+      ]
+    }
+  ]
+}

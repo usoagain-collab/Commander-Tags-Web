@@ -1,0 +1,275 @@
+{
+  "card": "aee82122-d13e-4175-b499-9dde718e4da9",
+  "name": "Siphon Insight",
+  "tests": [
+    {
+      "name": "Siphon Insight: exile seat 1's Grizzly Bears, Forest to the bottom; cast the Bears with only Island and Swamp (any color)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siphon Insight"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siphon Insight"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "faceDown": "Grizzly Bears",
+              "is": true
+            },
+            {
+              "bottom": "Forest",
+              "seat": 1
+            },
+            {
+              "top": [
+                "Mountain"
+              ],
+              "seat": 1
+            },
+            {
+              "librarySize": 3,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Siphon Insight: exile seat 1's Forest and play it as your land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siphon Insight"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siphon Insight"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "bottom": "Grizzly Bears",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "play": "Forest@1"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Siphon Insight flashback {1}{U}{B} from the graveyard, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Siphon Insight"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siphon Insight",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Siphon Insight",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Siphon Insight flashback can't be paid with two lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Siphon Insight"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siphon Insight",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Siphon Insight"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "card": "cc319819-68f9-4c1e-8d60-25a5e3e50669",
+  "name": "Mox Tantalite",
+  "tests": [
+    {
+      "name": "Mox Tantalite: suspend 3 for {0} exiles it with three time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mox Tantalite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Mox Tantalite"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Mox Tantalite"
+          ]
+        },
+        {
+          "counters": "Mox Tantalite",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Mox Tantalite has no mana cost: it can't be cast from the hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mox Tantalite"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Mox Tantalite"
+          },
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mox Tantalite"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mox Tantalite {T}: one mana of any color (blue)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mox Tantalite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mox Tantalite",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Mox Tantalite"
+        }
+      ]
+    },
+    {
+      "name": "Mox Tantalite: the last time counter comes off in your upkeep; cast it free, it enters the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Mox Tantalite",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mox Tantalite"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mox Tantalite"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "card": "edd8d1e8-be43-4c38-bb3a-83081fbaf0b5",
+  "name": "Thoughtseize",
+  "tests": [
+    {
+      "name": "Thoughtseize: seat 1 reveals Grizzly Bears, Forest, Quick Thought; you pick Grizzly Bears (not the Forest); you lose 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thoughtseize"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thoughtseize"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Quick Thought"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thoughtseize on a hand of only lands: nothing discarded, you still lose 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thoughtseize"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thoughtseize"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thoughtseize can target yourself: you discard Grizzly Bears and lose 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thoughtseize",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thoughtseize"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Thoughtseize"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

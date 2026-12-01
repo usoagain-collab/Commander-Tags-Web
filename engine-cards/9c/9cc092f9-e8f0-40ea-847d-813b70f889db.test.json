@@ -1,0 +1,182 @@
+{
+  "card": "9cc092f9-e8f0-40ea-847d-813b70f889db",
+  "name": "Wall of Denial",
+  "tests": [
+    {
+      "name": "Wall of Denial has defender, flying and shroud and is a 0/8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Denial"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Wall of Denial",
+          "has": [
+            "defender",
+            "flying",
+            "shroud"
+          ]
+        },
+        {
+          "chars": "Wall of Denial",
+          "power": 0,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Wall of Denial (shroud) can't be targeted by the opponent's Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Denial",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "player:0"
+          ],
+          "notChoices": [
+            "Wall of Denial"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall of Denial (shroud) can't be targeted by its own controller's Lightning Bolt either",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Wall of Denial",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "player:1"
+          ],
+          "notChoices": [
+            "Wall of Denial"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall of Denial (defender) can't attack; it blocks the opponent's Sky Drake (flying) and takes no lethal damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Denial"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Wall of Denial",
+              "Sky Drake"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Wall of Denial",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wall of Denial"
+          ]
+        }
+      ]
+    }
+  ]
+}

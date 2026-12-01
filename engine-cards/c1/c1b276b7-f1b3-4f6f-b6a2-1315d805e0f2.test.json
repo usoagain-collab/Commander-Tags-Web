@@ -1,0 +1,247 @@
+{
+  "card": "c1b276b7-f1b3-4f6f-b6a2-1315d805e0f2",
+  "name": "Chittering Dispatcher",
+  "tests": [
+    {
+      "name": "Chittering Dispatcher is colorless (devoid) and cast with {2}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chittering Dispatcher"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chittering Dispatcher"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chittering Dispatcher"
+          ]
+        },
+        {
+          "chars": "Chittering Dispatcher",
+          "colors": [],
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Chittering Dispatcher dies: a 0/1 colorless Eldrazi Spawn that sacrifices itself for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Chittering Dispatcher",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Chittering Dispatcher"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Eldrazi Spawn",
+              "power": 0,
+              "toughness": 1,
+              "colors": [],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Eldrazi",
+                "Spawn"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Spawn"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Spawn",
+            "Chittering Dispatcher"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chittering Dispatcher bounced (Unsummon): it left the battlefield, so a Spawn is still made",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unsummon"
+            ],
+            "battlefield": [
+              "Chittering Dispatcher",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unsummon"
+        },
+        {
+          "targets": [
+            "Chittering Dispatcher"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Chittering Dispatcher"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eldrazi Spawn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chittering Dispatcher myriad with three players: a token copy attacks seat 2; it is exiled at end of combat and its leaving makes a Spawn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chittering Dispatcher"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chittering Dispatcher": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chittering Dispatcher",
+            "Eldrazi Spawn"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

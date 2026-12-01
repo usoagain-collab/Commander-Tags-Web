@@ -1,0 +1,194 @@
+{
+  "card": "b9f3cf9f-24c7-43ed-9ba1-f4570df3d09e",
+  "name": "Thieving Varmint",
+  "tests": [
+    {
+      "name": "Thieving Varmint: {T}, pay 1 life: two red mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thieving Varmint"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Thieving Varmint",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Thieving Varmint"
+        }
+      ]
+    },
+    {
+      "name": "Thieving Varmint's mana can't be spent on a spell you own: Grizzly Bears can't be cast with it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Thieving Varmint"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Thieving Varmint",
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Thieving Varmint: a summoning-sick Varmint can't use its {T} mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thieving Varmint",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Thieving Varmint",
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "pool": {
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thieving Varmint has deathtouch and lifelink: blocked by Hill Giant it kills it and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thieving Varmint"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thieving Varmint": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Thieving Varmint"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "keywords": "Thieving Varmint",
+          "has": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

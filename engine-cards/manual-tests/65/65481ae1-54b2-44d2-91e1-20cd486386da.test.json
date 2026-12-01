@@ -1,0 +1,203 @@
+{
+  "card": "65481ae1-54b2-44d2-91e1-20cd486386da",
+  "name": "Ob Nixilis Reignited",
+  "tests": [
+    {
+      "name": "Ob Nixilis Reignited +1: you draw a card and lose 1 life; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ob Nixilis Reignited"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ob Nixilis Reignited",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "counters": "Ob Nixilis Reignited",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Ob Nixilis Reignited −3: destroy Hill Giant; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ob Nixilis Reignited"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ob Nixilis Reignited",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Ob Nixilis Reignited",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Ob Nixilis Reignited −8: seat 1 gets the emblem and loses 2 when it draws in its draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ob Nixilis Reignited",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ob Nixilis Reignited",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Ob Nixilis Reignited"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Ob Nixilis Reignited −8 is refused at 5 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ob Nixilis Reignited"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ob Nixilis Reignited",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ob Nixilis Reignited",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    }
+  ]
+}

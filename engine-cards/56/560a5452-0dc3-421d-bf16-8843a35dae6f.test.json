@@ -1,0 +1,272 @@
+{
+  "card": "560a5452-0dc3-421d-bf16-8843a35dae6f",
+  "name": "Legion Loyalist",
+  "tests": [
+    {
+      "name": "Legion Loyalist battalion: attacking with Grizzly Bears and Savannah Lions gives your creatures first strike and trample (also Hill Giant at home)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Loyalist",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legion Loyalist": "player:1",
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike",
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Legion Loyalist",
+          "has": [
+            "first strike",
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "first strike",
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Elvish Scout",
+          "lacks": [
+            "first strike",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion Loyalist battalion doesn't trigger with only one other attacker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Loyalist",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legion Loyalist": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion Loyalist battalion: the opponent's Zombie Thrall token can't block, their nontoken Hill Giant can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Loyalist",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Zombie Thrall",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legion Loyalist": "player:1",
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Zombie Thrall",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Zombie Thrall",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion Loyalist has haste: summoning sick, it attacks alone for 1 (no battalion)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Legion Loyalist",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legion Loyalist": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
