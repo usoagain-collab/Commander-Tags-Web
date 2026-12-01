@@ -1,0 +1,223 @@
+{
+  "card": "5e63b69c-d901-4a01-8dfa-88e044856239",
+  "name": "Hopeless Nightmare",
+  "tests": [
+    {
+      "name": "Hopeless Nightmare enters: the opponent discards (chooses Hill Giant) and loses 2 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hopeless Nightmare"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hopeless Nightmare"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hopeless Nightmare: an opponent with no cards in hand still loses 2 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hopeless Nightmare"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hopeless Nightmare"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hopeless Nightmare {2}{B}: sacrifice it; put into the graveyard, scry 2 (Hill Giant to the bottom)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hopeless Nightmare",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hopeless Nightmare",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hopeless Nightmare"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ],
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Hopeless Nightmare {2}{B} with two Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hopeless Nightmare",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hopeless Nightmare",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hopeless Nightmare"
+          ]
+        }
+      ]
+    }
+  ]
+}

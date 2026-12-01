@@ -1,0 +1,119 @@
+{
+  "card": "6a9031b6-3f4d-4a36-90e1-ac77b8518cee",
+  "name": "Magmatic Insight",
+  "tests": [
+    {
+      "name": "Magmatic Insight: discard Forest (a land card, not Hill Giant) as a cost, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Magmatic Insight",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Magmatic Insight"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Magmatic Insight"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Magmatic Insight with no land card in hand can't be cast: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Magmatic Insight",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Magmatic Insight"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8b834f83-951b-4b5c-b9f1-3d860baa3c0e",
+  "name": "Winnowing",
+  "oracleHash": "d448cbc5c9393ff8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "convoke"
+        },
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "v": "victims"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "prompt": "Choose a creature that player controls",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p",
+                        "not": {
+                          "anyOf": [
+                            {
+                              "is": "$c"
+                            },
+                            {
+                              "sharesCreatureType": "$c"
+                            }
+                          ]
+                        }
+                      },
+                      "count": 999,
+                      "as": "v"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sacrifice": {
+                "objects": "$victims"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "You choose one creature per player first; then every other creature that shares no creature type with its controller's chosen creature is sacrificed at once."
+}

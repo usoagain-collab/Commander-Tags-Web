@@ -1,0 +1,181 @@
+{
+  "card": "e48891e3-30a2-4fc8-a858-cec33c6e4ab5",
+  "name": "Lava Dart",
+  "tests": [
+    {
+      "name": "Lava Dart deals 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lava Dart"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lava Dart"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lava Dart"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lava Dart flashback (sacrifice a Mountain, not the Forest): kills Elvish Scout, then exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Forest"
+            ],
+            "graveyard": [
+              "Lava Dart"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lava Dart",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Mountain"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lava Dart"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lava Dart flashback with no Mountain to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Lava Dart"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lava Dart",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lava Dart"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

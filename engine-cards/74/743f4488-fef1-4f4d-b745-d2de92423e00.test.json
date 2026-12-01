@@ -1,0 +1,208 @@
+{
+  "card": "743f4488-fef1-4f4d-b745-d2de92423e00",
+  "name": "Grixis Panorama",
+  "tests": [
+    {
+      "name": "Grixis Panorama taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grixis Panorama"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grixis Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Grixis Panorama"
+        }
+      ]
+    },
+    {
+      "name": "Grixis Panorama: {1},{T}, sacrifice finds a basic Island, Swamp or Mountain (not Plains or Forest), tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grixis Panorama",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grixis Panorama",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grixis Panorama"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Island",
+                "Swamp",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Plains",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Forest"
+          ],
+          "lacks": [
+            "Grixis Panorama"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Grixis Panorama's search can't be activated without {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grixis Panorama"
+            ],
+            "library": [
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grixis Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grixis Panorama"
+          ]
+        },
+        {
+          "tapped": "Grixis Panorama",
+          "is": false
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "a tapped Grixis Panorama can't activate its search",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grixis Panorama",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grixis Panorama",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grixis Panorama"
+          ]
+        }
+      ]
+    }
+  ]
+}

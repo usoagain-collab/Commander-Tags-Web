@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f6791df0-a37b-44dc-8bf3-40ac2304d188",
+  "name": "Dragonologist",
+  "oracleHash": "db9c242d6499060b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 6,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "anyOf": [
+                    {
+                      "type": [
+                        "instant",
+                        "sorcery"
+                      ]
+                    },
+                    {
+                      "subtype": "Dragon"
+                    }
+                  ]
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may reveal an instant, sorcery, or Dragon card and put it into your hand",
+                "as": "c"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "hand"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$c"
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "subtype": "Dragon",
+                  "controller": "you",
+                  "tapped": false
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "hexproof"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

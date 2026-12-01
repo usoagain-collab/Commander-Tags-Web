@@ -1,0 +1,226 @@
+{
+  "card": "8b834f83-951b-4b5c-b9f1-3d860baa3c0e",
+  "name": "Winnowing",
+  "tests": [
+    {
+      "name": "Winnowing: I choose Elvish Scout and Goblin Raider; Grizzly Bears, Hill Giant and Zombie Thrall are sacrificed, Llanowar Elves (an Elf) stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winnowing"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Elvish Scout",
+              "Llanowar Elves",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider",
+              "Hill Giant",
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winnowing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout",
+            "Llanowar Elves"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Winnowing"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Winnowing with convoke: four Plains plus tapping Savannah Lions and Human Squire pay; I keep Savannah Lions, Human Squire (no shared type) is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winnowing"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions",
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winnowing"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Savannah Lions"
+            },
+            {
+              "tapped": "Human Squire"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "lacks": [
+            "Human Squire"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Human Squire",
+            "Winnowing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Winnowing can't be paid with four Plains and no creatures: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winnowing"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winnowing"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Winnowing"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

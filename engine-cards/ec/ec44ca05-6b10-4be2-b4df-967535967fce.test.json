@@ -1,0 +1,243 @@
+{
+  "card": "ec44ca05-6b10-4be2-b4df-967535967fce",
+  "name": "Duskmantle Guildmage",
+  "tests": [
+    {
+      "name": "Duskmantle Guildmage {2}{U}{B}: target opponent mills two cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Duskmantle Guildmage",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Duskmantle Guildmage",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duskmantle Guildmage {1}{U}{B} then mill two: each milled card makes the opponent lose 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Duskmantle Guildmage",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Duskmantle Guildmage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Duskmantle Guildmage",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Duskmantle Guildmage's first ability: Lightning Bolt kills the opponent's Grizzly Bears (they lose 1); the Bolt going to your own graveyard doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Duskmantle Guildmage",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Duskmantle Guildmage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "without the first ability activated, milling costs the opponent no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Duskmantle Guildmage",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Duskmantle Guildmage",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

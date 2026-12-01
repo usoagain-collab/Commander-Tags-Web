@@ -1,0 +1,255 @@
+{
+  "card": "a21d321b-2172-4577-a05b-399a019e3448",
+  "name": "Tyvar the Bellicose",
+  "tests": [
+    {
+      "name": "Tyvar: Llanowar Elves taps for {G}, its granted trigger puts one +1/+1 counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar the Bellicose",
+              "Llanowar Elves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Llanowar Elves",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tyvar: Llanowar Tribe makes {G}{G}{G}, so it gets three counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar the Bellicose",
+              "Llanowar Tribe"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Tribe",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Llanowar Tribe",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "pool": {
+            "G": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tyvar's granted ability triggers only once each turn: Elves untapped by Seeker of Skybreak and tapped again gets no second counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar the Bellicose",
+              "Llanowar Elves",
+              "Seeker of Skybreak"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Seeker of Skybreak",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Llanowar Elves",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Llanowar Elves",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Llanowar Elves",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "pool": {
+            "G": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tyvar: attacking Llanowar Elves gains deathtouch and kills the blocking Hill Giant; Grizzly Bears (not an Elf) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar the Bellicose",
+              "Llanowar Elves",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Llanowar Elves": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Llanowar Elves",
+              "has": [
+                "deathtouch"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "deathtouch"
+              ]
+            },
+            {
+              "keywords": "Tyvar the Bellicose",
+              "lacks": [
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Llanowar Elves"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

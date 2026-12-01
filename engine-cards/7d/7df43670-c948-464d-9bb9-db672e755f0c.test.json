@@ -1,0 +1,205 @@
+{
+  "card": "7df43670-c948-464d-9bb9-db672e755f0c",
+  "name": "Singer of Swift Rivers",
+  "tests": [
+    {
+      "name": "Singer of Swift Rivers puts a shield counter on Grizzly Bears (another creature you control); the shield stops Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Singer of Swift Rivers",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Forest",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Singer of Swift Rivers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Singer of Swift Rivers",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "shield",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "shield",
+          "is": 0
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Singer of Swift Rivers has flash: cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Singer of Swift Rivers"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Singer of Swift Rivers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Singer of Swift Rivers"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "shield",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Singer of Swift Rivers lets you cast Merfolk (Mist-Cloaked Herald) on the opponent's turn, not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mist-Cloaked Herald",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Singer of Swift Rivers",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        },
+        {
+          "cast": "Mist-Cloaked Herald"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mist-Cloaked Herald"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

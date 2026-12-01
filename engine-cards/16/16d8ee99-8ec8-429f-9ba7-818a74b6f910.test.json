@@ -1,0 +1,181 @@
+{
+  "card": "16d8ee99-8ec8-429f-9ba7-818a74b6f910",
+  "name": "Gush",
+  "tests": [
+    {
+      "name": "Gush's alternative cost: return two Islands to hand instead of paying, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gush"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gush",
+          "via": "alternative"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gush"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gush hard cast for {4}{U}: five Islands tapped, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gush"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gush"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Gush's alternative cost needs two Islands: with one Island and a Forest it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gush"
+            ],
+            "battlefield": [
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gush",
+          "via": "alternative"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Gush"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

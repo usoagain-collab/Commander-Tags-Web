@@ -1,0 +1,229 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "30bb01c1-9253-4251-80e7-fb8236b3d858",
+  "name": "Chandra, Spark Hunter",
+  "oracleHash": "6ae2c2e312a2be76",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "subtype": "Vehicle",
+                "controller": "you"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "addTypes": [
+                    "artifact",
+                    "creature"
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "effect": [
+            {
+              "choose": {
+                "option": [
+                  "sacrifice an artifact",
+                  "discard a card",
+                  "neither"
+                ],
+                "prompt": "You may sacrifice an artifact or discard a card. If you do, draw a card.",
+                "as": "k"
+              }
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "sacrifice an artifact"
+                ]
+              },
+              "then": [
+                {
+                  "sacrifice": {
+                    "select": {
+                      "type": "artifact",
+                      "controller": "you"
+                    },
+                    "as": "s"
+                  }
+                },
+                {
+                  "if": {
+                    "compare": [
+                      {
+                        "count": "$s"
+                      },
+                      ">",
+                      0
+                    ]
+                  },
+                  "then": [
+                    {
+                      "draw": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "discard a card"
+                ]
+              },
+              "then": [
+                {
+                  "discard": {
+                    "amount": 1,
+                    "as": "d"
+                  }
+                },
+                {
+                  "if": {
+                    "compare": [
+                      {
+                        "count": "$d"
+                      },
+                      ">",
+                      0
+                    ]
+                  },
+                  "then": [
+                    {
+                      "draw": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 0,
+          "effect": [
+            {
+              "createToken": {
+                "token": "vehicle"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -7,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "enters",
+                      "object": {
+                        "type": "artifact",
+                        "controller": "you"
+                      }
+                    },
+                    "targets": [
+                      {
+                        "id": "t",
+                        "select": {
+                          "anyOf": [
+                            {
+                              "type": [
+                                "creature",
+                                "planeswalker",
+                                "battle"
+                              ]
+                            },
+                            {
+                              "kind": "player"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "dealDamage": {
+                          "amount": 3,
+                          "to": "$t"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "vehicle",
+      "name": "Vehicle",
+      "types": [
+        "artifact"
+      ],
+      "subtypes": [
+        "Vehicle"
+      ],
+      "colors": [],
+      "pt": [
+        3,
+        2
+      ],
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "crew",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}
