@@ -1,0 +1,216 @@
+{
+  "card": "92392467-a22f-4dd7-a0eb-393bef956dc0",
+  "name": "Cabal Pit",
+  "tests": [
+    {
+      "name": "Cabal Pit taps for {B} and deals 1 damage to you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cabal Pit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Cabal Pit"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Cabal Pit"
+        }
+      ]
+    },
+    {
+      "name": "Cabal Pit threshold: {B}, {T}, sacrifice: seat 1's Hill Giant gets -2/-2 (a 1/1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cabal Pit",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cabal Pit",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Cabal Pit"
+              ]
+            },
+            {
+              "tapped": "Swamp"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant@1",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cabal Pit threshold with only six cards in your graveyard is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cabal Pit",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cabal Pit",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cabal Pit"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Cabal Pit: a tapped Pit can't use its threshold ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cabal Pit",
+                "tapped": true
+              },
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Cabal Pit",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cabal Pit"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

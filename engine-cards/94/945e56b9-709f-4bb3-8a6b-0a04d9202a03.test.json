@@ -1,0 +1,249 @@
+{
+  "card": "945e56b9-709f-4bb3-8a6b-0a04d9202a03",
+  "name": "Sorceress's Schemes",
+  "tests": [
+    {
+      "name": "Sorceress's Schemes returns Slow Thought from my graveyard and adds {R}; Grizzly Bears isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sorceress's Schemes"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Slow Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sorceress's Schemes"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Slow Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 1
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Sorceress's Schemes"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sorceress's Schemes returns an exiled card with flashback (Angelfire Ignition), not an exiled card without it (Quick Thought)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sorceress's Schemes"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "exile": [
+              "Angelfire Ignition",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sorceress's Schemes"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Angelfire Ignition"
+              ],
+              "notChoices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Angelfire Ignition"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Angelfire Ignition"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sorceress's Schemes flashback {4}{R}: returns Slow Thought, adds {R}, and is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Sorceress's Schemes",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sorceress's Schemes",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Sorceress's Schemes"
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Sorceress's Schemes flashback with only four Mountains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Sorceress's Schemes",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sorceress's Schemes",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sorceress's Schemes",
+            "Slow Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

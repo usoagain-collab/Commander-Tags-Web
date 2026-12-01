@@ -1,0 +1,190 @@
+{
+  "card": "7e24b4da-9728-43a0-8af4-f513a3e1104b",
+  "name": "Charge Through",
+  "tests": [
+    {
+      "name": "Charge Through: your Grizzly Bears gains trample and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charge Through"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charge Through"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charge Through"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Charge Through can target seat 1's Hill Giant; you still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charge Through"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charge Through"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Charge Through: trampling Hill Giant blocked by Ornithopter (0/2) deals 1 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charge Through"
+            ],
+            "battlefield": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charge Through"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Ornithopter",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            2,
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

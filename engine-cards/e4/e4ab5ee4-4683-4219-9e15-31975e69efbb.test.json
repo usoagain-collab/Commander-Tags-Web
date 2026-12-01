@@ -1,0 +1,161 @@
+{
+  "card": "e4ab5ee4-4683-4219-9e15-31975e69efbb",
+  "name": "Marchesa's Decree",
+  "tests": [
+    {
+      "name": "Marchesa's Decree enters: you become the monarch and draw at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marchesa's Decree"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Marchesa's Decree"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Marchesa's Decree: seat 0's Grizzly Bears attacks the Decree's controller, seat 0 loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Marchesa's Decree"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marchesa's Decree: an attack on another player (seat 2) costs nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Marchesa's Decree"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

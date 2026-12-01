@@ -1,0 +1,210 @@
+{
+  "card": "918991a6-7321-419d-8f3d-150fe32d02d2",
+  "name": "Eris, Roar of the Storm",
+  "tests": [
+    {
+      "name": "Eris costs {4} less with Quick Thought (MV 1) and Slow Thought (MV 2) in the graveyard: six lands cast her",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eris, Roar of the Storm"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eris, Roar of the Storm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eris, Roar of the Storm"
+          ]
+        },
+        {
+          "keywords": "Eris, Roar of the Storm",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eris: two Quick Thoughts are one mana value, only {2} less: seven lands aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eris, Roar of the Storm"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eris, Roar of the Storm"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eris, Roar of the Storm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eris: your second spell this turn makes a 4/4 Dragon Elemental with flying; prowess makes Eris 6/6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Eris, Roar of the Storm",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dragon Elemental"
+          ]
+        },
+        {
+          "chars": "Dragon Elemental",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "R"
+          ]
+        },
+        {
+          "keywords": "Dragon Elemental",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Eris, Roar of the Storm",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Eris: only one spell, no Dragon token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Eris, Roar of the Storm",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Dragon Elemental"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Eris, Roar of the Storm",
+          "power": 5
+        }
+      ]
+    }
+  ]
+}

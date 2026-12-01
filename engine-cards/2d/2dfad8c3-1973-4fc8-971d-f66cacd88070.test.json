@@ -1,0 +1,167 @@
+{
+  "card": "2dfad8c3-1973-4fc8-971d-f66cacd88070",
+  "name": "Blustersquall",
+  "tests": [
+    {
+      "name": "Blustersquall taps target creature you don't control (not your Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blustersquall"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blustersquall"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Goblin Raider",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blustersquall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blustersquall overload {3}{U}: taps each creature you don't control, not yours",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blustersquall"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blustersquall",
+          "via": "overload"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Goblin Raider"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Blustersquall overload with three Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blustersquall"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blustersquall",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blustersquall"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

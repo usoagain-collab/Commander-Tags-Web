@@ -1,0 +1,110 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "6afe197b-0779-4284-a192-357a3c89b7e3",
+  "name": "The Aesir Escape Valhalla",
+  "oracleHash": "248a03570008c945",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": [
+                    "artifact",
+                    "creature",
+                    "enchantment",
+                    "land",
+                    "planeswalker",
+                    "battle"
+                  ]
+                },
+                "count": 1,
+                "prompt": "Exile a permanent card from your graveyard",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "exile",
+                "link": "valhalla",
+                "as": "ex"
+              }
+            },
+            {
+              "gainLife": {
+                "amount": {
+                  "manaValue": "$ex"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "manaValue": {
+                    "linked": "valhalla"
+                  }
+                },
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "move": {
+                "objects": {
+                  "union": [
+                    "self",
+                    {
+                      "select": {
+                        "linked": "valhalla",
+                        "zone": "exile"
+                      }
+                    }
+                  ]
+                },
+                "to": "hand"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

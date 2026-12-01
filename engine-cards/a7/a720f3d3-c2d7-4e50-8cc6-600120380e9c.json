@@ -1,0 +1,167 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a720f3d3-c2d7-4e50-8cc6-600120380e9c",
+  "name": "Voldaren Bloodcaster // Bloodbat Summoner",
+  "oracleHash": "93a243e9cf03cb6c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "anyOf": [
+                {
+                  "self": true
+                },
+                {
+                  "type": "creature",
+                  "controller": "you",
+                  "kind": "nontoken",
+                  "other": true
+                }
+              ]
+            }
+          },
+          "effect": [
+            {
+              "createToken": "blood"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "createTokens",
+            "controller": "you",
+            "token": {
+              "subtype": "Blood"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "count": {
+                  "subtype": "Blood",
+                  "kind": "token",
+                  "controller": "you"
+                }
+              },
+              ">=",
+              5
+            ]
+          },
+          "effect": [
+            {
+              "transform": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "subtype": "Blood",
+                "kind": "token",
+                "controller": "you"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "setBasePT": [
+                    2,
+                    2
+                  ],
+                  "setColors": [
+                    "B"
+                  ],
+                  "addTypes": [
+                    "creature"
+                  ],
+                  "addSubtypes": [
+                    "Bat"
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "flying"
+                    },
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "blood",
+      "name": "Blood",
+      "types": [
+        "artifact"
+      ],
+      "subtypes": [
+        "Blood"
+      ],
+      "colors": [],
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{1}",
+            "tap",
+            {
+              "discard": {
+                "select": {
+                  "kind": "card"
+                }
+              }
+            },
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "draw": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

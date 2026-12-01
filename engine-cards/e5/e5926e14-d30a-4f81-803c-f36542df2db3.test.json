@@ -1,0 +1,273 @@
+{
+  "card": "e5926e14-d30a-4f81-803c-f36542df2db3",
+  "name": "Three Blind Mice",
+  "tests": [
+    {
+      "name": "Three Blind Mice chapter I: create a 1/1 white Mouse",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Three Blind Mice"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Three Blind Mice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mouse",
+            "Three Blind Mice"
+          ]
+        },
+        {
+          "chars": "Mouse",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Three Blind Mice",
+          "kind": "lore",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Three Blind Mice chapter II: copy your Treasure token (not your Grizzly Bears or seat 1's token)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Three Blind Mice",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Treasure"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Treasure@1",
+                "Three Blind Mice"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "counters": "Three Blind Mice",
+          "kind": "lore",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Three Blind Mice chapter IV: your creatures get +1/+1 and vigilance until end of turn, then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Three Blind Mice",
+                "counters": {
+                  "lore": 3
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Three Blind Mice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Three Blind Mice chapter II with no token to copy does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Three Blind Mice",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "counters": "Three Blind Mice",
+          "kind": "lore",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

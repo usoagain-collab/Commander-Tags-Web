@@ -1,0 +1,172 @@
+{
+  "card": "1a6fce11-e77c-41f1-9ff7-9a93b18071db",
+  "name": "Ebondeath, Dracolich",
+  "tests": [
+    {
+      "name": "Ebondeath has flash: cast on the opponent's turn, it enters tapped with flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ebondeath, Dracolich"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Ebondeath, Dracolich"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ebondeath, Dracolich"
+          ]
+        },
+        {
+          "tapped": "Ebondeath, Dracolich"
+        },
+        {
+          "keywords": "Ebondeath, Dracolich",
+          "has": [
+            "flying",
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ebondeath in the graveyard can't be cast when no creature died this turn",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Ebondeath, Dracolich"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Ebondeath, Dracolich"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ebondeath, Dracolich"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ebondeath: after Lightning Bolt kills seat 1's Grizzly Bears, cast it from the graveyard; it enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Ebondeath, Dracolich"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Ebondeath, Dracolich"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Ebondeath, Dracolich"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ebondeath, Dracolich"
+          ]
+        },
+        {
+          "tapped": "Ebondeath, Dracolich"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Ebondeath, Dracolich"
+          ]
+        }
+      ]
+    }
+  ]
+}

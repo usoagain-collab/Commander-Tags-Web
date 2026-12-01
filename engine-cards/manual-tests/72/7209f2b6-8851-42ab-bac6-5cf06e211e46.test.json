@@ -1,0 +1,275 @@
+{
+  "card": "7209f2b6-8851-42ab-bac6-5cf06e211e46",
+  "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
+  "tests": [
+    {
+      "name": "Invasion of Fiora enters with 4 defense; mode 1 destroys legendary creatures (Lone Legend, seat 1's Ancient Dragon), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Fiora"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Fiora"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Invasion of Fiora",
+          "kind": "defense",
+          "is": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invasion of Fiora mode 2 destroys nonlegendary creatures (Grizzly Bears, Hill Giant), not Ancient Dragon",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Fiora"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Fiora"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Invasion of Fiora"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marchesa, Resolute Monarch (3/6 menace, deathtouch) attacks: removes all counters from seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Fiora",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Marchesa, Resolute Monarch",
+              "power": 3,
+              "toughness": 6
+            },
+            {
+              "keywords": "Marchesa, Resolute Monarch",
+              "has": [
+                "menace",
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Marchesa, Resolute Monarch": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Marchesa, Resolute Monarch: not dealt combat damage since my last turn, at my upkeep I draw a card and lose 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Fiora",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

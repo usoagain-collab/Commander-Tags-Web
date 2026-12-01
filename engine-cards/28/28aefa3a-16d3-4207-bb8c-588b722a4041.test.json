@@ -1,0 +1,263 @@
+{
+  "card": "28aefa3a-16d3-4207-bb8c-588b722a4041",
+  "name": "Elrond, Master of Healing",
+  "tests": [
+    {
+      "name": "Elrond: Opt scries 1, so one +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt"
+            ],
+            "battlefield": [
+              "Elrond, Master of Healing",
+              "Grizzly Bears",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Elrond, Master of Healing",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elrond: Preordain scries 2, so counters on two creatures (Elrond and Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Preordain"
+            ],
+            "battlefield": [
+              "Elrond, Master of Healing",
+              "Grizzly Bears",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Preordain"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Elrond, Master of Healing",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Elrond, Master of Healing",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Elrond, Master of Healing",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Elrond: an opponent targets your Grizzly Bears with a +1/+1 counter (Lightning Bolt); you may draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elrond, Master of Healing",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Elrond: a creature without a +1/+1 counter targeted by an opponent draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elrond, Master of Healing",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

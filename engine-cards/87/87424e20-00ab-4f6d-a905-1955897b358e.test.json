@@ -1,0 +1,194 @@
+{
+  "card": "87424e20-00ab-4f6d-a905-1955897b358e",
+  "name": "Ravenous Amulet",
+  "tests": [
+    {
+      "name": "Ravenous Amulet {1},{T}, sacrifice Grizzly Bears: draw a card and a soul counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Amulet",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ravenous Amulet",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Ravenous Amulet",
+          "kind": "soul",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Ravenous Amulet"
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Amulet's first ability is sorcery speed: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Ravenous Amulet",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Ravenous Amulet",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Ravenous Amulet",
+          "kind": "soul",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Amulet with no creature to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenous Amulet",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ravenous Amulet",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Ravenous Amulet",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ravenous Amulet {4},{T}, sacrifice it with 3 soul counters: each opponent loses 3 life (counted as it was sacrificed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ravenous Amulet",
+                "counters": {
+                  "soul": 3
+                }
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ravenous Amulet",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ravenous Amulet"
+          ]
+        }
+      ]
+    }
+  ]
+}

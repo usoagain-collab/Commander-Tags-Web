@@ -1,0 +1,169 @@
+{
+  "card": "21af6b08-1dd1-4e7f-be7b-cc8e70c578c7",
+  "name": "Rust Elemental",
+  "tests": [
+    {
+      "name": "Rust Elemental upkeep: sacrifices your other artifact Trinket, no life lost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rust Elemental",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Rust Elemental",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Rust Elemental upkeep with two other artifacts: you choose Ruby Golem (Rust Elemental isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rust Elemental",
+              "Trinket",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Rust Elemental"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Rust Elemental"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rust Elemental with no other artifact: tapped and you lose 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rust Elemental",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "tapped": "Rust Elemental"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rust Elemental",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

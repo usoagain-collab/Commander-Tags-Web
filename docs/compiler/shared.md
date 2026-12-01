@@ -22,14 +22,14 @@ None.
 - **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
   - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (94)
+## Same ability written in 3+ scripts (95)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
+- **{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","** in 6 cards: Aberrant, Jacked Rabbit, Sporocyst, Termagant Swarm, Tervigon, Tyrant Guard
+  - `{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"ac** in 5 cards: Esoteric Duplicator, Five Hundred Year Diary, Scene of the Crime, Tangletrove Kelp, Yavimaya Elder
   - `{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
-- **{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","** in 5 cards: Aberrant, Jacked Rabbit, Sporocyst, Tervigon, Tyrant Guard
-  - `{"effect":[{"draw":1}],"if":{"compare":[{"x":true},">=",5]},"kind":"triggered","when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 5 cards: Cliffhaven Vampire, Dina, Soul Steeper, Marauding Blight-Priest, South Wind Avatar, Starscape Cleric
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"e** in 5 cards: Eye of Nidhogg, Glistening Oil, Rancor, Spine of Ish Sah, Spirit Loop
@@ -70,6 +70,8 @@ None.
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"enterWithCounters":{"amount":2,"kind":"charge"}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Hickory Woodlot, Peat Bog, Sandstone Needle, Saprazzan Skerry
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"enterWithCounters":{"amount":2,"kind":"depletion"}}]}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch, Termagant Swarm
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
 - **{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"gra** in 4 cards: Katilda, Dawnhart Martyr // Katilda's Rising Dawn, Lunarch Veteran // Luminous Phantom, Malevolent Hermit // Benevolent Geist, Mirrorhall Mimic // Ghastly Mimicry
   - `{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"graveyard"},"self":true,"with":{"moveTo":"exile"}}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
@@ -86,6 +88,8 @@ None.
   - `{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kind":"activated","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
+- **{"do":{"setBasePT":[{"count":{"controller":"you","type":"creature"}},{"count":{"** in 3 cards: Burrowguard Mentor, Queen Allenal of Ruadach, Silverwing Squadron
+  - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"creature"}},{"count":{"controller":"you","type":"creature"}}]},"kind":"cda"}`
 - **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
   - `{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"$t"}}],"kind":"trigge** in 3 cards: Byrke, Long Ear of the Law, Rishkar, Peema Renegade, Together Forever
@@ -204,8 +208,6 @@ None.
   - `{"kind":"replacement","replaces":{"event":"draw","exceptFirstInDrawStep":true,"player":"you"},"with":{"instead":[{"draw":2}]}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"may":{"do":[{"choose":{"as":"orig","prompt":"Choose a creature to copy","select":{"type":"creature","zone":"battlefield"}}},{"continuous":{"affects":"self","do":{"copyOf":"$orig"}}}],"prompt":"Enter as a copy o`
-- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
-  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":{"controller":"you",** in 3 cards: Horizon Explorer, Spelunking, The Wandering Minstrel
   - `{"kind":"replacement","replaces":{"event":"enters","object":{"controller":"you","type":"land"}},"with":{"enterTapped":false}}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal

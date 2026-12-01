@@ -1,0 +1,194 @@
+{
+  "card": "28c0fd21-a88a-4a40-853f-2c1810517bc3",
+  "name": "Cryptic Trilobite",
+  "tests": [
+    {
+      "name": "Cryptic Trilobite cast with X=2 for four mana enters with two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cryptic Trilobite"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cryptic Trilobite"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Cryptic Trilobite",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Cryptic Trilobite",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Trilobite with X=0 is 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cryptic Trilobite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cryptic Trilobite"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cryptic Trilobite"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Trilobite: remove a counter for {C}{C}, which can't pay for the spell Trinket (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Cryptic Trilobite",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Cryptic Trilobite",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "C": 2
+              }
+            },
+            {
+              "counters": "Cryptic Trilobite",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cryptic Trilobite ability 0 ({1}, {T}): another counter; refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Cryptic Trilobite",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 0
+        },
+        {
+          "activate": "Cryptic Trilobite",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Cryptic Trilobite",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "tapped": "Cryptic Trilobite"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Cryptic Trilobite",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Cryptic Trilobite",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

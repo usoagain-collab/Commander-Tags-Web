@@ -1,0 +1,262 @@
+{
+  "card": "61849685-b407-4ed0-aafc-ec3a003200b9",
+  "name": "Canoptek Wraith",
+  "tests": [
+    {
+      "name": "Canoptek Wraith can't be blocked: seat 1's untapped Grizzly Bears doesn't stop its 2 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canoptek Wraith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Canoptek Wraith": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Canoptek Wraith"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Canoptek Wraith: pay {3} and sacrifice it, choose a Forest, fetch two basic Forests (not the Island) tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canoptek Wraith",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Canoptek Wraith": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Canoptek Wraith"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Island",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Canoptek Wraith"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6,
+          "lacks": [
+            "Canoptek Wraith"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Canoptek Wraith: declining to pay keeps it on the battlefield and nothing is searched",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canoptek Wraith",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Canoptek Wraith": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Canoptek Wraith"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "noEvent": "shuffle"
+        }
+      ]
+    }
+  ]
+}

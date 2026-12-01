@@ -1,0 +1,254 @@
+{
+  "card": "ce1e6ae2-78c1-4bc6-bb73-bb025dd67a90",
+  "name": "Historian's Boon",
+  "tests": [
+    {
+      "name": "Historian's Boon entering creates a 1/1 white Soldier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Historian's Boon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Historian's Boon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ]
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Historian's Boon: casting Charm Bauble (another nontoken enchantment) creates a Soldier; Trinket (artifact) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Historian's Boon",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Historian's Boon: Maximum Carnage's final chapter (III) triggering creates a 4/4 flying vigilance Angel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Historian's Boon",
+              {
+                "card": "Maximum Carnage",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel"
+          ],
+          "lacks": [
+            "Soldier"
+          ]
+        },
+        {
+          "chars": "Angel",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Angel",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Maximum Carnage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Historian's Boon: a non-final chapter (Maximum Carnage II) creates no Angel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Historian's Boon",
+              {
+                "card": "Maximum Carnage",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Angel"
+          ]
+        }
+      ]
+    }
+  ]
+}
