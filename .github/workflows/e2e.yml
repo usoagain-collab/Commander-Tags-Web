@@ -1,0 +1,86 @@
+# Browser tests (refactor milestone M0, Playwright): run on every pull request against its Vercel preview,
+# once Vercel says it is ready, so a pull request shows whether the real site still works. Can also be run by hand against any address
+# (Actions tab -> End-to-end tests -> Run workflow), for example https://deckgenome.com.
+#
+# Secrets (repo -> Settings -> Secrets and variables -> Actions):
+#   SUPABASE_SERVICE_ROLE_KEY        signs in the e2e test account and seeds its decks. Without it only the
+#                                    signed-out tests run.
+#   VERCEL_AUTOMATION_BYPASS_SECRET  lets the tests past Vercel's sign-in on preview builds (Vercel -> project
+#                                    -> Settings -> Deployment Protection -> Protection Bypass for Automation).
+name: End-to-end tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to test"
+        required: true
+        default: "https://deckgenome.com"
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  statuses: read
+  pull-requests: read
+
+jobs:
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      E2E_BASE_URL: ${{ inputs.base_url }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the preview can be reached
+        if: github.event_name == 'pull_request' && env.VERCEL_AUTOMATION_BYPASS_SECRET == ''
+        run: |
+          echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET is not set, so Vercel's sign-in blocks the preview. Skipping."
+          echo "SKIP=1" >> "$GITHUB_ENV"
+      # Vercel reports its build as a commit status (not a GitHub deployment), so wait for that status on
+      # this PR's head commit, then read the preview address from Vercel's comment on the PR.
+      - name: Wait for the Vercel preview
+        if: github.event_name == 'pull_request' && env.SKIP != '1'
+        env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 90); do
+            state=$(gh api "repos/$REPO/commits/$SHA/statuses" --jq '[.[] | select(.context == "Vercel")][0].state // "missing"')
+            echo "Vercel: $state"
+            if [ "$state" = "success" ]; then break; fi
+            if [ "$state" = "failure" ] || [ "$state" = "error" ]; then echo "::error::The Vercel build failed"; exit 1; fi
+            sleep 10
+          done
+          [ "$state" = "success" ] || { echo "::error::The Vercel preview wasn't ready after 15 minutes"; exit 1; }
+          url=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "vercel[bot]") | .body' \
+            | grep -o '\[vc\]: #[^:]*:[A-Za-z0-9+/=]*' | tail -1 | sed 's/.*://' | base64 -d | jq -r '.projects[0].previewUrl')
+          [ -n "$url" ] && [ "$url" != "null" ] || { echo "::error::No preview address in Vercel's comment"; exit 1; }
+          echo "Testing https://$url"
+          echo "E2E_BASE_URL=https://$url" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        if: env.SKIP != '1'
+      - run: npx playwright install --with-deps chromium
+        if: env.SKIP != '1'
+      - run: npx playwright test
+        if: env.SKIP != '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
