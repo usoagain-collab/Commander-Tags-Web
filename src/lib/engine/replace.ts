@@ -24,7 +24,7 @@ import { chars, rulesInForce } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
 import { tokenFits } from "./lang/tokens";
-import { matches, test, type EvalCtx } from "./lang/eval";
+import { matches, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat } from "./state";
@@ -215,8 +215,11 @@ function matchEvent(s: GameState, ctx: EvalCtx, w: Record<string, any>, p: Propo
     case "zoneChange": {
       if (p.kind !== "move" || p.created) return null;
       const o = obj(s, p.object);
-      if (w.from !== undefined && w.from !== o.zone) return null;
+      // engine 0.33.0: from may be a list, owner (whose card it is) and notTo are read, as on triggers
+      if (w.from !== undefined && !zoneIn(o.zone, w.from)) return null;
       if (w.to !== undefined && w.to !== p.to) return null;
+      if (w.notTo !== undefined && w.notTo === p.to) return null;
+      if (w.owner !== undefined && !playerIs(ctx, o.owner, w.owner)) return null;
       if (!objectIs(s, ctx, p.object, w.object)) return null;
       return { object: [{ o: p.object }], player: [{ p: o.owner }] };
     }
@@ -661,6 +664,9 @@ function runWith(s0: GameState, ev: GameEvent[], c: Candidate, p: ProposedEvent)
  */
 export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: ZoneName, opts: MoveOptions = {}): [GameState, ObjectId] {
   if (to === "stack") return placeObject(s0, ev, id, to, opts);
+  // 111.8 (engine 0.33.0): a token that has left the battlefield can't move to another zone or come back
+  const tok = maybeObj(s0, id);
+  if (tok?.isToken && tok.zone !== "battlefield" && tok.zone !== "stack") return [s0, id];
   const { counters: withCounters, ...rest } = opts;
   const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts: rest, counters: { ...(withCounters ?? {}) } });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];

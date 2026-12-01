@@ -653,6 +653,19 @@ export function isManaTrigger(t: Pick<TriggerDef, "when" | "effect"> & { targets
 function group(when: JsonObject, hits: Seen[]): Seen[] {
   if (!hits.length) return [];
   const as = (when.as ?? {}) as Record<string, string>;
+  // engine 0.33.0 (120.2, 510.2): "whenever [it] is dealt damage" (a damage pattern with no source) triggers once for
+  // each recipient of damage dealt at the same time, however many sources dealt it; amount is the total, source all
+  if (!("count" in as) && when.event === "damage" && when.source === undefined) {
+    const byTo = new Map<string, Seen[]>();
+    for (const h of hits) {
+      const r = (h.bind.target as Ref[])[0];
+      const k = "p" in r ? `p${r.p}` : `o${r.o}`;
+      byTo.set(k, [...(byTo.get(k) ?? []), h]);
+    }
+    return [...byTo.values()].map((hs) =>
+      hs.length === 1 ? hs[0] : { ...hs[0], key: `dmgTo${hs[0].key}`, bind: { ...hs[0].bind, amount: hs.reduce((n, h) => n + (h.bind.amount as number), 0), source: hs.flatMap((h) => h.bind.source as Ref[]) } },
+    );
+  }
   if (!("count" in as)) return hits;
   // engine 0.17.0 (603.2c): "one or more ... deal combat damage to a player" triggers once for each player dealt
   // damage (`perPlayer: true`); each batch binds that player as `target` and the sources together as `source`

@@ -600,6 +600,10 @@ class Checker {
     const allowed = ["layer", "affects", "player", "do", "duration", "lockSet"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a continuous effect (allowed: ${allowed.join(", ")})`);
     if (!isObj(v.do)) return this.err(`${path}.do`, "a continuous effect needs do: { ... }");
+    // engine 0.33.0: an unknown duration used to be read as "forever"
+    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource"];
+    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && "untilLeaves" in v.duration && Object.keys(v.duration).length === 1))
+      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")} or { untilLeaves: <object> }`);
     const layer = v.layer === undefined ? undefined : String(v.layer);
     for (const k of Object.keys(v.do)) {
       const layers = LAYER_OF_DO[k];

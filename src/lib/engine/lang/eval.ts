@@ -1058,7 +1058,9 @@ function countOf(s: GameState, ctx: EvalCtx, arg: any): number {
 /** A count's argument: objects (a variable, a list, select / minus / union ...) or a bare selector. */
 function objectsOf(s: GameState, ctx: EvalCtx, arg: any): Ref[] {
   if (typeof arg === "string" || Array.isArray(arg)) return refsOf(s, ctx, arg);
-  if (arg && typeof arg === "object" && ["minus", "union", "select", "topOf", "follow", "attachedTo", "first"].some((k) => k in arg)) return refsOf(s, ctx, arg);
+  // engine 0.33.0: `attachedTo` beside selector fields ({ attachedTo: "self", subtype: "Aura" }) is a selector field
+  // ("Auras attached to it"); alone it is the object reference "what it is attached to"
+  if (arg && typeof arg === "object" && (["minus", "union", "select", "topOf", "follow", "first"].some((k) => k in arg) || ("attachedTo" in arg && Object.keys(arg).length === 1))) return refsOf(s, ctx, arg);
   return selectAll(s, ctx, arg);
 }
 

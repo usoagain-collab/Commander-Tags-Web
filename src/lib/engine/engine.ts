@@ -18,7 +18,7 @@ import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
-import { dropDeadEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
+import { dropDeadEffects, endCombatEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
 import { isBestowed, needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
@@ -694,7 +694,7 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
     return beginStep(s, ev);
   }
   // 511.3: when the end of combat step ends, everything is removed from combat.
-  if (current === "endCombat") s = { ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } };
+  if (current === "endCombat") s = endCombatEffects({ ...s, combat: null, turn: { ...s.turn, attackersDeclared: false } }, ev);
   // 500.8: phases added "after this phase" begin when its last step ends, the most recently added first.
   let queue = s.turn.queue ?? [];
   let resume = s.turn.resume;
@@ -838,6 +838,18 @@ function playLand(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face
 
 // ---------------------------------------------------------------- resolving (608)
 
+/**
+ * engine 0.33.0: an ability that says it still resolves when its targets are gone (`resolvesWithoutTargets`, Gilded
+ * Drake's "If you don't make an exchange, sacrifice Gilded Drake"): 608.2b doesn't remove it; it resolves without
+ * the illegal targets.
+ */
+function resolvesWithoutTargets(o: GameObject): boolean {
+  const script = o.def.script;
+  if (!script) return false;
+  if (o.ability) return o.ability.index >= 0 && script.faces[o.ability.face]?.abilities[o.ability.index]?.resolvesWithoutTargets === true;
+  return (script.faces[o.castInfo?.face ?? 0]?.abilities ?? []).some((a) => a.kind === "spell" && a.resolvesWithoutTargets === true);
+}
+
 function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
   const top = s00.zones.stack[s00.zones.stack.length - 1];
   let s0 = s00;
@@ -849,7 +861,7 @@ function resolveTop(s00: GameState, ev: GameEvent[]): GameState {
   if (had && !anyLegal && isBestowed(o) && o.castInfo) {
     o = { ...o, castInfo: { ...o.castInfo, bestowFailed: true }, targets: {} };
     s0 = setObj(s0, o);
-  } else if (had && !anyLegal) {
+  } else if (had && !anyLegal && !resolvesWithoutTargets(o)) {
     ev.push({ type: "fizzle", object: top });
     return leaveStack(s0, ev, top, "graveyard");
   }

@@ -228,6 +228,8 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
       s = leaveStack(s, ev, id, to === "battlefield" || to === "command" || to === "stack" ? "exile" : (to as "graveyard" | "hand" | "exile" | "library"), { bottom: opts.bottom, fromTop: opts.fromTop });
       continue;
     }
+    const tok = obj(s, id);
+    if (tok.isToken && tok.zone !== "battlefield") continue; // 111.8 (engine 0.33.0)
     let nid: ObjectId;
     [s, nid] = moveObject(s, ev, id, to, opts);
     out.push(nid);
@@ -371,6 +373,52 @@ function attachOne(s: GameState, ev: GameEvent[], ctx: EvalCtx, what: ObjectId, 
   const { attachedPlayer: _gone, ...rest } = o;
   void _gone;
   return { ...setObj(s, { ...rest, attachedTo: to, timestamp: s.nextTimestamp }), nextTimestamp: s.nextTimestamp + 1 };
+}
+
+/**
+ * 303.4f (engine 0.33.0): an Aura put onto the battlefield by an effect that doesn't say what it will enchant: the
+ * player it enters under chooses a permanent it could legally enchant (not one entering at the same time). An Aura
+ * with nothing to enchant stays where it is. One question per Aura with a choice; picks ride in the step's data.
+ * Returns the Auras' hosts (null = stays) or a question.
+ */
+function chooseAuraHosts(s: GameState, ctx: EvalCtx, ids: ObjectId[], controllerOf: (id: ObjectId) => Seat, answer: Choice | undefined, data: Val | null): { hosts: Map<ObjectId, ObjectId | null> } | { ask: Ask } | string {
+  const auras = ids.filter((id) => charsOf(s, id)?.subtypes.includes("Aura"));
+  const hosts = new Map<ObjectId, ObjectId | null>();
+  if (!auras.length) return { hosts };
+  const picks: [ObjectId, ObjectId | null][] = typeof data === "string" && data.startsWith("aura:") ? JSON.parse(data.slice(5)) : [];
+  for (const [a, h] of picks) hosts.set(a, h);
+  let pending = answer;
+  for (const id of auras) {
+    if (hosts.has(id)) continue;
+    const seat = controllerOf(id);
+    const legal = s.zones.battlefield.filter((h) => h !== id && auraMayEnter(s, ctx, id, h, seat));
+    if (legal.length <= 1) {
+      hosts.set(id, legal[0] ?? null);
+      continue;
+    }
+    if (!pending) {
+      const name = obj(s, id).def.faces[obj(s, id).status.upFace ?? 0]?.name ?? "the Aura";
+      return { ask: { decision: decision({ seat, kind: "chooseObjects", purpose: "choose", prompt: `Choose what ${name} enchants as it enters`, candidates: legal, min: 1, max: 1, default: { objects: [legal[0]] } }), data: `aura:${JSON.stringify([...hosts])}` } };
+    }
+    if (!("objects" in pending) || pending.objects.length !== 1 || !legal.includes(pending.objects[0])) return "choose one permanent the Aura can enchant";
+    hosts.set(id, pending.objects[0]);
+    pending = undefined;
+  }
+  return { hosts };
+}
+
+/** 303.4f (engine 0.33.0): moves objects onto the battlefield, Auras attached to their chosen hosts (others never attach). */
+function enterWithAuras(s0: GameState, ev: GameEvent[], ids: ObjectId[], hosts: Map<ObjectId, ObjectId | null>, opts: Parameters<typeof moveObject>[4]): [GameState, ObjectId[]] {
+  const plain = ids.filter((id) => !hosts.has(id));
+  let [s, moved] = moveAll(s0, ev, plain, "battlefield", opts);
+  for (const [id, host] of hosts) {
+    if (host === null) continue;
+    let one: ObjectId[];
+    [s, one] = moveAll(s, ev, [id], "battlefield", opts);
+    s = attachOnEntry(s, ev, one, host);
+    moved = [...moved, ...one];
+  }
+  return [s, moved];
 }
 
 /** 303.4i, 301.5e (engine 0.19.0): Auras enter attached to the host; Equipment too when it could equip it; others unattached (303.4h). */
@@ -963,12 +1011,20 @@ const HANDLERS: Record<string, Handler> = {
   },
 
   // ---- moving
-  move(s0, ev, ctx, a) {
+  move(s0, ev, ctx, a, answer, data) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? ctx.controller : undefined;
     const ids0 = liveIds(s0, objectsArg(s0, ctx, a));
     const host = a.attachTo !== undefined && a.to === "battlefield" ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = host === undefined ? ids0 : ids0.filter((id) => auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner));
-    const [s1, moved] = moveAll(s0, ev, ids, a.to, { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const opts = { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) };
+    let s1: GameState;
+    let moved: ObjectId[];
+    if (a.to === "battlefield" && host === undefined && !a.faceDown) {
+      const r = chooseAuraHosts(s0, ctx, ids.filter((id) => obj(s0, id).zone !== "battlefield"), (id) => controller ?? obj(s0, id).owner, answer, data);
+      if (typeof r === "string") return r;
+      if ("ask" in r) return { s: s0, ask: r.ask };
+      [s1, moved] = enterWithAuras(s0, ev, ids, r.hosts, opts);
+    } else [s1, moved] = moveAll(s0, ev, ids, a.to, opts);
     let s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
     // 607.2a (engine 0.28.0): `link` notes the moved objects on the source in the same step, before abilities that
     // trigger on the move are checked ("if it wasn't put onto the battlefield with this ability", Kodama of the East Tree)
@@ -1016,12 +1072,15 @@ const HANDLERS: Record<string, Handler> = {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     const candidates = s.zones.battlefield.filter((id) => chars(s, id).controller === seat && !cantBeSacrificed(s, id) && matches(s, { ...ctx, controller: seat }, { o: id }, a.select));
     const { min, max } = chooseCount(s, ctx, { count: a.count ?? 1 }, candidates.length);
-    if (candidates.length <= max) return finish(candidates);
+    // engine 0.33.0: with a choice of how many (min below max, "sacrifice up to N"), the player is asked even when
+    // there are N or fewer candidates
+    if (candidates.length <= max && min >= Math.min(max, candidates.length)) return finish(candidates);
+    if (!candidates.length) return finish([]);
     if (!answer) {
       return {
         s,
         ask: {
-          decision: decision({ seat, kind: "chooseObjects", purpose: "sacrifice", prompt: `Sacrifice ${max}`, candidates, min, max, default: { objects: candidates.slice(0, max) } }),
+          decision: decision({ seat, kind: "chooseObjects", purpose: "sacrifice", prompt: min < max ? `Sacrifice up to ${max}` : `Sacrifice ${max}`, candidates, min, max, default: { objects: candidates.slice(0, max) } }),
           data: idsData(candidates),
         },
       };
@@ -1068,13 +1127,22 @@ const HANDLERS: Record<string, Handler> = {
     return { s: moveAll(s0, ev, onField(s0, objectsArg(s0, ctx, a)), "hand")[0] };
   },
 
-  returnToBattlefield(s0, ev, ctx, a) {
+  returnToBattlefield(s0, ev, ctx, a, answer, data) {
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? undefined : undefined;
     const host = a.attachTo !== undefined ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = liveIds(s0, objectsArg(s0, ctx, a)).filter((id) => obj(s0, id).zone !== "battlefield" && obj(s0, id).zone !== "stack" && (host === undefined || auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner)));
     // 614.1c, 611.2e: "It's an enchantment. (It's not a creature.)" (the Enduring cycle) applies as it enters
     const becomes = a.becomes !== undefined ? (({ objects: _o, ...rest }) => (void _o, rest))(continuousFrom(s0, ctx, { do: a.becomes, affects: [], duration: null }, effectName(s0, ctx))) : null;
-    const [s1, moved] = moveAll(s0, ev, ids, "battlefield", { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) });
+    const opts = { tapped: !!a.tapped, ...(controller !== undefined ? { controller } : {}), ...(a.transformed ? { upFace: 1 } : {}), ...(becomes ? { effects: [becomes] } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) };
+    let s1: GameState;
+    let moved: ObjectId[];
+    // 303.4f (engine 0.33.0): an Aura returned with nothing named to enchant: its controller chooses as it enters
+    if (host === undefined && !a.transformed && !becomes) {
+      const r = chooseAuraHosts(s0, ctx, ids, (id) => controller ?? obj(s0, id).owner, answer, data);
+      if (typeof r === "string") return r;
+      if ("ask" in r) return { s: s0, ask: r.ask };
+      [s1, moved] = enterWithAuras(s0, ev, ids, r.hosts, opts);
+    } else [s1, moved] = moveAll(s0, ev, ids, "battlefield", opts);
     const s = host === undefined || host === null ? s1 : attachOnEntry(s1, ev, moved, host);
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
@@ -1255,7 +1323,9 @@ const HANDLERS: Record<string, Handler> = {
     return { s };
   },
 
-  addMana(s, ev, ctx, a, asked, data) {
+  addMana(s, ev, ctx, a0, asked, data) {
+    // engine 0.33.0: a bare mana object (addMana: { oneOf: [...] }) is read as the mana, like the string shorthand
+    const a = a0.mana === undefined ? { mana: a0 } : a0;
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     let bundle: ManaType[];
     if (typeof a.mana === "string") bundle = bundleOf(a.mana);

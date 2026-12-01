@@ -1082,6 +1082,8 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
       if (chosen.length <= 1) {
         return nextCastStep({ ...s, casting: { ...c, divide: { ...c.divide, [spec.id]: chosen.length ? [spec.divide] : [] } } }, ev);
       }
+      // 601.2d (engine 0.33.0): each target gets at least 1, so dividing N among N targets has one answer: no question
+      if (spec.divide === chosen.length) return nextCastStep({ ...s, casting: { ...c, divide: { ...c.divide, [spec.id]: chosen.map(() => 1) } } }, ev);
       const even = chosen.map((_, i) => Math.floor(spec.divide! / chosen.length) + (i < spec.divide! % chosen.length ? 1 : 0));
       return ask(s, { kind: "divide", prompt: `Divide ${spec.divide} among the targets`, refs: chosen, total: spec.divide, default: { amounts: even } });
     }

@@ -518,7 +518,7 @@ export type ContinuousEffect = {
   players?: Seat[];
   vars: Record<string, Val>;
   /** When it ends (514.2 for end of turn; as its controller's next turn begins; at the end of that turn; never). */
-  until: "endOfTurn" | "yourNextTurn" | "endOfYourNextTurn" | "nextUntapStep" | "yourNextEndStep" | "never";
+  until: "endOfTurn" | "endOfCombat" | "yourNextTurn" | "endOfYourNextTurn" | "nextUntapStep" | "yourNextEndStep" | "never";
   /** For rule effects that are used up ("skip your next draw step"). */
   uses?: number;
   /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */

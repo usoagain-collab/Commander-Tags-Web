@@ -22,14 +22,18 @@ function cacheOf(s: GameState): Cache {
   return c;
 }
 
-/** An object outside the layer table: printed values and counters, plus its own characteristic-defining abilities (604.3). */
+/**
+ * An object outside the layer table: printed values and counters, plus its own characteristic-defining abilities,
+ * which work in every zone (604.3; engine 0.33.0: changeling too, 702.73a, so a changeling card in a hand, library
+ * or graveyard is every creature type).
+ */
 function outside(s: GameState, id: ObjectId, c: Cache): Characteristics {
   const hit = c.lazy.get(id);
   if (hit) return hit;
   const o = pmapGet(s.objects, id);
   if (!o) throw new Error(`chars: no object ${id}`);
   let ch = plainChars(o);
-  if (hasLayerAbilities(o.def) && o.def.script?.faces.some((f) => f.abilities.some((a) => a.kind === "cda"))) ch = derive(s, [id], id).get(id) ?? ch;
+  if (hasLayerAbilities(o.def) && o.def.script?.faces.some((f) => f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && a.keyword === "changeling")))) ch = derive(s, [id], id).get(id) ?? ch;
   c.lazy.set(id, ch);
   return ch;
 }
