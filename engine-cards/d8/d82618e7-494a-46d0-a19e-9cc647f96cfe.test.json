@@ -1,0 +1,204 @@
+{
+  "card": "d82618e7-494a-46d0-a19e-9cc647f96cfe",
+  "name": "Sage of the Maze",
+  "tests": [
+    {
+      "name": "Sage of the Maze taps for two mana in any combination ({W}{U})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sage of the Maze"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sage of the Maze",
+          "bundle": "{W}{U}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Sage of the Maze"
+        }
+      ]
+    },
+    {
+      "name": "Sage of the Maze with two Gates: target Forest becomes a 4/4 Citizen creature with haste, still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sage of the Maze",
+              "Azorius Guildgate",
+              "Dimir Guildgate",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sage of the Maze",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Azorius Guildgate"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Citizen",
+            "Forest"
+          ]
+        },
+        {
+          "keywords": "Forest",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Sage of the Maze"
+        }
+      ]
+    },
+    {
+      "name": "Sage of the Maze: sorcery speed only (refused with Quick Thought on the stack); with no Gates the Forest is 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sage of the Maze",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Sage of the Maze",
+            "ability": 0
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Sage of the Maze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Sage of the Maze"
+        }
+      ]
+    },
+    {
+      "name": "Sage of the Maze: tap an untapped Gate to untap it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sage of the Maze",
+                "tapped": true
+              },
+              "Azorius Guildgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sage of the Maze",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Azorius Guildgate"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sage of the Maze",
+          "is": false
+        },
+        {
+          "tapped": "Azorius Guildgate"
+        }
+      ]
+    }
+  ]
+}

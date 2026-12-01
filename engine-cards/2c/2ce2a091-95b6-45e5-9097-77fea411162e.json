@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2ce2a091-95b6-45e5-9097-77fea411162e",
+  "name": "Fire Nation Turret",
+  "oracleHash": "0fb3d8421b89d1de",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": "$t",
+                "do": {
+                  "modifyPT": [
+                    2,
+                    0
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "firebending",
+                      "amount": 2
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{R}",
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "charge",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "removeCounters": {
+                "kind": "charge",
+                "amount": 50
+              }
+            }
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "creature",
+                      "planeswalker",
+                      "battle"
+                    ]
+                  },
+                  {
+                    "kind": "player"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 50,
+                "to": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

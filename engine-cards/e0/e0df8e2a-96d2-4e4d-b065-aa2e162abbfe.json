@@ -1,0 +1,161 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe",
+  "name": "Liliana, Waker of the Dead",
+  "oracleHash": "488bfea8c392a38e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": {
+                            "zone": "hand",
+                            "owner": "$p"
+                          }
+                        },
+                        "==",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "if": {
+                          "not": {
+                            "samePlayer": [
+                              "$p",
+                              "you"
+                            ]
+                          }
+                        },
+                        "then": [
+                          {
+                            "loseLife": {
+                              "amount": 3,
+                              "player": "$p"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "else": [
+                      {
+                        "discard": {
+                          "amount": 1,
+                          "player": "$p"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": "$t",
+                "do": {
+                  "modifyPT": [
+                    {
+                      "times": [
+                        -1,
+                        {
+                          "graveyardSize": "you"
+                        }
+                      ]
+                    },
+                    {
+                      "times": [
+                        -1,
+                        {
+                          "graveyardSize": "you"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -7,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "beginStep",
+                      "step": "beginCombat",
+                      "player": "you"
+                    },
+                    "targets": [
+                      {
+                        "id": "t",
+                        "select": {
+                          "zone": "graveyard",
+                          "type": "creature"
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "move": {
+                          "object": "$t",
+                          "to": "battlefield",
+                          "underControlOf": "you",
+                          "as": "r"
+                        }
+                      },
+                      {
+                        "continuous": {
+                          "layer": "6",
+                          "affects": "$r",
+                          "do": {
+                            "gainAbility": [
+                              {
+                                "keyword": "haste"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

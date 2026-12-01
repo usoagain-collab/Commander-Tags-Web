@@ -1,0 +1,190 @@
+{
+  "card": "3d175a59-c1b4-43b8-8a1f-f7cbcefe130e",
+  "name": "Wand of the Worldsoul",
+  "tests": [
+    {
+      "name": "Wand of the Worldsoul enters tapped, then taps for {W} on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wand of the Worldsoul"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wand of the Worldsoul"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Wand of the Worldsoul"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Wand of the Worldsoul"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Wand of the Worldsoul"
+        }
+      ]
+    },
+    {
+      "name": "Wand of the Worldsoul's second {T}: the next spell (Hill Giant) has convoke and is paid with a Mountain and three creatures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Wand of the Worldsoul",
+              "Mountain",
+              "Grizzly Bears",
+              "Elvish Scout",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wand of the Worldsoul",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Elvish Scout"
+        },
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Without Wand of the Worldsoul's ability, Hill Giant has no convoke: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Wand of the Worldsoul",
+              "Mountain",
+              "Grizzly Bears",
+              "Elvish Scout",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Wand of the Worldsoul's convoke ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wand of the Worldsoul",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wand of the Worldsoul",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

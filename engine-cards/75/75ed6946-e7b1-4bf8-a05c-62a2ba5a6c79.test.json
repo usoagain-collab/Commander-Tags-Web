@@ -1,0 +1,189 @@
+{
+  "card": "75ed6946-e7b1-4bf8-a05c-62a2ba5a6c79",
+  "name": "Ral Zarek",
+  "tests": [
+    {
+      "name": "Ral Zarek +1: tap seat 1's Hill Giant, then untap your tapped Forest (another target); loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral Zarek",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral Zarek",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Hill Giant"
+              ],
+              "choices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "counters": "Ral Zarek",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Ral Zarek −2: 3 damage to seat 1's Hill Giant, which dies; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral Zarek"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral Zarek",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Ral Zarek",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Ral Zarek −7 with only 4 loyalty is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral Zarek"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ral Zarek",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ral Zarek",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Ral Zarek −7 at 7 loyalty: flip five coins; Ral goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ral Zarek",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral Zarek",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "keywordAction",
+          "times": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ral Zarek"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

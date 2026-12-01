@@ -1,0 +1,193 @@
+{
+  "card": "a1b66fbf-14a3-4582-8414-53f432f96dad",
+  "name": "Eternal Thirst",
+  "tests": [
+    {
+      "name": "Eternal Thirst on Grizzly Bears: lifelink; seat 1's Savannah Lions dies and Bears gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eternal Thirst",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "cast": "Eternal Thirst"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ]
+            },
+            {
+              "attached": "Eternal Thirst",
+              "to": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Eternal Thirst: enchanted Grizzly Bears attacks with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eternal Thirst",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eternal Thirst: your own Savannah Lions dying gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Eternal Thirst",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "card": "011ff7a5-6bce-4784-a19b-e74f7b49b8f1",
+  "name": "Campfire",
+  "tests": [
+    {
+      "name": "Campfire {1}, {T}: gain 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Campfire",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Campfire",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "tapped": "Campfire"
+        }
+      ]
+    },
+    {
+      "name": "Campfire's {1}, {T} is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Campfire",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Campfire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Campfire {2}, {T}, exile: your commander Ancient Dragon from the command zone to hand (you decline 903.9b's return); Grizzly Bears and Forest shuffled from graveyard into library",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Campfire",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Campfire",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "commanderToCommandZone"
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 12
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Campfire"
+          ]
+        },
+        {
+          "zone": "command",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Campfire: your commander Hill Giant dies and stays in the graveyard; Campfire puts it into your hand and shuffles Murder into the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Campfire",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "commanderToCommandZone"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant",
+                "Murder"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Campfire",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "commanderToCommandZone"
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

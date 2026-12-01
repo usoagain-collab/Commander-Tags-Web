@@ -1,0 +1,158 @@
+{
+  "card": "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e",
+  "name": "Brotherhood Headquarters",
+  "tests": [
+    {
+      "name": "Brotherhood Headquarters' first ability adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brotherhood Headquarters"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Brotherhood Headquarters",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Brotherhood Headquarters"
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Headquarters' {B} helps cast Royal Assassin (an Assassin spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Royal Assassin"
+            ],
+            "battlefield": [
+              "Brotherhood Headquarters",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Brotherhood Headquarters",
+          "ability": 1,
+          "color": "B"
+        },
+        {
+          "cast": "Royal Assassin"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Royal Assassin"
+          ]
+        },
+        {
+          "pool": {
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Headquarters' colored mana can't pay for Grizzly Bears (not an Assassin): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Brotherhood Headquarters",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Brotherhood Headquarters",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brotherhood Headquarters tapped: both mana abilities refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Brotherhood Headquarters",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Brotherhood Headquarters",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Brotherhood Headquarters",
+            "ability": 1,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0,
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}

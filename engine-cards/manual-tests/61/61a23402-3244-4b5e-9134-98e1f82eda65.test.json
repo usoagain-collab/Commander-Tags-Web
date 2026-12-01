@@ -1,0 +1,255 @@
+{
+  "card": "61a23402-3244-4b5e-9134-98e1f82eda65",
+  "name": "Abstruse Appropriation",
+  "tests": [
+    {
+      "name": "Abstruse Appropriation exiles seat 1's Hill Giant; you cast it with Sol Ring's colorless paying {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abstruse Appropriation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Abstruse Appropriation"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Abstruse Appropriation is colorless (devoid); colored mana that isn't red can't pay the exiled Hill Giant's {R}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abstruse Appropriation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Abstruse Appropriation",
+              "colors": []
+            }
+          ]
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Abstruse Appropriation"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hill Giant@1"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abstruse Appropriation targets a nonland permanent: Trinket, not a Forest; Trinket is cast again with Sol Ring",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abstruse Appropriation"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Abstruse Appropriation"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "card": "c5782f70-05c6-4df9-812d-7ecbe2dbaaff",
+  "name": "Pre-War Formalwear",
+  "tests": [
+    {
+      "name": "Pre-War Formalwear enters: returns Grizzly Bears (mana value 2, not Hill Giant at 4) and attaches; Bears is 4/4 with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pre-War Formalwear"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pre-War Formalwear"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "attached": "Pre-War Formalwear",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pre-War Formalwear with no creature card in your graveyard: nothing returns, it stays unattached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pre-War Formalwear"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pre-War Formalwear"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "attached": "Pre-War Formalwear",
+          "to": null
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pre-War Formalwear equip {3}: Hill Giant becomes 5/5 with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pre-War Formalwear",
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pre-War Formalwear",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Pre-War Formalwear",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pre-War Formalwear equip {3} can't be paid with two Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pre-War Formalwear",
+              "Hill Giant",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pre-War Formalwear",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Pre-War Formalwear",
+          "to": null
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

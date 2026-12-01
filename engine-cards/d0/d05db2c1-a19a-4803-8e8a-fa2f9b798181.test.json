@@ -1,0 +1,195 @@
+{
+  "card": "d05db2c1-a19a-4803-8e8a-fa2f9b798181",
+  "name": "Bard, King of Dale",
+  "tests": [
+    {
+      "name": "Bard: Night's Whisper's two draws become four cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Bard, King of Dale",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bard: the first draw of my draw step isn't doubled, a later draw is",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Bard, King of Dale",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "Bard: Raise the Alarm makes four Soldiers instead of two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Bard, King of Dale",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 7
+        },
+        {
+          "event": "tokenCreated",
+          "times": 4
+        },
+        {
+          "keywords": "Bard, King of Dale",
+          "has": [
+            "reach",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bard: an opponent's draws and tokens aren't changed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bard, King of Dale"
+            ]
+          },
+          {
+            "hand": [
+              "Night's Whisper",
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Plains",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

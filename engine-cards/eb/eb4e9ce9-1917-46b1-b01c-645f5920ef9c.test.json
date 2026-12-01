@@ -1,0 +1,194 @@
+{
+  "card": "eb4e9ce9-1917-46b1-b01c-645f5920ef9c",
+  "name": "Archetype of Finality",
+  "tests": [
+    {
+      "name": "Archetype of Finality: your creatures have deathtouch, the opponent's Virulent Emissary loses it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archetype of Finality",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Virulent Emissary",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Archetype of Finality",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Virulent Emissary",
+          "lacks": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archetype of Finality: your attacking Grizzly Bears kills the blocking Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archetype of Finality",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archetype of Finality: the opponent's Virulent Emissary blocking your Hill Giant doesn't kill it (no deathtouch)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archetype of Finality",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Virulent Emissary"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Virulent Emissary",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Virulent Emissary"
+          ]
+        }
+      ]
+    }
+  ]
+}

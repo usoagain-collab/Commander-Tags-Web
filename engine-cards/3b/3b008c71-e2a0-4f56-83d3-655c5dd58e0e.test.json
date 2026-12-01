@@ -1,0 +1,224 @@
+{
+  "card": "3b008c71-e2a0-4f56-83d3-655c5dd58e0e",
+  "name": "Hanna, Ship's Navigator",
+  "tests": [
+    {
+      "name": "Hanna returns Trinket (artifact) from my graveyard; Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hanna, Ship's Navigator",
+              "Plains",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hanna, Ship's Navigator",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Hanna, Ship's Navigator"
+        }
+      ]
+    },
+    {
+      "name": "Hanna returns Charm Bauble (enchantment); the opponent's graveyard Trinket isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hanna, Ship's Navigator",
+              "Plains",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hanna, Ship's Navigator",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hanna tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hanna, Ship's Navigator",
+                "tapped": true
+              },
+              "Plains",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hanna, Ship's Navigator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hanna's {1}{W}{U} with only Plains and Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hanna, Ship's Navigator",
+              "Plains",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hanna, Ship's Navigator",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Hanna, Ship's Navigator",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
