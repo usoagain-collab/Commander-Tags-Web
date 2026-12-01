@@ -1,0 +1,83 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ba72d4a9-6f36-4796-bd71-2342fa9b4a30",
+  "name": "Yuna, Grand Summoner",
+  "oracleHash": "c46b64c02fb547ee",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "anyColor": 1
+          },
+          "effect": [
+            {
+              "nextSpell": {
+                "select": {
+                  "type": "creature"
+                },
+                "counters": {
+                  "kind": "+1/+1",
+                  "amount": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "to": "graveyard",
+            "object": {
+              "kind": "permanent",
+              "controller": "you",
+              "other": true
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "counters": {
+                  "on": "$o",
+                  "kind": "any"
+                }
+              },
+              ">=",
+              1
+            ]
+          },
+          "optional": true,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "counters": {
+                    "on": "$o",
+                    "kind": "any"
+                  }
+                },
+                "on": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

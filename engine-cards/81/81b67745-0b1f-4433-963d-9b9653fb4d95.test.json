@@ -1,0 +1,202 @@
+{
+  "card": "81b67745-0b1f-4433-963d-9b9653fb4d95",
+  "name": "Ride the Shoopuf",
+  "tests": [
+    {
+      "name": "Ride the Shoopuf landfall: Forest enters, +1/+1 counter on your Grizzly Bears (not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Ride the Shoopuf",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Ride the Shoopuf"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Ride the Shoopuf landfall with no creature you control: no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Ride the Shoopuf"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ride the Shoopuf {5}{G}{G}: becomes a 7/7 Beast creature enchantment, still one on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ride the Shoopuf",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ride the Shoopuf",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Ride the Shoopuf",
+              "power": 7,
+              "toughness": 7,
+              "types": [
+                "Creature",
+                "Enchantment"
+              ],
+              "subtypes": [
+                "Beast"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ride the Shoopuf",
+          "power": 7,
+          "toughness": 7,
+          "types": [
+            "Creature",
+            "Enchantment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ride the Shoopuf with six lands can't pay {5}{G}{G}: rolled back, not a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ride the Shoopuf",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ride the Shoopuf",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Ride the Shoopuf",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

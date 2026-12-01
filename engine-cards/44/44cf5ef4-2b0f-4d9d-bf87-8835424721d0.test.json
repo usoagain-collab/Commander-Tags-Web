@@ -1,0 +1,208 @@
+{
+  "card": "44cf5ef4-2b0f-4d9d-bf87-8835424721d0",
+  "name": "Evolutionary Leap",
+  "tests": [
+    {
+      "name": "Evolutionary Leap: {G}, sacrifice Grizzly Bears: reveal Island, Island, Hill Giant; Hill Giant to hand, Islands to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolutionary Leap",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Hill Giant",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolutionary Leap",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "bottom": "Island"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Evolutionary Leap with no creature card in the library: nothing to hand, library kept",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolutionary Leap",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolutionary Leap",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Evolutionary Leap with no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolutionary Leap",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolutionary Leap",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Evolutionary Leap without {G} (only an Island): rolled back, Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evolutionary Leap",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolutionary Leap",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

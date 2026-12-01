@@ -1,0 +1,142 @@
+{
+  "card": "8709b5b1-ef9e-45b2-bf4f-ef4c4d613dcd",
+  "name": "Rocky Tar Pit",
+  "tests": [
+    {
+      "name": "Rocky Tar Pit enters tapped and has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rocky Tar Pit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Rocky Tar Pit"
+        },
+        {
+          "refused": {
+            "mana": "Rocky Tar Pit"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rocky Tar Pit"
+        }
+      ]
+    },
+    {
+      "name": "Rocky Tar Pit: {T}, sacrifice: a Swamp or Mountain card onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rocky Tar Pit"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rocky Tar Pit",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Rocky Tar Pit"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "a tapped Rocky Tar Pit can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rocky Tar Pit",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Rocky Tar Pit",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

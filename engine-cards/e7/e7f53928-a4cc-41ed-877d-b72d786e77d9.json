@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e7f53928-a4cc-41ed-877d-b72d786e77d9",
+  "name": "Famished Worldsire",
+  "oracleHash": "f39077a817637416",
+  "notes": "Devour land 3 (702.82a) is written out like Mycoloth's devour: as it enters, sacrifice any number of lands, then it enters with three times that many +1/+1 counters.",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "ward",
+          "cost": "{3}"
+        },
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "select": {
+                  "type": "land",
+                  "controller": "you",
+                  "zone": "battlefield"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 99
+                },
+                "prompt": "Devour land 3: sacrifice any number of lands",
+                "as": "food"
+              }
+            },
+            {
+              "sacrifice": {
+                "objects": "$food",
+                "as": "eaten"
+              }
+            },
+            {
+              "enterWithCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "times": [
+                    {
+                      "count": "$eaten"
+                    },
+                    3
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": {
+                  "power": "self"
+                },
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "land"
+                },
+                "count": {
+                  "min": 0,
+                  "max": {
+                    "count": "$seen"
+                  }
+                },
+                "prompt": "Put land cards onto the battlefield tapped",
+                "as": "l"
+              }
+            },
+            {
+              "move": {
+                "objects": "$l",
+                "to": "battlefield",
+                "tapped": true
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "card": "edc15ea8-d321-4884-bdcf-ae6198aab78b",
+  "name": "Reshape the Earth",
+  "tests": [
+    {
+      "name": "Reshape the Earth fetches ten lands tapped (five Forests, five Plains) out of twelve",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reshape the Earth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reshape the Earth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest",
+            "Plains",
+            "Plains",
+            "Plains",
+            "Plains",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 19
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Reshape the Earth: up to ten, so three lands is fine; Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reshape the Earth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Hill Giant",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reshape the Earth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Island",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Island",
+            "Swamp"
+          ],
+          "count": 12
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Reshape the Earth with eight lands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reshape the Earth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reshape the Earth"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Reshape the Earth"
+          ]
+        }
+      ]
+    }
+  ]
+}

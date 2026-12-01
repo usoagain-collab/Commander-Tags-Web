@@ -1,0 +1,272 @@
+{
+  "card": "56fd8895-3be2-4591-86fa-87567d9cdc14",
+  "name": "Commit // Memory",
+  "tests": [
+    {
+      "name": "Commit puts seat 1's Hill Giant into its owner's library second from the top (a land isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commit // Memory"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Commit",
+          "face": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Island",
+            "Hill Giant"
+          ],
+          "seat": 1
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Commit // Memory"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commit on a spell: seat 1's Slow Thought goes into seat 1's library second from the top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commit // Memory"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Commit",
+          "face": 0
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "top": [
+            "Island",
+            "Slow Thought"
+          ],
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Commit // Memory"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Memory (aftermath) from the graveyard: each player shuffles hand and graveyard into the library and draws seven; Commit // Memory is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Commit // Memory",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7,
+          "seat": 0
+        },
+        {
+          "handSize": 7,
+          "seat": 1
+        },
+        {
+          "librarySize": 5,
+          "seat": 0
+        },
+        {
+          "librarySize": 5,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Commit // Memory"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Memory (aftermath) can't be cast from the hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commit // Memory"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Memory",
+            "face": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Commit // Memory"
+          ]
+        }
+      ]
+    }
+  ]
+}

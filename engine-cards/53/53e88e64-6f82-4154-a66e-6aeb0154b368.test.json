@@ -1,0 +1,171 @@
+{
+  "card": "53e88e64-6f82-4154-a66e-6aeb0154b368",
+  "name": "Rule of Law",
+  "tests": [
+    {
+      "name": "Rule of Law: after one Quick Thought you can't cast a second this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Rule of Law",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Rule of Law itself counts: after casting it you can't cast Quick Thought this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rule of Law",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rule of Law"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rule of Law"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rule of Law: the opponent is limited too, and can cast again on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rule of Law"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

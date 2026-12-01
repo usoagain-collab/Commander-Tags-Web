@@ -7,12 +7,14 @@ Pieces several card scripts write out by hand. Each is a candidate for one named
 None.
 
 
-## Same token defined in 2+ scripts (0)
+## Same token defined in 2+ scripts (2)
 
-None.
+- **Angel** in 2 cards: Angelic Accord, Speaker of the Heavens
+  - `{"abilities":[{"keyword":"flying"}],"colors":["white"],"name":"Angel","pt":[4,4],"subtypes":["Angel"],"types":["creature"]}`
+- **Inkling** in 2 cards: Fain, the Broker, Inkshield
+  - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-
-## Same ability written in 3+ scripts (54)
+## Same ability written in 3+ scripts (59)
 
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
@@ -52,6 +54,8 @@ None.
   - `{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"move":{"objects":"$found","to":"hand"}},{"shuffle":"you"}],"kind":"spell"}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1** in 4 cards: Bitterthorn, Nissa's Animus, Goldvein Pick, Springheart Nantuko, Sword of the Animist
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 4 cards: Fires of Yavimaya, Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":[{"keyword":"haste"}]},"layer":"6"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Coldsteel Heart, Crossroads Village, Uncharted Haven, Valgavoth's Lair
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
@@ -62,6 +66,8 @@ None.
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
 - **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
+- **{"cost":["{2}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"gainLife":3}],** in 3 cards: Gingerbrute, Heaped Harvest, Lembas
+  - `{"cost":["{2}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"gainLife":3}],"kind":"activated"}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
   - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
@@ -72,6 +78,8 @@ None.
   - `{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}}],"kind":"spell","targets":[{"select":{"kind":"spell","type":["instant","sorcery"]}}]}`
 - **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 3 cards: Dovin's Veto, Fierce Guardianship, Negate
   - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell","not":{"type":"creature"}}}]}`
+- **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attac** in 3 cards: Captain Lannery Storm, Decadent Dragon // Expensive Taste, Goldspan Dragon
+  - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attacks","object":"self"}}`
 - **{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}** in 3 cards: Dragon Fodder, Empty the Warrens, Krenko's Command
   - `{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 3 cards: Fate Unraveler, Razorkin Needlehead, Underworld Dreams
@@ -92,6 +100,8 @@ None.
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 3 cards: Dina, Soul Steeper, Marauding Blight-Priest, Starscape Cleric
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"e** in 3 cards: Eye of Nidhogg, Rancor, Spine of Ish Sah
+  - `{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"ta** in 3 cards: Aclazotz, Deepest Betrayal // Temple of the Dead, Ojer Kaslem, Deepest Growth // Temple of Cultivation, Ojer Taq, Deepest Foundation // Temple of Civilization
   - `{"effect":[{"returnToBattlefield":{"object":{"follow":"$o","to":"graveyard"},"tapped":true,"transformed":true,"underControlOf":{"ownerOf":"$o"}}}],"kind":"triggered","when":{"as":{"object":"o"},"event":"dies","object":"self"}}`
 - **{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],** in 3 cards: Animate Dead, Dance of the Dead, Necromancy
@@ -108,16 +118,18 @@ None.
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Elf","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
-- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden
-  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":[{"keyword":"haste"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}** in 3 cards: Augur of Autumn, Courser of Kruphix, Oracle of Mul Daya
   - `{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell",** in 3 cards: Frenzied Baloth, Rhythm of the Wild, Surrak Dragonclaw
+  - `{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell","type":"creature"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}** in 3 cards: Archfiend of Despair, Erebos, God of the Dead, The Lord of Pain
   - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"** in 3 cards: Ashling, Flame Dancer, Electro, Assaulting Battery, Leyline Tyrant
   - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
+- **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
+  - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal

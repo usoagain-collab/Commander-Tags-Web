@@ -1,0 +1,262 @@
+{
+  "card": "e2348e0e-eeca-47b5-9417-bf4470ec29bb",
+  "name": "Squall, SeeD Mercenary",
+  "tests": [
+    {
+      "name": "Squall attacks alone: double strike for 6; first-strike damage returns Trinket (MV 1), not Hill Giant (MV 4) or the sorcery; the second trigger finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Squall, SeeD Mercenary"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Hill Giant",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Squall, SeeD Mercenary": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Slow Thought"
+          ]
+        },
+        {
+          "keywords": "Squall, SeeD Mercenary",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Squall's Rough Divide: Grizzly Bears attacking alone gains double strike (4 damage); Squall stayed home so no return trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Squall, SeeD Mercenary",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Squall and Grizzly Bears attack together: no double strike (3+2 damage); Squall's trigger returns Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Squall, SeeD Mercenary",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Squall, SeeD Mercenary": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "keywords": "Squall, SeeD Mercenary",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

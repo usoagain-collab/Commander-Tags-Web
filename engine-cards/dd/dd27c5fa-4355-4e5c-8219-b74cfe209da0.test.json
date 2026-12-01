@@ -1,0 +1,233 @@
+{
+  "card": "dd27c5fa-4355-4e5c-8219-b74cfe209da0",
+  "name": "High Perfect Morcant",
+  "tests": [
+    {
+      "name": "High Perfect Morcant enters: the opponent blights 1 on their only creature, Grizzly Bears (-1/-1 counter)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "High Perfect Morcant"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "High Perfect Morcant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "High Perfect Morcant: another Elf (Elvish Scout) enters; the opponent picks Savannah Lions for the -1/-1 counter and it dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "High Perfect Morcant",
+              "Forest"
+            ],
+            "hand": [
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "High Perfect Morcant: tap three untapped Elves (summoning sick Scouts count) to proliferate Grizzly Bears' +1/+1 and Hill Giant's -1/-1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "High Perfect Morcant",
+              {
+                "card": "Elvish Scout",
+                "sick": true
+              },
+              {
+                "card": "Elvish Scout",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "High Perfect Morcant",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "High Perfect Morcant",
+            "Elvish Scout",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "tapped": "High Perfect Morcant"
+        }
+      ]
+    },
+    {
+      "name": "High Perfect Morcant's proliferate is sorcery speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "High Perfect Morcant",
+              "Elvish Scout",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "High Perfect Morcant",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "High Perfect Morcant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "card": "35c60b66-8c85-432e-90fe-99c19d21ed15",
+  "name": "Cori Mountain Monastery",
+  "tests": [
+    {
+      "name": "Cori Mountain Monastery enters untapped with an Island, taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cori Mountain Monastery"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Cori Mountain Monastery"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Cori Mountain Monastery",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Cori Mountain Monastery",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cori Mountain Monastery enters tapped with only a Mountain; taps for {R} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cori Mountain Monastery"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Cori Mountain Monastery"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Cori Mountain Monastery"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Cori Mountain Monastery",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cori Mountain Monastery exiles the top card; it can be cast this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cori Mountain Monastery",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Goblin Raider",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cori Mountain Monastery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Goblin Raider"
+              ]
+            },
+            {
+              "librarySize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cori Mountain Monastery's exiled card can still be cast on your next turn, not the turn after",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cori Mountain Monastery",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Goblin Raider",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cori Mountain Monastery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Goblin Raider"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Goblin Raider"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    }
+  ]
+}

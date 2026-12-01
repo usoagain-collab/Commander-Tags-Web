@@ -1,0 +1,242 @@
+{
+  "card": "e7e41303-69a8-4617-b418-142cf41edb9b",
+  "name": "Maester Seymour",
+  "tests": [
+    {
+      "name": "Maester Seymour: at beginning of combat, one +1/+1 counter (its power 1) on Grizzly Bears; Seymour itself isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maester Seymour",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Maester Seymour",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Maester Seymour with two +1/+1 counters (power 3) puts three counters on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Maester Seymour",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "counters": "Maester Seymour",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Maester Seymour monstrosity X: counters among your creatures = 2 (+1/+1 on Bears) + 1 (-1/-1 on Hill Giant) = 3; the opponent's counters don't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maester Seymour",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maester Seymour",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Maester Seymour",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Maester Seymour",
+          "power": 4,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Maester Seymour monstrosity works only once: the second activation adds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maester Seymour",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maester Seymour",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Maester Seymour",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "activate": "Maester Seymour",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Maester Seymour",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Maester Seymour",
+          "power": 3,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "473a7998-669d-4181-83fe-f178a2e781f0",
+  "name": "Out of the Tombs",
+  "oracleHash": "daff16f9d9977a48",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "eon",
+                "amount": 2,
+                "on": "self"
+              }
+            },
+            {
+              "mill": {
+                "amount": {
+                  "counters": {
+                    "on": "self",
+                    "kind": "eon"
+                  }
+                },
+                "player": "you"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "draw",
+            "player": "you"
+          },
+          "if": {
+            "compare": [
+              {
+                "librarySize": "you"
+              },
+              "==",
+              0
+            ]
+          },
+          "with": {
+            "instead": [
+              {
+                "if": {
+                  "exists": {
+                    "kind": "card",
+                    "type": "creature",
+                    "zone": "graveyard",
+                    "owner": "you"
+                  }
+                },
+                "then": [
+                  {
+                    "choose": {
+                      "select": {
+                        "kind": "card",
+                        "type": "creature",
+                        "zone": "graveyard",
+                        "owner": "you"
+                      },
+                      "count": 1,
+                      "prompt": "Choose a creature card in your graveyard to return to the battlefield",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "returnToBattlefield": {
+                      "objects": "$c"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "loseGame": "you"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

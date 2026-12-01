@@ -1,0 +1,255 @@
+{
+  "card": "9eec304d-ffcb-4287-b877-280ac1e4f496",
+  "name": "Charming Scoundrel",
+  "tests": [
+    {
+      "name": "Charming Scoundrel: choose a Treasure token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charming Scoundrel"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charming Scoundrel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Treasure",
+          "subtypes": [
+            "Treasure"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Charming Scoundrel: discard Forest, then draw Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charming Scoundrel",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charming Scoundrel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Charming Scoundrel: a Wicked Role on your Grizzly Bears (+1/+1); the opponent's Hill Giant isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charming Scoundrel"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charming Scoundrel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Charming Scoundrel"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Wicked Role",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Wicked Role",
+          "types": [
+            "Enchantment"
+          ],
+          "subtypes": [
+            "Role"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Charming Scoundrel has haste: summoning sick, it attacks for 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Charming Scoundrel",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Charming Scoundrel": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "keywords": "Charming Scoundrel",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

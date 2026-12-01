@@ -1,0 +1,179 @@
+{
+  "card": "008cb342-79f5-4df6-a6b7-0e9e22ed693f",
+  "name": "Coalition Relic",
+  "tests": [
+    {
+      "name": "Coalition Relic taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Coalition Relic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Coalition Relic",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Coalition Relic"
+        }
+      ]
+    },
+    {
+      "name": "Coalition Relic {T}: put a charge counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Coalition Relic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Coalition Relic",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Coalition Relic",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Coalition Relic"
+        }
+      ]
+    },
+    {
+      "name": "Coalition Relic: a charge counter put on it turns into one mana of the chosen color at your next first main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Coalition Relic"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Coalition Relic",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "counters": "Coalition Relic",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Coalition Relic",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "A tapped Coalition Relic can't put a charge counter on itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Coalition Relic",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Coalition Relic",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Coalition Relic",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

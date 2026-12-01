@@ -1,0 +1,181 @@
+{
+  "card": "9afd8f12-0796-4500-aaa3-10b4a46ef6ec",
+  "name": "Doubling Cube",
+  "tests": [
+    {
+      "name": "Doubling Cube {3} paid from the pool, then with {G}{G}{U} unspent it doubles to {G}x4 {U}x2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doubling Cube",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Doubling Cube",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 0
+              }
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 4,
+            "U": 2,
+            "W": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Doubling Cube"
+        }
+      ]
+    },
+    {
+      "name": "Doubling Cube with no unspent mana adds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doubling Cube",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Doubling Cube",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 0,
+            "C": 0,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Doubling Cube"
+        }
+      ]
+    },
+    {
+      "name": "Doubling Cube can't be activated with only two lands ({3} unpaid): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doubling Cube",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Doubling Cube",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Doubling Cube",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Doubling Cube: a tapped Cube can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Doubling Cube",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Doubling Cube",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

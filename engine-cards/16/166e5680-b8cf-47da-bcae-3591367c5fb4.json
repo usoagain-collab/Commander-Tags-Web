@@ -1,0 +1,194 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "166e5680-b8cf-47da-bcae-3591367c5fb4",
+  "name": "Vorinclex // The Grand Evolution",
+  "oracleHash": "051a98e4a6ce28d5",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "reach"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "kind": "card",
+                  "subtype": "Forest"
+                },
+                "min": 0,
+                "max": 2,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{6}{G}{G}",
+          "timing": "sorcery",
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": {
+                  "ownerOf": "$ex"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "effect": [
+            {
+              "mill": {
+                "amount": 10,
+                "as": "milled"
+              }
+            },
+            {
+              "choose": {
+                "from": "$milled",
+                "select": {
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 2
+                },
+                "prompt": "Put up to two creature cards from among the milled cards onto the battlefield",
+                "as": "put"
+              }
+            },
+            {
+              "move": {
+                "objects": "$put",
+                "to": "battlefield"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              },
+              "count": {
+                "min": 1,
+                "max": 7
+              },
+              "divide": 7
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "on": "$t",
+                "divided": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "continuous": {
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "activated",
+                      "cost": "{1}",
+                      "targets": [
+                        {
+                          "id": "t",
+                          "select": {
+                            "type": "creature",
+                            "controller": "opponent"
+                          }
+                        }
+                      ],
+                      "effect": [
+                        {
+                          "fight": {
+                            "object": "self",
+                            "with": "$t"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

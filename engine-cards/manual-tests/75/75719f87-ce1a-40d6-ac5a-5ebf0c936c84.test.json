@@ -1,0 +1,181 @@
+{
+  "card": "75719f87-ce1a-40d6-ac5a-5ebf0c936c84",
+  "name": "Blitzball",
+  "tests": [
+    {
+      "name": "Blitzball taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blitzball"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Blitzball",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blitzball can't draw before an opponent was dealt combat damage by a legendary creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blitzball",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Blitzball",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blitzball"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Blitzball: after Lone Legend (legendary) deals combat damage to the opponent, tap and sacrifice it to draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blitzball",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Blitzball",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blitzball"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blitzball: combat damage from a nonlegendary Grizzly Bears doesn't turn it on",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blitzball",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Blitzball",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blitzball"
+          ]
+        }
+      ]
+    }
+  ]
+}
