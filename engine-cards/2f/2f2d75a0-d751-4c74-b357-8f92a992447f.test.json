@@ -1,0 +1,232 @@
+{
+  "card": "2f2d75a0-d751-4c74-b357-8f92a992447f",
+  "name": "Kellan, Inquisitive Prodigy // Tail the Suspect",
+  "tests": [
+    {
+      "name": "Tail the Suspect: investigate, Kellan goes on an adventure, and you play two lands this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kellan, Inquisitive Prodigy // Tail the Suspect",
+              "Plains",
+              "Plains"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tail the Suspect",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Clue",
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Kellan, Inquisitive Prodigy"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Kellan cast from exile after the adventure for {2}{G}{U}: a 3/4 flier with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Kellan, Inquisitive Prodigy // Tail the Suspect",
+                "onAdventure": true
+              }
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kellan, Inquisitive Prodigy",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kellan, Inquisitive Prodigy"
+          ]
+        },
+        {
+          "chars": "Kellan, Inquisitive Prodigy",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "keywords": "Kellan, Inquisitive Prodigy",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kellan attacks: destroys your own Trinket and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kellan, Inquisitive Prodigy",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kellan, Inquisitive Prodigy": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Kellan attacks: destroys the opponent's Trinket, no card; Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kellan, Inquisitive Prodigy"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kellan, Inquisitive Prodigy": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

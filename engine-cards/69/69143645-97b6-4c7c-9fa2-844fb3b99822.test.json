@@ -1,0 +1,145 @@
+{
+  "card": "69143645-97b6-4c7c-9fa2-844fb3b99822",
+  "name": "Trenzalore Clocktower",
+  "tests": [
+    {
+      "name": "Trenzalore Clocktower taps for {U} and gets a time counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trenzalore Clocktower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Trenzalore Clocktower",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "counters": "Trenzalore Clocktower",
+          "kind": "time",
+          "is": 1
+        },
+        {
+          "tapped": "Trenzalore Clocktower"
+        }
+      ]
+    },
+    {
+      "name": "Trenzalore Clocktower paying for Quick Thought by auto-pay still gets its time counter (11 -> 12)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Trenzalore Clocktower",
+                "counters": {
+                  "time": 11
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trenzalore Clocktower",
+          "kind": "time",
+          "is": 12
+        },
+        {
+          "tapped": "Trenzalore Clocktower"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trenzalore Clocktower with twelve time counters but no Time Lord: the shuffle-and-draw ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Trenzalore Clocktower",
+                "counters": {
+                  "time": 12
+                }
+              },
+              "Island",
+              "Island",
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Trenzalore Clocktower",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trenzalore Clocktower"
+          ]
+        },
+        {
+          "counters": "Trenzalore Clocktower",
+          "kind": "time",
+          "is": 12
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

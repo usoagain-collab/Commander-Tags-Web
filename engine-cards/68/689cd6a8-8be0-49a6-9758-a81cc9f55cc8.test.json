@@ -1,0 +1,191 @@
+{
+  "card": "689cd6a8-8be0-49a6-9758-a81cc9f55cc8",
+  "name": "Haunted One",
+  "tests": [
+    {
+      "name": "Haunted One: your commander Elvish Scout attacks (becomes tapped): it and Llanowar Elves (Elf) get +2/+0 and undying; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haunted One",
+              {
+                "card": "Elvish Scout",
+                "commander": true
+              },
+              "Llanowar Elves",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Elvish Scout",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "chars": "Llanowar Elves",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Llanowar Elves",
+          "has": [
+            "undying"
+          ]
+        },
+        {
+          "keywords": "Elvish Scout",
+          "has": [
+            "undying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "undying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haunted One: commander Llanowar Elves taps for mana; Elvish Scout gets undying, then dies to Lightning Bolt and returns with a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Haunted One",
+              {
+                "card": "Llanowar Elves",
+                "commander": true
+              },
+              "Elvish Scout",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "counters": "Elvish Scout",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Haunted One: a non-commander Llanowar Elves tapping for mana triggers nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Haunted One",
+              "Llanowar Elves",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

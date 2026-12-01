@@ -1,0 +1,248 @@
+{
+  "card": "c75f8365-71f1-415f-8bbc-9bacb8ddba0b",
+  "name": "Fumulus, the Infestation",
+  "tests": [
+    {
+      "name": "Fumulus has flying and deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fumulus, the Infestation"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Fumulus, the Infestation",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        },
+        {
+          "chars": "Fumulus, the Infestation",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Fumulus: sacrificing your nontoken Grizzly Bears to Viscera Seer makes a 1/1 black flying Insect token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fumulus, the Infestation",
+              "Viscera Seer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ]
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Insect"
+          ]
+        },
+        {
+          "keywords": "Insect",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Fumulus: a sacrificed token creature makes no Insect",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fumulus, the Infestation",
+              "Viscera Seer",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Fumulus: the opponent sacrificing Hill Giant also gives Fumulus's controller an Insect",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fumulus, the Infestation"
+            ]
+          },
+          {
+            "battlefield": [
+              "Viscera Seer",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Insect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fumulus (an Insect) attacking drains 1; the attacking Grizzly Bears (not an Insect) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fumulus, the Infestation",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Fumulus, the Infestation": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "card": "b1fbfcf3-6921-4417-a58e-0f5e5d34a105",
+  "name": "Jeska, Thrice Reborn",
+  "tests": [
+    {
+      "name": "Jeska enters with one loyalty counter after you cast your commander (Lone Legend) from the command zone once",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jeska, Thrice Reborn"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "command": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Jeska, Thrice Reborn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jeska, Thrice Reborn",
+            "Lone Legend"
+          ]
+        },
+        {
+          "counters": "Jeska, Thrice Reborn",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Jeska with no commander casts enters with 0 loyalty and goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jeska, Thrice Reborn"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "command": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jeska, Thrice Reborn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jeska, Thrice Reborn"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Jeska, Thrice Reborn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jeska -X with X=2: 2 damage each to seat 1's Grizzly Bears and seat 1; Jeska goes from 3 to 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jeska, Thrice Reborn",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jeska, Thrice Reborn",
+          "ability": 1
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "counters": "Jeska, Thrice Reborn",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Jeska 0: target Grizzly Bears deals triple combat damage to seat 1 (6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jeska, Thrice Reborn",
+                "counters": {
+                  "loyalty": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jeska, Thrice Reborn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "counters": "Jeska, Thrice Reborn",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

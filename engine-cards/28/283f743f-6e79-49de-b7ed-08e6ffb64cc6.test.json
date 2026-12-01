@@ -1,0 +1,297 @@
+{
+  "card": "283f743f-6e79-49de-b7ed-08e6ffb64cc6",
+  "name": "Clive's Hideaway",
+  "tests": [
+    {
+      "name": "Clive's Hideaway enters untapped; hideaway 4 exiles one of the top four, the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clive's Hideaway"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Clive's Hideaway"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Clive's Hideaway",
+              "is": false
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest",
+                "Island",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Clive's Hideaway taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Clive's Hideaway"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Clive's Hideaway",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Clive's Hideaway"
+        }
+      ]
+    },
+    {
+      "name": "Clive's Hideaway {2},{T} with four legendary creatures: cast the exiled Grizzly Bears for free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clive's Hideaway"
+            ],
+            "battlefield": [
+              "Lone Legend",
+              "Ancient Dragon",
+              "Yargle and Multani",
+              "Zetalpa, Primal Dawn",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Clive's Hideaway"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "activate": "Clive's Hideaway",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Clive's Hideaway"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Clive's Hideaway with only three legendary creatures: the exiled card stays exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clive's Hideaway"
+            ],
+            "battlefield": [
+              "Lone Legend",
+              "Ancient Dragon",
+              "Yargle and Multani",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Clive's Hideaway"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "activate": "Clive's Hideaway",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Clive's Hideaway"
+        }
+      ]
+    },
+    {
+      "name": "Clive's Hideaway: a tapped one can't use its {2},{T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Clive's Hideaway",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Clive's Hideaway",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

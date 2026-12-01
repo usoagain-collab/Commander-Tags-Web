@@ -1,0 +1,210 @@
+{
+  "card": "358297cd-4a9f-48e2-aaa5-131b0849f8dc",
+  "name": "Long-Range Sensor",
+  "tests": [
+    {
+      "name": "Long-Range Sensor: attacking seat 1 with two creatures puts one charge counter on it (one trigger per player attacked)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Long-Range Sensor",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Long-Range Sensor",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Long-Range Sensor with two charge counters: {1}, remove two: discover 4 skips Forest and Big Colossus, casts Hill Giant free",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Long-Range Sensor",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Big Colossus",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Long-Range Sensor",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Long-Range Sensor",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Long-Range Sensor discover 4: choosing not to cast puts Grizzly Bears into your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Long-Range Sensor",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Long-Range Sensor",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Long-Range Sensor with only one charge counter: the discover ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Long-Range Sensor",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Long-Range Sensor",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Long-Range Sensor",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

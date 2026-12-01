@@ -1,0 +1,136 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8d24c12a-a300-4199-b2a9-3d5ead8df617",
+  "name": "Reluctant Role Model",
+  "oracleHash": "2373bacefa068737",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "main2",
+            "nth": 2,
+            "turnOf": "you"
+          },
+          "if": {
+            "exists": {
+              "self": true,
+              "tapped": true
+            }
+          },
+          "effect": [
+            {
+              "choose": {
+                "option": [
+                  "flying",
+                  "lifelink",
+                  "+1/+1"
+                ],
+                "prompt": "Put a flying, lifelink, or +1/+1 counter on it",
+                "as": "k"
+              }
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "flying"
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "flying",
+                    "amount": 1,
+                    "on": "self"
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "lifelink"
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "lifelink",
+                    "amount": 1,
+                    "on": "self"
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "equals": [
+                  "$k",
+                  "+1/+1"
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": 1,
+                    "on": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "you"
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "counters": {
+                  "on": "$o",
+                  "kind": "any"
+                }
+              },
+              ">",
+              0
+            ]
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "putCountersOf": {
+                "from": "$o",
+                "on": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (55)
+## Same ability written in 3+ scripts (56)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -24,6 +24,8 @@ None.
   - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
 - **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 5 cards: Dictate of Kruphix, Kami of the Crescent Moon, Nekusar, the Mindrazer, Rites of Flourishing, Spiteful Visions
   - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
+- **{"effect":[{"exile":{"as":"ex","object":"self"}},{"returnToBattlefield":{"object** in 5 cards: Azusa's Many Journeys // Likeness of the Seeker, Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, The Legend of Roku // Avatar Roku, The Legend of Yangchen // Avatar Yangchen, The Restoration of Eiganjo // Architect of Restoration
+  - `{"effect":[{"exile":{"as":"ex","object":"self"}},{"returnToBattlefield":{"object":"$ex","transformed":true,"underControlOf":"you"}}],"kind":"triggered","when":{"chapter":3,"event":"chapter"}}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 5 cards: Battle Mastery, Fireshrieker, Genji Glove, Lizard Blades, Twinblade Blessing
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 5 cards: Coldsteel Heart, Crossroads Village, Mirage Mesa, Uncharted Haven, Valgavoth's Lair
@@ -32,10 +34,12 @@ None.
   - `{"effect":[{"dealDamage":{"amount":1,"to":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage"** in 4 cards: Enduring Curiosity, Ohran Frostfang, The Indomitable, Toski, Bearer of Secrets
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage","source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
-- **{"effect":[{"exile":{"as":"ex","object":"self"}},{"returnToBattlefield":{"object** in 4 cards: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, The Legend of Roku // Avatar Roku, The Legend of Yangchen // Avatar Yangchen, The Restoration of Eiganjo // Architect of Restoration
-  - `{"effect":[{"exile":{"as":"ex","object":"self"}},{"returnToBattlefield":{"object":"$ex","transformed":true,"underControlOf":"you"}}],"kind":"triggered","when":{"chapter":3,"event":"chapter"}}`
+- **{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":tr** in 4 cards: Adaptive Automaton, Metallic Mimic, Roaming Throne, Titan of Littjara
+  - `{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":true}},"layer":"4"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell",** in 4 cards: Frenzied Baloth, Prowling Serpopard, Rhythm of the Wild, Surrak Dragonclaw
   - `{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell","type":"creature"}}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"mustAttack":"self"}}],"kind":"static"}** in 4 cards: Darksteel Juggernaut, Ruric Thar, the Unbowed, Toski, Bearer of Secrets, Ulamog's Crusher
+  - `{"effects":[{"ruleEffect":{"mustAttack":"self"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"player":"you","skipStep":"draw"}}],"kind":"static"}** in 4 cards: Necrodominance, Necropotence, Solitary Confinement, Wild Wasteland
   - `{"effects":[{"ruleEffect":{"player":"you","skipStep":"draw"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 4 cards: Conclave Mentor, Hardened Scales, High Score, Michelangelo, Weirdness to 11
@@ -54,6 +58,8 @@ None.
   - `{"cost":"tap","effect":[{"draw":1},{"discard":1}],"kind":"activated"}`
 - **{"cost":["{2}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"gainLife":3}],** in 3 cards: Gingerbrute, Heaped Harvest, Lembas
   - `{"cost":["{2}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"gainLife":3}],"kind":"activated"}`
+- **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
+  - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
   - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
@@ -94,8 +100,6 @@ None.
   - `{"effect":[{"sacrifice":{"select":{"linked":"animated","zone":"battlefield"}}}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self"}}`
 - **{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"count** in 3 cards: Daze, Jwari Disruption // Jwari Ruins, Mana Tithe
   - `{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"counter":"$t"}]}}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
-- **{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":tr** in 3 cards: Adaptive Automaton, Metallic Mimic, Roaming Throne
-  - `{"effects":[{"continuous":{"affects":"self","do":{"addSubtypes":{"chosenType":true}},"layer":"4"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 3 cards: Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":** in 3 cards: Fiend Artisan, Jarad, Golgari Lich Lord, Wight of the Reliquary
@@ -118,8 +122,6 @@ None.
   - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"s** in 3 cards: Archon of Emeria, Eidolon of Rhetoric, Rule of Law
   - `{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"static"}`
-- **{"effects":[{"ruleEffect":{"mustAttack":"self"}}],"kind":"static"}** in 3 cards: Darksteel Juggernaut, Toski, Bearer of Secrets, Ulamog's Crusher
-  - `{"effects":[{"ruleEffect":{"mustAttack":"self"}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double

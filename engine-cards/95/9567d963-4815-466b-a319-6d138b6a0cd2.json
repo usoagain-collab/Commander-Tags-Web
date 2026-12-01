@@ -1,0 +1,81 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9567d963-4815-466b-a319-6d138b6a0cd2",
+  "name": "Triple Triad",
+  "oracleHash": "08a1290e069c5337",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "exile": {
+                      "objects": {
+                        "topOf": {
+                          "library": "$p",
+                          "count": 1
+                        }
+                      },
+                      "as": "e"
+                    }
+                  }
+                ],
+                "collect": {
+                  "e": "all"
+                }
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": {
+                  "union": [
+                    {
+                      "select": {
+                        "is": "$all",
+                        "zone": "exile",
+                        "owner": "you"
+                      }
+                    },
+                    {
+                      "select": {
+                        "is": "$all",
+                        "zone": "exile",
+                        "not": {
+                          "owner": "you"
+                        },
+                        "manaValue": {
+                          "<": {
+                            "manaValue": {
+                              "select": {
+                                "is": "$all",
+                                "zone": "exile",
+                                "owner": "you"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "free": true,
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

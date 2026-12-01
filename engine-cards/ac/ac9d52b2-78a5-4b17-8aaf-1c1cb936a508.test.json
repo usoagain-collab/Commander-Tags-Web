@@ -1,0 +1,247 @@
+{
+  "card": "ac9d52b2-78a5-4b17-8aaf-1c1cb936a508",
+  "name": "Paladin Class",
+  "tests": [
+    {
+      "name": "Paladin Class: seat 1's Quick Thought costs {1} more during your turn; one Island isn't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paladin Class"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Island@1",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Paladin Class: with two Islands seat 1 pays the extra {1} during your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paladin Class"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Paladin Class: on seat 1's own turn its Quick Thought costs just {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paladin Class"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paladin Class level 2 and 3: attacking with Grizzly Bears and Savannah Lions, Bears (3/3 at level 2) gets +1/+1 and double strike: 8 + 3 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paladin Class",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Paladin Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "activate": "Paladin Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "keywords": "Savannah Lions",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            29
+          ]
+        }
+      ]
+    }
+  ]
+}

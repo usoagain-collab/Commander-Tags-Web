@@ -1,0 +1,211 @@
+{
+  "card": "069c3c87-81a8-4d2a-ad2f-8d3243d0e3db",
+  "name": "Indomitable Might",
+  "tests": [
+    {
+      "name": "Indomitable Might has flash: cast on seat 1's turn onto your Grizzly Bears, it's 5/5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Indomitable Might"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Indomitable Might"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Indomitable Might",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Indomitable Might: blocked by Wall of Blossoms, the enchanted Grizzly Bears assigns all 5 damage to the player as though unblocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Indomitable Might",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Blossoms"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Wall of Blossoms",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            0,
+            5
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "damage": "Wall of Blossoms",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Indomitable Might: its controller may still assign the damage to the blocker normally (Wall of Blossoms dies, no damage to the player)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Indomitable Might",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Blossoms"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Wall of Blossoms",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            5,
+            0
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Wall of Blossoms"
+          ]
+        }
+      ]
+    }
+  ]
+}

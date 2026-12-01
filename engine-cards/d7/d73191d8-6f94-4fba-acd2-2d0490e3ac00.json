@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d73191d8-6f94-4fba-acd2-2d0490e3ac00",
+  "name": "The Balrog of Moria",
+  "oracleHash": "41aadcc31e89d07e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "haste"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile The Balrog of Moria from your graveyard?",
+                "do": [
+                  {
+                    "exile": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "reflexive": {
+                      "if": {
+                        "compare": [
+                          {
+                            "count": "$ex"
+                          },
+                          ">",
+                          0
+                        ]
+                      },
+                      "targets": [
+                        {
+                          "id": "t",
+                          "select": {
+                            "type": "creature",
+                            "controller": "opponent"
+                          },
+                          "count": {
+                            "min": 0,
+                            "max": {
+                              "minus": [
+                                {
+                                  "playersInGame": true
+                                },
+                                1
+                              ]
+                            }
+                          },
+                          "group": {
+                            "distinct": "controller"
+                          }
+                        }
+                      ],
+                      "effect": [
+                        {
+                          "exile": {
+                            "objects": "$t"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "cycling",
+          "cost": "{3}{R}"
+        },
+        {
+          "kind": "triggered",
+          "zone": "graveyard",
+          "when": {
+            "event": "cycled",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "Treasure",
+                "count": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

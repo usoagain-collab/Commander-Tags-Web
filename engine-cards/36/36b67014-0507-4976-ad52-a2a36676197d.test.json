@@ -1,0 +1,282 @@
+{
+  "card": "36b67014-0507-4976-ad52-a2a36676197d",
+  "name": "Memory Plunder",
+  "tests": [
+    {
+      "name": "Memory Plunder casts seat 1's Night's Whisper free: you draw 2, lose 2; it goes back to seat 1's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Memory Plunder"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Night's Whisper",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory Plunder"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Night's Whisper"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Night's Whisper"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Night's Whisper"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Night's Whisper"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Memory Plunder"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Memory Plunder: declining the cast leaves Night's Whisper in seat 1's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Memory Plunder"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Night's Whisper"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory Plunder"
+        },
+        {
+          "targets": [
+            "Night's Whisper"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Night's Whisper"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Memory Plunder can't target your own graveyard: with only your Lightning Bolt it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Memory Plunder"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Memory Plunder"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Memory Plunder"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Memory Plunder is an instant: cast on seat 1's turn, Lightning Bolt from seat 1's graveyard hits seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Memory Plunder"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Memory Plunder"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "card": "0012bc78-e69d-4a67-a302-e5fe0dfd4407",
+  "name": "Ravnica at War",
+  "tests": [
+    {
+      "name": "Ravnica at War exiles every multicolored permanent (Baleful Strix, your Behemoth Sledge); monocolored, colorless and lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravnica at War"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Behemoth Sledge",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Baleful Strix",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ravnica at War"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Baleful Strix",
+            "Behemoth Sledge"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ravnica at War"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravnica at War with no multicolored permanents exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravnica at War"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ravnica at War"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Ravnica at War is a sorcery: can't be cast on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravnica at War"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Baleful Strix"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Ravnica at War"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Baleful Strix"
+          ]
+        }
+      ]
+    }
+  ]
+}

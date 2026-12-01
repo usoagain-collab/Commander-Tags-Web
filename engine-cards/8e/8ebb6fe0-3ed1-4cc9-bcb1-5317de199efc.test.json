@@ -1,0 +1,263 @@
+{
+  "card": "8ebb6fe0-3ed1-4cc9-bcb1-5317de199efc",
+  "name": "Tale's End",
+  "tests": [
+    {
+      "name": "Tale's End counters seat 1's legendary spell (Lone Legend)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tale's End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Tale's End",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tale's End can't target a nonlegendary spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tale's End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Tale's End",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tale's End"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Tale's End counters seat 1's Evolving Wilds activated ability: no land found, Wilds stays sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tale's End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Evolving Wilds"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Tale's End",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Evolving Wilds"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Evolving Wilds"
+          ]
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Tale's End counters seat 1's Elvish Visionary enters trigger: no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tale's End"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Elvish Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Elvish Visionary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Tale's End",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Elvish Visionary"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "event": "countered"
+        }
+      ]
+    }
+  ]
+}

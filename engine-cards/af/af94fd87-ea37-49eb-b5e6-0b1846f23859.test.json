@@ -1,0 +1,317 @@
+{
+  "card": "af94fd87-ea37-49eb-b5e6-0b1846f23859",
+  "name": "Rite of Harmony",
+  "tests": [
+    {
+      "name": "Rite of Harmony: Grizzly Bears (creature) and Charm Bauble (enchantment) entering this turn each draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rite of Harmony",
+              "Grizzly Bears",
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rite of Harmony"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rite of Harmony"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rite of Harmony: a land and an artifact (Trinket) entering don't draw, nor does seat 1's creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rite of Harmony",
+              "Forest",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rite of Harmony"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rite of Harmony lasts only this turn: Grizzly Bears cast next turn draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rite of Harmony",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rite of Harmony"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Rite of Harmony flashback {2}{G}{W} from the graveyard: exiled, and Grizzly Bears then draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Island"
+            ],
+            "graveyard": [
+              "Rite of Harmony"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rite of Harmony",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Rite of Harmony"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Rite of Harmony"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rite of Harmony flashback with only three lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ],
+            "graveyard": [
+              "Rite of Harmony"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rite of Harmony",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rite of Harmony"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

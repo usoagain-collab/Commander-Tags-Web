@@ -1,0 +1,244 @@
+{
+  "card": "d8cfa20a-343e-4661-9f5a-a8265f6917a8",
+  "name": "Stadium Headliner",
+  "tests": [
+    {
+      "name": "Stadium Headliner sacrificed: deals damage equal to creatures you control after the sacrifice (2) to Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stadium Headliner",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stadium Headliner",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stadium Headliner"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stadium Headliner with three other creatures: 3 damage kills Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stadium Headliner",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stadium Headliner",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stadium Headliner"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stadium Headliner's mobilize 1: a tapped attacking 1/1 red Warrior, sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stadium Headliner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stadium Headliner": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Warrior",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ]
+            },
+            {
+              "tapped": "Warrior"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Warrior"
+          ],
+          "has": [
+            "Stadium Headliner"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stadium Headliner's ability needs {1}{R}: with one Mountain it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stadium Headliner",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stadium Headliner",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Stadium Headliner"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}
