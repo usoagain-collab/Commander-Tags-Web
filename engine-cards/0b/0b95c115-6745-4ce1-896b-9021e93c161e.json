@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0b95c115-6745-4ce1-896b-9021e93c161e",
+  "name": "Chaos Wand",
+  "oracleHash": "dbb6bd7ec74c6fcb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{4}",
+            "tap"
+          ],
+          "targets": [
+            {
+              "id": "p",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "revealUntil": {
+                "select": {
+                  "kind": "card",
+                  "type": [
+                    "instant",
+                    "sorcery"
+                  ]
+                },
+                "player": "$p",
+                "exile": true,
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "is": "$hit"
+                    }
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Cast that card without paying its mana cost?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": "$hit",
+                          "free": true,
+                          "optional": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "union": [
+                    "$others",
+                    {
+                      "select": {
+                        "is": "$hit",
+                        "zone": "exile"
+                      }
+                    }
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

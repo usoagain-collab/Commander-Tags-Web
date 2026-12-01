@@ -1,0 +1,166 @@
+{
+  "card": "4f890d42-e4f1-4eed-aa6c-718865de8927",
+  "name": "Vizier of the Menagerie",
+  "tests": [
+    {
+      "name": "Vizier of the Menagerie: Grizzly Bears on top of the library is cast with two Islands (mana of any type for creature spells)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vizier of the Menagerie",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vizier of the Menagerie: a noncreature spell (Lightning Bolt) on top can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vizier of the Menagerie",
+              "Mountain"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Lightning Bolt"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Vizier of the Menagerie: a creature under the top card (Grizzly Bears below a Forest) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vizier of the Menagerie",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Vizier of the Menagerie: mana of any type is only for creature spells (Reanimate {B} with only an Island is rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Vizier of the Menagerie",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Reanimate"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

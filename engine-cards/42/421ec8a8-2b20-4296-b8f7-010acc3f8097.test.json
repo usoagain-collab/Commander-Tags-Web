@@ -1,0 +1,255 @@
+{
+  "card": "421ec8a8-2b20-4296-b8f7-010acc3f8097",
+  "name": "Pippin, Warden of Isengard",
+  "tests": [
+    {
+      "name": "Pippin {1}, {T}: create a Food token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pippin, Warden of Isengard",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pippin, Warden of Isengard",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Pippin, Warden of Isengard"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Pippin, tapped, can't use {1}, {T}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Pippin, Warden of Isengard",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Pippin, Warden of Isengard",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Pippin {T}, sacrifice four Foods (from Farmer Cotton X=4): other creatures get +3/+3 and haste, Pippin doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Farmer Cotton"
+            ],
+            "battlefield": [
+              "Pippin, Warden of Isengard",
+              "Grizzly Bears",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Farmer Cotton"
+        },
+        {
+          "x": 4
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food",
+                "Halfling"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Pippin, Warden of Isengard",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Food",
+            "Food",
+            "Food",
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Halfling",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Halfling",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Pippin, Warden of Isengard",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Pippin, Warden of Isengard",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Pippin, Warden of Isengard"
+        }
+      ]
+    },
+    {
+      "name": "Pippin's Food ability is sorcery speed: refused in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Farmer Cotton"
+            ],
+            "battlefield": [
+              "Pippin, Warden of Isengard",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Farmer Cotton"
+        },
+        {
+          "x": 4
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Pippin, Warden of Isengard",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Pippin, Warden of Isengard",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

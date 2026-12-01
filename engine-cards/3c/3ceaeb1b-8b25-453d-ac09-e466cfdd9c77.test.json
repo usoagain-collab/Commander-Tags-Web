@@ -1,0 +1,306 @@
+{
+  "card": "3ceaeb1b-8b25-453d-ac09-e466cfdd9c77",
+  "name": "Undying Evil",
+  "tests": [
+    {
+      "name": "Undying Evil on your Grizzly Bears; Pongify destroys it and it returns untapped with a +1/+1 counter (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Undying Evil",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Undying Evil"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Ape"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3,
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Undying Evil",
+            "Pongify"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Undying Evil: a creature that already had a +1/+1 counter when it died stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Undying Evil",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Undying Evil"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Undying Evil on seat 1's Hill Giant: it returns under its owner's (seat 1's) control as a 4/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Undying Evil",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Undying Evil"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Ape"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1,
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Undying Evil lasts until end of turn: Grizzly Bears destroyed on the next turn stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Undying Evil",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Undying Evil"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

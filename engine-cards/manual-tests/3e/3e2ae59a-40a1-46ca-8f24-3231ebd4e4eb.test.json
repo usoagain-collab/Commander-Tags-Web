@@ -1,0 +1,208 @@
+{
+  "card": "3e2ae59a-40a1-46ca-8f24-3231ebd4e4eb",
+  "name": "Flickering Ward",
+  "tests": [
+    {
+      "name": "Flickering Ward naming red: Grizzly Bears has protection from red; my Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flickering Ward",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flickering Ward"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "attached": "Flickering Ward",
+              "to": "Grizzly Bears"
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "protection"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:1"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flickering Ward naming white: the white Aura stays attached (it doesn't remove itself)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flickering Ward"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flickering Ward"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Flickering Ward",
+          "to": "Grizzly Bears"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Flickering Ward"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flickering Ward: {W} returns it to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Flickering Ward",
+                "attachedTo": "Grizzly Bears",
+                "chosenColor": "R"
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flickering Ward",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Flickering Ward"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flickering Ward: {W} can't be paid with an Island, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Flickering Ward",
+                "attachedTo": "Grizzly Bears",
+                "chosenColor": "R"
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flickering Ward",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Flickering Ward",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

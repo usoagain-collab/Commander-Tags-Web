@@ -1,0 +1,195 @@
+{
+  "card": "9809d975-7ef8-4946-9041-607c4e954b13",
+  "name": "Polluted Mire",
+  "tests": [
+    {
+      "name": "Polluted Mire enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Polluted Mire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Polluted Mire"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Polluted Mire"
+        }
+      ]
+    },
+    {
+      "name": "Polluted Mire entered tapped; next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Polluted Mire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Polluted Mire"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Polluted Mire"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Polluted Mire"
+        }
+      ]
+    },
+    {
+      "name": "Polluted Mire: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Polluted Mire"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Polluted Mire",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Polluted Mire"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Polluted Mire: cycling can't be paid with one land: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Polluted Mire"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Polluted Mire",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Polluted Mire"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Polluted Mire: cycling only works from the hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Polluted Mire",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Polluted Mire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Polluted Mire"
+          ]
+        }
+      ]
+    }
+  ]
+}

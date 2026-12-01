@@ -1,0 +1,191 @@
+{
+  "card": "de3a469a-e38b-456b-994d-abec1b010e42",
+  "name": "Hakoda, Selfless Commander",
+  "tests": [
+    {
+      "name": "Hakoda: cast an Ally (Zulaport Cutthroat) from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hakoda, Selfless Commander",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Zulaport Cutthroat",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Zulaport Cutthroat"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Zulaport Cutthroat"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zulaport Cutthroat"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "keywords": "Hakoda, Selfless Commander",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hakoda: a non-Ally (Grizzly Bears) on top of your library can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hakoda, Selfless Commander",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Hakoda: an Ally second from the top (under Island) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hakoda, Selfless Commander",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Zulaport Cutthroat"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Zulaport Cutthroat"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hakoda: sacrifice it, Grizzly Bears gets +0/+5 and indestructible until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hakoda, Selfless Commander",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hakoda, Selfless Commander",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hakoda, Selfless Commander"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 7
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

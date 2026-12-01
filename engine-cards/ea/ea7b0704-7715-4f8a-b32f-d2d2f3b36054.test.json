@@ -1,0 +1,156 @@
+{
+  "card": "ea7b0704-7715-4f8a-b32f-d2d2f3b36054",
+  "name": "Spawning Pit",
+  "tests": [
+    {
+      "name": "Spawning Pit: sacrifice Grizzly Bears, put a charge counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawning Pit",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spawning Pit",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Spawning Pit",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spawning Pit: {1}, remove two charge counters: a 2/2 colorless Spawn artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Spawning Pit",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spawning Pit",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spawn"
+          ]
+        },
+        {
+          "chars": "Spawn",
+          "power": 2,
+          "toughness": 2,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Spawn"
+          ]
+        },
+        {
+          "counters": "Spawning Pit",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Spawning Pit with one charge counter can't make a Spawn: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Spawning Pit",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Spawning Pit",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Spawning Pit",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Spawn"
+          ]
+        }
+      ]
+    }
+  ]
+}

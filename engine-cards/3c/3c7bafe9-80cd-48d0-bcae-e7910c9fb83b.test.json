@@ -1,0 +1,252 @@
+{
+  "card": "3c7bafe9-80cd-48d0-bcae-e7910c9fb83b",
+  "name": "Anti-Venom, Horrifying Healer",
+  "tests": [
+    {
+      "name": "Anti-Venom cast: return Grizzly Bears from your graveyard to the battlefield; the opponent's Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Anti-Venom, Horrifying Healer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Anti-Venom, Horrifying Healer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Anti-Venom, Horrifying Healer",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Anti-Venom put onto the battlefield by Reanimate (not cast): no return",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Anti-Venom, Horrifying Healer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Anti-Venom, Horrifying Healer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Anti-Venom, Horrifying Healer"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Reanimate"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            35,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Anti-Venom: Lightning Bolt's 3 damage is prevented and becomes three +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Anti-Venom, Horrifying Healer",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Anti-Venom, Horrifying Healer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Anti-Venom, Horrifying Healer",
+          "is": 0
+        },
+        {
+          "counters": "Anti-Venom, Horrifying Healer",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Anti-Venom, Horrifying Healer",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Anti-Venom: combat damage from a blocked Hill Giant becomes three +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Anti-Venom, Horrifying Healer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Anti-Venom, Horrifying Healer",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Anti-Venom, Horrifying Healer",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "damage": "Anti-Venom, Horrifying Healer",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

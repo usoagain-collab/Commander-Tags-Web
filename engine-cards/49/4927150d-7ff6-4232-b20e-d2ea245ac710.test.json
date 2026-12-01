@@ -1,0 +1,194 @@
+{
+  "card": "4927150d-7ff6-4232-b20e-d2ea245ac710",
+  "name": "Tectonic Edge",
+  "tests": [
+    {
+      "name": "Tectonic Edge taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tectonic Edge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tectonic Edge"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Tectonic Edge"
+        }
+      ]
+    },
+    {
+      "name": "Tectonic Edge: {1}, {T}, sacrifice it: destroy the opponent's Ash Barrens (opponent controls four lands)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tectonic Edge",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ash Barrens",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tectonic Edge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Ash Barrens"
+              ],
+              "notChoices": [
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ash Barrens"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ash Barrens"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tectonic Edge"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Tectonic Edge's destroy ability can't be activated when the opponent controls only three lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tectonic Edge",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ash Barrens",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tectonic Edge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tectonic Edge"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ash Barrens"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tectonic Edge's destroy ability is refused while Tectonic Edge is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tectonic Edge",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ash Barrens",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tectonic Edge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ash Barrens"
+          ]
+        }
+      ]
+    }
+  ]
+}

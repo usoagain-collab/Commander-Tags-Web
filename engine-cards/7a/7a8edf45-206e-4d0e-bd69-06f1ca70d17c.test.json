@@ -1,0 +1,244 @@
+{
+  "card": "7a8edf45-206e-4d0e-bd69-06f1ca70d17c",
+  "name": "Lolth, Spider Queen",
+  "tests": [
+    {
+      "name": "Lolth 0: draw a card and lose 1 life; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lolth, Spider Queen"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lolth, Spider Queen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "counters": "Lolth, Spider Queen",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Lolth −3: two 2/1 black Spider tokens with reach and menace; loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lolth, Spider Queen"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lolth, Spider Queen",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spider"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Spider",
+          "power": 2,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Spider"
+          ]
+        },
+        {
+          "keywords": "Spider",
+          "has": [
+            "reach",
+            "menace"
+          ]
+        },
+        {
+          "counters": "Lolth, Spider Queen",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Lolth: your Grizzly Bears dying adds a loyalty counter; seat 1's Savannah Lions dying doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Lolth, Spider Queen",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Lolth, Spider Queen",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Lolth, Spider Queen",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lolth −8: Grizzly Bears deals 2 combat damage, and the emblem makes seat 1 lose 6 more (8 this turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lolth, Spider Queen",
+                "counters": {
+                  "loyalty": 8
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lolth, Spider Queen",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lolth, Spider Queen"
+          ]
+        }
+      ]
+    }
+  ]
+}

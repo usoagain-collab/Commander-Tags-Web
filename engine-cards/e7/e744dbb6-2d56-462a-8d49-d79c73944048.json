@@ -1,0 +1,69 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e744dbb6-2d56-462a-8d49-d79c73944048",
+  "name": "Portent",
+  "oracleHash": "1ca95b548d876af8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "look": {
+                "top": 3,
+                "player": "$t",
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": {
+                  "count": "$seen"
+                },
+                "ordered": true,
+                "prompt": "Put them back in any order (first = top)",
+                "as": "order"
+              }
+            },
+            {
+              "putOnTop": "$order"
+            },
+            {
+              "may": {
+                "prompt": "Have that player shuffle their library?",
+                "do": [
+                  {
+                    "shuffle": "$t"
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "upkeep"
+                },
+                "effect": [
+                  {
+                    "draw": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
