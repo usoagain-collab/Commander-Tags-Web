@@ -1,0 +1,88 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ab94985c-5a3e-42c7-be10-29c5b638346b",
+  "name": "Snort",
+  "oracleHash": "a76050a541348765",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "took": "discarders"
+                },
+                "do": [
+                  {
+                    "may": {
+                      "player": "$p",
+                      "prompt": "Discard your hand and draw five cards?",
+                      "as": "took",
+                      "do": [
+                        {
+                          "discard": {
+                            "all": true,
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$discarders",
+                "as": "d",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 5,
+                      "player": "$d"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$discarders",
+                "as": "d",
+                "do": [
+                  {
+                    "if": {
+                      "not": {
+                        "samePlayer": [
+                          "$d",
+                          "you"
+                        ]
+                      }
+                    },
+                    "then": [
+                      {
+                        "dealDamage": {
+                          "amount": 5,
+                          "to": "$d"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "flashback",
+          "cost": "{5}{R}"
+        }
+      ]
+    }
+  ]
+}

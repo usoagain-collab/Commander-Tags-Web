@@ -1,0 +1,257 @@
+{
+  "card": "aa5b06a4-90c3-45e7-ab83-cb5c96ded21d",
+  "name": "Norman Osborn // Green Goblin",
+  "tests": [
+    {
+      "name": "Norman Osborn can't be blocked; its combat damage makes it connive: draw Hill Giant, discard it, +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Norman Osborn"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Norman Osborn": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Norman Osborn",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Norman Osborn",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Norman Osborn {1}{U}{B}{R}: transforms into Green Goblin, a 3/3 with flying and menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Norman Osborn",
+              "Island",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Norman Osborn",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Norman Osborn",
+          "is": 1
+        },
+        {
+          "chars": "Norman Osborn",
+          "name": "Green Goblin",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Norman Osborn",
+          "has": [
+            "flying",
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Norman Osborn's transform is sorcery speed: refused in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Norman Osborn",
+              "Island",
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Norman Osborn",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Norman Osborn",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Green Goblin: Hill Giant discarded to Faithless Looting this turn has mayhem, and costs {2} less from the graveyard ({1}{R})",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Norman Osborn",
+                "face": 1
+              },
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Island"
+          ]
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "mayhem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

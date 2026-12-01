@@ -1,0 +1,205 @@
+{
+  "card": "313c6b29-c488-4b4b-af16-f82717f59a5d",
+  "name": "City of Death",
+  "tests": [
+    {
+      "name": "City of Death chapter I: enters with a lore counter and creates a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "City of Death"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "City of Death"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "counters": "City of Death",
+              "kind": "lore",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "City of Death"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "City of Death chapter II: copies your Grizzly Bears token; not your nontoken Hill Giant or seat 1's Goblin Raider token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "City of Death",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Goblin Raider",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "City of Death",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Goblin Raider",
+                "City of Death"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "City of Death"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "City of Death chapter VI copies your Treasure token, then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "City of Death",
+                "counters": {
+                  "lore": 5
+                }
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "City of Death"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

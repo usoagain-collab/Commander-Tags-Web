@@ -1,0 +1,262 @@
+{
+  "card": "ab94985c-5a3e-42c7-be10-29c5b638346b",
+  "name": "Snort",
+  "tests": [
+    {
+      "name": "Snort: both players discard their hands and draw five; seat 1 takes 5 damage, you don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snort",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snort"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5,
+          "seat": 0
+        },
+        {
+          "handSize": 5,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Snort",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snort: seat 1 keeps its hand and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snort",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snort"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Snort flashback {5}{R} from the graveyard, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Snort"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snort",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "handSize": 5,
+          "seat": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Snort"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Snort"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snort flashback with five Mountains can't pay {5}{R}: rolled back, Snort stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Snort"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snort",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Snort"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

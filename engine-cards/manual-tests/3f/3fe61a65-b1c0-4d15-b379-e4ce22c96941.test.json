@@ -1,0 +1,316 @@
+{
+  "card": "3fe61a65-b1c0-4d15-b379-e4ce22c96941",
+  "name": "Urabrask, Heretic Praetor",
+  "tests": [
+    {
+      "name": "Urabrask, Heretic Praetor: cast for {3}{R}{R}, a 4/4 with haste that attacks at once",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urabrask, Heretic Praetor"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Urabrask, Heretic Praetor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Urabrask, Heretic Praetor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Urabrask, Heretic Praetor",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Urabrask, Heretic Praetor",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urabrask, Heretic Praetor at your upkeep exiles Grizzly Bears from the top of your library; you cast it that turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urabrask, Heretic Praetor",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Urabrask, Heretic Praetor at the opponent's upkeep: their draw is exiled instead (Hill Giant), and they cast it that turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urabrask, Heretic Praetor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 0,
+              "seat": 1
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "librarySize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Urabrask, Heretic Praetor: the card exiled at your upkeep can be played that turn only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urabrask, Heretic Praetor",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Hill Giant"
+          },
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

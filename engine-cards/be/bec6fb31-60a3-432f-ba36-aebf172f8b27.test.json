@@ -1,0 +1,204 @@
+{
+  "card": "bec6fb31-60a3-432f-ba36-aebf172f8b27",
+  "name": "Growing Ranks",
+  "tests": [
+    {
+      "name": "Growing Ranks: at seat 0's upkeep, populate copies the Grizzly Bears token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Growing Ranks",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Growing Ranks populate: choose the Goblin Raider token over the Grizzly Bears token; the Treasure token isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Growing Ranks",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              {
+                "card": "Goblin Raider",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Growing Ranks with no creature token: nontoken Hill Giant and a Treasure token aren't copied",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Growing Ranks",
+              "Hill Giant",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Growing Ranks doesn't trigger on seat 1's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Growing Ranks",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

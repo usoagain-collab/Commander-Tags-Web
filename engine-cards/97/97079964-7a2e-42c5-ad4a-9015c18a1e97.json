@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "97079964-7a2e-42c5-ad4a-9015c18a1e97",
+  "name": "Descendants' Fury",
+  "oracleHash": "37895a2251761a4b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature",
+              "controller": "you"
+            },
+            "to": {
+              "kind": "player"
+            },
+            "perPlayer": true,
+            "as": {
+              "count": "n",
+              "source": "src"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice one of them?",
+                "do": [
+                  {
+                    "choose": {
+                      "from": "$src",
+                      "select": {
+                        "type": "creature",
+                        "controller": "you"
+                      },
+                      "count": 1,
+                      "prompt": "Choose one of them to sacrifice",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "sacrifice": {
+                      "objects": "$c",
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$sac"
+                        },
+                        ">",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "revealUntil": {
+                          "select": {
+                            "type": "creature",
+                            "kind": "card",
+                            "sharesCreatureType": "$c"
+                          },
+                          "as": "hit",
+                          "rest": "rest"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$hit",
+                          "to": "battlefield"
+                        }
+                      },
+                      {
+                        "putOnBottom": {
+                          "objects": "$rest",
+                          "random": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "$c is the creature as it was on the battlefield, so its creature types are read as it last existed."
+}

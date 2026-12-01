@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8c709873-84b5-46c2-bb29-85b041a6df88",
+  "name": "Garnet, Princess of Alexandria",
+  "oracleHash": "a82f297f33dada30",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "lifelink"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "subtype": "Saga",
+                  "controller": "you",
+                  "withCounter": "lore"
+                },
+                "min": 0,
+                "max": {
+                  "count": {
+                    "subtype": "Saga",
+                    "controller": "you",
+                    "withCounter": "lore"
+                  }
+                },
+                "prompt": "Remove a lore counter from each of any number of Sagas you control",
+                "as": "sagas"
+              }
+            },
+            {
+              "let": {
+                "N": {
+                  "count": "$sagas"
+                }
+              }
+            },
+            {
+              "forEach": {
+                "over": "$sagas",
+                "as": "sg",
+                "do": [
+                  {
+                    "removeCounters": {
+                      "kind": "lore",
+                      "amount": 1,
+                      "on": "$sg"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$N",
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": "$N",
+                    "on": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

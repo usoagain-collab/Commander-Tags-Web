@@ -1,0 +1,214 @@
+{
+  "card": "b3b00911-ece7-4484-bc36-f211ce72b6cc",
+  "name": "Stifle",
+  "tests": [
+    {
+      "name": "Stifle counters seat 1's Elvish Visionary enters trigger: no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stifle"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Elvish Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Elvish Visionary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Stifle",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Elvish Visionary"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Visionary"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stifle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stifle counters seat 1's Evolving Wilds activated ability: the land stays sacrificed and no land is found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stifle"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Evolving Wilds"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Stifle",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Evolving Wilds"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Evolving Wilds"
+          ]
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Stifle can't target a spell: with only seat 1's Grizzly Bears spell on the stack the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stifle"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Stifle",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Stifle"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

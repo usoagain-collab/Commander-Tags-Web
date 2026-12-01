@@ -1,0 +1,243 @@
+{
+  "card": "9ec5a487-d8ed-459a-8f58-56f6e9a2dfe8",
+  "name": "Labyrinth of Skophos",
+  "tests": [
+    {
+      "name": "Labyrinth of Skophos taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Labyrinth of Skophos"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Labyrinth of Skophos",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Labyrinth of Skophos removes the attacking Hill Giant from combat: no damage, it stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Labyrinth of Skophos",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Labyrinth of Skophos",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Labyrinth of Skophos"
+        }
+      ]
+    },
+    {
+      "name": "Labyrinth of Skophos removes the blocking Hill Giant: the blocked Grizzly Bears stays blocked and deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Labyrinth of Skophos",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "activate": "Labyrinth of Skophos",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Labyrinth of Skophos with no attacking or blocking creature: no target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Labyrinth of Skophos",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Labyrinth of Skophos",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Labyrinth of Skophos",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

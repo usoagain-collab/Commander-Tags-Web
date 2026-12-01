@@ -1,0 +1,278 @@
+{
+  "card": "6754753d-790e-4a95-a150-76741c4a02d4",
+  "name": "RMS Titanic",
+  "tests": [
+    {
+      "name": "RMS Titanic crewed by Hill Giant: deals 7 to seat 1, then is sacrificed and makes 7 Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "RMS Titanic",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "RMS Titanic",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "RMS Titanic",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "RMS Titanic",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 7,
+              "toughness": 1
+            },
+            {
+              "keywords": "RMS Titanic",
+              "has": [
+                "flying",
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "RMS Titanic": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "RMS Titanic"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Hill Giant"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "RMS Titanic crew 3 can't be paid by Grizzly Bears (power 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "RMS Titanic",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "RMS Titanic",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "RMS Titanic",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RMS Titanic tramples 4 over Tall Spider and dies to its 1 damage, but still makes 4 Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "RMS Titanic",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "RMS Titanic",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "RMS Titanic": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "RMS Titanic"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            3,
+            4
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "RMS Titanic"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "RMS Titanic uncrewed isn't a creature and can't be declared as an attacker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "RMS Titanic",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "RMS Titanic"
+          ]
+        }
+      ]
+    }
+  ]
+}

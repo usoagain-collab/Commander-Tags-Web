@@ -1,0 +1,212 @@
+{
+  "card": "8331d2ff-3729-4014-8dcb-278644d2632a",
+  "name": "Séance Board",
+  "tests": [
+    {
+      "name": "Séance Board: a creature died this turn (the opponent's Grizzly Bears): a soul counter at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Séance Board",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Séance Board",
+          "kind": "soul",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Séance Board: no creature died: no soul counter at either end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Séance Board"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Séance Board",
+          "kind": "soul",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Séance Board with 2 soul counters taps for {U}{U}, which pays for Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Séance Board",
+                "counters": {
+                  "soul": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Séance Board",
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Séance Board's mana can't be spent on a creature spell (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Séance Board",
+                "counters": {
+                  "soul": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Séance Board",
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

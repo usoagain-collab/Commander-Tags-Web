@@ -1,0 +1,273 @@
+{
+  "card": "f17d0fb8-c157-43b8-be26-f5ba4c6aed14",
+  "name": "Haze of Rage",
+  "tests": [
+    {
+      "name": "Haze of Rage without buyback: your creatures get +1/+0, seat 1's don't; Haze goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haze of Rage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Haze of Rage"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "buyback"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Haze of Rage"
+          ]
+        },
+        {
+          "noEvent": "copied"
+        }
+      ]
+    },
+    {
+      "name": "Haze of Rage with buyback ({2} more): returns to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haze of Rage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Haze of Rage"
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Haze of Rage"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Haze of Rage storm: after a Trinket, one copy, so Grizzly Bears gets +2/+0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Haze of Rage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Haze of Rage"
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "event": "copied",
+          "times": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Haze of Rage"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Haze of Rage with buyback and only three Mountains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Haze of Rage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Haze of Rage"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Haze of Rage"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}
