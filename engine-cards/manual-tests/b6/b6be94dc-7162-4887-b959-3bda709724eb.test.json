@@ -1,0 +1,202 @@
+{
+  "card": "b6be94dc-7162-4887-b959-3bda709724eb",
+  "name": "Reckoner Bankbuster",
+  "tests": [
+    {
+      "name": "Reckoner Bankbuster enters with three charge counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckoner Bankbuster"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckoner Bankbuster"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Reckoner Bankbuster",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "chars": "Reckoner Bankbuster",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reckoner Bankbuster {2},{T}, remove a counter: draw a card (3 -> 2 counters, no Treasure); tapped is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reckoner Bankbuster",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reckoner Bankbuster",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Reckoner Bankbuster",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Reckoner Bankbuster",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure",
+            "Pilot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reckoner Bankbuster removing its last counter: draw, then a Treasure and a 1/1 colorless Pilot token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reckoner Bankbuster",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reckoner Bankbuster",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Reckoner Bankbuster",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Pilot"
+          ]
+        },
+        {
+          "chars": "Pilot",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ],
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Reckoner Bankbuster crew 3: tapping Hill Giant makes it a 4/4 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reckoner Bankbuster",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reckoner Bankbuster",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Reckoner Bankbuster",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

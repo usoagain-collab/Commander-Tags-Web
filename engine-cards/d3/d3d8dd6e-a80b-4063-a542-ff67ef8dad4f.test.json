@@ -1,0 +1,202 @@
+{
+  "card": "d3d8dd6e-a80b-4063-a542-ff67ef8dad4f",
+  "name": "Skullwinder",
+  "tests": [
+    {
+      "name": "Skullwinder enters: return Hill Giant from your graveyard; the opponent returns a card of their choice from theirs",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skullwinder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skullwinder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Lightning Bolt",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Skullwinder",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skullwinder: the opponent's graveyard is empty, only your card comes back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skullwinder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skullwinder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Skullwinder: with your graveyard empty the trigger has no target and is removed; the opponent returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skullwinder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skullwinder"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

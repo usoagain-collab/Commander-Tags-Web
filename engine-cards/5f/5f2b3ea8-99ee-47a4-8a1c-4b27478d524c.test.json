@@ -1,0 +1,210 @@
+{
+  "card": "5f2b3ea8-99ee-47a4-8a1c-4b27478d524c",
+  "name": "Zanarkand, Ancient Metropolis // Lasting Fayth",
+  "tests": [
+    {
+      "name": "Zanarkand (land face) enters tapped; next turn taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zanarkand, Ancient Metropolis // Lasting Fayth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Zanarkand, Ancient Metropolis",
+          "face": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Zanarkand, Ancient Metropolis"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Zanarkand, Ancient Metropolis"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zanarkand, Ancient Metropolis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lasting Fayth with six Forests: a 1/1 Hero token with six +1/+1 counters (seat 1's Plains don't count); the card goes on an adventure in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zanarkand, Ancient Metropolis // Lasting Fayth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lasting Fayth",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hero",
+          "kind": "+1/+1",
+          "is": 6
+        },
+        {
+          "chars": "Hero",
+          "power": 7,
+          "toughness": 7,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Hero"
+          ],
+          "colors": []
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Zanarkand, Ancient Metropolis"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Zanarkand can be played from exile after Lasting Fayth's adventure (enters tapped)",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Zanarkand, Ancient Metropolis // Lasting Fayth",
+                "onAdventure": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Zanarkand, Ancient Metropolis",
+          "face": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zanarkand, Ancient Metropolis"
+          ]
+        },
+        {
+          "tapped": "Zanarkand, Ancient Metropolis"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Lasting Fayth ({4}{G}{G}) can't be cast with five Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zanarkand, Ancient Metropolis // Lasting Fayth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lasting Fayth",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Zanarkand, Ancient Metropolis"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

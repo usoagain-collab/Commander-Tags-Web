@@ -1,0 +1,257 @@
+{
+  "card": "609d13dc-c850-4877-8ad3-e84171b58069",
+  "name": "Jazal Goldmane",
+  "tests": [
+    {
+      "name": "Jazal Goldmane: with Jazal and Grizzly Bears attacking, {3}{W}{W} gives each attacker +2/+2; 10 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jazal Goldmane",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Jazal Goldmane": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "activate": "Jazal Goldmane",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Jazal Goldmane",
+              "power": 6,
+              "toughness": 6
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jazal Goldmane: only attacking creatures get the bonus, X = 1 attacker (Bears 3/3; Jazal and Hill Giant at home unchanged)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jazal Goldmane",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "activate": "Jazal Goldmane",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Jazal Goldmane",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Jazal Goldmane has first strike: blocked by Hill Giant, Jazal kills it and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jazal Goldmane"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Jazal Goldmane": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Jazal Goldmane"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Jazal Goldmane",
+          "is": 0
+        },
+        {
+          "keywords": "Jazal Goldmane",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jazal Goldmane's {3}{W}{W} ability is rolled back with only four Plains",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jazal Goldmane",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Jazal Goldmane": "player:1"
+          }
+        },
+        {
+          "activate": "Jazal Goldmane",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Jazal Goldmane",
+          "power": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "card": "fe5690d3-547b-4ce9-8e94-77fdc0e9c5c6",
+  "name": "Kefka, Dancing Mad",
+  "tests": [
+    {
+      "name": "Kefka has indestructible during your turn: Wrath of God leaves Kefka, kills Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Kefka, Dancing Mad",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Kefka, Dancing Mad",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kefka, Dancing Mad"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kefka has no indestructible on an opponent's turn: their Murder destroys it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kefka, Dancing Mad"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Kefka, Dancing Mad",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Kefka, Dancing Mad"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Kefka, Dancing Mad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kefka's end step trigger exiles the opponent's Night's Whisper; cast it free: you draw 2 and lose 2, its owner loses 2 (its mana value)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kefka, Dancing Mad"
+            ]
+          },
+          {
+            "graveyard": [
+              "Night's Whisper"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Night's Whisper"
+              ]
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            38
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Night's Whisper"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Kefka: cast the exiled Hill Giant free, it enters under your control and its owner loses 4; declining leaves a card in exile with no life loss",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kefka, Dancing Mad"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kefka: declining to cast leaves the card exiled and nobody loses life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kefka, Dancing Mad"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

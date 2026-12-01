@@ -1,0 +1,258 @@
+{
+  "card": "bd7c5a8b-cf62-41e1-a664-b16e3e5d142b",
+  "name": "Laughing Jasper Flint",
+  "tests": [
+    {
+      "name": "Laughing Jasper Flint (a Rogue, X = 1): exiles seat 1's top card, Grizzly Bears; you cast it with two Islands and it's a Mercenary under your control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laughing Jasper Flint",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0,
+          "subtypes": [
+            "Bear",
+            "Mercenary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laughing Jasper Flint: a Hill Giant you control through Control Magic is a Mercenary (an outlaw), so X = 2: Forest and Mountain exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laughing Jasper Flint",
+              {
+                "card": "Control Magic",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 0,
+              "subtypes": [
+                "Giant",
+                "Mercenary"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Island"
+          ],
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Laughing Jasper Flint: creatures you control and own aren't Mercenaries (Grizzly Bears); seat 1's own Hill Giant isn't either",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laughing Jasper Flint",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "notSubtypes": [
+            "Mercenary"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "notSubtypes": [
+            "Mercenary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laughing Jasper Flint lets you cast spells only: an exiled Forest can't be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Laughing Jasper Flint"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "play": "Forest@1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

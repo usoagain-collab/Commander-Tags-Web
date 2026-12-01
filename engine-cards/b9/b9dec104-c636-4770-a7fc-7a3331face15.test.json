@@ -1,0 +1,230 @@
+{
+  "card": "b9dec104-c636-4770-a7fc-7a3331face15",
+  "name": "Wildwood Scourge",
+  "tests": [
+    {
+      "name": "Wildwood Scourge cast with X=3 enters with three +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wildwood Scourge"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wildwood Scourge"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Wildwood Scourge",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Wildwood Scourge",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Wildwood Scourge cast with X=0 is a 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wildwood Scourge"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wildwood Scourge"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wildwood Scourge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildwood Scourge: a +1/+1 counter on your Grizzly Bears (Take Up the Shield) puts a counter on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              {
+                "card": "Wildwood Scourge",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Wildwood Scourge",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wildwood Scourge: counters on itself ('another') or on seat 1's Hill Giant don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield",
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              {
+                "card": "Wildwood Scourge",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Wildwood Scourge"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Wildwood Scourge",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Wildwood Scourge",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "card": "158d0272-a850-4399-8afa-d0caa143c3cb",
+  "name": "Avenger of the Fallen",
+  "tests": [
+    {
+      "name": "Avenger of the Fallen attacks with 2 creature cards in your graveyard: two tapped attacking Warriors, 4 damage; sacrificed at end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avenger of the Fallen"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Avenger of the Fallen": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Warrior"
+              ],
+              "count": 3
+            },
+            {
+              "tapped": "Warrior"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Warrior"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Avenger of the Fallen: no creature cards in your graveyard (only a Forest; the opponent's don't count), no Warriors",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avenger of the Fallen"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Avenger of the Fallen": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "keywords": "Avenger of the Fallen",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

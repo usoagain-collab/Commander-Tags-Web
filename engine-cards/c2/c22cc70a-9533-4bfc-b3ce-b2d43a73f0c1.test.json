@@ -1,0 +1,228 @@
+{
+  "card": "c22cc70a-9533-4bfc-b3ce-b2d43a73f0c1",
+  "name": "Bladewing the Risen",
+  "tests": [
+    {
+      "name": "Bladewing enters: return Ancient Dragon (a Dragon card) from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bladewing the Risen"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bladewing the Risen"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bladewing the Risen",
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bladewing: a Dragon in an opponent's graveyard isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bladewing the Risen"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bladewing the Risen"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Ancient Dragon",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bladewing the Risen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bladewing's {B}{R}: every Dragon creature gets +1/+1 (the opponent's too), others don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bladewing the Risen",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bladewing the Risen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Bladewing the Risen",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Bladewing the Risen",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bladewing's {B}{R} can't be paid with only a Swamp (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bladewing the Risen",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bladewing the Risen",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Bladewing the Risen",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}
