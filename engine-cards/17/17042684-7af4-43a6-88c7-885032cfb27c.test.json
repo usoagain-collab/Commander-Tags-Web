@@ -1,0 +1,190 @@
+{
+  "card": "17042684-7af4-43a6-88c7-885032cfb27c",
+  "name": "Adventuring Gear",
+  "tests": [
+    {
+      "name": "Adventuring Gear landfall: you play a Forest, equipped Grizzly Bears is 4/4 until end of turn (2/2 again next turn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Adventuring Gear",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Adventuring Gear: the opponent's land entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Adventuring Gear",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Adventuring Gear equip {1} onto Grizzly Bears, then a land gives +2/+2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Adventuring Gear",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Adventuring Gear",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Adventuring Gear",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Adventuring Gear equip {1} with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adventuring Gear",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Adventuring Gear",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Adventuring Gear",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

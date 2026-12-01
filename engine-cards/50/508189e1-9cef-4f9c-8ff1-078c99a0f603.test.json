@@ -1,0 +1,215 @@
+{
+  "card": "508189e1-9cef-4f9c-8ff1-078c99a0f603",
+  "name": "Sunken Citadel",
+  "tests": [
+    {
+      "name": "Sunken Citadel enters tapped choosing blue; next turn its first ability adds {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sunken Citadel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sunken Citadel"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sunken Citadel"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sunken Citadel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Sunken Citadel"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Citadel chose red; next turn its second ability adds {R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sunken Citadel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sunken Citadel"
+        },
+        {
+          "color": "R"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sunken Citadel",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 2,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Sunken Citadel"
+        }
+      ]
+    },
+    {
+      "name": "Sunken Citadel's two restricted {U} can't pay for Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Sunken Citadel",
+                "chosenColor": "U"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunken Citadel",
+          "ability": 1
+        },
+        {
+          "cast": "Quick Thought",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunken Citadel's two restricted {U} pay Faerie Conclave's {1}{U} (an ability of a land)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sunken Citadel",
+                "chosenColor": "U"
+              },
+              "Faerie Conclave"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunken Citadel",
+          "ability": 1
+        },
+        {
+          "activate": "Faerie Conclave",
+          "ability": 0,
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Faerie Conclave",
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "power": 2,
+          "toughness": 1
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Faerie Conclave",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

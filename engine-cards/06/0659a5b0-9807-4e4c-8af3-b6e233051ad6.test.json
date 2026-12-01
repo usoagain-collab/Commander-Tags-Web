@@ -1,0 +1,228 @@
+{
+  "card": "0659a5b0-9807-4e4c-8af3-b6e233051ad6",
+  "name": "Kotori, Pilot Prodigy",
+  "tests": [
+    {
+      "name": "Kotori, Pilot Prodigy at beginning of combat: Ornithopter (artifact creature) gains lifelink and vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kotori, Pilot Prodigy",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Kotori, Pilot Prodigy",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ornithopter",
+          "has": [
+            "lifelink",
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kotori, Pilot Prodigy: Ruby Golem gains lifelink and vigilance; it attacks, stays untapped and you gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kotori, Pilot Prodigy",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "tapped": "Ruby Golem",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kotori, Pilot Prodigy gives Cultivator's Caravan crew 2: Grizzly Bears (power 2) alone crews it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kotori, Pilot Prodigy",
+              "Cultivator's Caravan",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Cultivator's Caravan",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "activate": "Cultivator's Caravan",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Cultivator's Caravan",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Kotori, Pilot Prodigy",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kotori, Pilot Prodigy: no artifact creature you control, so its combat trigger does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kotori, Pilot Prodigy",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ornithopter",
+          "lacks": [
+            "lifelink",
+            "vigilance"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "card": "2fbb6703-3517-4117-9ca4-45e90a6216ce",
+  "name": "Faith's Reward",
+  "tests": [
+    {
+      "name": "Faith's Reward returns Grizzly Bears that died this turn, but not Hill Giant that was already in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Faith's Reward"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Faith's Reward"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Faith's Reward",
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Faith's Reward returns a land: Evolving Wilds sacrificed this turn comes back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faith's Reward"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Evolving Wilds"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "cast": "Faith's Reward"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Evolving Wilds"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Faith's Reward"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Faith's Reward on a later turn: Grizzly Bears that died last turn stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Faith's Reward"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Faith's Reward"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Faith's Reward"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "card": "37ec9b95-8c9a-4dd5-9ff2-3d6527984126",
+  "name": "Hidden Blade",
+  "tests": [
+    {
+      "name": "Hidden Blade enters attached to Grizzly Bears (not an Assassin): 3/2 first strike, no deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Blade"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hidden Blade"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hidden Blade",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike"
+          ],
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hidden Blade on Royal Assassin (an Assassin): deathtouch until end of turn; next turn still first strike, no deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Blade"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Royal Assassin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hidden Blade"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Royal Assassin"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Royal Assassin",
+              "has": [
+                "deathtouch",
+                "first strike"
+              ]
+            },
+            {
+              "chars": "Royal Assassin",
+              "power": 2,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Royal Assassin",
+          "has": [
+            "first strike"
+          ],
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hidden Blade has flash: cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hidden Blade"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Hidden Blade",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hidden Blade",
+          "to": "Grizzly Bears"
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hidden Blade equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hidden Blade",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hidden Blade",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Hidden Blade",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "card": "65681a2a-8395-4390-845f-9be974994dcb",
+  "name": "Octavia, Living Thesis",
+  "tests": [
+    {
+      "name": "Octavia, Living Thesis costs {U}{U} with eight instant and sorcery cards in your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Octavia, Living Thesis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought",
+              "Slow Thought",
+              "Slow Thought",
+              "Slow Thought",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Octavia, Living Thesis"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Octavia, Living Thesis"
+          ]
+        },
+        {
+          "chars": "Octavia, Living Thesis",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Octavia: seven instants/sorceries plus an Island in the graveyard isn't enough; two Islands can't pay (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Octavia, Living Thesis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought",
+              "Quick Thought",
+              "Slow Thought",
+              "Slow Thought",
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Octavia, Living Thesis"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Octavia, Living Thesis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Octavia magecraft: casting Quick Thought makes Grizzly Bears (with a +1/+1 counter) base 8/8, so 9/9, until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Octavia, Living Thesis",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 9,
+              "toughness": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Octavia's ward {8}: seat 1 can't pay, Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Octavia, Living Thesis"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Octavia, Living Thesis"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Octavia, Living Thesis",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "keywords": "Octavia, Living Thesis",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    }
+  ]
+}

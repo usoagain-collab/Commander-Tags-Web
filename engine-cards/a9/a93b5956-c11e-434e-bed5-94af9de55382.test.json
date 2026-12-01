@@ -1,0 +1,244 @@
+{
+  "card": "a93b5956-c11e-434e-bed5-94af9de55382",
+  "name": "Nezumi Prowler",
+  "tests": [
+    {
+      "name": "Nezumi Prowler cast: target creature you control (Grizzly Bears; not seat 1's Hill Giant) gains deathtouch and lifelink until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nezumi Prowler"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nezumi Prowler"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Nezumi Prowler"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "deathtouch",
+                "lifelink"
+              ]
+            },
+            {
+              "keywords": "Nezumi Prowler",
+              "lacks": [
+                "deathtouch",
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nezumi Prowler ninjutsu {1}{B}: return unblocked Grizzly Bears, Prowler enters tapped and attacking, gives itself lifelink: 3 damage, you gain 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nezumi Prowler"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Nezumi Prowler",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Nezumi Prowler"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Nezumi Prowler"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nezumi Prowler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nezumi Prowler's ninjutsu {1}{B} can't be paid with one Swamp (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nezumi Prowler"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Nezumi Prowler",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Nezumi Prowler"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

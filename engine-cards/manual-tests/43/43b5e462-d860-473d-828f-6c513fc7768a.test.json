@@ -1,0 +1,194 @@
+{
+  "card": "43b5e462-d860-473d-828f-6c513fc7768a",
+  "name": "Admiral Beckett Brass",
+  "tests": [
+    {
+      "name": "Admiral Beckett Brass: other Pirates get +1/+1 (Marauding Mako 2/2), Admiral itself stays 3/3, Grizzly Bears 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Admiral Beckett Brass",
+              "Marauding Mako",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Marauding Mako",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Admiral Beckett Brass",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Admiral Beckett Brass: three Pirates deal combat damage to the opponent; at your end step gain control of their Grizzly Bears (not Forest)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Admiral Beckett Brass",
+              "Marauding Mako",
+              "Siren Stormtamer",
+              "Spectral Sailor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Marauding Mako": "player:1",
+            "Siren Stormtamer": "player:1",
+            "Spectral Sailor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest",
+                "Marauding Mako",
+                "Admiral Beckett Brass"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ],
+          "has": [
+            "Forest",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admiral Beckett Brass: only two Pirates (plus Grizzly Bears) dealt combat damage, so the end step trigger has no target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Admiral Beckett Brass",
+              "Marauding Mako",
+              "Siren Stormtamer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Marauding Mako": "player:1",
+            "Siren Stormtamer": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

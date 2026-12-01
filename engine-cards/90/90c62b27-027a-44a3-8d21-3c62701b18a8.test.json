@@ -1,0 +1,191 @@
+{
+  "card": "90c62b27-027a-44a3-8d21-3c62701b18a8",
+  "name": "Redemption Choir",
+  "tests": [
+    {
+      "name": "Redemption Choir enters with coven (powers 3, 2, 0): return Grizzly Bears; permanent cards with mana value 3 or less are offered (Trinket, an Island), not Hill Giant or Slow Thought",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Redemption Choir"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions",
+              "Ornithopter"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Trinket",
+              "Island",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Redemption Choir"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Redemption Choir"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redemption Choir without coven (powers 3, 2, 2): no trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Redemption Choir"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Redemption Choir"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redemption Choir attacks with coven: returns Trinket; lifelink, 3 damage and you gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Redemption Choir",
+              "Savannah Lions",
+              "Ornithopter"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Redemption Choir": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

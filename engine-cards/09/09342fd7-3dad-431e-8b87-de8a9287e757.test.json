@@ -1,0 +1,215 @@
+{
+  "card": "09342fd7-3dad-431e-8b87-de8a9287e757",
+  "name": "Fractal Harness",
+  "tests": [
+    {
+      "name": "Fractal Harness X=2: a green and blue Fractal token with two +1/+1 counters, Harness attached to it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fractal Harness"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fractal Harness"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseX"
+            }
+          ]
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Fractal",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Fractal",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G",
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "attached": "Fractal Harness",
+          "to": "Fractal"
+        }
+      ]
+    },
+    {
+      "name": "Fractal Harness X=0: the 0/0 Fractal dies, Harness stays unattached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fractal Harness"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fractal Harness"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fractal Harness"
+          ],
+          "lacks": [
+            "Fractal"
+          ]
+        },
+        {
+          "attached": "Fractal Harness",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Fractal Harness: equipped Grizzly Bears with two +1/+1 counters attacks, doubled to four, deals 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Fractal Harness",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fractal Harness equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fractal Harness",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fractal Harness",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Fractal Harness",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

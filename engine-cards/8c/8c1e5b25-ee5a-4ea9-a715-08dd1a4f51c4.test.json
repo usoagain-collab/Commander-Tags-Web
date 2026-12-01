@@ -1,0 +1,261 @@
+{
+  "card": "8c1e5b25-ee5a-4ea9-a715-08dd1a4f51c4",
+  "name": "Raphael, the Nightwatcher",
+  "tests": [
+    {
+      "name": "Raphael, the Nightwatcher: attacking Raphael and Grizzly Bears have double strike (4 + 4 damage); Bears lacks it before attacking",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raphael, the Nightwatcher",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Raphael, the Nightwatcher": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raphael, the Nightwatcher: non-attacking Hill Giant doesn't get double strike while Grizzly Bears attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raphael, the Nightwatcher",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "double strike"
+              ]
+            },
+            {
+              "keywords": "Raphael, the Nightwatcher",
+              "lacks": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raphael, the Nightwatcher cast with sneak {1}{R}{R}: unblocked Grizzly Bears returns to hand, Raphael enters tapped and attacking with double strike (4 damage)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raphael, the Nightwatcher"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "cast": "Raphael, the Nightwatcher",
+          "via": "sneak"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Raphael, the Nightwatcher"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Raphael, the Nightwatcher"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raphael, the Nightwatcher: no sneak in the main phase; two Mountains can't pay {2}{R}{R} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raphael, the Nightwatcher"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Raphael, the Nightwatcher",
+                "via": "sneak"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Raphael, the Nightwatcher"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Raphael, the Nightwatcher"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a1464164-fbda-43b5-988e-6e1da9bd9eef",
+  "name": "Armix, Filigree Thrasher",
+  "oracleHash": "efc2872fe97dc45a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "let": {
+                "d": 0
+              }
+            },
+            {
+              "may": {
+                "prompt": "Discard a card?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "disc"
+                    }
+                  },
+                  {
+                    "let": {
+                      "d": {
+                        "count": "$disc"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    "$d",
+                    ">",
+                    0
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature",
+                      "controller": "defending"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "let": {
+                      "x": {
+                        "add": [
+                          {
+                            "count": {
+                              "type": "artifact",
+                              "controller": "you"
+                            }
+                          },
+                          {
+                            "count": {
+                              "zone": "graveyard",
+                              "owner": "you",
+                              "kind": "card",
+                              "type": "artifact"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "layer": "7c",
+                      "affects": "$t",
+                      "do": {
+                        "modifyPT": [
+                          {
+                            "minus": [
+                              0,
+                              "$x"
+                            ]
+                          },
+                          {
+                            "minus": [
+                              0,
+                              "$x"
+                            ]
+                          }
+                        ]
+                      },
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "partner"
+        }
+      ]
+    }
+  ]
+}

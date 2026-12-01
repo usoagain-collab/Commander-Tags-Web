@@ -1,0 +1,183 @@
+{
+  "card": "be857d6e-5bf2-491b-ab46-963b4d45adee",
+  "name": "Two-Headed Sliver",
+  "tests": [
+    {
+      "name": "Two-Headed Sliver gives menace to all Slivers, seat 1's Muscle Sliver included, but not to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Two-Headed Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Muscle Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Two-Headed Sliver",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Muscle Sliver",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Two-Headed Sliver attacking: Grizzly Bears alone can't block it; Grizzly Bears and Hill Giant together can and kill it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Two-Headed Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Two-Headed Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Two-Headed Sliver@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Two-Headed Sliver@0"
+            ],
+            [
+              "Hill Giant",
+              "Two-Headed Sliver@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Two-Headed Sliver"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Two-Headed Sliver leaves: Muscle Sliver loses menace",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Two-Headed Sliver",
+              "Muscle Sliver",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Muscle Sliver",
+              "has": [
+                "menace"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Two-Headed Sliver"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Two-Headed Sliver"
+          ]
+        },
+        {
+          "keywords": "Muscle Sliver",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

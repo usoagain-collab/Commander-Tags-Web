@@ -1,0 +1,227 @@
+{
+  "card": "cd8ccb10-a2c8-4a84-aa41-6ce6018f9bb7",
+  "name": "Crystal Shard",
+  "tests": [
+    {
+      "name": "Crystal Shard {U},{T} (second ability): opponent declines to pay {1}, their Hill Giant returns to their hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Shard",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crystal Shard",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Crystal Shard"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Crystal Shard: opponent pays {1} (Mountain), Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Shard",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crystal Shard",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Crystal Shard {3},{T} (first ability) on your own Grizzly Bears: you decline to pay, Bears returns to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Shard",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crystal Shard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Crystal Shard"
+        }
+      ]
+    },
+    {
+      "name": "Crystal Shard tapped: its abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crystal Shard",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Crystal Shard",
+            "ability": 1
+          }
+        },
+        {
+          "refused": {
+            "activate": "Crystal Shard",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
