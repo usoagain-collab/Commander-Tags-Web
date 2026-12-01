@@ -52,6 +52,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "counters",
   "levelUp",
   "targeted",
+  "targetedPlayer",
   "searched",
   "sacrificed",
   "cycled",
@@ -434,7 +435,9 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (!playerIs(ctx, active, w.player ?? w.turnOf)) return null;
       // engine 0.25.0: "at the beginning of that turn's end step": only in the extra turn bound by extraTurn's `as`
       if (w.extraTurn !== undefined && now.turn.extraTag !== numberOf(now, ctx, w.extraTurn)) return null;
-      return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}`);
+      // engine 0.34.0 (505.1): nth: 2 is "your second main phase" (or the second combat), not every one after it
+      if (typeof w.nth === "number" && ((e.step === "beginCombat" ? now.turn.combats : now.turn.mains) ?? 0) !== w.nth) return null;
+      return seen({ player: [{ p: active }] }, `s${now.turn.number}${e.step}${now.turn.mains ?? 0}`);
     }
     case "playerAttacks": {
       // 508.3d (engine 0.18.0): "whenever [a player] attacks" (no defender: once per declaration) or "attacks [a
@@ -559,7 +562,15 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       return seen({ object: [{ o: e.object }] }, `t${e.object}`);
     }
     case "becomesTarget": {
+      // engine 0.34.0: player: a targeted player ("whenever you become the target"); with object too, either one counts
+      if (e.type === "targetedPlayer") {
+        if (w.player === undefined || !playerIs(ctx, e.player, w.player)) return null;
+        if (!playerIs(ctx, e.seat, w.by)) return null;
+        if (w.targetedBy !== undefined && !objectIs(now, ctx, e.object, w.targetedBy)) return null;
+        return seen({ spell: [{ o: e.object }], player: [{ p: e.player }], targeter: [{ p: e.seat }] }, `tgp${e.object}:${e.player}`);
+      }
       if (e.type !== "targeted") return null;
+      if (w.player !== undefined && w.object === undefined) return null;
       if (!playerIs(ctx, e.seat, w.by)) return null;
       if (!objectIs(now, ctx, e.target, w.object)) return null;
       // engine 0.17.0: targetedBy: what did the targeting ("becomes the target of a spell": { kind: "spell" })
@@ -706,7 +717,10 @@ function nthAmong(s: GameState, seat: Seat, object: ObjectId, f: { types?: strin
 function batch(hits: Seen[], key: string): Seen {
   const objects = hits.flatMap((h) => (Array.isArray(h.bind.object) ? (h.bind.object as Ref[]) : []));
   const moved = Object.assign({}, ...hits.map((h) => h.moved)) as Record<number, number>;
-  return { bind: { ...hits[0].bind, object: objects, count: hits.length }, moved, key, ev: hits[0].ev };
+  // engine 0.34.0: a batch's amount is the total of its events (damage dealt by every creature in the batch, counters put)
+  const amounts = hits.map((h) => h.bind.amount).filter((n): n is number => typeof n === "number");
+  const amount: Record<string, Val> = amounts.length === hits.length && amounts.length ? { amount: amounts.reduce((n, x) => n + x, 0) } : {};
+  return { bind: { ...hits[0].bind, object: objects, count: hits.length, ...amount }, moved, key, ev: hits[0].ev };
 }
 
 /** The values a pattern's `as:` asks for, under the names it gives them. */

@@ -676,7 +676,7 @@ class Checker {
     if (typeof v.event !== "string" || !EVENTS.includes(v.event)) this.err(`${path}.event`, `"${String(v.event)}" is not an event (${EVENTS.join(", ")})`);
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^([WUBRGC]|chosen)$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", or "chosen" (the source\'s chosen color), on a tapForMana pattern');
-    if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
+    if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast" && v.event !== "beginStep") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw, cast or beginStep pattern ("their second card each turn" = 2; "your second main phase" = beginStep main2 with nth 2)');
     // engine 0.20.0 (504.1): "except the first one [you] draw in each of [your] draw steps", on a draw pattern
     if (v.exceptFirstInDrawStep !== undefined && (v.event !== "draw" || v.exceptFirstInDrawStep !== true)) this.err(`${path}.exceptFirstInDrawStep`, "exceptFirstInDrawStep is true, on a draw pattern");
     // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
@@ -1086,6 +1086,9 @@ class Checker {
         return this.player(`${path}.${k}`, arg, scope);
       case "attackersThisTurn":
         return this.player(`${path}.${k}`, arg, scope);
+      case "enteredThisTurn": // engine 0.34.0: permanents that entered this turn and fit this selector, ones that left included
+        if (!isObj(arg)) return this.err(`${path}.${k}`, "enteredThisTurn (as a number) is a selector, like { type: \"creature\", controller: \"you\" }");
+        return this.selector(`${path}.${k}`, arg, scope);
       case "damageDealtThisTurn": // 120.1 (engine 0.29.0): { by?, color?, combat? }
         if (!isObj(arg)) return this.err(`${path}.${k}`, "damageDealtThisTurn is { by?, color?, combat? }");
         for (const x of Object.keys(arg)) if (!["by", "color", "combat"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: by, color, combat)`);
@@ -1216,7 +1219,11 @@ class Checker {
       } else if (k === "distinct") {
         if (!["manaValue", "name", "controller"].includes(x as string)) this.err(`${path}.distinct`, 'distinct is "manaValue", "name" or "controller"');
       } else if (k === "totalManaValue") this.number(`${path}.totalManaValue`, x, scope);
-      else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue)`);
+      else if (k === "eachOf") {
+        // engine 0.34.0: one card for each of these selectors ("a Forest card and a Plains card", one search)
+        if (!Array.isArray(x) || x.length < 2) this.err(`${path}.eachOf`, "eachOf is a list of 2 or more selectors");
+        else x.forEach((sel, i) => this.selector(`${path}.eachOf[${i}]`, sel as Json, scope));
+      } else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue, eachOf)`);
     }
   }
 
@@ -1330,9 +1337,13 @@ class Checker {
         case "abilityKind": // engine 0.19.0 (113.3): an ability on the stack that is triggered or activated
           if (x !== "triggered" && x !== "activated") this.err(p, 'abilityKind is "triggered" or "activated"');
           break;
-        case "attacking": // 508.1k: is attacking (true / false), or is attacking a player (you, opponent, $p) or their planeswalker
-          if (!(typeof x === "boolean" || (typeof x === "string" && (PLAYER_REL.includes(x) || this.ref(p, x, scope))))) this.err(p, "attacking is true, false, or the player attacked (you, opponent, $p)");
+        case "attacking": { // 508.1k: is attacking (true / false), or is attacking a player directly (you, opponent, $p); engine 0.34.0: { player, orPermanents: true } adds their planeswalkers and battles
+          const okRel = (r: unknown) => typeof r === "string" && (PLAYER_REL.includes(r) || this.ref(p, r, scope));
+          const obj = x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
+          if (!(typeof x === "boolean" || okRel(x) || (obj && okRel(obj.player) && Object.keys(obj).every((k) => k === "player" || k === "orPermanents"))))
+            this.err(p, "attacking is true, false, the player attacked directly (you, opponent, $p), or { player, orPermanents: true }");
           break;
+        }
         case "sharesCreatureType": // engine 0.15.0: shares a creature type with one of these objects
         case "sameName": // engine 0.15.0: has the same name as one of these objects
         case "sharesCardType": // engine 0.17.0: shares a card type with one of these objects

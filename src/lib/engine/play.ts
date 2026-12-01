@@ -881,8 +881,10 @@ export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: numb
   collectTargets(s, ctx, effect, raw);
   const specs = raw.map((t): TargetSpec => {
     const n = t.count;
-    const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
-    const max = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
+    // engine 0.34.0: a count that is a number expression ({ x: true }) is exact; only { min, max } is a range
+    const range = typeof n === "object" && n !== null && ("min" in n || "max" in n);
+    const min = n === undefined ? 1 : range ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+    const max = n === undefined ? 1 : range ? numberOf(s, ctx, n.max ?? n.min ?? 1) : min;
     return { id: t.id, select: t.select, min, max, divide: t.divide === undefined ? undefined : numberOf(s, ctx, t.divide), differentFrom: t.differentFrom, prompt: t.prompt, ...(t.share ? { share: t.share } : {}), ...(t.group ? { group: t.group } : {}) };
   });
   return { modes, kicker, offspring, gift, costChoice, hasX, effect, specs };
@@ -920,7 +922,7 @@ function spliceCandidates(s: GameState, c: CastInProgress, o: GameObject): Objec
     if (!k || !sp || sp.modes !== undefined || !subtypes.includes(String(k.onto))) return false;
     return ((sp.targets as any[]) ?? []).every((t) => {
       const n = t.count;
-      const min = n === undefined ? 1 : typeof n === "object" ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
+      const min = n === undefined ? 1 : typeof n === "object" && n !== null && ("min" in n || "max" in n) ? numberOf(s, ctx, n.min ?? 0) : numberOf(s, ctx, n);
       return legalTargets(s, ctx, c.object, { id: t.id, select: t.select, min, max: min }).length >= min;
     });
   });
@@ -1522,7 +1524,8 @@ function costChoice(s: GameState, c: CastInProgress, parts: CostPart[], skip = 0
     if ("tapUntapped" in p) {
       const spec = p.tapUntapped as any;
       const tapsSelf = parts.some((q) => "tap" in q);
-      const candidates = untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => !tapsSelf || id !== self);
+      // engine 0.34.0: objects already chosen for an earlier part of this cost (escalate's second tap) can't pay again
+      const candidates = untappedFor(s, c.seat, castCtx(s, c), spec.select).filter((id) => (!tapsSelf || id !== self) && !taken.includes(id));
       const n = typeof spec.count === "number" ? spec.count : 1;
       // engine 0.29.0: upTo: "you may tap an untapped creature you control" (harmonize, 702.180b)
       if (spec.upTo) return candidates.length ? { kind: "chooseObjects", purpose: "cost", prompt: `Choose up to ${n} untapped to tap`, candidates, min: 0, max: Math.min(n, candidates.length), default: { objects: [] } } : "none";
@@ -1805,7 +1808,13 @@ function payOrRollback(s0: GameState, ev: GameEvent[], choice: Choice): GameStat
   }
   for (const k of ways) {
     const s = paying(k);
-    const plan = planAutoPay(pool, payCost(s, s.casting!, s.casting!.cost), paySources(s, s.casting!));
+    const sources = paySources(s, s.casting!);
+    const cost = payCost(s, s.casting!, s.casting!.cost);
+    // engine 0.34.0: an ability's own permanent pays for it only when nothing else can (a creature land stays untapped
+    // to attack after paying its own animation cost from other lands)
+    const own = obj(s, s.casting!.object).ability?.source;
+    const others = own === undefined ? null : sources.filter((x) => x.object !== own);
+    const plan = (others && others.length < sources.length ? planAutoPay(pool, cost, others) : null) ?? planAutoPay(pool, cost, sources);
     if (plan) return completeCast(s, ev, plan);
   }
   return rollback(s0, ev, `can't pay ${c0.cost}`);
@@ -1853,6 +1862,8 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   o = { ...o, targets: c.targets, divide: c.divide };
   // 702.21a (ward) and other "becomes the target" triggers watch for this.
   for (const refs of Object.values(c.targets)) for (const r of refs) if ("o" in r) ev.push({ type: "targeted", object: o.id, target: r.o, seat: c.seat });
+  // engine 0.34.0 (115.1): a player becoming a target ("whenever you become the target of a spell")
+  for (const refs of Object.values(c.targets)) for (const r of refs) if ("p" in r) ev.push({ type: "targetedPlayer", object: o.id, player: r.p, seat: c.seat });
   // 700.13 (engine 0.25.0): targeting an opponent, something an opponent controls, or a card in an opponent's graveyard is a crime
   if (Object.values(c.targets).some((refs) => refs.some((r) => isCrimeTarget(s, c.seat, r)))) ev.push({ type: "crime", seat: c.seat, object: o.id });
   if (c.kind === "trigger") {

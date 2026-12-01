@@ -741,7 +741,7 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       return {
         ...base,
         when: { event: "zoneChange", from: "battlefield", to: "graveyard", object: "self", as: { object: "__modular" } },
-        targets: [{ id: "__modularT", select: { type: ["artifact", "creature"] } }],
+        targets: [{ id: "__modularT", select: { zone: "battlefield", allOf: [{ type: "artifact" }, { type: "creature" }] } }], // engine 0.34.0: an artifact creature
         effect: [{ addCounters: { kind: "+1/+1", amount: { counters: { on: "$__modular", kind: "+1/+1" } }, on: "$__modularT" } }],
         optional: true,
         zone: "battlefield",
@@ -794,6 +794,20 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         zone: "battlefield",
         from: "echo",
       };
+    case "partner": {
+      // 702.124j (engine 0.34.0): "Partner with [name]" also means "When this permanent enters, target player may search
+      // their library for a card named [name], reveal it, put it into their hand, then shuffle."
+      if (a.variant !== "with" || typeof a.with !== "string") return null;
+      const name = a.with;
+      return {
+        ...base,
+        when: { event: "enters", object: "self" },
+        targets: [{ id: "__partnerP", select: { kind: "player" } }],
+        effect: [{ may: { player: "$__partnerP", prompt: `Search your library for a card named ${name}?`, do: [{ search: { player: "$__partnerP", select: { kind: "card", named: name }, reveal: true, as: "__partnerFound" } }, { move: { objects: "$__partnerFound", to: "hand" } }, { shuffle: "$__partnerP" }] } }],
+        zone: "battlefield",
+        from: "partner",
+      };
+    }
     case "storm":
       // 702.40a: "When you cast this spell, copy it for each other spell that was cast before it this turn."
       // Copying a spell (707.10) arrives with PR 4c; until then the copies are a notYet event.

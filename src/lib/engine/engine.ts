@@ -732,7 +732,7 @@ export function advanceStep(s0: GameState, ev: GameEvent[]): GameState {
   void _q;
   void _r;
   const left = (s.turn.addedPhases ?? []).filter((p) => p.after !== current);
-  const nextTurn = { ...turn, step: next, ...(left.length ? { addedPhases: left } : {}), ...(queue.length ? { queue } : {}), ...(resume ? { resume } : {}), ...(next === "beginCombat" ? { combats: (turn.combats ?? 0) + 1 } : {}) };
+  const nextTurn = { ...turn, step: next, ...(left.length ? { addedPhases: left } : {}), ...(queue.length ? { queue } : {}), ...(resume ? { resume } : {}), ...(next === "beginCombat" ? { combats: (turn.combats ?? 0) + 1 } : {}), ...(isMain(next) ? { mains: (turn.mains ?? 0) + 1 } : {}) };
   s = { ...s, turn: nextTurn, priority: { seat: null, passedInRow: [] }, pendingDecision: null };
   return beginStep(s, ev);
 }

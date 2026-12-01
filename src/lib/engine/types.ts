@@ -364,6 +364,8 @@ export type TurnState = {
   resume?: Step;
   /** 505.1, 506.1: how many combat phases have begun this turn (for "the first combat phase of the turn"). */
   combats?: number;
+  /** 505.1 (engine 0.34.0): how many main phases have begun this turn ("your second main phase" is the second one). */
+  mains?: number;
   /** 500.7 (engine 0.25.0): this is an extra turn made by an effect that bound it as this number ("that turn's end step"). */
   extraTag?: number;
 };
@@ -1024,6 +1026,7 @@ export type GameEvent =
   | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)
   | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
   | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
+  | { type: "targetedPlayer"; object: ObjectId; player: Seat; seat: Seat } // engine 0.34.0: a spell or ability chose a player as a target
   | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
   | { type: "plotted"; seat: Seat; object: ObjectId } // 702.170 (engine 0.29.0)
   | { type: "preferenceSet"; seat: Seat; commanderAlways: boolean }

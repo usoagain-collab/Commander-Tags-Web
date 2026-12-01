@@ -149,7 +149,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.19.0: excessTo: "excess damage is dealt to that creature's controller instead" (120.4a)
   block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), ...AS }),
   // engine 0.27.0: divided: the amounts chosen for each target while casting (601.2d, "distribute two +1/+1 counters")
-  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool") }),
+  // engine 0.34.0: by: the player who puts them (122.6; "they put two +1/+1 counters on a creature they control"), default you
+  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool"), by: f("player") }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   // engine 0.19.0: kind "any" with upTo: "remove up to three counters from target permanent" (its controller picks the kinds)
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), upTo: f("bool") }),
