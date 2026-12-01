@@ -1,0 +1,257 @@
+{
+  "card": "687cfdf7-8f35-464a-8d6e-9f2d769ed6b4",
+  "name": "Subterfuge",
+  "tests": [
+    {
+      "name": "Subterfuge enters: Grizzly Bears gains flying and draws 2 when it deals 2 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Subterfuge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Subterfuge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Subterfuge: the flying ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Subterfuge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Subterfuge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Subterfuge encore {7}{U}{U}: exiled from the graveyard, a hasty token copy enters (its enters trigger gives Grizzly Bears flying)",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Subterfuge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Subterfuge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Subterfuge"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Subterfuge"
+          ]
+        },
+        {
+          "keywords": "Subterfuge",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Subterfuge"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Subterfuge encore with five Islands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Subterfuge"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Subterfuge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Subterfuge"
+          ]
+        }
+      ]
+    }
+  ]
+}

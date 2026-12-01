@@ -1,0 +1,223 @@
+{
+  "card": "0004ebd0-dfd6-4276-b4a6-de0003e94237",
+  "name": "Static Orb",
+  "tests": [
+    {
+      "name": "Static Orb untapped: only two of your three tapped Mountains untap, so Ruby Golem ({3}) can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Static Orb",
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Static Orb also limits seat 1's untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Static Orb"
+            ]
+          },
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Static Orb tapped: everything untaps (the Orb too), so Ruby Golem can be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              {
+                "card": "Static Orb",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Static Orb",
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Static Orb: two tapped Mountains both untap",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Static Orb",
+              {
+                "card": "Mountain",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    }
+  ]
+}

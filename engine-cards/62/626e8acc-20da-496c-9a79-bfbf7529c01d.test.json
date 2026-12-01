@@ -1,0 +1,247 @@
+{
+  "card": "626e8acc-20da-496c-9a79-bfbf7529c01d",
+  "name": "Chandra, Acolyte of Flame",
+  "tests": [
+    {
+      "name": "Chandra, Acolyte of Flame first 0: a loyalty counter on each red planeswalker you control (herself and Chandra, Torch of Defiance), not seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Acolyte of Flame",
+              "Chandra, Torch of Defiance",
+              "Liliana of the Veil"
+            ]
+          },
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Acolyte of Flame",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Chandra, Acolyte of Flame",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "counters": "Chandra, Torch of Defiance@0",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "counters": "Chandra, Torch of Defiance@1",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "counters": "Liliana of the Veil",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Acolyte of Flame second 0: two 1/1 red Elementals with haste, sacrificed at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Acolyte of Flame"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Acolyte of Flame",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Elemental"
+              ],
+              "count": 3
+            },
+            {
+              "chars": "Elemental",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental"
+              ]
+            },
+            {
+              "keywords": "Elemental",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1,
+          "lacks": [
+            "Elemental"
+          ]
+        },
+        {
+          "counters": "Chandra, Acolyte of Flame",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Acolyte of Flame −2: cast Lightning Bolt from your graveyard (3 to seat 1), then it's exiled; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Acolyte of Flame",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Acolyte of Flame",
+          "ability": 2
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "counters": "Chandra, Acolyte of Flame",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Acolyte of Flame −2 targets an instant or sorcery card with mana value 3 or less in your graveyard (not Fact or Fiction, Grizzly Bears or seat 1's Shock)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Acolyte of Flame"
+            ],
+            "graveyard": [
+              "Lightning Helix",
+              "Fact or Fiction",
+              "Grizzly Bears",
+              "Night's Whisper"
+            ]
+          },
+          {
+            "graveyard": [
+              "Shock"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Acolyte of Flame",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Helix",
+                "Night's Whisper"
+              ],
+              "notChoices": [
+                "Fact or Fiction",
+                "Grizzly Bears",
+                "Shock"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6",
+  "name": "Sauron, the Necromancer",
+  "oracleHash": "53c152a2111b6576",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "copy": {
+                "objects": "$ex",
+                "tapped": true,
+                "attacking": true,
+                "except": {
+                  "power": 3,
+                  "toughness": 3,
+                  "colors": [
+                    "B"
+                  ],
+                  "creatureTypes": [
+                    "Wraith"
+                  ],
+                  "abilities": [
+                    {
+                      "keyword": "menace"
+                    }
+                  ]
+                },
+                "as": "tok"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "if": {
+                      "not": {
+                        "exists": {
+                          "self": true,
+                          "ringBearer": true
+                        }
+                      }
+                    },
+                    "then": [
+                      {
+                        "exile": "$tok"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

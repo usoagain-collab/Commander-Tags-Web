@@ -1,0 +1,238 @@
+{
+  "card": "7bf8bb41-6f46-492c-b6cf-5cfb29f973a4",
+  "name": "Apothecary White",
+  "tests": [
+    {
+      "name": "Apothecary White: attacking two players (3 seats) makes two Foods; vigilance keeps it untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Apothecary White",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Apothecary White": "player:1",
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Apothecary White",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Apothecary White: two attackers at one player (3 seats) makes one Food; the trigger works without Apothecary attacking",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Apothecary White",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Apothecary White {W},{T}, tap X=1 Food: one 1/1 white Human token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Apothecary White",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Apothecary White": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Apothecary White",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Human",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Food"
+        },
+        {
+          "tapped": "Apothecary White"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Apothecary White tapped: its {W},{T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Apothecary White",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Apothecary White",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "card": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6",
+  "name": "Sauron, the Necromancer",
+  "tests": [
+    {
+      "name": "Sauron attacks: exiles Hill Giant from your graveyard, makes a tapped attacking 3/3 black Wraith copy with menace; seat 1 takes 4+3; the token is exiled at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sauron, the Necromancer"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sauron, the Necromancer": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3,
+              "toughness": 3,
+              "colors": [
+                "B"
+              ],
+              "subtypes": [
+                "Wraith"
+              ],
+              "notSubtypes": [
+                "Giant"
+              ],
+              "controller": 0
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "menace"
+              ]
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sauron as your Ring-bearer (Fiery Inscription tempts you): the Wraith token stays after the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fiery Inscription"
+            ],
+            "battlefield": [
+              "Sauron, the Necromancer",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fiery Inscription"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sauron, the Necromancer": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Sauron, the Necromancer"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Wraith"
+          ]
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sauron's attack trigger targets only a creature card in your graveyard (not Slow Thought, not seat 1's Hill Giant); Sauron has menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sauron, the Necromancer"
+            ],
+            "graveyard": [
+              "Slow Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sauron, the Necromancer": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Slow Thought",
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Sauron, the Necromancer",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sauron attacks with no creature card in your graveyard: no token, seat 1 takes only 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sauron, the Necromancer"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sauron, the Necromancer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

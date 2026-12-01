@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (62)
+## Same ability written in 3+ scripts (66)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -44,6 +44,8 @@ None.
   - `{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"activated"}`
 - **{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kin** in 3 cards: Cathar Commando, Qasali Pridemage, Thrashing Brontodon
   - `{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kind":"activated","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
+- **{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"ac** in 3 cards: Scene of the Crime, Tangletrove Kelp, Yavimaya Elder
+  - `{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
@@ -122,6 +124,8 @@ None.
   - `{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}** in 3 cards: Archfiend of Despair, Erebos, God of the Dead, The Lord of Pain
   - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"damageByToughness":{"select":{"controller":"you","ty** in 3 cards: Assault Formation, Felothar the Steadfast, High Alert
+  - `{"effects":[{"ruleEffect":{"damageByToughness":{"select":{"controller":"you","type":"creature"}}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery
   - `{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"hasteForAbilities":{"controller":"you","type":"creat** in 3 cards: Shang-Chi, Master of Kung Fu, Thousand-Year Elixir, Tyvar, Jubilant Brawler
@@ -130,6 +134,8 @@ None.
   - `{"effects":[{"ruleEffect":{"keepMana":{"mana":["R"],"players":"you"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"s** in 3 cards: Archon of Emeria, Eidolon of Rhetoric, Rule of Law
   - `{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"static"}`
+- **{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":** in 3 cards: Angel of Vitality, Leyline of Hope, Pest Rescuer
+  - `{"kind":"replacement","replaces":{"change":"gain","event":"lifeChange","player":"you"},"with":{"addCount":1}}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Citadel Siege, Frontier Siege, Outpost Siege
@@ -138,6 +144,8 @@ None.
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"may":{"do":[{"choose":{"as":"orig","prompt":"Choose a creature to copy","select":{"type":"creature","zone":"battlefield"}}},{"continuous":{"affects":"self","do":{"copyOf":"$orig"}}}],"prompt":"Enter as a copy o`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":{"controller":"you",** in 3 cards: Horizon Explorer, Spelunking, The Wandering Minstrel
+  - `{"kind":"replacement","replaces":{"event":"enters","object":{"controller":"you","type":"land"}},"with":{"enterTapped":false}}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal
   - `{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"controller":"you","type":"creature"}},"with":{"multiplyCount":2}}`
 - **{"kind":"replacement","replaces":{"event":"zoneChange","object":"self","to":"gra** in 3 cards: Lunarch Veteran // Luminous Phantom, Malevolent Hermit // Benevolent Geist, Mirrorhall Mimic // Ghastly Mimicry

@@ -1,0 +1,209 @@
+{
+  "card": "2da5aa33-3794-4f83-936c-9d8640833d86",
+  "name": "Avatar of Woe",
+  "tests": [
+    {
+      "name": "Avatar of Woe costs {6} less with ten creature cards in all graveyards: cast for {B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Avatar of Woe"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Dusk Imp",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "graveyard": [
+              "Human Squire",
+              "Goblin Raider",
+              "Blue Drake",
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Avatar of Woe"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Avatar of Woe"
+          ]
+        },
+        {
+          "keywords": "Avatar of Woe",
+          "has": [
+            "fear"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Avatar of Woe with nine creature cards (and a Forest) in graveyards can't be cast for {B}{B} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Avatar of Woe"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Dusk Imp",
+              "Zombie Thrall",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Human Squire",
+              "Goblin Raider",
+              "Blue Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Avatar of Woe"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Avatar of Woe"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Avatar of Woe {T}: destroy seat 1's Hill Giant; once tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar of Woe"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Avatar of Woe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Avatar of Woe",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Avatar of Woe"
+        }
+      ]
+    },
+    {
+      "name": "Avatar of Woe: Ink-Eyes' regeneration shield doesn't save it (can't be regenerated)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avatar of Woe",
+              "Ink-Eyes, Servant of Oni",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ink-Eyes, Servant of Oni",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Avatar of Woe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ink-Eyes, Servant of Oni"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ink-Eyes, Servant of Oni"
+          ]
+        },
+        {
+          "noEvent": "regenerated"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "card": "2fd61c9f-44d2-48d7-a271-8e4208407cca",
+  "name": "Oblivion Stone",
+  "tests": [
+    {
+      "name": "Oblivion Stone: {4}, {T}: a fate counter on seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oblivion Stone",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oblivion Stone",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "fate",
+          "is": 1
+        },
+        {
+          "tapped": "Oblivion Stone"
+        }
+      ]
+    },
+    {
+      "name": "Oblivion Stone: {5}, {T}, sacrifice: destroys Hill Giant and Trinket (no fate counter), spares your Grizzly Bears (fate counter, then removed) and lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oblivion Stone",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "fate": 1
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oblivion Stone",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Oblivion Stone"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "fate",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oblivion Stone: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Oblivion Stone",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Oblivion Stone",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "fate",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Oblivion Stone: the {5} ability with only four Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oblivion Stone",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oblivion Stone",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Oblivion Stone"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

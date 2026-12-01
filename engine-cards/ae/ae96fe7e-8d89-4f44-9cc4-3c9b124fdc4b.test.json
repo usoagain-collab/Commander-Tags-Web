@@ -1,0 +1,184 @@
+{
+  "card": "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b",
+  "name": "Dig Up",
+  "tests": [
+    {
+      "name": "Dig Up for {G}: only a basic land card (Forest or Island, not Hill Giant or Zagoth Triome) to hand, revealed, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dig Up"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Zagoth Triome",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dig Up"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Zagoth Triome"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dig Up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dig Up cleaved for {1}{B}{B}{G}: any card (Hill Giant) to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dig Up"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Zagoth Triome",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dig Up",
+          "via": "cleave"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Zagoth Triome",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Dig Up cleave {1}{B}{B}{G} can't be paid with Swamp and Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dig Up"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dig Up",
+          "via": "cleave"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dig Up"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

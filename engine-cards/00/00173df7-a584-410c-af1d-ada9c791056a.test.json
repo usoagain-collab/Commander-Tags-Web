@@ -1,0 +1,255 @@
+{
+  "card": "00173df7-a584-410c-af1d-ada9c791056a",
+  "name": "Greta, Sweettooth Scourge",
+  "tests": [
+    {
+      "name": "Greta enters: a Food token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Greta, Sweettooth Scourge"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Greta, Sweettooth Scourge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Greta, Sweettooth Scourge",
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greta: {G}, sacrifice the Food: +1/+1 counter on target creature (Greta)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Greta, Sweettooth Scourge"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Greta, Sweettooth Scourge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Greta, Sweettooth Scourge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Greta, Sweettooth Scourge"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Greta, Sweettooth Scourge",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Greta, Sweettooth Scourge",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greta: in seat 1's upkeep the counter ability (sorcery only) is refused, but {1}{B}, sacrifice a Food draws a card and loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Greta, Sweettooth Scourge"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Greta, Sweettooth Scourge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Greta, Sweettooth Scourge",
+            "ability": 0
+          },
+          "seat": 0
+        },
+        {
+          "activate": "Greta, Sweettooth Scourge",
+          "ability": 1,
+          "seat": 0
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "counters": "Greta, Sweettooth Scourge",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Greta: with no Food the draw ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Greta, Sweettooth Scourge",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Greta, Sweettooth Scourge",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

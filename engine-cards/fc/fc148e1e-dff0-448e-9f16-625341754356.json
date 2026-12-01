@@ -1,0 +1,66 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "fc148e1e-dff0-448e-9f16-625341754356",
+  "name": "Aether Vial",
+  "oracleHash": "631cb41cbb2ed361",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "you"
+          },
+          "optional": true,
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "charge",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "creature",
+                  "manaValue": {
+                    "==": {
+                      "counters": {
+                        "on": "self",
+                        "kind": "charge"
+                      }
+                    }
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Put a creature card with mana value equal to the charge counters onto the battlefield?",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

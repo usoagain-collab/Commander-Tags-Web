@@ -1,0 +1,335 @@
+{
+  "card": "acdcbb49-9d71-4c36-8ccb-650fb11c3a58",
+  "name": "Yuffie, Materia Hunter",
+  "tests": [
+    {
+      "name": "Yuffie enters: gain control of seat 1's Trinket (Ornithopter, an artifact creature, isn't a choice); when Yuffie dies, control returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yuffie, Materia Hunter",
+              "Murder"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Yuffie, Materia Hunter",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Trinket",
+              "controller": 0
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Yuffie, Materia Hunter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "controller": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Yuffie, Materia Hunter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yuffie ninjutsu {1}{R}: Grizzly Bears returns, Yuffie enters attacking, steals Trinket and deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yuffie, Materia Hunter"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Yuffie, Materia Hunter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Yuffie, Materia Hunter"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "controller": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yuffie's ninjutsu can't be paid with one Mountain (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yuffie, Materia Hunter"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Yuffie, Materia Hunter",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Yuffie, Materia Hunter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yuffie steals seat 1's Lightning Greaves and attaches it to herself (haste, shroud)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yuffie, Materia Hunter"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lightning Greaves"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yuffie, Materia Hunter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Lightning Greaves"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Lightning Greaves",
+          "controller": 0
+        },
+        {
+          "attached": "Lightning Greaves",
+          "to": "Yuffie, Materia Hunter"
+        },
+        {
+          "keywords": "Yuffie, Materia Hunter",
+          "has": [
+            "haste",
+            "shroud"
+          ]
+        }
+      ]
+    }
+  ]
+}
