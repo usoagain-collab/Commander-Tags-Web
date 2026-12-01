@@ -1,5 +1,6 @@
 "use client";
 
+import { AlphaPlay } from "./alpha-play";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
@@ -269,6 +270,8 @@ type Props = {
   savedTagView: Record<string, unknown>;
   hiddenTags: string[];
   userId: string | null;
+  /** Playtester alpha (Dec 1, 2026): admins get the coverage badge and the game against bots. */
+  alpha?: boolean;
   roleTargets: Record<string, number>;
   customRoles: CustomRole[];
   suggestSettings: SuggestSettings;
@@ -305,6 +308,7 @@ export function DeckEditor({
   savedTagView,
   hiddenTags,
   userId,
+  alpha = false,
   roleTargets,
   customRoles,
   suggestSettings,
@@ -1773,6 +1777,7 @@ export function DeckEditor({
               ▶ Playtest
             </Link>
             )}
+            {alpha && !guest && <AlphaPlay deckId={deck.id} size={size} />}
             {!ownerOnly && size > 100 && (
               <button type="button" className="btn btn-gold" aria-pressed={panel === "cutter"} onClick={() => setPanel("cutter")} title="Smart Cutter: what to cut, and why">
                 ✂ Cut {size - 100}
