@@ -1,0 +1,305 @@
+{
+  "card": "ca9ab230-51e2-4ef2-a7b9-4e325d9f9657",
+  "name": "Sephiroth, Fallen Hero",
+  "tests": [
+    {
+      "name": "Sephiroth attacks: a cell counter on Grizzly Bears; Bears and Savannah Lions (+1/+1 counter) are modified, base 7/5 (Lions 8/6); unmodified Hill Giant stays 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sephiroth, Fallen Hero",
+              "Grizzly Bears",
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sephiroth, Fallen Hero": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "cell",
+              "is": 1
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 7,
+              "toughness": 5
+            },
+            {
+              "chars": "Savannah Lions",
+              "power": 8,
+              "toughness": 6
+            },
+            {
+              "chars": "Hill Giant",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "cell",
+          "is": 1
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Sephiroth: declining the cell counter still makes modified Savannah Lions base 7/5 (8/6 with its counter); the opponent's countered Grizzly Bears isn't yours, stays 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sephiroth, Fallen Hero",
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sephiroth, Fallen Hero": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "cell",
+          "is": 0
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 8,
+          "toughness": 6
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Sephiroth The Reunion {3}, sacrifice a modified creature (Grizzly Bears with a +1/+1 counter, not unmodified Hill Giant): returns from the graveyard tapped",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Sephiroth, Fallen Hero"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sephiroth, Fallen Hero",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sephiroth, Fallen Hero",
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Sephiroth, Fallen Hero"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Sephiroth, Fallen Hero"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sephiroth The Reunion with no modified creature to sacrifice (only Hill Giant): can't be activated (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Sephiroth, Fallen Hero"
+            ],
+            "battlefield": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sephiroth, Fallen Hero",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sephiroth, Fallen Hero"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

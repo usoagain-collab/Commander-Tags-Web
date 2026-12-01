@@ -1,0 +1,189 @@
+{
+  "card": "23c2cdc9-2b16-423a-b932-2daadeb1021b",
+  "name": "Whisper of the Dross",
+  "tests": [
+    {
+      "name": "Whisper of the Dross: Hill Giant (with a -1/-1 counter) gets -1/-1, then proliferate Hill Giant and Grizzly Bears; Giant dies, Bears gets a second +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whisper of the Dross"
+            ],
+            "battlefield": [
+              "Swamp",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whisper of the Dross"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Whisper of the Dross: -1/-1 kills Savannah Lions (2/1); no counters anywhere to proliferate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whisper of the Dross"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whisper of the Dross"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Whisper of the Dross"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whisper of the Dross: proliferating nothing is allowed; the -1/-1 ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whisper of the Dross"
+            ],
+            "battlefield": [
+              "Swamp",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whisper of the Dross"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "card": "2facb1b3-4522-4610-a0ab-29ac53ca7fcd",
+  "name": "Greenwarden of Murasa",
+  "tests": [
+    {
+      "name": "Greenwarden of Murasa enters: may return Grizzly Bears from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Greenwarden of Murasa"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Greenwarden of Murasa"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Greenwarden of Murasa dies to Murder: exile it, and Grizzly Bears returns to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Greenwarden of Murasa",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Greenwarden of Murasa"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Greenwarden of Murasa"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Greenwarden of Murasa",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greenwarden of Murasa dies: declining to exile it returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Greenwarden of Murasa",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Greenwarden of Murasa"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Greenwarden of Murasa",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

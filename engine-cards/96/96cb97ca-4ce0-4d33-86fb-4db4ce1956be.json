@@ -1,0 +1,141 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "96cb97ca-4ce0-4d33-86fb-4db4ce1956be",
+  "name": "Edgar, Charmed Groom // Edgar Markov's Coffin",
+  "oracleHash": "3e1ae8bc22eb1a2f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "select": {
+                    "subtype": "Vampire",
+                    "controller": "you",
+                    "other": true
+                  }
+                },
+                "do": {
+                  "modifyPT": [
+                    1,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": {
+                  "follow": "$o",
+                  "to": "graveyard"
+                },
+                "transformed": true,
+                "underControlOf": {
+                  "ownerOf": "$o"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "vampire"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "bloodline",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "counters": {
+                      "on": "self",
+                      "kind": "bloodline"
+                    }
+                  },
+                  ">=",
+                  3
+                ]
+              },
+              "then": [
+                {
+                  "removeCounters": {
+                    "kind": "bloodline",
+                    "amount": {
+                      "counters": {
+                        "on": "self",
+                        "kind": "bloodline"
+                      }
+                    },
+                    "on": "self"
+                  }
+                },
+                {
+                  "transform": "self"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Vampire"
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": [
+        {
+          "keyword": "lifelink"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "card": "8910f79a-66c9-41b3-b55a-e3e651ae6f26",
+  "name": "Amphin Mutineer",
+  "tests": [
+    {
+      "name": "Amphin Mutineer enters: exiles the opponent's Hill Giant; the opponent gets a 4/3 blue Salamander Warrior",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Amphin Mutineer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Amphin Mutineer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Amphin Mutineer"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Salamander Warrior"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Salamander Warrior",
+          "power": 4,
+          "toughness": 3,
+          "colors": [
+            "U"
+          ],
+          "controller": 1,
+          "subtypes": [
+            "Salamander",
+            "Warrior"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amphin Mutineer: exiling your own Grizzly Bears gives you the Salamander Warrior",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Amphin Mutineer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Amphin Mutineer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Salamander Warrior",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Amphin Mutineer: up to one target, so none is fine and no token is made",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Amphin Mutineer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Amphin Mutineer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Salamander Warrior"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Amphin Mutineer encore {4}{U}{U}: a hasty token copy enters (its own trigger exiles Grizzly Bears); the card is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Amphin Mutineer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Amphin Mutineer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "has": [
+                "Amphin Mutineer"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Amphin Mutineer"
+          ]
+        },
+        {
+          "keywords": "Amphin Mutineer@0",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Salamander Warrior"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amphin Mutineer encore can't be paid with five Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Amphin Mutineer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Amphin Mutineer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Amphin Mutineer"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

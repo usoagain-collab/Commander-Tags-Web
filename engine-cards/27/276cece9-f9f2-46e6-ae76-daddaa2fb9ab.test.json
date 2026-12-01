@@ -1,0 +1,193 @@
+{
+  "card": "276cece9-f9f2-46e6-ae76-daddaa2fb9ab",
+  "name": "Kor Haven",
+  "tests": [
+    {
+      "name": "Kor Haven taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kor Haven"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Kor Haven",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kor Haven prevents all combat damage the attacking Hill Giant would deal; Grizzly Bears attacking alongside still hits",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kor Haven",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Kor Haven",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Kor Haven"
+        }
+      ]
+    },
+    {
+      "name": "Kor Haven needs an attacking creature: a creature that isn't attacking can't be targeted (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kor Haven",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kor Haven",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Kor Haven",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kor Haven tapped: its prevention ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kor Haven",
+                "tapped": true
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Kor Haven",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "card": "53d6113d-acdb-4754-9641-f7991a96c7b9",
+  "name": "Yavimaya Hollow",
+  "tests": [
+    {
+      "name": "Yavimaya Hollow taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yavimaya Hollow"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Yavimaya Hollow",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yavimaya Hollow regenerates Grizzly Bears: Lightning Bolt then taps it and removes the damage instead of destroying it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Yavimaya Hollow",
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Yavimaya Hollow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "event": "regenerated"
+        },
+        {
+          "tapped": "Yavimaya Hollow"
+        }
+      ]
+    },
+    {
+      "name": "Yavimaya Hollow's regenerate needs {G}: with only an Island it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yavimaya Hollow",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yavimaya Hollow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Yavimaya Hollow",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Yavimaya Hollow tapped: its regenerate ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Yavimaya Hollow",
+                "tapped": true
+              },
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Yavimaya Hollow",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

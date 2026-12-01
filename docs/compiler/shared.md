@@ -14,7 +14,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (60)
+## Same ability written in 3+ scripts (62)
 
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
@@ -56,6 +56,8 @@ None.
   - `{"effect":[{"search":{"as":"found","select":{"kind":"card"}}},{"move":{"objects":"$found","to":"hand"}},{"shuffle":"you"}],"kind":"spell"}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1** in 4 cards: Bitterthorn, Nissa's Animus, Goldvein Pick, Springheart Nantuko, Sword of the Animist
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell",** in 4 cards: Frenzied Baloth, Prowling Serpopard, Rhythm of the Wild, Surrak Dragonclaw
+  - `{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell","type":"creature"}}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 4 cards: Coldsteel Heart, Crossroads Village, Uncharted Haven, Valgavoth's Lair
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterTapped":true},{"choose":{"as":"c","color":true}}]}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
@@ -78,6 +80,8 @@ None.
   - `{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}}],"kind":"spell","targets":[{"select":{"kind":"spell","type":["instant","sorcery"]}}]}`
 - **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 3 cards: Dovin's Veto, Fierce Guardianship, Negate
   - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell","not":{"type":"creature"}}}]}`
+- **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":** in 3 cards: Knuckles the Echidna, Professional Face-Breaker, Storm the Vault // Vault of Catlacan
+  - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":"n"},"combat":true,"event":"damage","perPlayer":true,"source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
 - **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attac** in 3 cards: Captain Lannery Storm, Decadent Dragon // Expensive Taste, Goldspan Dragon
   - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attacks","object":"self"}}`
 - **{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}** in 3 cards: Dragon Fodder, Empty the Warrens, Krenko's Command
@@ -94,6 +98,8 @@ None.
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":"enchantment"}}}`
 - **{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"sp** in 3 cards: Big Score, Pirate's Pillage, Unexpected Windfall
   - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
+- **{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"ha** in 3 cards: Commit // Memory, Echo of Eons, Timetwister
+  - `{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"hand"},"to":"library"}},{"move":{"select":{"owner":"$p","zone":"graveyard"},"to":"library"}},{"shuffle":"$p"}],"player":"each"}},{"forEach":{"as":"q","do":[{"draw":{"amount":7,"player":"$q"}}],"player":"each"}}],"kind":"sp`
 - **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
   - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 3 cards: Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
@@ -120,8 +126,6 @@ None.
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}** in 3 cards: Augur of Autumn, Courser of Kruphix, Oracle of Mul Daya
   - `{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}`
-- **{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell",** in 3 cards: Frenzied Baloth, Rhythm of the Wild, Surrak Dragonclaw
-  - `{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell","type":"creature"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}** in 3 cards: Archfiend of Despair, Erebos, God of the Dead, The Lord of Pain
   - `{"effects":[{"ruleEffect":{"cantGainLife":"opponents"}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"flash":true}}],"kind":"static"}** in 3 cards: High Fae Trickster, Leyline of Anticipation, Vedalken Orrery

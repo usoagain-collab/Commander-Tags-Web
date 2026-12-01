@@ -1,0 +1,200 @@
+{
+  "card": "642bbdf6-9a8c-4158-83c8-d59feb49101b",
+  "name": "Nylea, Keen-Eyed",
+  "tests": [
+    {
+      "name": "Nylea with devotion 4 isn't a creature; Grizzly Bears costs only {G} (one Forest), and with devotion 5 Nylea is a 5/6 indestructible creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Nylea, Keen-Eyed",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Nylea, Keen-Eyed",
+              "types": [
+                "Enchantment"
+              ],
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "chars": "Nylea, Keen-Eyed",
+          "power": 5,
+          "toughness": 6,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Nylea, Keen-Eyed",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nylea doesn't reduce noncreature spells: Trinket ({1}) with no lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Nylea, Keen-Eyed"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nylea {2}{G}: the top card is Grizzly Bears, a creature card, so it goes to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nylea, Keen-Eyed",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nylea, Keen-Eyed",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Nylea {2}{G}: the top card is an Island, not a creature; you may put it into your graveyard (yes)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nylea, Keen-Eyed",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nylea, Keen-Eyed",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "top": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

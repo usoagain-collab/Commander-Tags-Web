@@ -1,0 +1,200 @@
+{
+  "card": "ad4c39d6-a8b3-4dd9-816d-09761fc9651d",
+  "name": "Elanor Gardner",
+  "tests": [
+    {
+      "name": "Elanor Gardner enters: a Food token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elanor Gardner"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elanor Gardner"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elanor Gardner",
+            "Food"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Elanor Gardner: after sacrificing its Food (gain 3), at your end step search for a basic land (Plains) onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elanor Gardner"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elanor Gardner"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": 43,
+              "seat": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Food"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Elanor Gardner: no Food sacrificed this turn, so nothing happens at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elanor Gardner",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

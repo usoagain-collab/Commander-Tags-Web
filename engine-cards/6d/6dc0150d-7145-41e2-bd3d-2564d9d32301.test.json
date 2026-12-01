@@ -1,0 +1,180 @@
+{
+  "card": "6dc0150d-7145-41e2-bd3d-2564d9d32301",
+  "name": "Tormod, the Desecrator",
+  "tests": [
+    {
+      "name": "Tormod: Reanimate takes Grizzly Bears out of your graveyard, so a tapped 2/2 black Zombie token is made",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Tormod, the Desecrator",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Zombie"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Zombie"
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tormod: Tormod's Crypt exiles three cards from your graveyard at once: one Zombie",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tormod, the Desecrator",
+              "Tormod's Crypt"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tormod's Crypt",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Tormod: cards leaving the opponent's graveyard make no Zombie",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tormod, the Desecrator",
+              "Tormod's Crypt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tormod's Crypt",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}
