@@ -1,0 +1,246 @@
+{
+  "card": "496ab82e-24a9-4a74-ba4b-992c7309b44a",
+  "name": "Whisper, Blood Liturgist",
+  "tests": [
+    {
+      "name": "Whisper, Blood Liturgist: {T}, sacrifice Grizzly Bears and Savannah Lions: return Hill Giant from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whisper, Blood Liturgist",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whisper, Blood Liturgist",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Dusk Imp"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Whisper, Blood Liturgist"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "tapped": "Whisper, Blood Liturgist"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Dusk Imp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whisper, Blood Liturgist can sacrifice itself as one of the two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whisper, Blood Liturgist",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whisper, Blood Liturgist",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Whisper, Blood Liturgist",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Whisper, Blood Liturgist",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Whisper, Blood Liturgist alone can't sacrifice two creatures: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whisper, Blood Liturgist"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whisper, Blood Liturgist",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Whisper, Blood Liturgist"
+          ]
+        },
+        {
+          "tapped": "Whisper, Blood Liturgist",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whisper, Blood Liturgist: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Whisper, Blood Liturgist",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Whisper, Blood Liturgist",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

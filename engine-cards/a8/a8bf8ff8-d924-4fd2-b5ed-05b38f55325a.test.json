@@ -1,0 +1,277 @@
+{
+  "card": "a8bf8ff8-d924-4fd2-b5ed-05b38f55325a",
+  "name": "Venser, the Sojourner",
+  "tests": [
+    {
+      "name": "Venser +2 exiles your Grizzly Bears (not seat 1's Hill Giant); it returns at the next end step as a new object; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venser, the Sojourner",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Venser, the Sojourner",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "counters": "Venser, the Sojourner",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Venser -1: creatures can't be blocked this turn; Grizzly Bears gets past Tall Spider; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venser, the Sojourner",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Venser, the Sojourner",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Venser, the Sojourner",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Venser -8 (at 8 loyalty) gives an emblem: casting Quick Thought exiles seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Venser, the Sojourner",
+                "counters": {
+                  "loyalty": 8
+                }
+              },
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Venser, the Sojourner",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Venser, the Sojourner"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Venser -8 is refused at 3 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Venser, the Sojourner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Venser, the Sojourner",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Venser, the Sojourner",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

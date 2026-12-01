@@ -1,0 +1,252 @@
+{
+  "card": "dd01ef1f-f6be-498f-82e0-dc04833e685f",
+  "name": "Big Apple, 3 a.m.",
+  "tests": [
+    {
+      "name": "Big Apple, 3 a.m. enters tapped and asks for a color; with green chosen it taps for {G} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Apple, 3 a.m."
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Big Apple, 3 a.m."
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Big Apple, 3 a.m."
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Big Apple, 3 a.m.",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Big Apple, 3 a.m."
+        }
+      ]
+    },
+    {
+      "name": "Big Apple, 3 a.m. with red chosen can't add {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Big Apple, 3 a.m.",
+                "chosenColor": "R"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Big Apple, 3 a.m.",
+            "ability": 0,
+            "color": "U"
+          }
+        },
+        {
+          "mana": "Big Apple, 3 a.m.",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Big Apple, 3 a.m.: {5},{T} with two opponents creates two 1/1 black Rats",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Big Apple, 3 a.m.",
+                "chosenColor": "U"
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Big Apple, 3 a.m.",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat",
+            "Big Apple, 3 a.m."
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Rat"
+          ]
+        },
+        {
+          "tapped": "Big Apple, 3 a.m."
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Big Apple, 3 a.m.: one opponent, one Rat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Big Apple, 3 a.m.",
+                "chosenColor": "U"
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Big Apple, 3 a.m.",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Big Apple, 3 a.m.: the Rat ability can't be paid with four Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Big Apple, 3 a.m.",
+                "chosenColor": "U"
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Big Apple, 3 a.m.",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Big Apple, 3 a.m.",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Rat"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

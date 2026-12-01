@@ -1,0 +1,183 @@
+{
+  "card": "5b0dcf09-df51-4ad3-848e-c0ffb25824f9",
+  "name": "Nimblewright Schematic",
+  "tests": [
+    {
+      "name": "Nimblewright Schematic entering creates a 1/1 colorless Construct artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nimblewright Schematic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nimblewright Schematic"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Construct",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Construct"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nimblewright Schematic",
+            "Construct"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Nimblewright Schematic destroyed by seat 1's Nature's Claim: its owner gets a Construct",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nimblewright Schematic"
+            ]
+          },
+          {
+            "hand": [
+              "Nature's Claim"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Nature's Claim"
+        },
+        {
+          "targets": [
+            "Nimblewright Schematic"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Nimblewright Schematic"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Construct"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            44,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nimblewright Schematic returned to hand (not a graveyard) by Cyclonic Rift: no Construct",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cyclonic Rift"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Nimblewright Schematic"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cyclonic Rift"
+        },
+        {
+          "targets": [
+            "Nimblewright Schematic"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Nimblewright Schematic"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

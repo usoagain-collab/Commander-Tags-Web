@@ -1,0 +1,202 @@
+{
+  "card": "4cdb9f80-d08f-4986-99c8-573166d66082",
+  "name": "Night Market",
+  "tests": [
+    {
+      "name": "Night Market enters tapped and asks for a color; with black chosen it taps for {B} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night Market"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Night Market"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Night Market"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Night Market",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Night Market with blue chosen can't add {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Night Market",
+                "chosenColor": "U"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Night Market",
+            "ability": 0,
+            "color": "G"
+          }
+        },
+        {
+          "mana": "Night Market",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Night Market cycling {3}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night Market"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Night Market",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Night Market"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Night Market"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Night Market cycling {3} can't be paid with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night Market"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Night Market",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Night Market"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

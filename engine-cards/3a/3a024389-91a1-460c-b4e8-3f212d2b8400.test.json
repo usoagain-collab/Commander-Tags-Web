@@ -1,0 +1,276 @@
+{
+  "card": "3a024389-91a1-460c-b4e8-3f212d2b8400",
+  "name": "Lost in the Maze",
+  "tests": [
+    {
+      "name": "Lost in the Maze X=2: taps seat 1's Hill Giant and Grizzly Bears with a stun counter each; the Giant stays tapped through its untap step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lost in the Maze"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lost in the Maze"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Grizzly Bears"
+            },
+            {
+              "counters": "Hill Giant",
+              "kind": "stun",
+              "is": 1
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "stun",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 0
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Lost in the Maze X=2 on my Savannah Lions and seat 1's Hill Giant: only the Giant gets a stun counter; tapped Lions gain hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lost in the Maze"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lost in the Maze"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Savannah Lions",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "stun",
+          "is": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lost in the Maze has flash: cast X=1 on seat 1's turn, tapping their Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lost in the Maze"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lost in the Maze",
+          "seat": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lost in the Maze"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lost in the Maze: only my tapped creatures have hexproof (tapped Grizzly Bears yes, untapped Savannah Lions no, seat 1's tapped Hill Giant no)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lost in the Maze",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

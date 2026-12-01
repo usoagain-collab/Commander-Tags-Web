@@ -1,0 +1,166 @@
+{
+  "card": "148145ef-a368-4caf-921d-e3809adf03de",
+  "name": "Vodalian Wave-Knight",
+  "tests": [
+    {
+      "name": "Vodalian Wave-Knight: your draw step draw puts a +1/+1 counter on each other Merfolk and Knight you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vodalian Wave-Knight",
+              "Triton Shorestalker",
+              "Shrike Force",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Triton Shorestalker"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Triton Shorestalker@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Shrike Force",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Vodalian Wave-Knight",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Triton Shorestalker@1",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Vodalian Wave-Knight: Divination draws two, so it triggers twice (two counters)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Divination"
+            ],
+            "battlefield": [
+              "Vodalian Wave-Knight",
+              "Triton Shorestalker",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Triton Shorestalker",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Vodalian Wave-Knight: the opponent drawing doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vodalian Wave-Knight",
+              "Triton Shorestalker"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Triton Shorestalker",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "card": "c4efdbab-711d-4269-9b24-b05d36f7e5c7",
+  "name": "Oath of Nissa",
+  "tests": [
+    {
+      "name": "Oath of Nissa enters: of the top three, Grizzly Bears (a creature) goes to hand; the two spells go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oath of Nissa"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Quick Thought",
+              "Grizzly Bears",
+              "Slow Thought",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oath of Nissa"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Slow Thought",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Quick Thought",
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Oath of Nissa: a land can be taken too (Forest among Quick Thought and Slow Thought)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oath of Nissa"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Quick Thought",
+              "Slow Thought",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oath of Nissa"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "choose": [
+            "Quick Thought",
+            "Slow Thought"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Oath of Nissa: Forests' mana pays {2}{U}{U} for Jace, the Mind Sculptor (a planeswalker spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jace, the Mind Sculptor"
+            ],
+            "battlefield": [
+              "Oath of Nissa",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jace, the Mind Sculptor"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jace, the Mind Sculptor"
+          ]
+        },
+        {
+          "counters": "Jace, the Mind Sculptor",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Oath of Nissa: Forest mana can't pay {U} for Quick Thought (not a planeswalker spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Oath of Nissa",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

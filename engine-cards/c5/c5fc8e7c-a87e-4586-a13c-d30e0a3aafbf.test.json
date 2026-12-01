@@ -1,0 +1,252 @@
+{
+  "card": "c5fc8e7c-a87e-4586-a13c-d30e0a3aafbf",
+  "name": "Avengers Tower",
+  "tests": [
+    {
+      "name": "Avengers Tower: {T}: Add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avengers Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Avengers Tower",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Avengers Tower"
+        }
+      ]
+    },
+    {
+      "name": "Avengers Tower: its any-color mana helps cast the Hero Iron Spider, Stark Upgrade",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Iron Spider, Stark Upgrade"
+            ],
+            "battlefield": [
+              "Avengers Tower",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Avengers Tower",
+          "ability": 1,
+          "color": "W"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "W": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Iron Spider, Stark Upgrade"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Iron Spider, Stark Upgrade"
+          ]
+        },
+        {
+          "pool": {
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Avengers Tower: its {R} can't pay for non-Hero Hill Giant: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Avengers Tower",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Avengers Tower",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Avengers Tower: {4},{T}: look at the top three, Hero Agent Venom to hand (not Hill Giant or Forest), the rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avengers Tower",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Agent Venom",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Avengers Tower",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Agent Venom"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Agent Venom"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Agent Venom"
+              ]
+            }
+          ]
+        },
+        {
+          "default": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Agent Venom"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Avengers Tower"
+        }
+      ]
+    },
+    {
+      "name": "Avengers Tower: the look ability can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Avengers Tower",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Avengers Tower",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Avengers Tower",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

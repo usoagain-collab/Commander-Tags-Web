@@ -1,0 +1,289 @@
+{
+  "card": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f",
+  "name": "Emrakul, the Exigent Doom",
+  "tests": [
+    {
+      "name": "Emrakul: casting it untaps all your lands (cast trigger resolves first)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Exigent Doom"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emrakul, the Exigent Doom"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Island",
+              "is": false
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Emrakul, the Exigent Doom"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "keywords": "Emrakul, the Exigent Doom",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Emrakul, the Exigent Doom",
+          "power": 12,
+          "toughness": 12
+        }
+      ]
+    },
+    {
+      "name": "Emrakul: {3}, exile it from your hand: target Island gains \"{T}: Add {C}{C}\"",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Exigent Doom"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "activate": "Emrakul, the Exigent Doom",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Emrakul, the Exigent Doom"
+              ]
+            },
+            {
+              "tapped": "Island",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Island",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Emrakul's ward: the opponent controls one permanent and can't sacrifice three, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emrakul, the Exigent Doom"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Emrakul, the Exigent Doom"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Emrakul, the Exigent Doom",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emrakul exiled by its own ability can be cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the Exigent Doom"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "activate": "Emrakul, the Exigent Doom",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Emrakul, the Exigent Doom"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Emrakul, the Exigent Doom"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "card": "45bee121-0beb-4901-9473-20e4704ba6dc",
+  "name": "Reckless Charge",
+  "tests": [
+    {
+      "name": "Reckless Charge: summoning-sick Grizzly Bears gets +3/+0 and haste and attacks for 5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckless Charge"
+            ],
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Charge"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reckless Charge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reckless Charge flashback {2}{R} from the graveyard: Hill Giant is 6/3, then Reckless Charge is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Reckless Charge"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Charge",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 6,
+          "toughness": 3
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Reckless Charge"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Reckless Charge flashback with only two Mountains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Reckless Charge"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Charge",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reckless Charge"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "card": "79b69b38-c01d-499a-a865-8c1cecf9fae0",
+  "name": "Tlincalli Hunter // Retrieve Prey",
+  "tests": [
+    {
+      "name": "Retrieve Prey exiles Hill Giant from your graveyard; you cast it from exile; Tlincalli Hunter goes on an adventure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tlincalli Hunter"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tlincalli Hunter",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "has": [
+                "Hill Giant",
+                "Tlincalli Hunter"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Tlincalli Hunter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Retrieve Prey targets only a creature card in your graveyard: not Lightning Bolt, not seat 1's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tlincalli Hunter"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tlincalli Hunter",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Lightning Bolt",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tlincalli Hunter on the battlefield: Murderous Rider cast from exile (on an adventure) for {0}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tlincalli Hunter"
+            ],
+            "exile": [
+              {
+                "card": "Murderous Rider // Swift End",
+                "onAdventure": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murderous Rider",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Murderous Rider",
+            "Tlincalli Hunter"
+          ]
+        },
+        {
+          "keywords": "Tlincalli Hunter",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tlincalli Hunter doesn't make a creature cast from your hand free: Hill Giant with no lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Tlincalli Hunter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

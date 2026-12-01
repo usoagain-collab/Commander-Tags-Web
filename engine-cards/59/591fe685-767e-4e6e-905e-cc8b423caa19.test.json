@@ -1,0 +1,151 @@
+{
+  "card": "591fe685-767e-4e6e-905e-cc8b423caa19",
+  "name": "Echoing Return",
+  "tests": [
+    {
+      "name": "Echoing Return on Grizzly Bears returns both Grizzly Bears from your graveyard; Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echoing Return"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Echoing Return"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Echoing Return"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Echoing Return targets only creature cards in your own graveyard (not Lightning Bolt, not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echoing Return"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Echoing Return"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Lightning Bolt",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Echoing Return with no creature card in your graveyard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echoing Return"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Echoing Return"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Echoing Return"
+          ]
+        }
+      ]
+    }
+  ]
+}

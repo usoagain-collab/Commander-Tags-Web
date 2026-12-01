@@ -1,0 +1,209 @@
+{
+  "card": "e24916ff-7566-4f27-8e31-732311a4a88c",
+  "name": "Stormshriek Feral // Flush Out",
+  "tests": [
+    {
+      "name": "Flush Out: discard Hill Giant, draw two; Stormshriek Feral is shuffled into the library (Omen), not exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stormshriek Feral",
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stormshriek Feral",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Stormshriek Feral"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Stormshriek Feral"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "lacks": [
+            "Stormshriek Feral"
+          ]
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Flush Out with no other card in hand: nothing discarded, so no draw; the card still goes into the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stormshriek Feral"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stormshriek Feral",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Stormshriek Feral"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stormshriek Feral cast as a creature: flying, haste; {1}{R} makes it 4/3 and it attacks at once for 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stormshriek Feral"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stormshriek Feral",
+          "face": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Stormshriek Feral",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Stormshriek Feral",
+              "power": 4,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stormshriek Feral": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Stormshriek Feral",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}
