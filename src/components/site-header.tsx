@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { getProfileLook } from "@/lib/supabase/profile";
-import { getCurrentUser } from "@/lib/supabase/user";
-import { Avatar } from "./avatar";
+import { HeaderAvatar } from "./header-avatar";
 import { FeedbackButton } from "./feedback-button";
 import { HeaderMenu } from "./header-menu";
 import { GenomeMark, NavLinks, type NavItem } from "./nav-links";
 
 // Design refresh (option E, Nov 20, 2026): one slim header on every page. The main places are pills, the page you're on
 // is filled in, and account things (Playgroups, Settings, Sign out) sit in a menu under your picture.
+// Cached for everyone (refactor M2, Dec 1, 2026): the header holds both halves, and CSS shows one by the
+// data-auth attribute the head script sets from the session cookie (.auth-in / .auth-out, globals.css).
 const SIGNED_IN: NavItem[] = [
   { href: "/decks", label: "My decks" },
   { href: "/precons", label: "Precons", title: "Every Commander precon" },
@@ -29,9 +29,8 @@ function SignOut({ className }: { className: string }) {
   );
 }
 
-export async function SiteHeader() {
-  const [user, look] = await Promise.all([getCurrentUser(), getProfileLook()]);
-  const avatar = <Avatar url={look.avatarUrl} name={look.name} size={34} />;
+export function SiteHeader() {
+  const avatar = <HeaderAvatar size={34} />;
   const menuButton = "min-h-12 w-full rounded-xl px-3 text-left opacity-80 hover:bg-foreground/5";
 
   return (
@@ -42,12 +41,11 @@ export async function SiteHeader() {
           <span>Deck Genome</span>
         </Link>
 
-        {user ? (
-          <>
-            <nav aria-label="Main" className="hidden md:block">
+        <>
+            <nav aria-label="Main" className="auth-in hidden md:block">
               <NavLinks items={SIGNED_IN} />
             </nav>
-            <div className="ml-auto hidden items-center gap-1 md:flex">
+            <div className="auth-in ml-auto hidden items-center gap-1 md:flex">
               <FeedbackButton signedIn className="flex min-h-10 items-center rounded-full px-3 text-sm text-foreground/75 hover:text-foreground" />
               <HeaderMenu label={avatar} burger={false} menuLabel="Account menu" id="account-menu">
                 <Link href="/playgroups">Playgroups</Link>
@@ -56,7 +54,7 @@ export async function SiteHeader() {
               </HeaderMenu>
             </div>
             {/* Phones and narrow tablets: everything folds into one menu. */}
-            <nav aria-label="Main" className="ml-auto md:hidden">
+            <nav aria-label="Main" className="auth-in ml-auto md:hidden">
               <HeaderMenu label={avatar}>
                 {SIGNED_IN.map((item) => (
                   <Link key={item.href} href={item.href}>
@@ -69,13 +67,12 @@ export async function SiteHeader() {
                 <SignOut className={menuButton} />
               </HeaderMenu>
             </nav>
-          </>
-        ) : (
-          <>
-            <nav aria-label="Main" className="hidden sm:block">
+        </>
+        <>
+            <nav aria-label="Main" className="auth-out hidden sm:block">
               <NavLinks items={SIGNED_OUT} />
             </nav>
-            <div className="ml-auto hidden items-center gap-1 text-sm sm:flex">
+            <div className="auth-out ml-auto hidden items-center gap-1 text-sm sm:flex">
               <FeedbackButton className="flex min-h-10 items-center rounded-full px-3 text-foreground/75 hover:text-foreground" />
               <Link href="/login" className="flex min-h-11 items-center px-3 font-medium">
                 Sign in
@@ -86,7 +83,7 @@ export async function SiteHeader() {
             </div>
             {/* Phones (Nov 27, 2026): the signed-out links ran 30 px past a 390 px screen, so the page
                 scrolled sideways. Sign in stays in view; the rest folds into the menu. */}
-            <div className="ml-auto flex items-center gap-1 text-sm sm:hidden">
+            <div className="auth-out ml-auto flex items-center gap-1 text-sm sm:hidden">
               <Link href="/login" className="flex min-h-11 items-center px-2 font-medium">
                 Sign in
               </Link>
@@ -97,8 +94,7 @@ export async function SiteHeader() {
                 <FeedbackButton className="text-left opacity-80 hover:bg-foreground/5" />
               </HeaderMenu>
             </div>
-          </>
-        )}
+        </>
       </div>
     </header>
   );

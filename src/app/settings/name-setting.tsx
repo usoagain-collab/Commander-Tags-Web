@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { refreshLook } from "@/lib/look/look-client";
 
 export const MAX_NAME = 40;
 
@@ -28,6 +29,8 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
     }
     setSaved(trimmed);
     setText(trimmed);
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them before saying Saved.
+    await refreshLook();
     setMessage("Saved.");
     router.refresh();
   }
