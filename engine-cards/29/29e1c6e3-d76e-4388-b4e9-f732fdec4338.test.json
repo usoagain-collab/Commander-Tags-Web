@@ -1,0 +1,222 @@
+{
+  "card": "29e1c6e3-d76e-4388-b4e9-f732fdec4338",
+  "name": "Angelfire Ignition",
+  "tests": [
+    {
+      "name": "Angelfire Ignition on summoning-sick Grizzly Bears: two counters (4/4), it attacks with haste, lifelink gains 4, vigilance keeps it untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angelfire Ignition"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angelfire Ignition"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance",
+                "trample",
+                "lifelink",
+                "indestructible",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Angelfire Ignition flashback {2}{R}{W}: Hill Giant gets two counters; keywords end at end of turn, the counters stay; the card is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Angelfire Ignition"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angelfire Ignition",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Angelfire Ignition"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample",
+            "vigilance",
+            "lifelink",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Angelfire Ignition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angelfire Ignition flashback with only three lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Angelfire Ignition"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angelfire Ignition",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Angelfire Ignition"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

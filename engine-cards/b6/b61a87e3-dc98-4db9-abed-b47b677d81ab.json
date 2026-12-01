@@ -1,0 +1,64 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b61a87e3-dc98-4db9-abed-b47b677d81ab",
+  "name": "Cream of the Crop",
+  "oracleHash": "23e777dbcc618c0f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you"
+            },
+            "as": {
+              "object": "c"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Look at the top X cards of your library (X is that creature's power)?",
+                "do": [
+                  {
+                    "look": {
+                      "top": {
+                        "power": "$c"
+                      },
+                      "as": "seen"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "from": "$seen",
+                      "count": 1,
+                      "prompt": "Choose a card to put on top of your library",
+                      "as": "keep"
+                    }
+                  },
+                  {
+                    "putOnTop": "$keep"
+                  },
+                  {
+                    "putOnBottom": {
+                      "objects": {
+                        "minus": [
+                          "$seen",
+                          "$keep"
+                        ]
+                      },
+                      "order": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

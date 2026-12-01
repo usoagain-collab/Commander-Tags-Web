@@ -1,0 +1,303 @@
+{
+  "card": "a7e7059e-83f8-4124-9cc0-64ba150b5d96",
+  "name": "Warren Warleader",
+  "tests": [
+    {
+      "name": "Warren Warleader with offspring {2} paid (six Plains): a 1/1 token copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Warren Warleader"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Warren Warleader"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warren Warleader"
+          ],
+          "count": 8
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Warren Warleader cast without offspring: no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Warren Warleader"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Warren Warleader"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warren Warleader"
+          ],
+          "count": 5
+        },
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Warren Warleader's offspring can't be paid with four Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Warren Warleader"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Warren Warleader"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Warren Warleader"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warren Warleader, you attack, first mode: a 1/1 white Rabbit tapped and attacking; 4 + 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Warren Warleader"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Warren Warleader": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Rabbit"
+            },
+            {
+              "chars": "Rabbit",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ],
+              "subtypes": [
+                "Rabbit"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rabbit"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Warren Warleader, you attack with Grizzly Bears only, second mode: the attacking Bears get +1/+1, the Warleader at home doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Warren Warleader",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Warren Warleader",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Rabbit"
+          ]
+        }
+      ]
+    }
+  ]
+}

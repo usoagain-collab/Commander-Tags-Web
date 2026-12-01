@@ -1,0 +1,256 @@
+{
+  "card": "d12e5ce0-5705-4c35-9a93-b883db52c80c",
+  "name": "Batterskull",
+  "tests": [
+    {
+      "name": "Batterskull living weapon: a 4/4 black Phyrexian Germ with vigilance and lifelink, Batterskull attached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Batterskull"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Batterskull"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Batterskull",
+          "to": "Phyrexian Germ"
+        },
+        {
+          "chars": "Phyrexian Germ",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Germ"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Germ",
+          "has": [
+            "vigilance",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Batterskull: equipped Grizzly Bears (6/6) attacks, gains 6 life and stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Batterskull",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            46,
+            34
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Batterskull {3}: return it to your hand; Grizzly Bears back to 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Batterskull",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Batterskull",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Batterskull"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Batterskull equip {5} moves it to Hill Giant (7/7); with four Islands it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Batterskull",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Batterskull",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Batterskull",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Batterskull equip {5} with five Islands: Hill Giant becomes 7/7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Batterskull",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Batterskull",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Batterskull",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

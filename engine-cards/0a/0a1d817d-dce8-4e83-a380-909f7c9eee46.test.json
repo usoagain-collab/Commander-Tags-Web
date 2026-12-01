@@ -1,0 +1,210 @@
+{
+  "card": "0a1d817d-dce8-4e83-a380-909f7c9eee46",
+  "name": "Bant Panorama",
+  "tests": [
+    {
+      "name": "Bant Panorama taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bant Panorama"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bant Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Bant Panorama"
+        }
+      ]
+    },
+    {
+      "name": "Bant Panorama: {1},{T}, sacrifice finds a basic Forest, Plains or Island (not Swamp, Mountain or Savannah), tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bant Panorama",
+              "Swamp"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain",
+              "Savannah",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bant Panorama",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Bant Panorama"
+              ]
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Swamp",
+                "Mountain",
+                "Savannah"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "lacks": [
+            "Bant Panorama"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Bant Panorama's search can't be activated without {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bant Panorama"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bant Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bant Panorama"
+          ]
+        },
+        {
+          "tapped": "Bant Panorama",
+          "is": false
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "a tapped Bant Panorama can't activate its search",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bant Panorama",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bant Panorama",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bant Panorama"
+          ]
+        }
+      ]
+    }
+  ]
+}

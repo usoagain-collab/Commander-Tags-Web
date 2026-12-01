@@ -1,0 +1,183 @@
+{
+  "card": "e7286688-ffbe-4d25-ad55-27990f005368",
+  "name": "Sliver Hive",
+  "tests": [
+    {
+      "name": "Sliver Hive's any-color mana casts Galerider Sliver (a Sliver spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Galerider Sliver"
+            ],
+            "battlefield": [
+              "Sliver Hive"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sliver Hive",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "cast": "Galerider Sliver"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Galerider Sliver"
+          ]
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sliver Hive's any-color mana can't pay for Quick Thought (not a Sliver): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sliver Hive"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sliver Hive",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sliver Hive {5},{T} with Galerider Sliver: create a 1/1 colorless Sliver token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sliver Hive",
+              "Galerider Sliver",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sliver Hive",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        },
+        {
+          "chars": "Sliver",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Sliver"
+          ],
+          "colors": []
+        },
+        {
+          "tapped": "Sliver Hive"
+        }
+      ]
+    },
+    {
+      "name": "Sliver Hive's token ability is refused with no Sliver (Grizzly Bears only); it still taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sliver Hive",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sliver Hive",
+            "ability": 0
+          }
+        },
+        {
+          "mana": "Sliver Hive",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Sliver Hive"
+        }
+      ]
+    }
+  ]
+}

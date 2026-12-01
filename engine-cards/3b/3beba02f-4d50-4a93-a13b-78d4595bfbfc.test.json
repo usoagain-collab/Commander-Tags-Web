@@ -1,0 +1,213 @@
+{
+  "card": "3beba02f-4d50-4a93-a13b-78d4595bfbfc",
+  "name": "Diamond Weapon",
+  "tests": [
+    {
+      "name": "Diamond Weapon costs {4} less with four permanent cards in your graveyard (Quick Thought doesn't count): cast with five Forests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diamond Weapon"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble",
+              "Forest",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Diamond Weapon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Diamond Weapon"
+          ]
+        },
+        {
+          "chars": "Diamond Weapon",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "keywords": "Diamond Weapon",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Diamond Weapon with four Forests and the same graveyard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diamond Weapon"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble",
+              "Forest",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Diamond Weapon"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Diamond Weapon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Diamond Weapon blocks Big Colossus: the Colossus's combat damage is prevented, Diamond Weapon's 8 kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Diamond Weapon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Diamond Weapon",
+              "Big Colossus@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Diamond Weapon",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Diamond Weapon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Diamond Weapon: noncombat damage isn't prevented (Lightning Bolt deals 3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Diamond Weapon",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Diamond Weapon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Diamond Weapon",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "card": "a98cc4d0-a322-4142-aee0-83f39b137616",
+  "name": "Aurora Phoenix",
+  "tests": [
+    {
+      "name": "Aurora Phoenix cast from hand: its cascade casts Grizzly Bears from the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aurora Phoenix"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aurora Phoenix"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears",
+            "Aurora Phoenix"
+          ]
+        },
+        {
+          "event": "cast",
+          "times": 2
+        },
+        {
+          "keywords": "Aurora Phoenix",
+          "has": [
+            "flying",
+            "cascade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aurora Phoenix in the graveyard returns to hand when you cast Bloodbraid Elf (a spell with cascade)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodbraid Elf"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest"
+            ],
+            "graveyard": [
+              "Aurora Phoenix"
+            ],
+            "library": []
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodbraid Elf"
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Aurora Phoenix"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Aurora Phoenix"
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Bloodbraid Elf"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aurora Phoenix stays in the graveyard when you cast Grizzly Bears (no cascade)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Aurora Phoenix"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aurora Phoenix"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

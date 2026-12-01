@@ -1,0 +1,308 @@
+{
+  "card": "5f694917-f434-4459-bc86-caf9ac1c80e7",
+  "name": "Awaken the Honored Dead",
+  "tests": [
+    {
+      "name": "Awaken the Honored Dead chapter I: destroy seat 1's Hill Giant (its Forest isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Awaken the Honored Dead"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Awaken the Honored Dead"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "counters": "Awaken the Honored Dead",
+          "kind": "lore",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Awaken the Honored Dead chapter II: mill three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Awaken the Honored Dead",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "counters": "Awaken the Honored Dead",
+          "kind": "lore",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Awaken the Honored Dead chapter III: discard Savannah Lions, return Grizzly Bears (Slow Thought isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              {
+                "card": "Awaken the Honored Dead",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Forest",
+            "Slow Thought",
+            "Awaken the Honored Dead"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Awaken the Honored Dead chapter III: no discard, nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              {
+                "card": "Awaken the Honored Dead",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Awaken the Honored Dead"
+          ]
+        }
+      ]
+    }
+  ]
+}

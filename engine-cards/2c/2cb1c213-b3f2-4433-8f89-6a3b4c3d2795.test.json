@@ -1,0 +1,352 @@
+{
+  "card": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795",
+  "name": "Kroxa, Titan of Death's Hunger",
+  "tests": [
+    {
+      "name": "Kroxa cast from hand: seat 1 discards Grizzly Bears (nonland, no life loss), then Kroxa is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kroxa, Titan of Death's Hunger"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kroxa, Titan of Death's Hunger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Kroxa, Titan of Death's Hunger"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Kroxa, Titan of Death's Hunger"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Kroxa cast from hand: seat 1 discards a Forest (a land), so loses 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kroxa, Titan of Death's Hunger"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kroxa, Titan of Death's Hunger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Kroxa, Titan of Death's Hunger"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kroxa escapes for {B}{B}{R}{R} and five other cards; it stays, and seat 1 with an empty hand loses 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Kroxa, Titan of Death's Hunger",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout",
+              "Dusk Imp",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kroxa, Titan of Death's Hunger",
+          "via": "escape"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "notChoices": [
+                "Kroxa, Titan of Death's Hunger"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions",
+            "Elvish Scout",
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kroxa, Titan of Death's Hunger"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 5,
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Kroxa attacks: seat 1 discards Lightning Bolt (nonland, no loss), then takes 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kroxa, Titan of Death's Hunger"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kroxa, Titan of Death's Hunger": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Lightning Bolt"
+              ]
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kroxa, Titan of Death's Hunger"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kroxa with only four other cards in the graveyard can't escape",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Kroxa, Titan of Death's Hunger",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Kroxa, Titan of Death's Hunger"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

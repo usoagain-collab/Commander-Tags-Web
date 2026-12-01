@@ -1,0 +1,216 @@
+{
+  "card": "95175d35-c815-47bd-8e69-427972b567b6",
+  "name": "Felix Five-Boots",
+  "tests": [
+    {
+      "name": "Felix Five-Boots has menace and ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felix Five-Boots"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Felix Five-Boots",
+          "has": [
+            "menace",
+            "ward"
+          ]
+        },
+        {
+          "chars": "Felix Five-Boots",
+          "power": 5,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Felix Five-Boots: Psychic Frog's combat damage trigger triggers an additional time: draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felix Five-Boots",
+              "Psychic Frog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Psychic Frog": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Felix Five-Boots doesn't double a trigger not caused by combat damage (Circuit Mender's enters: gain 2 once)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Circuit Mender"
+            ],
+            "battlefield": [
+              "Felix Five-Boots",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Circuit Mender"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Felix Five-Boots' ward {2}: seat 1 declines to pay, so Swords to Plowshares is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Felix Five-Boots"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Felix Five-Boots"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Felix Five-Boots"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

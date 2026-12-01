@@ -1,0 +1,237 @@
+{
+  "card": "9519a4ea-c4a0-4127-b06a-aac9ffaf7a32",
+  "name": "Arwen, Mortal Queen",
+  "tests": [
+    {
+      "name": "Arwen enters with an indestructible counter: she has indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Arwen, Mortal Queen"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Arwen, Mortal Queen"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Arwen, Mortal Queen",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "keywords": "Arwen, Mortal Queen",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Arwen, Mortal Queen",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Arwen: {1}, remove her indestructible counter: Grizzly Bears gains indestructible; +1/+1 and lifelink counters on the Bears and on Arwen; Arwen herself isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arwen, Mortal Queen",
+                "counters": {
+                  "indestructible": 1
+                }
+              },
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arwen, Mortal Queen",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Arwen, Mortal Queen"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible",
+            "lifelink"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "lifelink",
+          "is": 1
+        },
+        {
+          "counters": "Arwen, Mortal Queen",
+          "kind": "indestructible",
+          "is": 0
+        },
+        {
+          "counters": "Arwen, Mortal Queen",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Arwen, Mortal Queen",
+          "kind": "lifelink",
+          "is": 1
+        },
+        {
+          "keywords": "Arwen, Mortal Queen",
+          "has": [
+            "lifelink"
+          ],
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Arwen, Mortal Queen",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Arwen's gift of indestructible ends at end of turn; the counters stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arwen, Mortal Queen",
+                "counters": {
+                  "indestructible": 1
+                }
+              },
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arwen, Mortal Queen",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink"
+          ],
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Arwen with no indestructible counter: the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arwen, Mortal Queen",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arwen, Mortal Queen",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

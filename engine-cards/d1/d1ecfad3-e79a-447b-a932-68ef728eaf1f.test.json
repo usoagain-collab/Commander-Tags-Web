@@ -1,0 +1,276 @@
+{
+  "card": "d1ecfad3-e79a-447b-a932-68ef728eaf1f",
+  "name": "Rockalanche",
+  "tests": [
+    {
+      "name": "Rockalanche with three Forests: earthbend 3 on your Plains (3/3 land creature with haste)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rockalanche"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rockalanche"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Plains",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rockalanche"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rockalanche flashback {5}{G} with six Forests: earthbend 6 on a Forest, then Rockalanche is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Rockalanche"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rockalanche",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "power": 6,
+          "toughness": 6,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Rockalanche"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Rockalanche"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rockalanche targets only a land you control (not seat 1's Forest or your Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rockalanche"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rockalanche"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest@0"
+              ],
+              "notChoices": [
+                "Forest@1",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rockalanche"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rockalanche: the earthbent Plains dies to seat 1's Lightning Bolt and returns to the battlefield tapped, a land again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rockalanche"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rockalanche"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "chars": "Plains",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Land"
+          ]
+        },
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

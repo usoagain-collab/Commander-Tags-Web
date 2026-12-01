@@ -1,0 +1,86 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5e166b42-252e-4f34-9610-dcddc04a62ff",
+  "name": "Auron, Venerated Guardian",
+  "oracleHash": "defd9b6768ccdf4a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "vigilance"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponent",
+                "as": "d",
+                "do": [
+                  {
+                    "if": {
+                      "and": [
+                        {
+                          "samePlayer": [
+                            "$d",
+                            "defending"
+                          ]
+                        },
+                        {
+                          "exists": {
+                            "is": "self",
+                            "zone": "battlefield"
+                          }
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "reflexive": {
+                          "targets": [
+                            {
+                              "id": "t",
+                              "select": {
+                                "type": "creature",
+                                "controller": "$d",
+                                "power": {
+                                  "<": {
+                                    "power": "self"
+                                  }
+                                }
+                              }
+                            }
+                          ],
+                          "effect": [
+                            {
+                              "exile": {
+                                "object": "$t",
+                                "untilLeaves": true
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

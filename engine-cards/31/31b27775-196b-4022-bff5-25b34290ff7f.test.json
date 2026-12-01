@@ -1,0 +1,203 @@
+{
+  "card": "31b27775-196b-4022-bff5-25b34290ff7f",
+  "name": "From Beyond",
+  "tests": [
+    {
+      "name": "From Beyond: at your upkeep a 1/1 colorless Eldrazi Scion that sacrifices itself for {C}; From Beyond itself is colorless (devoid)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "From Beyond"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Eldrazi Scion",
+              "power": 1,
+              "toughness": 1,
+              "colors": [],
+              "subtypes": [
+                "Eldrazi",
+                "Scion"
+              ]
+            },
+            {
+              "chars": "From Beyond",
+              "colors": []
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Scion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Scion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "From Beyond: no Scion at seat 1's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "From Beyond"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Scion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "From Beyond {1}{G}, sacrifice it: find Sire of Seven Deaths (Desolation Twin offered, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "From Beyond",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Sire of Seven Deaths",
+              "Desolation Twin",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "From Beyond",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sire of Seven Deaths",
+                "Desolation Twin"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sire of Seven Deaths"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sire of Seven Deaths"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "From Beyond"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "From Beyond's search can't be paid with one Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "From Beyond",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "From Beyond",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "From Beyond"
+          ]
+        }
+      ]
+    }
+  ]
+}

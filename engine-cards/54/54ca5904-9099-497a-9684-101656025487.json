@@ -1,0 +1,190 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "54ca5904-9099-497a-9684-101656025487",
+  "name": "Terra, Magical Adept // Esper Terra",
+  "oracleHash": "729566c7a8c31f15",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "mill": {
+                "amount": 5,
+                "as": "milled"
+              }
+            },
+            {
+              "choose": {
+                "from": "$milled",
+                "select": {
+                  "type": "enchantment"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Put up to one enchantment card milled this way into your hand",
+                "as": "e"
+              }
+            },
+            {
+              "move": {
+                "objects": "$e",
+                "to": "hand"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{4}{R}{G}",
+            "tap"
+          ],
+          "timing": "sorcery",
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": {
+                  "ownerOf": "$ex"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": [
+              1,
+              2,
+              3
+            ]
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "enchantment",
+                "controller": "you",
+                "not": {
+                  "supertype": "legendary"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "copy": {
+                "object": "$t",
+                "as": "tok"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$tok",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$tok",
+                  "subtype": "Saga"
+                }
+              },
+              "then": [
+                {
+                  "choose": {
+                    "number": {
+                      "min": 0,
+                      "max": 3
+                    },
+                    "prompt": "Put how many lore counters on the token (up to three)?",
+                    "as": "n"
+                  }
+                },
+                {
+                  "addCounters": {
+                    "kind": "lore",
+                    "amount": "$n",
+                    "on": "$tok"
+                  }
+                }
+              ]
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end",
+                  "player": "you"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$tok"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 4
+          },
+          "effect": [
+            {
+              "addMana": {
+                "mana": "{W}{W}{U}{U}{B}{B}{R}{R}{G}{G}"
+              }
+            },
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        }
+      ]
+    }
+  ]
+}

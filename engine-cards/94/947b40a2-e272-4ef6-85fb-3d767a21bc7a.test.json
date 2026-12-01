@@ -1,0 +1,346 @@
+{
+  "card": "947b40a2-e272-4ef6-85fb-3d767a21bc7a",
+  "name": "Esper Origins // Summon: Esper Maduin",
+  "tests": [
+    {
+      "name": "Esper Origins from hand: surveil 2 (Forest to the graveyard, Island stays), gain 2 life, then it goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Esper Origins"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Esper Origins"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Esper Origins"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Island",
+            "Swamp"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Esper Origins with flashback {3}{G}: surveil, gain 2, then it enters transformed with a finality counter; chapter I reveals Grizzly Bears into your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Esper Origins"
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Esper Origins",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Island",
+              "Island"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Esper Origins"
+          ]
+        },
+        {
+          "face": "Esper Origins",
+          "is": 1
+        },
+        {
+          "counters": "Esper Origins",
+          "kind": "finality",
+          "is": 1
+        },
+        {
+          "counters": "Esper Origins",
+          "kind": "lore",
+          "is": 1
+        },
+        {
+          "chars": "Esper Origins",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "subtypes": [
+            "Saga"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Esper Origins"
+          ],
+          "count": 2
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Esper Origins flashback with only three Forests is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Esper Origins"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Esper Origins",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Esper Origins"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Summon: Esper Maduin chapter II adds {G}{G}; chapter III gives your Grizzly Bears +2/+2 and trample, then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Esper Origins",
+                "face": 1,
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 2
+              }
+            },
+            {
+              "counters": "Esper Origins",
+              "kind": "lore",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Esper Origins"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Esper Origins"
+          ]
+        }
+      ]
+    }
+  ]
+}

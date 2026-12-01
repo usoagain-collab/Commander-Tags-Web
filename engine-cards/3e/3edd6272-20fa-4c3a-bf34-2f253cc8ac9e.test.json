@@ -1,0 +1,228 @@
+{
+  "card": "3edd6272-20fa-4c3a-bf34-2f253cc8ac9e",
+  "name": "Glass-Cast Heart",
+  "tests": [
+    {
+      "name": "Glass-Cast Heart {B}, {T}, pay 1 life: a 1/1 white and black Vampire with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glass-Cast Heart",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glass-Cast Heart",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Vampire",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W",
+            "B"
+          ],
+          "subtypes": [
+            "Vampire"
+          ]
+        },
+        {
+          "keywords": "Vampire",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Glass-Cast Heart"
+        }
+      ]
+    },
+    {
+      "name": "Glass-Cast Heart: tapped, its Vampire ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glass-Cast Heart",
+                "tapped": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Glass-Cast Heart",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Vampire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glass-Cast Heart: two Vampires attack together, one Blood token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glass-Cast Heart",
+              "Gifted Aetherborn",
+              "Dusk Legion Zealot"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gifted Aetherborn": "player:1",
+            "Dusk Legion Zealot": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Blood",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Blood"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Glass-Cast Heart: Grizzly Bears (not a Vampire) attacking makes no Blood",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glass-Cast Heart",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Glass-Cast Heart: the 13-life ability can't be activated without thirteen Blood tokens: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glass-Cast Heart",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glass-Cast Heart",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glass-Cast Heart"
+          ]
+        }
+      ]
+    }
+  ]
+}
