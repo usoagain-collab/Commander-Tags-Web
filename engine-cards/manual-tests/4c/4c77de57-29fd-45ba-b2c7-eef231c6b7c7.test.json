@@ -1,0 +1,183 @@
+{
+  "card": "4c77de57-29fd-45ba-b2c7-eef231c6b7c7",
+  "name": "Phyrexian Censor",
+  "tests": [
+    {
+      "name": "Phyrexian Censor: a second non-Phyrexian spell (Quick Thought) in a turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Phyrexian Censor",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Censor: a Phyrexian spell (Blighted Agent) is still allowed after a non-Phyrexian one, and enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Blighted Agent"
+            ],
+            "battlefield": [
+              "Phyrexian Censor",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Blighted Agent"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blighted Agent"
+          ]
+        },
+        {
+          "tapped": "Blighted Agent",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Censor: non-Phyrexian Grizzly Bears enters tapped (yours too)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Phyrexian Censor",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Censor: the opponent is limited too, and their Grizzly Bears enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Censor"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

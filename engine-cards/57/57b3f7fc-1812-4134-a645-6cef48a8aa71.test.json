@@ -1,0 +1,211 @@
+{
+  "card": "57b3f7fc-1812-4134-a645-6cef48a8aa71",
+  "name": "Nighthowler",
+  "tests": [
+    {
+      "name": "Nighthowler counts creature cards in all graveyards: Grizzly Bears, Hill Giant, Ornithopter (not Trinket or Island) = 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nighthowler"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Trinket",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Nighthowler",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Nighthowler cast with no creature cards in graveyards is 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nighthowler"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nighthowler"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nighthowler"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Nighthowler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nighthowler bestowed on Grizzly Bears with Hill Giant in a graveyard: Bears 3/3, Nighthowler isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nighthowler"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nighthowler",
+          "via": "bestow"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Nighthowler",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Nighthowler",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nighthowler bestowed: when Grizzly Bears dies (Murder) it becomes a creature, 2/2 with Bears and Hill Giant in graveyards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nighthowler",
+              "Murder"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nighthowler",
+          "via": "bestow"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nighthowler"
+          ]
+        },
+        {
+          "chars": "Nighthowler",
+          "types": [
+            "Creature"
+          ],
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "attached": "Nighthowler",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "card": "467c526a-02a7-405d-98de-c632ea83519b",
+  "name": "You Find Some Prisoners",
+  "tests": [
+    {
+      "name": "You Find Some Prisoners, Break Their Chains: destroys seat 1's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "You Find Some Prisoners"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "You Find Some Prisoners"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "You Find Some Prisoners"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "You Find Some Prisoners, Interrogate Them: exile seat 1's top three, choose Grizzly Bears, cast it with Mountains (any-color mana)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "You Find Some Prisoners"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "You Find Some Prisoners"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Forest",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "You Find Some Prisoners: the chosen card may be a land, played from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "You Find Some Prisoners"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "You Find Some Prisoners"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Forest@1"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "You Find Some Prisoners: the chosen Hill Giant can still be cast during your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "You Find Some Prisoners"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "You Find Some Prisoners"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        }
+      ]
+    }
+  ]
+}

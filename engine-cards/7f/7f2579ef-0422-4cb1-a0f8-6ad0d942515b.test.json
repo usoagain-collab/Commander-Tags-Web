@@ -1,0 +1,219 @@
+{
+  "card": "7f2579ef-0422-4cb1-a0f8-6ad0d942515b",
+  "name": "Banquet Guests",
+  "tests": [
+    {
+      "name": "Banquet Guests with X=2: enters with four +1/+1 counters, a 4/4 with trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Banquet Guests"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Banquet Guests"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Banquet Guests",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Banquet Guests",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Banquet Guests",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Banquet Guests affinity for Foods: with Gilded Goose's Food, X=2 costs only three lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose",
+              "Banquet Guests"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Banquet Guests"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Banquet Guests",
+            "Food"
+          ]
+        },
+        {
+          "counters": "Banquet Guests",
+          "kind": "+1/+1",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Banquet Guests {2}, sacrifice a Food: gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gilded Goose"
+            ],
+            "battlefield": [
+              {
+                "card": "Banquet Guests",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gilded Goose"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Banquet Guests",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Banquet Guests",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Banquet Guests' ability with no Food to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Banquet Guests",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Banquet Guests",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Banquet Guests",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

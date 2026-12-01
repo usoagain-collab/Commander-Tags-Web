@@ -1,0 +1,216 @@
+{
+  "card": "195107ad-879d-4b02-a44a-a3ba70fedf88",
+  "name": "Desert",
+  "tests": [
+    {
+      "name": "Desert taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Desert"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Desert",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Desert"
+        }
+      ]
+    },
+    {
+      "name": "Desert in the end of combat step: 1 damage kills the attacking Savannah Lions; the Grizzly Bears that stayed home isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Desert"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "endCombat"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Desert",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Desert"
+        }
+      ]
+    },
+    {
+      "name": "Desert's damage ability only in the end of combat step: refused in the declare attackers step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Desert"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Desert",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Desert",
+          "is": false
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desert tapped: its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Desert",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Desert",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

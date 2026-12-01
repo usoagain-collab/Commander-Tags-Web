@@ -1,0 +1,244 @@
+{
+  "card": "0dc4bf39-67d6-44e5-8993-dd18b20cfdee",
+  "name": "Ultima Weapon",
+  "tests": [
+    {
+      "name": "Ultima Weapon: equipped Grizzly Bears (9/9) attacks, the trigger destroys seat 1's Hill Giant, then 9 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Ultima Weapon",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 9,
+              "toughness": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ultima Weapon: no creature for seat 1, the attack trigger has no target and Grizzly Bears just deals 9",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Ultima Weapon",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ultima Weapon equip {7} onto Grizzly Bears makes it 9/9",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima Weapon",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ultima Weapon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Ultima Weapon",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 9,
+          "toughness": 9
+        }
+      ]
+    },
+    {
+      "name": "Ultima Weapon equip {7} can't be paid with six lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultima Weapon",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ultima Weapon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Ultima Weapon",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

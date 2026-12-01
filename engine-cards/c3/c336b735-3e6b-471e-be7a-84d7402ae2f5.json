@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c336b735-3e6b-471e-be7a-84d7402ae2f5",
+  "name": "Creative Technique",
+  "oracleHash": "75162605a0a666b4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Demonstrate: copy this spell?",
+                "do": [
+                  {
+                    "copy": {
+                      "object": "self"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "opponent": true,
+                      "prompt": "Choose an opponent to also copy it",
+                      "as": "o"
+                    }
+                  },
+                  {
+                    "copy": {
+                      "object": "self",
+                      "controller": "$o"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "shuffle": "you"
+            },
+            {
+              "revealUntil": {
+                "select": {
+                  "not": {
+                    "type": "land"
+                  }
+                },
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$hit",
+                "as": "ex"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": "$others",
+                "random": true
+              }
+            },
+            {
+              "castSpell": {
+                "objects": "$ex",
+                "free": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Demonstrate (702.144a) written out as its cast trigger: you may copy it; if you do, an opponent you choose also copies it."
+}

@@ -1,0 +1,191 @@
+{
+  "card": "bd5eb181-6a69-4dc2-93a0-fa000291bc3d",
+  "name": "Auramancer",
+  "tests": [
+    {
+      "name": "Auramancer enters: return Charm Bauble (enchantment) from your graveyard to hand; Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Auramancer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Auramancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble@0"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auramancer: you may decline; Charm Bauble stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Auramancer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Auramancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auramancer with no enchantment card in your graveyard: nothing to target, nothing returned",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Auramancer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Auramancer"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Auramancer"
+          ]
+        }
+      ]
+    }
+  ]
+}

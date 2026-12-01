@@ -1,0 +1,255 @@
+{
+  "card": "06fc3eb1-7a48-42a0-8a5c-d61bd5aacfff",
+  "name": "Maelstrom Colossus",
+  "tests": [
+    {
+      "name": "Maelstrom Colossus cascade: skips an Island, casts Grizzly Bears free; then both resolve (Colossus 7/7)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maelstrom Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maelstrom Colossus"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Grizzly Bears",
+                "Maelstrom Colossus"
+              ]
+            },
+            {
+              "zone": "library",
+              "seat": 0,
+              "count": 2
+            },
+            {
+              "bottom": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Maelstrom Colossus",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Maelstrom Colossus",
+          "power": 7,
+          "toughness": 7,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom Colossus cascade declined: Grizzly Bears goes to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maelstrom Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maelstrom Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "bottom": "Grizzly Bears"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom Colossus cascade hits Big Colossus (mana value 7 is less than 8)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maelstrom Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Big Colossus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maelstrom Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Big Colossus",
+            "Maelstrom Colossus"
+          ]
+        },
+        {
+          "event": "cast",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Maelstrom Colossus can't be cast with seven lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maelstrom Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maelstrom Colossus"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Maelstrom Colossus"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "66f0f43c-829d-44d6-adda-d8885bfbfbaf",
+  "name": "Swashbuckler Extraordinaire",
+  "oracleHash": "748c98776b6a5224",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "createToken": "Treasure"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice one or more Treasures?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "subtype": "Treasure",
+                        "controller": "you"
+                      },
+                      "count": {
+                        "min": 1
+                      },
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "let": {
+                      "N": {
+                        "count": "$sac"
+                      }
+                    }
+                  },
+                  {
+                    "reflexive": {
+                      "if": "$sac",
+                      "targets": [
+                        {
+                          "id": "t",
+                          "select": {
+                            "type": "creature"
+                          },
+                          "count": {
+                            "min": 0,
+                            "max": "$N"
+                          }
+                        }
+                      ],
+                      "effect": [
+                        {
+                          "continuous": {
+                            "layer": "6",
+                            "affects": "$t",
+                            "do": {
+                              "gainAbility": [
+                                {
+                                  "keyword": "double strike"
+                                }
+                              ]
+                            },
+                            "duration": "endOfTurn"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

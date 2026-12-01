@@ -36,6 +36,8 @@ None.
   - `{"effects":[{"ruleEffect":{"cantBeCountered":{"controller":"you","kind":"spell","type":"creature"}}}],"kind":"static"}`
 - **{"effects":[{"ruleEffect":{"player":"you","skipStep":"draw"}}],"kind":"static"}** in 4 cards: Necrodominance, Necropotence, Solitary Confinement, Wild Wasteland
   - `{"effects":[{"ruleEffect":{"player":"you","skipStep":"draw"}}],"kind":"static"}`
+- **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 4 cards: Conclave Mentor, Hardened Scales, High Score, Michelangelo, Weirdness to 11
+  - `{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"controller":"you","type":"creature"}},"with":{"addCount":1}}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
   - `{"add":"{B}","cost":"{T}","kind":"mana"}`
 - **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
@@ -122,6 +124,4 @@ None.
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"enterWithCounters":{"amount":{"x":true},"kind":"+1/+1"}}]}`
 - **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Branching Evolution, Corpsejack Menace, The Earth Crystal
   - `{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"controller":"you","type":"creature"}},"with":{"multiplyCount":2}}`
-- **{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"co** in 3 cards: Conclave Mentor, Hardened Scales, High Score
-  - `{"kind":"replacement","replaces":{"event":"putCounters","kind":"+1/+1","on":{"controller":"you","type":"creature"}},"with":{"addCount":1}}`
 

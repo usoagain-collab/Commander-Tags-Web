@@ -1,0 +1,180 @@
+{
+  "card": "6c728edd-ab67-44ce-b19d-aa98dfce68bb",
+  "name": "Katilda, Dawnhart Prime",
+  "tests": [
+    {
+      "name": "Katilda gives your Human Squire (white) \"{T}: Add one mana of its colors\": {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Katilda, Dawnhart Prime",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Human Squire",
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Human Squire"
+        },
+        {
+          "keywords": "Katilda, Dawnhart Prime",
+          "has": [
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Katilda (a green-white Human) taps herself for {G}; a non-Human Grizzly Bears and a summoning-sick Human Squire can't tap",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Katilda, Dawnhart Prime",
+              "Grizzly Bears",
+              {
+                "card": "Human Squire",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Katilda, Dawnhart Prime",
+          "color": "G"
+        },
+        {
+          "refused": {
+            "mana": "Grizzly Bears"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Human Squire",
+            "color": "W"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 0
+          }
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Katilda {4}{G}{W}, {T}: a +1/+1 counter on each creature you control, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Katilda, Dawnhart Prime",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Katilda, Dawnhart Prime",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Katilda, Dawnhart Prime",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears@0",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears@1",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Katilda, Dawnhart Prime"
+        }
+      ]
+    },
+    {
+      "name": "Katilda's counter ability is refused while she is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Katilda, Dawnhart Prime",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Katilda, Dawnhart Prime",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

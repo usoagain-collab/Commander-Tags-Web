@@ -1,0 +1,259 @@
+{
+  "card": "2588f348-d7a3-46c8-9ace-dca53ed5ef99",
+  "name": "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger",
+  "tests": [
+    {
+      "name": "Ajani, Nacatl Pariah enters: a 2/1 white Cat Warrior token; a non-Cat (Grizzly Bears) dying doesn't trigger him",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ajani, Nacatl Pariah",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Ajani, Nacatl Pariah"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Cat Warrior",
+              "power": 2,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ],
+              "subtypes": [
+                "Cat",
+                "Warrior"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "face": "Ajani, Nacatl Pariah",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ajani, Nacatl Pariah: when Savannah Lions (a Cat) dies, exile him and return him transformed: Ajani, Nacatl Avenger with 3 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ajani, Nacatl Pariah",
+              "Savannah Lions",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Ajani, Nacatl Pariah",
+          "is": 1
+        },
+        {
+          "chars": "Ajani, Nacatl Avenger",
+          "types": [
+            "Planeswalker"
+          ],
+          "name": "Ajani, Nacatl Avenger"
+        },
+        {
+          "counters": "Ajani, Nacatl Avenger",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Ajani, Nacatl Avenger +2: a +1/+1 counter on each Cat you control (Savannah Lions, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ajani, Nacatl Pariah",
+                "face": 1,
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ajani, Nacatl Pariah",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Ajani, Nacatl Pariah",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Ajani, Nacatl Avenger 0 with the red Hasty Runner: a Cat Warrior, then damage equal to your creatures (2) to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ajani, Nacatl Pariah",
+                "face": 1,
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Hasty Runner"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ajani, Nacatl Pariah",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Cat Warrior"
+              ]
+            },
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Ajani, Nacatl Pariah",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

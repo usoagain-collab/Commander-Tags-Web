@@ -1,0 +1,221 @@
+{
+  "card": "6a448862-e8d8-4a08-8e3d-5460afa29b4d",
+  "name": "Urza, Prince of Kroog",
+  "tests": [
+    {
+      "name": "Urza, Prince of Kroog: your Ruby Golem is 5/5; the opponent's stays 3/3; Urza itself 2/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza, Prince of Kroog",
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Ruby Golem@0",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "chars": "Ruby Golem@1",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Urza, Prince of Kroog",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Urza, Prince of Kroog {6}: only an artifact you control is offered; a token copy of Trinket is created",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza, Prince of Kroog",
+              "Trinket",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Urza, Prince of Kroog",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket@0"
+              ],
+              "notChoices": [
+                "Trinket@1",
+                "Grizzly Bears",
+                "Urza, Prince of Kroog"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "chars": "Trinket",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urza, Prince of Kroog: the Trinket copy is a 1/1 Soldier artifact creature, 3/3 with Urza; it attacks next turn for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza, Prince of Kroog",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Urza, Prince of Kroog",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Trinket": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urza, Prince of Kroog {6} with only five Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza, Prince of Kroog",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Urza, Prince of Kroog",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
