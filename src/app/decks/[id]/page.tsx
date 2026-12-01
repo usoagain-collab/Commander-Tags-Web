@@ -1,5 +1,7 @@
 import { isAdmin } from "@/lib/admin/access";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
+import { tagTreeUrl } from "@/lib/tags/tree";
 import { DeckUnavailable } from "@/components/deck-unavailable";
 import { entryKey, type Board, type Categories, type Entries, type Printings } from "@/lib/deck/model";
 import { printingImage } from "@/lib/deck/printing";
@@ -49,6 +51,8 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
     notFound();
   }
   const { rows, cards: summaries, tags: initialTags, combos: initialCombos, profile } = loaded;
+  // Start the tag tree download with the page itself instead of after the editor's code runs (refactor M1).
+  if (initialTags?.treeVersion) preload(tagTreeUrl(initialTags.treeVersion), { as: "fetch", crossOrigin: "anonymous" });
 
   const entries: Entries = {};
   const categories: Categories = {};

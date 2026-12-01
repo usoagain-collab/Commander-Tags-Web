@@ -127,7 +127,8 @@ async function copyRows(client: pg.PoolClient | pg.Client, table: string, column
 
 // ---------- transform ----------
 
-const IMAGE_SIZES = ["small", "normal", "large", "art_crop", "png"];
+// Only these two sizes are read anywhere (card_summaries); the rest are built from the printing id (M1, migration 0069).
+const IMAGE_SIZES = ["normal", "art_crop"];
 
 function pickImages(uris: Record<string, string> | undefined) {
   if (!uris) return null;
@@ -152,7 +153,8 @@ function cardRow(c: ScryfallCard, cheapest: Map<string, number>): Cell[] {
     joinFaces(c, "type_line", " // ") ?? "",
     joinFaces(c, "oracle_text", "\n//\n"),
     pgArray(c.color_identity),
-    JSON.stringify(c.legalities ?? {}),
+    // Only Commander legality is read (commander_status, commander_legal); card details fetch the rest live.
+    JSON.stringify(c.legalities?.commander ? { commander: c.legalities.commander } : {}),
     pgArray(c.games),
     c.edhrec_rank ?? null,
     price ? Number(price) : null,
@@ -193,6 +195,17 @@ const CARD_COLUMNS = [
   "legalities", "games", "edhrec_rank", "price_usd", "image_uris", "default_illustration_id",
   "game_changer", "produced_mana", "released_at", "artist",
 ];
+
+// Rebuilds card_pool, the precon list and the tag tree (refactor M1, migration 0069), after counts are recorded,
+// because the tag tree reads them. A failure leaves yesterday's prepared data and doesn't fail the import.
+async function refreshPrepared(client: pg.Client, log: (m: string) => void) {
+  try {
+    const r = await client.query("select public.refresh_prepared() as r");
+    log(`prepared data refreshed: ${JSON.stringify(r.rows[0].r)}`);
+  } catch (err) {
+    log(`prepared data refresh skipped: ${err instanceof Error ? err.message : err}`);
+  }
+}
 
 // ---------- main ----------
 
@@ -389,6 +402,7 @@ async function main() {
     // from its covering index (0043) and reads the 122 MB table instead, which times out on a cold database.
     // Autovacuum got there hours later, so do it now. A failure here doesn't fail the import.
     await client.query("vacuum (analyze) public.cards").catch((err) => log(`vacuum cards skipped: ${err instanceof Error ? err.message : err}`));
+    await refreshPrepared(client, log);
     log("Done.");
     console.log(JSON.stringify(counts, null, 2));
   } catch (err) {

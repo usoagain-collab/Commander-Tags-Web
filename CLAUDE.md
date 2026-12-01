@@ -528,6 +528,12 @@ Legal notices (Nov 11, 2026): the footer in src/app/layout.tsx and the Terms pag
 - **Browser tests** (`e2e/`, Playwright, `npm run e2e`; details in `e2e/README.md`): about 30 flows against each Vercel preview (`.github/workflows/e2e.yml`, waits for the Vercel status on the PR head, then reads the preview address from Vercel's PR comment). Own account `e2e-user@commander-tags.test`, private "E2E: …" decks seeded and deleted per test. GitHub secrets `SUPABASE_SERVICE_ROLE_KEY` and `VERCEL_AUTOMATION_BYPASS_SECRET`. Any change that renames a button or label the tests use must update the test too.
 - **`npm run perf:check`** (`scripts/perf-check.mts`): page times, database averages from `pg_stat_statements`, JavaScript per page (`--bundle`, after a build) and code counts, saved to `perf/<date>[-label].json`. Baseline: `perf/2026-11-30-baseline.json`. Every refactor milestone reruns it with its own label.
 
+## Fast data (refactor M1, Dec 1, 2026; migrations 0069, 0070)
+- **card_pool** (one row per Commander-legal card: rank, colors, `is_land`, sorted oracle tag `slugs`, `oracle_norm`, and `summary` = the card_summaries row as JSON) is what `suggestion_pool`, `wording_pool` and `cards_with_wording` read now; same names, arguments and answers (checked case by case against the old functions). **prepared_json** holds `precon_list` and `oracle_tag_tree` built once a night; the functions of those names read it and fall back to `precon_list_live()` / `oracle_tag_tree_live()`.
+- `refresh_prepared()` rebuilds both (upserting only changed pool rows) and loads card_pool into memory with pg_prewarm. The Scryfall, prices and precons imports call it at the end; a failure keeps yesterday's data. **A change to card_summaries or to how Suggest picks cards must also change `refresh_card_pool()`.** A card fetched by `/api/cards/import` joins card_pool the next night (its tags do too).
+- Tag tree: the deck page reads `prepared_json.built_at` alongside `deck_bundle`, preloads `/api/tag-tree?v=<build time>` and the browser keeps that address for a year (`tagTreeUrl` in `src/lib/tags/tree.ts`).
+- 0070 slims cards: `legalities` holds only `commander`, `image_uris` only `normal` and `art_crop`, and `oracle_norm` (with its 30 MB trigram index) lives on card_pool only.
+
 ## Stack (decided)
 
 - **Next.js + TypeScript**, hosted on **Vercel** (free tier).
