@@ -1,0 +1,268 @@
+{
+  "card": "464a930a-79d5-4436-864d-3ce9f29475ae",
+  "name": "Champions of Minas Tirith",
+  "tests": [
+    {
+      "name": "Champions of Minas Tirith enters: you become the monarch and draw at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of Minas Tirith"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champions of Minas Tirith"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "becameMonarch"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Champions: on the opponent's turn they decline to pay {X} (one card in hand), so Grizzly Bears can't attack you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of Minas Tirith"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champions of Minas Tirith"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champions: the opponent pays {X} (one card in hand) and Grizzly Bears attacks you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of Minas Tirith"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champions of Minas Tirith"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champions when you aren't the monarch: no payment asked, Grizzly Bears attacks freely",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Champions of Minas Tirith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

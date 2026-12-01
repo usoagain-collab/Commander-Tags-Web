@@ -1,0 +1,280 @@
+{
+  "card": "986f510c-e2ec-423e-a443-51a169939558",
+  "name": "Tomb Fortress",
+  "tests": [
+    {
+      "name": "Tomb Fortress enters tapped; on later turns it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tomb Fortress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Tomb Fortress"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Tomb Fortress"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Tomb Fortress",
+            "ability": 0
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Tomb Fortress",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Tomb Fortress"
+        }
+      ]
+    },
+    {
+      "name": "Tomb Fortress: {2}{B}{B}{B},{T}, exile it: mill four (Hill Giant among them), then return Hill Giant (or Grizzly Bears) to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Fortress",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb Fortress",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Tomb Fortress"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Tomb Fortress"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Tomb Fortress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tomb Fortress with no creature card after milling: mills four and returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Fortress",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb Fortress",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tomb Fortress's ability: only as a sorcery (refused on the opponent's turn), and rolled back with four Swamps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Fortress",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb Fortress",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Tomb Fortress"
+              ]
+            },
+            {
+              "tapped": "Tomb Fortress",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Tomb Fortress",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tomb Fortress"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

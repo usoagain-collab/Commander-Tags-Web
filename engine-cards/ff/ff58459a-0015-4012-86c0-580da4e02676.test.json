@@ -1,0 +1,198 @@
+{
+  "card": "ff58459a-0015-4012-86c0-580da4e02676",
+  "name": "Necrogen Communion",
+  "tests": [
+    {
+      "name": "Necrogen Communion: enchanted Grizzly Bears has toxic; it hits seat 1 for 2 life and poison counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Necrogen Communion",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "toxic"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Necrogen Communion: enchanted Grizzly Bears dies to your Lightning Bolt and returns to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Necrogen Communion",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Necrogen Communion",
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "toxic"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Necrogen Communion: enchant creature you control; seat 1's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Necrogen Communion"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Necrogen Communion"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Necrogen Communion",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "toxic"
+          ]
+        }
+      ]
+    }
+  ]
+}

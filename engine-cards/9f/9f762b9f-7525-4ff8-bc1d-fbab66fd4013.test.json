@@ -1,0 +1,190 @@
+{
+  "card": "9f762b9f-7525-4ff8-bc1d-fbab66fd4013",
+  "name": "Scrollshift",
+  "tests": [
+    {
+      "name": "Scrollshift flickers your tapped Grizzly Bears (returns untapped, no counters) and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scrollshift"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scrollshift"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scrollshift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scrollshift: artifact, creature or enchantment you control (not a land, not seat 1's); with no target you still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scrollshift"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scrollshift"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Plains",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Scrollshift flickers Trinket (an artifact)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scrollshift"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scrollshift"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

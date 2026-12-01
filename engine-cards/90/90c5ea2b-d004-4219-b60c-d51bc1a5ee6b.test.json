@@ -1,0 +1,345 @@
+{
+  "card": "90c5ea2b-d004-4219-b60c-d51bc1a5ee6b",
+  "name": "Entropic Battlecruiser",
+  "tests": [
+    {
+      "name": "Entropic Battlecruiser: station with Hill Giant puts 3 charge counters; at 3 it isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Entropic Battlecruiser",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Entropic Battlecruiser",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Entropic Battlecruiser",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "chars": "Entropic Battlecruiser",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entropic Battlecruiser at 8: a 3/10 flying deathtouch artifact creature; attacking, seat 1 discards Grizzly Bears and loses 3, then takes 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Entropic Battlecruiser",
+                "counters": {
+                  "charge": 8
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Entropic Battlecruiser",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 3,
+              "toughness": 10
+            },
+            {
+              "keywords": "Entropic Battlecruiser",
+              "has": [
+                "flying",
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Entropic Battlecruiser": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entropic Battlecruiser attacks a player with no cards in hand: they lose 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Entropic Battlecruiser",
+                "counters": {
+                  "charge": 8
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Entropic Battlecruiser": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entropic Battlecruiser with 1 charge counter: seat 1 discards two to Chain of Smog and loses 3 for each",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chain of Smog"
+            ],
+            "battlefield": [
+              {
+                "card": "Entropic Battlecruiser",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chain of Smog"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entropic Battlecruiser with no charge counters: a discard costs no life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chain of Smog"
+            ],
+            "battlefield": [
+              "Entropic Battlecruiser",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chain of Smog"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

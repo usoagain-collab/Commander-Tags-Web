@@ -1,0 +1,224 @@
+{
+  "card": "7255705c-b788-4bb1-824a-9262f4a0864e",
+  "name": "Elemental Teachings",
+  "tests": [
+    {
+      "name": "Elemental Teachings finds four lands; seat 1 chooses Plains and Island for the graveyard, Mountain and Swamp enter tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elemental Teachings"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Mountain",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elemental Teachings"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Island",
+            "Mountain",
+            "Swamp"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Island",
+            "Elemental Teachings"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Swamp"
+          ],
+          "lacks": [
+            "Plains",
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Elemental Teachings: two lands with the same name can't both be chosen",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elemental Teachings"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elemental Teachings"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        },
+        {
+          "refused": {
+            "choose": [
+              "Plains",
+              "Plains",
+              "Mountain"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Elemental Teachings with only two lands found: both go to the graveyard, nothing enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elemental Teachings"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elemental Teachings"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "card": "dd45c284-c34c-4085-8066-dbeee223fb6e",
+  "name": "March of Progress",
+  "tests": [
+    {
+      "name": "March of Progress copies your Ruby Golem; Grizzly Bears and seat 1's Ornithopter aren't choices",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "March of Progress"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "March of Progress"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "March of Progress overloaded for {6}{U}: a copy of each artifact creature you control (Ruby Golem, Ornithopter), not seat 1's Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "March of Progress"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Ruby Golem",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "March of Progress",
+          "via": "overload"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 12
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "March of Progress with no artifact creature you control is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "March of Progress"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "March of Progress"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "March of Progress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "March of Progress overload needs {6}{U}: six Islands are rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "March of Progress"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "March of Progress",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "March of Progress"
+          ]
+        }
+      ]
+    }
+  ]
+}

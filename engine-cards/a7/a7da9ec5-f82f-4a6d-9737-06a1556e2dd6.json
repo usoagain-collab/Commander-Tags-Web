@@ -1,0 +1,187 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a7da9ec5-f82f-4a6d-9737-06a1556e2dd6",
+  "name": "Zurzoth, Chaos Rider",
+  "oracleHash": "1055b0ada31e340b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "draw",
+            "player": "opponent",
+            "nth": 1,
+            "as": {
+              "player": "p"
+            }
+          },
+          "if": {
+            "not": {
+              "isTurnOf": "$p"
+            }
+          },
+          "effect": [
+            {
+              "createToken": "devil"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "subtype": "Devil",
+              "controller": "you"
+            },
+            "as": {
+              "count": "n"
+            },
+            "onlyIf": {
+              "anyPlayer": {
+                "players": "opponents",
+                "as": "q",
+                "if": {
+                  "exists": {
+                    "subtype": "Devil",
+                    "controller": "you",
+                    "attacking": "$q"
+                  }
+                }
+              }
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "each",
+                "do": [
+                  {
+                    "if": {
+                      "or": [
+                        {
+                          "samePlayer": [
+                            "$each",
+                            "you"
+                          ]
+                        },
+                        {
+                          "exists": {
+                            "subtype": "Devil",
+                            "controller": "you",
+                            "attacking": "$each"
+                          }
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "draw": {
+                          "amount": 1,
+                          "player": "$each"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "each",
+                "do": [
+                  {
+                    "if": {
+                      "or": [
+                        {
+                          "samePlayer": [
+                            "$each",
+                            "you"
+                          ]
+                        },
+                        {
+                          "exists": {
+                            "subtype": "Devil",
+                            "controller": "you",
+                            "attacking": "$each"
+                          }
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "discard": {
+                          "amount": 1,
+                          "random": true,
+                          "player": "$each"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "devil",
+      "name": "Devil",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Devil"
+      ],
+      "colors": [
+        "red"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "creature",
+                      "planeswalker",
+                      "battle"
+                    ]
+                  },
+                  {
+                    "kind": "player"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

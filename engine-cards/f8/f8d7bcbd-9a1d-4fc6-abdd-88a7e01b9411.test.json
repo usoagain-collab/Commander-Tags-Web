@@ -1,0 +1,242 @@
+{
+  "card": "f8d7bcbd-9a1d-4fc6-abdd-88a7e01b9411",
+  "name": "Ornery Tumblewagg",
+  "tests": [
+    {
+      "name": "Ornery Tumblewagg: at beginning of combat, a +1/+1 counter on any target creature (seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ornery Tumblewagg"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Ornery Tumblewagg",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ornery Tumblewagg saddled by Grizzly Bears attacks: its counters double (2, +1 at combat = 3, doubled to 6), it deals 8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ornery Tumblewagg",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ornery Tumblewagg",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Ornery Tumblewagg"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ornery Tumblewagg": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Ornery Tumblewagg"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornery Tumblewagg",
+          "kind": "+1/+1",
+          "is": 6
+        },
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Ornery Tumblewagg not saddled: attacking doesn't double, it deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ornery Tumblewagg"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Ornery Tumblewagg"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ornery Tumblewagg": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornery Tumblewagg",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ornery Tumblewagg saddle 2: Elvish Scout (power 1) alone can't saddle it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ornery Tumblewagg",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ornery Tumblewagg",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

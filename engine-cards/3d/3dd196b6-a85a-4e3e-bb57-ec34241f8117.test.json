@@ -1,0 +1,222 @@
+{
+  "card": "3dd196b6-a85a-4e3e-bb57-ec34241f8117",
+  "name": "Terminus",
+  "tests": [
+    {
+      "name": "Terminus puts seat 1's Hill Giant on the bottom of its owner's library; Trinket stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminus"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terminus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant",
+          "seat": 1
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Terminus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terminus: the owner orders two creatures going to the bottom (Grizzly Bears above, Savannah Lions at the very bottom)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminus"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terminus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Savannah Lions",
+          "seat": 0
+        },
+        {
+          "librarySize": 12
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Terminus miracle: drawn first in your turn, cast for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Plains"
+            ],
+            "library": [
+              "Terminus",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant",
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "turn": {
+            "seat": 0
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Terminus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terminus hard cast needs {4}{W}{W}: five Plains are rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminus"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terminus"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Terminus"
+          ]
+        }
+      ]
+    }
+  ]
+}

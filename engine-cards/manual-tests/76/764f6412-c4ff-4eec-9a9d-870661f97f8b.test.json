@@ -1,0 +1,202 @@
+{
+  "card": "764f6412-c4ff-4eec-9a9d-870661f97f8b",
+  "name": "Fblthp, Lost on the Range",
+  "tests": [
+    {
+      "name": "Fblthp: the top card of your library (Hill Giant) can be plotted; Savannah Lions in hand can't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Fblthp, Lost on the Range",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "special",
+            "card": "Hill Giant"
+          }
+        },
+        {
+          "legal": {
+            "kind": "special",
+            "card": "Savannah Lions"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Fblthp: a land on top of your library (Forest) can't be plotted",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fblthp, Lost on the Range",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "special",
+            "card": "Forest"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Fblthp's ward {2}: seat 1 declines, its Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fblthp, Lost on the Range"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Fblthp, Lost on the Range"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fblthp, Lost on the Range"
+          ]
+        },
+        {
+          "damage": "Fblthp, Lost on the Range",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Fblthp's ward {2}: seat 1 pays, Lightning Bolt kills Fblthp",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fblthp, Lost on the Range"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Fblthp, Lost on the Range"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fblthp, Lost on the Range"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

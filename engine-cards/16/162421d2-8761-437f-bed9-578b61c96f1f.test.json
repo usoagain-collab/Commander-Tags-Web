@@ -1,0 +1,159 @@
+{
+  "card": "162421d2-8761-437f-bed9-578b61c96f1f",
+  "name": "Flickering Hound",
+  "tests": [
+    {
+      "name": "Flickering Hound: casting Savannah Lions flickers your tapped Grizzly Bears (it returns untapped, counter gone); the Hound and opponent's Hill Giant can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Flickering Hound",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Flickering Hound",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Flickering Hound: up to one, choose no target and nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Flickering Hound",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "stack": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Flickering Hound: casting Trinket (not a creature spell) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Flickering Hound",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

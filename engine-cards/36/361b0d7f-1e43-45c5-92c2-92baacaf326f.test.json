@@ -1,0 +1,270 @@
+{
+  "card": "361b0d7f-1e43-45c5-92c2-92baacaf326f",
+  "name": "Pile On",
+  "tests": [
+    {
+      "name": "Pile On destroys seat 1's Hill Giant, then surveil 2: Forest to the graveyard, Mountain stays on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pile On"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pile On"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Pile On"
+          ]
+        },
+        {
+          "top": [
+            "Mountain",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Pile On convoke: Grizzly Bears and Savannah Lions pay {2}, two Swamps the rest; destroys planeswalker Elspeth",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pile On"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elspeth, Sun's Champion"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pile On"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elspeth, Sun's Champion"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elspeth, Sun's Champion"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest",
+              "Mountain"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elspeth, Sun's Champion"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain",
+            "Pile On"
+          ]
+        },
+        {
+          "librarySize": 0
+        }
+      ]
+    },
+    {
+      "name": "Pile On targets only a creature or planeswalker (not Forest or Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pile On"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pile On"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Forest",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pile On with three Swamps and no creatures can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pile On"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pile On"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Pile On"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

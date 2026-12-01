@@ -1,0 +1,300 @@
+{
+  "card": "e40c66cf-0a4a-4833-98bf-c685d35b9309",
+  "name": "Bounty Board",
+  "tests": [
+    {
+      "name": "Bounty Board {T}: one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bounty Board"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bounty Board",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Bounty Board"
+        }
+      ]
+    },
+    {
+      "name": "Bounty Board: a bounty counter on seat 1's Hill Giant; when it dies, seat 1's opponent (you) draws a card and gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bounty Board",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bounty Board",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Hill Giant",
+              "kind": "bounty",
+              "is": 1
+            },
+            {
+              "tapped": "Bounty Board"
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bounty Board: your own Grizzly Bears with a bounty counter dies: seat 1 draws and gains 2, you don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bounty Board",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "bounty": 1
+                }
+              },
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            42
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Bounty Board: a creature with no bounty counter dying doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bounty Board",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Bounty Board: the bounty ability is sorcery speed (refused on seat 1's turn) and a tapped Board can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bounty Board",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Bounty Board",
+            "ability": 0
+          }
+        },
+        {
+          "mana": "Bounty Board",
+          "ability": 0,
+          "color": "G",
+          "seat": 0
+        },
+        {
+          "refused": {
+            "mana": "Bounty Board",
+            "ability": 0,
+            "color": "G",
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "bounty",
+          "is": 0
+        },
+        {
+          "pool": {
+            "G": 1
+          },
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

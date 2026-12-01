@@ -1,0 +1,217 @@
+{
+  "card": "c6b94e03-61c0-4077-b3da-a70795e97278",
+  "name": "Teferi's Tutelage",
+  "tests": [
+    {
+      "name": "Teferi's Tutelage enters: draw Hill Giant, discard Grizzly Bears; the draw makes seat 1 mill two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Teferi's Tutelage",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "library": [
+              "Mountain",
+              "Plains",
+              "Swamp",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Teferi's Tutelage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Mountain",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Swamp"
+          ],
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Tutelage: your draw step draw makes seat 1 mill two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi's Tutelage"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 8,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Teferi's Tutelage: seat 1 drawing (your Sign in Blood on seat 1) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              "Teferi's Tutelage",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

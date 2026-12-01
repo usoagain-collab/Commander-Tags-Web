@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (51)
+## Same ability written in 3+ scripts (54)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -26,6 +26,10 @@ None.
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
 - **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 4 cards: Day of Judgment, Doomskar, Supreme Verdict, Vanquish the Horde
   - `{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}`
+- **{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets** in 4 cards: Badgermole, Earth Kingdom General, Earthbending Student, Toph, the Blind Bandit
+  - `{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets":[{"select":{"controller":"you","type":"land"}}],"when":{"event":"enters","object":"self"}}`
+- **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 4 cards: Entropic Battlecruiser, Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
+  - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"add":"{B}","cost":"{T}","kind":"mana"}** in 3 cards: Spymaster's Vault, Susur Secundi, Void Altar, The Soul Stone
   - `{"add":"{B}","cost":"{T}","kind":"mana"}`
 - **{"add":{"amount":{"count":{"controller":"you","type":"creature"}},"oneOf":["G"]}** in 3 cards: Circle of Dreams Druid, Gaea's Cradle, Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun
@@ -34,6 +38,8 @@ None.
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
 - **{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}]** in 3 cards: Crystalline Crawler, Mikaeus, the Lunarch, Tender Wildguide
   - `{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"activated"}`
+- **{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kin** in 3 cards: Cathar Commando, Qasali Pridemage, Thrashing Brontodon
+  - `{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kind":"activated","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
@@ -42,6 +48,8 @@ None.
   - `{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"event":"tapForMana","object":{"controller":"you","type":"land"}}}`
 - **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 3 cards: Constant Mists, Darkness, Fog
   - `{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with":{"prevent":"all"}}}],"kind":"spell"}`
+- **{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","objec** in 3 cards: Breaching Dragonstorm, Encroaching Dragonstorm, Roiling Dragonstorm
+  - `{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","subtype":"Dragon"}}}`
 - **{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}** in 3 cards: Flare of Duplication, Reiterate, Reverberate
   - `{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}}],"kind":"spell","targets":[{"select":{"kind":"spell","type":["instant","sorcery"]}}]}`
 - **{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"as":{"count":** in 3 cards: Knuckles the Echidna, Professional Face-Breaker, Storm the Vault // Vault of Catlacan
@@ -58,8 +66,6 @@ None.
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"sp** in 3 cards: Big Score, Pirate's Pillage, Unexpected Windfall
   - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
-- **{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets** in 3 cards: Badgermole, Earth Kingdom General, Toph, the Blind Bandit
-  - `{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets":[{"select":{"controller":"you","type":"land"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"exile":{"objects":"$t","untilLeaves":true}}],"kind":"triggered","ta** in 3 cards: Banishing Light, Chains of Custody, White Auracite
   - `{"effect":[{"exile":{"objects":"$t","untilLeaves":true}}],"kind":"triggered","targets":[{"select":{"controller":"opponent","kind":"permanent","not":{"type":"land"}}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"extraTurn":"you"}],"kind":"spell"}** in 3 cards: Capture of Jingzhou, Nexus of Fate, Temporal Manipulation
@@ -72,6 +78,8 @@ None.
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount"** in 3 cards: Cauldron of Essence, Grave Venerations, Zulaport Cutthroat
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount":1,"player":"you"}}],"kind":"triggered","when":{"event":"dies","object":{"controller":"you","type":"creature"}}}`
+- **{"effect":[{"loseLife":{"amount":2,"player":"$p"}}],"kind":"triggered","when":{"** in 3 cards: Fell Specter, Liliana's Caress, Raiders' Wake
+  - `{"effect":[{"loseLife":{"amount":2,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"discard","player":"opponent"}}`
 - **{"effect":[{"move":{"object":"$t","to":"hand"}}],"kind":"spell","targets":[{"sel** in 3 cards: Auroral Procession, Emeritus of Abundance // Regrowth, Regrowth
   - `{"effect":[{"move":{"object":"$t","to":"hand"}}],"kind":"spell","targets":[{"select":{"kind":"card","owner":"you","zone":"graveyard"}}]}`
 - **{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"e** in 3 cards: Eye of Nidhogg, Rancor, Spine of Ish Sah
@@ -84,8 +92,6 @@ None.
   - `{"effect":[{"search":{"as":"found","select":{"supertype":"basic","type":"land"}}},{"move":{"objects":"$found","tapped":true,"to":"battlefield"}},{"shuffle":"you"}],"kind":"spell"}`
 - **{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"count** in 3 cards: Daze, Jwari Disruption // Jwari Ruins, Mana Tithe
   - `{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"counter":"$t"}]}}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
-- **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 3 cards: Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
-  - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":** in 3 cards: Fiend Artisan, Jarad, Golgari Lich Lord, Wight of the Reliquary
   - `{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":"you","type":"creature","zone":"graveyard"}},{"count":{"owner":"you","type":"creature","zone":"graveyard"}}]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Merfolk Sovereign, Merrow Reejerey, Vodalian Hexcatcher

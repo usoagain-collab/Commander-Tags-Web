@@ -1,0 +1,230 @@
+{
+  "card": "d3df7128-31dd-4d71-90be-87e2e9ff51b4",
+  "name": "Dust Bowl",
+  "tests": [
+    {
+      "name": "Dust Bowl taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dust Bowl"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Dust Bowl",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Dust Bowl"
+        }
+      ]
+    },
+    {
+      "name": "Dust Bowl {3},{T}, sacrifice a Mountain: destroys the opponent's Ghost Quarter (nonbasic); a basic Forest isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dust Bowl",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ghost Quarter",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dust Bowl",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ghost Quarter"
+              ],
+              "notChoices": [
+                "Forest",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ghost Quarter@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ghost Quarter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dust Bowl"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Dust Bowl"
+        }
+      ]
+    },
+    {
+      "name": "Dust Bowl's destroy ability can't be paid without {3}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dust Bowl",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ghost Quarter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dust Bowl",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ghost Quarter@1"
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ghost Quarter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "tapped": "Dust Bowl",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "a tapped Dust Bowl can't use its destroy ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dust Bowl",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ghost Quarter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dust Bowl",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ghost Quarter"
+          ]
+        }
+      ]
+    }
+  ]
+}

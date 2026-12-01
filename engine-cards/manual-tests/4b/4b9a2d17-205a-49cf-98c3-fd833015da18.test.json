@@ -1,0 +1,192 @@
+{
+  "card": "4b9a2d17-205a-49cf-98c3-fd833015da18",
+  "name": "Nexos",
+  "tests": [
+    {
+      "name": "Nexos: a nonbasic Command Tower gets no {C}{C} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nexos",
+              "Command Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Command Tower",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Command Tower",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Nexos: a basic Forest taps for {G} (ability 0) or for {C}{C} (granted ability 1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nexos",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 0
+        },
+        {
+          "mana": "Forest",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nexos: the {C}{C} pays Stonecoil Serpent's {X} (X=4 from two Forests)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stonecoil Serpent"
+            ],
+            "battlefield": [
+              "Nexos",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 1
+        },
+        {
+          "mana": "Forest",
+          "ability": 1
+        },
+        {
+          "cast": "Stonecoil Serpent"
+        },
+        {
+          "x": 4
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Stonecoil Serpent",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nexos: the {C}{C} can't be spent on Trinket (no {X} in its cost), so the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Nexos",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 1
+        },
+        {
+          "cast": "Trinket"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nexos: the opponent's Forest gets no {C}{C} ability (only basics Nexos's controller controls)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nexos"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Forest",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

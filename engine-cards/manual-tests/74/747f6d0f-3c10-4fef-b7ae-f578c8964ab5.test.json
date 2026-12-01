@@ -1,0 +1,174 @@
+{
+  "card": "747f6d0f-3c10-4fef-b7ae-f578c8964ab5",
+  "name": "Progenitor's Icon",
+  "tests": [
+    {
+      "name": "Progenitor's Icon: choose Bear as it enters; it taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Progenitor's Icon"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Progenitor's Icon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Bear"
+        },
+        {
+          "mana": "Progenitor's Icon",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Progenitor's Icon"
+        }
+      ]
+    },
+    {
+      "name": "Progenitor's Icon (Bear): after its {T} ability, cast Grizzly Bears on the opponent's turn; Hill Giant still can't be",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Progenitor's Icon",
+                "chosenType": "Bear"
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "activate": "Progenitor's Icon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              },
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Progenitor's Icon"
+        }
+      ]
+    },
+    {
+      "name": "Progenitor's Icon: a tapped Icon can't use its flash ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Progenitor's Icon",
+                "chosenType": "Bear",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Progenitor's Icon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

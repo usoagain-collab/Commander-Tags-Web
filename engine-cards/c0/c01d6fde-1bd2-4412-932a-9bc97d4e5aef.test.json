@@ -1,0 +1,203 @@
+{
+  "card": "c01d6fde-1bd2-4412-932a-9bc97d4e5aef",
+  "name": "Gatta and Luzzu",
+  "tests": [
+    {
+      "name": "Gatta and Luzzu: Lightning Bolt on the chosen Grizzly Bears is prevented and becomes three +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gatta and Luzzu",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gatta and Luzzu"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Gatta and Luzzu targets only a creature you control: seat 1's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gatta and Luzzu"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gatta and Luzzu"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Gatta and Luzzu"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Gatta and Luzzu",
+          "has": [
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gatta and Luzzu's shield lasts only this turn: seat 1's Lightning Bolt next turn kills Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gatta and Luzzu"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gatta and Luzzu"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

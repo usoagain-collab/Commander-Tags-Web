@@ -1,0 +1,175 @@
+{
+  "card": "fbb04a21-e513-4317-aac8-fa6df91c3438",
+  "name": "Witherbloom, the Balancer",
+  "tests": [
+    {
+      "name": "Witherbloom with three creatures costs {3}{B}{G}: five lands pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witherbloom, the Balancer"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant",
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witherbloom, the Balancer"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Witherbloom, the Balancer"
+          ]
+        },
+        {
+          "chars": "Witherbloom, the Balancer",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Witherbloom, the Balancer",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witherbloom with two creatures costs {4}{B}{G}: five lands can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witherbloom, the Balancer"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witherbloom, the Balancer"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Witherbloom, the Balancer"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Witherbloom gives your Slow Thought affinity for creatures: with two creatures it costs {B}, one Swamp pays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Witherbloom, the Balancer",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Witherbloom doesn't reduce creature spells: Hill Giant still costs {3}{R}, two Mountains roll back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Witherbloom, the Balancer",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

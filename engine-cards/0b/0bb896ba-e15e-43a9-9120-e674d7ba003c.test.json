@@ -1,0 +1,174 @@
+{
+  "card": "0bb896ba-e15e-43a9-9120-e674d7ba003c",
+  "name": "Hall of Oracles",
+  "tests": [
+    {
+      "name": "Hall of Oracles taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Oracles"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of Oracles",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Hall of Oracles"
+        }
+      ]
+    },
+    {
+      "name": "Hall of Oracles {1},{T}: one mana of any color ({R}), paid by tapping the Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Oracles",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of Oracles",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Hall of Oracles"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Hall of Oracles: after casting an instant (Quick Thought), {T} puts a +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Hall of Oracles",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Hall of Oracles",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Hall of Oracles"
+        }
+      ]
+    },
+    {
+      "name": "Hall of Oracles' counter ability is refused with no instant or sorcery cast this turn (casting Grizzly Bears doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hall of Oracles",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Hall of Oracles",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Hall of Oracles",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

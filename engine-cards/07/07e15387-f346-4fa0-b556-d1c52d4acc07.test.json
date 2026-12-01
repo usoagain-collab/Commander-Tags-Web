@@ -1,0 +1,325 @@
+{
+  "card": "07e15387-f346-4fa0-b556-d1c52d4acc07",
+  "name": "Sab-Sunen, Luxa Embodied",
+  "tests": [
+    {
+      "name": "Sab-Sunen: at your first main phase a +1/+1 counter (now 1, odd), so draw two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sab-Sunen, Luxa Embodied"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Sab-Sunen, Luxa Embodied",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "chars": "Sab-Sunen, Luxa Embodied",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Sab-Sunen, Luxa Embodied",
+          "has": [
+            "reach",
+            "trample",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sab-Sunen with 1 counter goes to 2 (even): no draw, and it can attack as an 8/8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sab-Sunen, Luxa Embodied",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "counters": "Sab-Sunen, Luxa Embodied",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sab-Sunen, Luxa Embodied": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sab-Sunen with 0 counters gets 1 (odd): it can't attack, Grizzly Bears can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sab-Sunen, Luxa Embodied",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Sab-Sunen, Luxa Embodied"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {
+              "Sab-Sunen, Luxa Embodied": "player:1"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareAttackers"
+        }
+      ]
+    },
+    {
+      "name": "Sab-Sunen with 0 counters (even) blocks Sky Drake with reach and kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sab-Sunen, Luxa Embodied"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Sab-Sunen, Luxa Embodied",
+              "Sky Drake"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sab-Sunen with 1 counter (odd) can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sab-Sunen, Luxa Embodied",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tall Spider"
+              ],
+              "notChoices": [
+                "Sab-Sunen, Luxa Embodied"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Sab-Sunen, Luxa Embodied",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

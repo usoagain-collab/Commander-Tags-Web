@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e40c66cf-0a4a-4833-98bf-c685d35b9309",
+  "name": "Bounty Board",
+  "oracleHash": "733c96fd3566b1f6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "manaAnyColor"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{1}",
+            "tap"
+          ],
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "on": "$t",
+                "kind": "bounty",
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "with": {
+                "counter": "bounty"
+              }
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "if": {
+                      "not": {
+                        "samePlayer": [
+                          "$p",
+                          {
+                            "controllerOf": "$o"
+                          }
+                        ]
+                      }
+                    },
+                    "then": [
+                      {
+                        "draw": {
+                          "amount": 1,
+                          "player": "$p"
+                        }
+                      },
+                      {
+                        "gainLife": {
+                          "amount": 2,
+                          "player": "$p"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
