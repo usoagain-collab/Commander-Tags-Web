@@ -87,7 +87,7 @@ export function printedChars(o: GameObject): Characteristics {
   return {
     name: f.name,
     manaCost: f.manaCost,
-    manaValue: o.status.faceDown ? 0 : manaValue(costForValue),
+    manaValue: o.status.faceDown ? 0 : manaValue(costForValue) + stackX(o, costForValue),
     colors: f.colors,
     supertypes: f.supertypes,
     types: f.types,
@@ -99,6 +99,13 @@ export function printedChars(o: GameObject): Characteristics {
     keywords: keywordsIn(abilities),
     abilities,
   };
+}
+
+/** 202.3e (engine 0.34.0): on the stack, X in a spell's mana cost counts as the value chosen for it (each {X} once). */
+function stackX(o: GameObject, cost: string | null): number {
+  if (o.zone !== "stack" || !cost || !o.castInfo?.x) return 0;
+  const xs = (cost.match(/\{X\}/g) ?? []).length;
+  return xs * o.castInfo.x;
 }
 
 /** 310.12b (engine 0.32.0): the Siege's intrinsic triggered ability. */
@@ -819,6 +826,9 @@ export function ruleChanges(s: GameState, readChars: (id: ObjectId) => Character
       for (const e of inst.ability.effects as JsonObject[]) if (e && typeof e === "object" && e.ruleEffect) out.push({ rule: e.ruleEffect as JsonObject, controller: c.controller, source: id });
     }
   }
-  for (const e of s.effects) for (const p of e.parts) if (p.layer === "rule") out.push({ rule: p.arg as JsonObject, controller: e.controller, source: e.source, effect: e });
+  for (const e of s.effects) {
+    if (e.whileExists !== undefined && !pmapGet(s.objects, e.whileExists)) continue; // 611.2b (engine 0.34.0): rule effects end with their source too
+    for (const p of e.parts) if (p.layer === "rule") out.push({ rule: p.arg as JsonObject, controller: e.controller, source: e.source, effect: e });
+  }
   return out;
 }

@@ -1,4 +1,4 @@
-// Shared pieces (engine 0.33.0, David, Dec 1, 2026): standard Magic abilities written once, by name, that card
+// Shared pieces (engine 0.33.0, David, Dec 1, 2026; more in 0.34.0): standard Magic abilities written once, by name, that card
 // scripts call instead of writing the same JSON out by hand. A script writes
 //
 //   { "kind": "piece", "piece": "manaOneOf", "colors": ["B", "G"] }
@@ -73,6 +73,13 @@ export const PIECES: Record<string, PieceDef> = {
     params: { colors: "the color letters to choose from, e.g. [B, G]" },
     template: { kind: "mana", cost: "tap", add: { oneOf: "@colors" } },
   },
+  // engine 0.34.0 (from the cards 3001-4000 report)
+  manaAnyColorFor: {
+    says: "<cost>: Add one mana of any color.",
+    params: { cost: 'the cost besides or with {T}, e.g. "{1}{T}" or ["{1}", "tap"]' },
+    template: { kind: "mana", cost: "@cost", add: { anyColor: 1 } },
+  },
+  manaCommanderColors: { says: "{T}: Add one mana of any color in your commander's color identity.", params: {}, template: { kind: "mana", cost: "tap", add: { commanderColors: true } } },
 
   // ---- rules a permanent or spell sets
   cantBeCountered: { says: "This spell can't be countered.", params: {}, template: { kind: "static", zone: "stack", effects: [{ ruleEffect: { cantBeCountered: true } }] } },
@@ -96,6 +103,26 @@ export const PIECES: Record<string, PieceDef> = {
     params: { cost: "the mana cost per creature" },
     template: { kind: "static", effects: [{ ruleEffect: { attackTax: { cost: "@cost" } } }] },
   },
+  hasteForYourCreatures: {
+    says: "Creatures you control have haste.",
+    params: {},
+    template: { kind: "static", effects: [{ continuous: { affects: { controller: "you", type: "creature" }, do: { gainAbility: [{ keyword: "haste" }] }, layer: "6" } }] },
+  },
+  equippedGets: {
+    says: "Equipped (or enchanted) creature gets +N/+M.",
+    params: { pt: "[power, toughness] change, e.g. [1, 1]" },
+    template: { kind: "static", effects: [{ continuous: { affects: { attachedTo: "self" }, do: { modifyPT: "@pt" }, layer: "7c" } }] },
+  },
+  ptEqualLands: {
+    says: "This creature's power and toughness are each equal to the number of lands you control.",
+    params: {},
+    template: { kind: "cda", do: { setBasePT: [{ count: { controller: "you", type: "land" } }, { count: { controller: "you", type: "land" } }] } },
+  },
+  freeIfCommander: {
+    says: "If you control a commander, you may cast this spell without paying its mana cost.",
+    params: {},
+    template: { kind: "cost", name: "free", alternative: "{0}", if: { exists: { commander: true, controller: "you", zone: "battlefield" } } },
+  },
   playLandsFromGraveyard: { says: "You may play lands from your graveyard.", params: {}, template: { kind: "static", effects: [{ permission: { from: "graveyard", what: "lands" } }] } },
 
   // ---- costs
@@ -103,6 +130,11 @@ export const PIECES: Record<string, PieceDef> = {
     says: "As an additional cost to cast this spell, sacrifice a creature.",
     params: {},
     template: { kind: "cost", additional: { sacrifice: { select: { controller: "you", type: "creature" } } } },
+  },
+  sacrificeArtifactOrCreatureCost: {
+    says: "As an additional cost to cast this spell, sacrifice an artifact or creature.",
+    params: {},
+    template: { kind: "cost", additional: { sacrifice: { select: { controller: "you", type: ["artifact", "creature"] } } } },
   },
   discardCardCost: {
     says: "As an additional cost to cast this spell, discard a card.",
@@ -120,6 +152,30 @@ export const PIECES: Record<string, PieceDef> = {
       effect: [{ continuous: { affects: "self", do: { modifyPT: [1, 1] }, duration: "endOfTurn" } }],
     },
   },
+  lifeWhenCreatureEnters: {
+    says: "Whenever another creature you control enters, you gain N life.",
+    params: { amount: "life gained" },
+    template: { kind: "triggered", when: { event: "enters", object: { controller: "you", other: true, type: "creature" } }, effect: [{ gainLife: "@amount" }] },
+  },
+  counterWhenGainLife: {
+    says: "Whenever you gain life, put a +1/+1 counter on this creature.",
+    params: {},
+    template: { kind: "triggered", when: { change: "gain", event: "lifeChange", player: "you" }, effect: [{ addCounters: { amount: 1, kind: "+1/+1", on: "self" } }] },
+  },
+  enduringReturn: {
+    says: "When this dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment. (It's not a creature.)",
+    params: {},
+    template: {
+      kind: "triggered",
+      when: { event: "dies", object: { self: true, type: "creature" } },
+      effect: [{ returnToBattlefield: { becomes: { setTypes: ["enchantment"] }, object: "self", underControlOf: { ownerOf: "self" } } }],
+    },
+  },
+  sacrificeToDraw: {
+    says: "<cost>, {T}, Sacrifice this: Draw a card.",
+    params: { cost: 'the mana part, e.g. "{1}"' },
+    template: { kind: "activated", cost: ["@cost", "tap", { sacrifice: { object: "self" } }], effect: [{ draw: 1 }] },
+  },
   fetchBasicLand: {
     says: "{T}, Sacrifice this: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
     params: {},
@@ -128,6 +184,24 @@ export const PIECES: Record<string, PieceDef> = {
       cost: ["tap", { sacrifice: { object: "self" } }],
       effect: [{ search: { as: "found", select: { supertype: "basic", type: "land" } } }, { move: { objects: "$found", tapped: true, to: "battlefield" } }, { shuffle: "you" }],
     },
+  },
+
+  // ---- whole spells
+  drawCards: { says: "Draw N cards.", params: { amount: "how many" }, template: { kind: "spell", effect: [{ draw: "@amount" }] } },
+  counterTargetSpell: {
+    says: "Counter target <spell>.",
+    params: { select: 'which spells, e.g. { kind: "spell" } or { kind: "spell", not: { type: "creature" } }' },
+    template: { kind: "spell", targets: [{ id: "t", select: "@select" }], effect: [{ counter: "$t" }] },
+  },
+  destroyTarget: {
+    says: "Destroy target <permanent>.",
+    params: { select: 'what it can target, e.g. { type: "creature" }' },
+    template: { kind: "spell", targets: [{ id: "t", select: "@select" }], effect: [{ destroy: "$t" }] },
+  },
+  tutorToHand: {
+    says: "Search your library for a card, put that card into your hand, then shuffle.",
+    params: {},
+    template: { kind: "spell", effect: [{ search: { as: "found", select: { kind: "card" } } }, { move: { objects: "$found", to: "hand" } }, { shuffle: "you" }] },
   },
 
   // ---- doublers

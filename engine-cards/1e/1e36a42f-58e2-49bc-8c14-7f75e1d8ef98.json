@@ -1,0 +1,80 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98",
+  "name": "Arcane Bombardment",
+  "oracleHash": "4a2f1deea20d0817",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "nth": 1,
+            "nthOf": {
+              "types": [
+                "instant",
+                "sorcery"
+              ]
+            }
+          },
+          "effect": [
+            {
+              "chooseRandom": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": [
+                    "instant",
+                    "sorcery"
+                  ]
+                },
+                "as": "r"
+              }
+            },
+            {
+              "move": {
+                "objects": "$r",
+                "to": "exile",
+                "link": "bombard"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "linked": "bombard",
+                  "zone": "exile"
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Cast copies of cards exiled with Arcane Bombardment without paying their mana costs?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": {
+                            "select": {
+                              "linked": "bombard",
+                              "zone": "exile"
+                            }
+                          },
+                          "copy": true,
+                          "free": true,
+                          "optional": false,
+                          "count": "any"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

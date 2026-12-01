@@ -149,7 +149,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.19.0: excessTo: "excess damage is dealt to that creature's controller instead" (120.4a)
   block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), ...AS }),
   // engine 0.27.0: divided: the amounts chosen for each target while casting (601.2d, "distribute two +1/+1 counters")
-  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool") }),
+  // engine 0.34.0: by: the player who puts them (122.6; "they put two +1/+1 counters on a creature they control"), default you
+  block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool"), by: f("player") }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
   // engine 0.19.0: kind "any" with upTo: "remove up to three counters from target permanent" (its controller picks the kinds)
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), upTo: f("bool") }),
@@ -194,6 +195,10 @@ export const BLOCKS: BlockDef[] = [
   block("rollDie", "game", "706.1, 706.2", "now", { sides: f("number"), player: f("player"), ...AS }, { shorthand: "sides", core: false }),
   // engine 0.25.0: "choose 1, 2, or 3 at random" (a random number, not a die roll: 706 die-roll triggers don't see it)
   block("randomNumber", "game", "608.2d", "now", { from: f("number", true), to: f("number", true), ...AS }, { core: false }),
+  // engine 0.34.0 (705): "flip a coin": `as` binds true when the player wins the flip
+  block("flipCoin", "game", "705", "now", { player: f("player"), ...AS }, { core: false }),
+  // engine 0.34.0 (608.2d): "choose [N] at random" from objects or a selector, with no decision; `as` binds them
+  block("chooseRandom", "game", "608.2d", "now", { objects: f("objects"), select: f("selector"), count: f("number"), ...AS }, { core: false, oneOf: ["objects", "select"] }),
   block("additionalCombat", "game", "500.8, 505.1a", "now", { main: f("bool") }, { core: false }),
 
   // ---- choices
@@ -280,6 +285,7 @@ export const BLOCKS: BlockDef[] = [
     free: f("bool"),
     anyColor: f("bool"), // 609.4b (engine 0.18.0)
     anyType: f("bool"), // 609.4b (engine 0.26.0): "mana of any type can be spent to cast that spell" (colorless too)
+    exileAfter: f("bool"), // engine 0.34.0 (614.1a): "if that spell would be put into a graveyard, exile it instead"
     player: f("player"),
     duration: f("string", false, ["endOfTurn", "untilEndOfYourNextTurn", "untilYourNextTurn", "untilYourNextEndStep", "forever"]),
   }, { core: false }),
@@ -303,6 +309,7 @@ export const BLOCKS: BlockDef[] = [
     lands: f("bool"), // engine 0.23.0 (305.2a): "play" rather than "cast": a land among them is played
     copy: f("bool"), // engine 0.29.0 (707.12): "cast a copy of it": the card stays, a copy made where it is is cast
     transformed: f("bool"), // engine 0.32.0 (712.8a, 310.12b): "cast it transformed": a transforming card's back face is cast
+    exileAfter: f("bool"), // engine 0.34.0 (614.1a): "If that spell would be put into a graveyard, exile it instead"
     count: f("any"),
     player: f("player"),
     prompt: f("string"),
@@ -363,7 +370,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   keyword: { rule: "702", runs: "now", fields: {} }, // fields depend on the keyword (KEYWORDS below)
   // engine 0.24.0 (107.3, 601.2b): maxX: "X can't be greater than ..." (Open the Way)
   // engine 0.33.0 (601.3): castOnlyIf: "Cast this spell only during combat on your turn" (Savage Beating)
-  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), castOnlyIf: f("condition"), ...TARGETS } },
+  // engine 0.34.0 (107.3): minX: "X can't be 0" (minX 1)
+  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), minX: f("number"), castOnlyIf: f("condition"), ...TARGETS } },
   activated: {
     rule: "602",
     runs: "now",
@@ -373,6 +381,7 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
       modes: f("any"), // 700.2: "Choose one —" (Koma)
       timing: f("string", false, ["sorcery", "instant"]),
       limit: f("string", false, ["oncePerTurn"]),
+      minX: f("number"), // engine 0.34.0 (107.3): "X can't be 0"
       if: f("condition"), // 602.5b: "Activate only if ..."
       reduce: f("number"), // 601.2f: costs this much generic mana less
       spendOnly: f("string", false, ["W", "U", "B", "R", "G", "chosen"]), // 106.6 (engine 0.28.0): "Spend only mana of the chosen color to activate this ability"
@@ -509,6 +518,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   suspend: kw("702.62", "now", "a special action from your hand: pay the cost and exile it with N time counters; one comes off each upkeep; with the last, you may cast it free (702.62a)", { count: f("number", true), cost: f("cost", true) }),
   rebound: kw("702.88", "now", "cast from your hand, it's exiled as it resolves and may be cast free at your next upkeep (702.88a)"),
+  madness: kw("702.35", "now", "discarded by exiling it instead; then its owner may cast it for its madness cost, or it goes to the graveyard (702.35a)", { cost: f("cost", true) }),
+  melee: kw("702.121", "now", "whenever it attacks, it gets +1/+1 until end of turn for each opponent you attacked with a creature this combat (702.121a)"),
+  // engine 0.34.0 (702.191a)
+  paradigm: kw("702.191", "now", "exiled as it resolves; after the first one of this name resolves, you may cast a copy of it free at the beginning of each of your first main phases (702.191a)"),
   multikicker: kw("702.33c", "now", "an additional cost paid any number of times; { timesKicked: true } counts them (702.33c)", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),

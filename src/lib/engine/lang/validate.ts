@@ -27,7 +27,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked"];
+const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked", "attackDespiteDefender", "damageByToughness"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
@@ -78,6 +78,13 @@ const EVENTS = [
   "becomesMonarch", // 726 (engine 0.25.0): "whenever [a player] becomes the monarch" (player)
   "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index)
   "state", // 603.8 (engine 0.26.0): a state trigger, { event: "state", if: <condition> } ("when this has no ice counters on it")
+  // engine 0.34.0: keyword actions (player; mills: cards = a selector for the milled cards; flipsCoin: won)
+  "scries",
+  "surveils",
+  "mills",
+  "proliferates",
+  "flipsCoin",
+  "rollsDie", // 706 (engine 0.34.0): "whenever you roll a die" (player; as: { amount } = the result)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -482,6 +489,18 @@ class Checker {
     // 724.2 (engine 0.31.0): controlSearches "opponents": you control your opponents while they search their libraries
     // (Opposition Agent); exileFound "opponents": they exile each card they find, noted on the source as "found" (607.2a)
     for (const k of ["controlSearches", "exileFound"]) if (v[k] !== undefined && v[k] !== "opponents") this.err(`${path}.${k}`, `${k} is "opponents"`);
+    // engine 0.34.0 (702.122): crewBonus: { objects, amount }
+    if (v.crewBonus !== undefined) {
+      const b = v.crewBonus;
+      if (!isObj(b) || b.objects === undefined || !Number.isInteger(b.amount)) this.err(`${path}.crewBonus`, "crewBonus is { objects, amount: N }");
+      else this.objects(`${path}.crewBonus.objects`, b.objects, scope);
+    }
+    // engine 0.34.0 (509.1b): blockLimit: { objects, max?, min? }
+    if (v.blockLimit !== undefined) {
+      const b = v.blockLimit;
+      if (!isObj(b) || b.objects === undefined || (b.max === undefined && b.min === undefined) || Object.keys(b).some((k) => !["objects", "max", "min"].includes(k))) this.err(`${path}.blockLimit`, "blockLimit is { objects, max?: N, min?: N }");
+      else this.objects(`${path}.blockLimit.objects`, b.objects, scope);
+    }
     if (v.maxBlockers !== undefined && (!isObj(v.maxBlockers) || !Number.isInteger(v.maxBlockers.count) || Object.keys(v.maxBlockers).length !== 1)) this.err(`${path}.maxBlockers`, "maxBlockers is { count: N }");
     if (v.keepMana !== undefined && (!isObj(v.keepMana) || (v.keepMana.players !== undefined && !["you", "opponents", "each"].includes(v.keepMana.players as string)) || (v.keepMana.mana !== undefined && (!Array.isArray(v.keepMana.mana) || v.keepMana.mana.some((m) => !["W", "U", "B", "R", "G", "C"].includes(m as string))))))
       this.err(`${path}.keepMana`, 'keepMana is { players?: "you" | "opponents" | "each", mana?: ["R", ...] } (no mana list: every type)');
@@ -608,9 +627,9 @@ class Checker {
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a continuous effect (allowed: ${allowed.join(", ")})`);
     if (!isObj(v.do)) return this.err(`${path}.do`, "a continuous effect needs do: { ... }");
     // engine 0.33.0: an unknown duration used to be read as "forever"
-    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource"];
-    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && "untilLeaves" in v.duration && Object.keys(v.duration).length === 1))
-      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")} or { untilLeaves: <object> }`);
+    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource", "whileYouControl"];
+    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && ("untilLeaves" in v.duration || "whileYouControl" in v.duration) && Object.keys(v.duration).length === 1))
+      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")}, { untilLeaves: <object> } or { whileYouControl: <object> }`);
     const layer = v.layer === undefined ? undefined : String(v.layer);
     for (const k of Object.keys(v.do)) {
       const layers = LAYER_OF_DO[k];
@@ -676,7 +695,7 @@ class Checker {
     if (typeof v.event !== "string" || !EVENTS.includes(v.event)) this.err(`${path}.event`, `"${String(v.event)}" is not an event (${EVENTS.join(", ")})`);
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^([WUBRGC]|chosen)$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", or "chosen" (the source\'s chosen color), on a tapForMana pattern');
-    if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw or cast pattern ("their second card each turn" = 2)');
+    if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast" && v.event !== "beginStep") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw, cast or beginStep pattern ("their second card each turn" = 2; "your second main phase" = beginStep main2 with nth 2)');
     // engine 0.20.0 (504.1): "except the first one [you] draw in each of [your] draw steps", on a draw pattern
     if (v.exceptFirstInDrawStep !== undefined && (v.event !== "draw" || v.exceptFirstInDrawStep !== true)) this.err(`${path}.exceptFirstInDrawStep`, "exceptFirstInDrawStep is true, on a draw pattern");
     // 702.104a: "whenever you cast or copy ...": orCopy on a cast pattern also matches a spell being copied (707.10)
@@ -741,6 +760,11 @@ class Checker {
           else scope.add(name);
         }
     }
+    if (v.cards !== undefined) {
+      if (v.event !== "mills") this.err(`${path}.cards`, "cards goes on a mills pattern (the milled cards it counts)");
+      else this.selector(`${path}.cards`, v.cards, scope);
+    }
+    if (v.won !== undefined && (v.event !== "flipsCoin" || typeof v.won !== "boolean")) this.err(`${path}.won`, "won: true or false goes on a flipsCoin pattern");
     // engine 0.26.0 (603.4): onlyIf: a condition of the trigger event itself, checked only as it triggers
     if (v.onlyIf !== undefined) this.condition(`${path}.onlyIf`, v.onlyIf, scope);
   }
@@ -980,6 +1004,7 @@ class Checker {
         if (arg !== true) this.err(`${path}.timesKicked`, "use { timesKicked: true }");
         return;
       case "totalPower":
+      case "totalToughness": // engine 0.34.0
       case "totalManaValue":
       case "greatestPower":
       case "greatestToughness": // engine 0.15.0
@@ -1032,6 +1057,7 @@ class Checker {
       }
       case "resolvedThisTurn": // engine 0.17.0: times this ability resolved this turn, this time included
       case "playersInGame": // engine 0.24.0 (102.1): how many players are still in the game
+      case "opponentsAttacked": // engine 0.34.0 (702.121a): opponents you attacked with a creature this combat
       case "startingLife": // engine 0.17.0, 103.4: the game's starting life total
       case "chosenNumber": // engine 0.20.0, 607.2d: the number its source chose with choose { number }
         if (arg !== true) this.err(`${path}.${k}`, `${k}: true`);
@@ -1086,6 +1112,9 @@ class Checker {
         return this.player(`${path}.${k}`, arg, scope);
       case "attackersThisTurn":
         return this.player(`${path}.${k}`, arg, scope);
+      case "enteredThisTurn": // engine 0.34.0: permanents that entered this turn and fit this selector, ones that left included
+        if (!isObj(arg)) return this.err(`${path}.${k}`, "enteredThisTurn (as a number) is a selector, like { type: \"creature\", controller: \"you\" }");
+        return this.selector(`${path}.${k}`, arg, scope);
       case "damageDealtThisTurn": // 120.1 (engine 0.29.0): { by?, color?, combat? }
         if (!isObj(arg)) return this.err(`${path}.${k}`, "damageDealtThisTurn is { by?, color?, combat? }");
         for (const x of Object.keys(arg)) if (!["by", "color", "combat"].includes(x)) this.err(`${path}.${k}.${x}`, `unknown field "${x}" (allowed: by, color, combat)`);
@@ -1108,7 +1137,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
     }
   }
 
@@ -1216,7 +1245,11 @@ class Checker {
       } else if (k === "distinct") {
         if (!["manaValue", "name", "controller"].includes(x as string)) this.err(`${path}.distinct`, 'distinct is "manaValue", "name" or "controller"');
       } else if (k === "totalManaValue") this.number(`${path}.totalManaValue`, x, scope);
-      else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue)`);
+      else if (k === "eachOf") {
+        // engine 0.34.0: one card for each of these selectors ("a Forest card and a Plains card", one search)
+        if (!Array.isArray(x) || x.length < 2) this.err(`${path}.eachOf`, "eachOf is a list of 2 or more selectors");
+        else x.forEach((sel, i) => this.selector(`${path}.eachOf[${i}]`, sel as Json, scope));
+      } else this.err(`${path}.${k}`, `unknown field "${k}" (allowed: share, distinct, totalManaValue, eachOf)`);
     }
   }
 
@@ -1330,9 +1363,13 @@ class Checker {
         case "abilityKind": // engine 0.19.0 (113.3): an ability on the stack that is triggered or activated
           if (x !== "triggered" && x !== "activated") this.err(p, 'abilityKind is "triggered" or "activated"');
           break;
-        case "attacking": // 508.1k: is attacking (true / false), or is attacking a player (you, opponent, $p) or their planeswalker
-          if (!(typeof x === "boolean" || (typeof x === "string" && (PLAYER_REL.includes(x) || this.ref(p, x, scope))))) this.err(p, "attacking is true, false, or the player attacked (you, opponent, $p)");
+        case "attacking": { // 508.1k: is attacking (true / false), or is attacking a player directly (you, opponent, $p); engine 0.34.0: { player, orPermanents: true } adds their planeswalkers and battles
+          const okRel = (r: unknown) => typeof r === "string" && (PLAYER_REL.includes(r) || this.ref(p, r, scope));
+          const obj = x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
+          if (!(typeof x === "boolean" || okRel(x) || (obj && okRel(obj.player) && Object.keys(obj).every((k) => k === "player" || k === "orPermanents"))))
+            this.err(p, "attacking is true, false, the player attacked directly (you, opponent, $p), or { player, orPermanents: true }");
           break;
+        }
         case "sharesCreatureType": // engine 0.15.0: shares a creature type with one of these objects
         case "sameName": // engine 0.15.0: has the same name as one of these objects
         case "sharesCardType": // engine 0.17.0: shares a card type with one of these objects

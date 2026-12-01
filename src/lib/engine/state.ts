@@ -194,6 +194,19 @@ export function placeObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zo
   return [s, newId];
 }
 
+/**
+ * 122.1c (engine 0.34.0): "If a permanent with a shield counter on it would be dealt damage or destroyed, instead
+ * remove a shield counter from it." Returns the state with one shield counter removed, or null when it has none.
+ */
+export function spendShield(s: GameState, ev: GameEvent[], id: ObjectId): GameState | null {
+  const o = maybeObj(s, id);
+  const n = o?.zone === "battlefield" ? o.counters.shield ?? 0 : 0;
+  if (!o || n <= 0) return null;
+  const counters = Object.fromEntries(Object.entries({ ...o.counters, shield: n - 1 }).filter(([k, x]) => k !== "shield" || x > 0)) as typeof o.counters;
+  ev.push({ type: "counters", object: id, kind: "shield", amount: -1, total: n - 1 });
+  return setObj(s, { ...o, counters });
+}
+
 export function setTapped(s: GameState, ev: GameEvent[], id: ObjectId, tapped: boolean): GameState {
   const o = obj(s, id);
   if (o.status.tapped === tapped) return s;

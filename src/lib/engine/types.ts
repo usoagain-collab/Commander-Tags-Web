@@ -364,6 +364,8 @@ export type TurnState = {
   resume?: Step;
   /** 505.1, 506.1: how many combat phases have begun this turn (for "the first combat phase of the turn"). */
   combats?: number;
+  /** 505.1 (engine 0.34.0): how many main phases have begun this turn ("your second main phase" is the second one). */
+  mains?: number;
   /** 500.7 (engine 0.25.0): this is an extra turn made by an effect that bound it as this number ("that turn's end step"). */
   extraTag?: number;
 };
@@ -525,6 +527,8 @@ export type ContinuousEffect = {
   uses?: number;
   /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
   whileExists?: ObjectId;
+  /** 611.2b (engine 0.34.0): "for as long as you control [it]": also ends once the effect's controller stops controlling whileExists. */
+  whileControl?: true;
 };
 
 /**
@@ -620,6 +624,8 @@ export type DelayedTrigger = {
   thisTurn?: number;
   /** engine 0.33.0: with thisTurn, triggers only the first time this turn ("when you next ... this turn"). */
   once?: boolean;
+  /** engine 0.34.0 (702.191a, paradigm): triggers every time, for as long as its source stays in exile. */
+  forever?: true;
 };
 
 /** A triggered ability waiting to be put on the stack the next time a player would receive priority (603.3). */
@@ -661,6 +667,8 @@ export type CastInProgress = {
   boughtBack?: boolean; // 702.27a (engine 0.33.0)
   gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
   gainsHaste?: boolean; // 702.62a (engine 0.18.0): cast by suspend; the creature it becomes has haste
+  /** engine 0.34.0 (614.1a): cast by an effect saying "if that spell would be put into a graveyard, exile it instead". */
+  exileAfter?: boolean;
   anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
   anyType?: boolean; // 609.4b (engine 0.26.0): cast by a permission that lets mana of any type be spent
   costChoice?: number; // 601.2b (engine 0.16.0): the chosen one of a cost ability's `choice` costs
@@ -1019,11 +1027,15 @@ export type GameEvent =
   | { type: "cityBlessing"; seat: Seat } // 702.131b
   | { type: "cycled"; seat: Seat; object: ObjectId; x: number } // 702.29c: the card as it is after being discarded to a cycling cost
   | { type: "dieRolled"; seat: Seat; sides: number; result: number } // 706.2
+  // engine 0.34.0: a keyword action done by a player (scry 701.22, surveil 701.25, mill 701.17, proliferate 701.34,
+  // flipping a coin 705), for "whenever you scry", "whenever one or more cards are milled" and their like
+  | { type: "keywordAction"; action: "scry" | "surveil" | "mill" | "proliferate" | "flipCoin"; seat: Seat; amount: number; objects?: ObjectId[]; won?: boolean }
   | { type: "phaseAdded"; after: Step; steps: Step[] } // 500.8
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
   | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)
   | { type: "triggerRemoved"; source: ObjectId; reason: string } // 603.3c-d, 603.4: removed without resolving
   | { type: "targeted"; object: ObjectId; target: ObjectId; seat: Seat } // a spell or ability chose a target (for ward, 702.21a)
+  | { type: "targetedPlayer"; object: ObjectId; player: Seat; seat: Seat } // engine 0.34.0: a spell or ability chose a player as a target
   | { type: "delayedCreated"; seat: Seat; source: ObjectId } // 603.7
   | { type: "plotted"; seat: Seat; object: ObjectId } // 702.170 (engine 0.29.0)
   | { type: "preferenceSet"; seat: Seat; commanderAlways: boolean }

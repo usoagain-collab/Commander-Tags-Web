@@ -438,7 +438,11 @@ function check(s: GameState, events: GameEvent[], checks: Check[], where: string
       const d = s.pendingDecision;
       const refs: Ref[] = [...(d?.refs ?? []), ...(d?.candidates ?? []).map((o) => ({ o }))];
       const label = (r: Ref) => ("p" in r ? `player:${r.p}` : pmapGet(s.objects, r.o) ? nameOf(pmapGet(s.objects, r.o)!) : []);
-      const has = (n: string) => refs.some((r) => ("p" in r ? `player:${r.p}` === n : (label(r) as string[]).includes(n.split("@")[0])));
+      // engine 0.34.0: "Name@N" also needs the object to be controlled by seat N, as in moves
+      const has = (n: string) => {
+        const [base, at] = n.split("@");
+        return refs.some((r) => ("p" in r ? `player:${r.p}` === n : (label(r) as string[]).includes(base) && (at === undefined || pmapGet(s.objects, r.o)?.controller === Number(at))));
+      };
       for (const n of c.choices ?? []) if (!has(n)) fail(c, `${n} isn't offered`);
       for (const n of c.notChoices ?? []) if (has(n)) fail(c, `${n} is offered`);
       if (c.count !== undefined && refs.length !== c.count) fail(c, `${refs.length} choices offered`);

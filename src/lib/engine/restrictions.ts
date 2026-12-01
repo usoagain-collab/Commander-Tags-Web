@@ -337,6 +337,54 @@ export function assignsAsUnblocked(s: GameState, id: ObjectId): boolean {
   return rulesInForce(s).some((r) => r.rule.assignAsUnblocked !== undefined && ruleObjects(s, r, r.rule.assignAsUnblocked).includes(id));
 }
 
+/**
+ * 702.3b, 508.1c (engine 0.34.0): rule `attackDespiteDefender: <objects>` ("can attack as though it didn't have
+ * defender", Arcades, Assault Formation).
+ */
+export function attacksDespiteDefender(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "attackDespiteDefender")) return false;
+  return rulesInForce(s).some((r) => r.rule.attackDespiteDefender !== undefined && ruleObjects(s, r, r.rule.attackDespiteDefender).includes(id));
+}
+
+/**
+ * 509.1b (engine 0.34.0): rule `blockLimit: { objects, max?, min? }`: "can't be blocked by more than one creature"
+ * (max 1) and "can't be blocked except by three or more creatures" (min 3). The tightest limits win.
+ */
+export function blockLimitOf(s: GameState, attacker: ObjectId): { max: number; min: number } {
+  const out = { max: Infinity, min: 1 };
+  if (!anyRule(s, "blockLimit")) return out;
+  for (const r of rulesInForce(s)) {
+    const b = r.rule.blockLimit as { objects?: Json; max?: number; min?: number } | undefined;
+    if (!b || b.objects === undefined || !ruleObjects(s, r, b.objects).includes(attacker)) continue;
+    if (typeof b.max === "number") out.max = Math.min(out.max, b.max);
+    if (typeof b.min === "number") out.min = Math.max(out.min, b.min);
+  }
+  return out;
+}
+
+/**
+ * 510.1a (engine 0.34.0): rule `damageByToughness: <objects>` ("Each creature you control assigns combat damage equal
+ * to its toughness rather than its power", Doran).
+ */
+export function damageByToughness(s: GameState, id: ObjectId): boolean {
+  if (!anyRule(s, "damageByToughness")) return false;
+  return rulesInForce(s).some((r) => r.rule.damageByToughness !== undefined && ruleObjects(s, r, r.rule.damageByToughness).includes(id));
+}
+
+/**
+ * 702.122 (engine 0.34.0): rule `crewBonus: { objects, amount }` ("crews Vehicles as though its power were 2
+ * greater"). The power this creature counts for while crewing.
+ */
+export function crewPower(s: GameState, id: ObjectId): number {
+  let p = Math.max(0, chars(s, id).power ?? 0);
+  if (!anyRule(s, "crewBonus")) return p;
+  for (const r of rulesInForce(s)) {
+    const b = r.rule.crewBonus as { objects?: Json; amount?: number } | undefined;
+    if (b?.objects !== undefined && typeof b.amount === "number" && ruleObjects(s, r, b.objects).includes(id)) p += b.amount;
+  }
+  return p;
+}
+
 /** 509.1b (engine 0.18.0): how many more creatures can block this combat, given those already blocking. */
 export function blockersLeft(s: GameState, already: number): number {
   if (!anyRule(s, "maxBlockers")) return Infinity;
