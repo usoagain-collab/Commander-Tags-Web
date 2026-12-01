@@ -1,0 +1,86 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2e3af413-6706-4023-871a-e5e49da5beab",
+  "name": "Katara, Waterbending Master",
+  "oracleHash": "2c79166787d146f9",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "onlyIf": {
+              "not": {
+                "isTurnOf": "you"
+              }
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "on": {
+                  "select": {
+                    "kind": "player",
+                    "player": "you"
+                  }
+                },
+                "kind": "experience",
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Draw a card for each experience counter you have, then discard a card?",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": {
+                        "counters": {
+                          "on": {
+                            "select": {
+                              "kind": "player",
+                              "player": "you"
+                            }
+                          },
+                          "kind": "experience"
+                        }
+                      },
+                      "as": "dr"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$dr"
+                        },
+                        ">",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "discard": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

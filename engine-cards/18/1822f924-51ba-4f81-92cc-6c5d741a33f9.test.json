@@ -1,0 +1,236 @@
+{
+  "card": "1822f924-51ba-4f81-92cc-6c5d741a33f9",
+  "name": "Ravenloft Adventurer",
+  "tests": [
+    {
+      "name": "Ravenloft Adventurer enters: you take the initiative and venture into Undercity (Secret Entrance: a basic land to hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravenloft Adventurer"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ravenloft Adventurer"
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ravenloft Adventurer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravenloft Adventurer: seat 1's Grizzly Bears dying to Murder is exiled with a hit counter instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ravenloft Adventurer",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "hit",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ravenloft Adventurer: your own Grizzly Bears dying goes to the graveyard as usual",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ravenloft Adventurer",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Murder"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ravenloft Adventurer attacks without a completed dungeon: no life loss for seat 1's hit-countered card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ravenloft Adventurer"
+            ]
+          },
+          {
+            "exile": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "hit": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ravenloft Adventurer": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

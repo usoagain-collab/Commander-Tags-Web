@@ -1,0 +1,279 @@
+{
+  "card": "7e5a7a1d-dcfb-4ab8-b773-f521cb4d3fa6",
+  "name": "Commodore Guff",
+  "tests": [
+    {
+      "name": "Commodore Guff +1: creates a 1/1 red Wizard token; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commodore Guff"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Commodore Guff",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wizard"
+          ]
+        },
+        {
+          "chars": "Wizard",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Wizard"
+          ]
+        },
+        {
+          "counters": "Commodore Guff",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Commodore Guff −3 with Liliana of the Veil out (2 planeswalkers): draw 2, 2 damage to each opponent; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commodore Guff",
+              "Liliana of the Veil"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Commodore Guff",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "counters": "Commodore Guff",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Commodore Guff end step: a loyalty counter on another planeswalker you control (Liliana of the Veil, 3 to 4); Guff itself isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commodore Guff",
+              "Liliana of the Veil"
+            ]
+          },
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Liliana of the Veil"
+              ],
+              "notChoices": [
+                "Commodore Guff",
+                "Chandra, Torch of Defiance"
+              ]
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Liliana of the Veil",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "counters": "Commodore Guff",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "counters": "Chandra, Torch of Defiance",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Commodore Guff's Wizard token's {R} pays for a planeswalker spell (Liliana of the Veil, with two Swamps)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commodore Guff",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Liliana of the Veil"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Commodore Guff",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Wizard"
+        },
+        {
+          "cast": "Liliana of the Veil"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "tapped": "Wizard",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Commodore Guff's Wizard token's {R} can't pay for Charm Bauble (not a planeswalker spell): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commodore Guff"
+            ],
+            "hand": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Commodore Guff",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Wizard"
+        },
+        {
+          "cast": "Charm Bauble"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

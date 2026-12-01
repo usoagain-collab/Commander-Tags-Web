@@ -1,0 +1,195 @@
+{
+  "card": "a3ce0fa9-8742-4e2c-a8a0-00fc009f998a",
+  "name": "Ixalli's Lorekeeper",
+  "tests": [
+    {
+      "name": "Ixalli's Lorekeeper's green mana helps cast Thrashing Brontodon (a Dinosaur)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrashing Brontodon"
+            ],
+            "battlefield": [
+              "Ixalli's Lorekeeper",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ixalli's Lorekeeper",
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Thrashing Brontodon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Ixalli's Lorekeeper"
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ixalli's Lorekeeper's mana can't help cast Grizzly Bears (not a Dinosaur): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Ixalli's Lorekeeper",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ixalli's Lorekeeper",
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ixalli's Lorekeeper's mana pays {1} for Thrashing Brontodon's ability (a Dinosaur source)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ixalli's Lorekeeper",
+              "Thrashing Brontodon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ixalli's Lorekeeper",
+          "color": "R"
+        },
+        {
+          "activate": "Thrashing Brontodon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ixalli's Lorekeeper is summoning sick: its {T} mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ixalli's Lorekeeper",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Ixalli's Lorekeeper",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ixalli's Lorekeeper",
+          "is": false
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "card": "72bdc7ba-2906-436d-8405-6a8a3335fdae",
+  "name": "Stormsurge Kraken",
+  "tests": [
+    {
+      "name": "Stormsurge Kraken lieutenant: with your commander (Lone Legend) on the battlefield it's a 7/7 with hexproof",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormsurge Kraken",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Stormsurge Kraken",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Stormsurge Kraken",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stormsurge Kraken lieutenant: commander in the command zone, 5/5 and becoming blocked draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormsurge Kraken"
+            ],
+            "command": [
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Stormsurge Kraken",
+              "power": 5,
+              "toughness": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stormsurge Kraken": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Stormsurge Kraken"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Stormsurge Kraken lieutenant: with your commander out, becoming blocked by Big Colossus lets you draw two cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormsurge Kraken",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stormsurge Kraken": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Stormsurge Kraken"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Stormsurge Kraken hexproof: seat 1's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormsurge Kraken",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "player:0"
+              ],
+              "notChoices": [
+                "Stormsurge Kraken"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

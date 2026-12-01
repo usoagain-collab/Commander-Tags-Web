@@ -1,0 +1,237 @@
+{
+  "card": "c82cc78b-ffd6-4f72-881d-85913830feb2",
+  "name": "Immoral Bargain",
+  "tests": [
+    {
+      "name": "Immoral Bargain X=2: sacrifice Grizzly Bears and Elvish Scout to destroy seat 1's Hill Giant and Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Immoral Bargain"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Immoral Bargain"
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Forest@1",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Elvish Scout",
+            "Immoral Bargain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Immoral Bargain X=2 with only one creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Immoral Bargain"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Immoral Bargain"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Immoral Bargain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Immoral Bargain X=1: sacrifice one creature (Elvish Scout), destroy one permanent (Hill Giant); Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Immoral Bargain"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Immoral Bargain"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    }
+  ]
+}

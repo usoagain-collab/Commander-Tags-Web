@@ -1,0 +1,180 @@
+{
+  "card": "77897962-7d67-4fa8-858f-2f35a322d7c6",
+  "name": "Charisma Bobblehead",
+  "tests": [
+    {
+      "name": "Charisma Bobblehead {T}: add one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Charisma Bobblehead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Charisma Bobblehead",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Charisma Bobblehead"
+        }
+      ]
+    },
+    {
+      "name": "Charisma Bobblehead {4},{T} with Intelligence Bobblehead too: two 1/1 white Soldier tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Charisma Bobblehead",
+              "Intelligence Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Charisma Bobblehead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        },
+        {
+          "tapped": "Charisma Bobblehead"
+        }
+      ]
+    },
+    {
+      "name": "Charisma Bobblehead alone makes one Soldier; activate only as a sorcery (refused with a spell on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Charisma Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Charisma Bobblehead",
+            "ability": 0
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Charisma Bobblehead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Charisma Bobblehead {4} can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Charisma Bobblehead",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Charisma Bobblehead",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Charisma Bobblehead",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

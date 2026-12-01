@@ -1,0 +1,180 @@
+{
+  "card": "04a0382f-7e4e-4450-ae70-18999379d875",
+  "name": "Nutrient Block",
+  "tests": [
+    {
+      "name": "Nutrient Block {2},{T}, sacrifice: gain 3 life, and its graveyard trigger draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nutrient Block",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nutrient Block",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Nutrient Block"
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Nutrient Block is indestructible: Disenchant leaves it, and nothing is drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Nutrient Block",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Nutrient Block"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nutrient Block"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Nutrient Block {2} can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nutrient Block",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nutrient Block",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nutrient Block"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nutrient Block tapped: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nutrient Block",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Nutrient Block",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nutrient Block"
+          ]
+        }
+      ]
+    }
+  ]
+}

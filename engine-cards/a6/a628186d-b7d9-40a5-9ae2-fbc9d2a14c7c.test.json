@@ -1,0 +1,266 @@
+{
+  "card": "a628186d-b7d9-40a5-9ae2-fbc9d2a14c7c",
+  "name": "Worldgorger Dragon",
+  "tests": [
+    {
+      "name": "Worldgorger Dragon enters: exile all your other permanents (lands, Grizzly Bears, Trinket); seat 1's Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Worldgorger Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Worldgorger Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Worldgorger Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Mountain"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Worldgorger Dragon dies (seat 1's Murder): everything it exiled returns, the Mountains untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Worldgorger Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Worldgorger Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Worldgorger Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket",
+            "Mountain"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Worldgorger Dragon"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Mountain@0",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Worldgorger Dragon has flying and trample: Grizzly Bears can't block it; Tall Spider (reach) blocks and 4 tramples over",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Worldgorger Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Worldgorger Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Worldgorger Dragon"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Worldgorger Dragon"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            3,
+            4
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "keywords": "Worldgorger Dragon",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "card": "97fad58a-8ee4-4f01-a47a-5ddc9ed845af",
+  "name": "Reconstruct History",
+  "tests": [
+    {
+      "name": "Reconstruct History returns one artifact, enchantment, instant, sorcery and planeswalker card (not Grizzly Bears), then exiles itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reconstruct History"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Charm Bauble",
+              "Quick Thought",
+              "Slow Thought",
+              "Liliana of the Veil",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reconstruct History"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "targets": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble",
+            "Quick Thought",
+            "Slow Thought",
+            "Liliana of the Veil"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Reconstruct History"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reconstruct History 'up to one': only the artifact (Ornithopter, an artifact creature) is chosen; the rest stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reconstruct History"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Ornithopter",
+              "Charm Bauble",
+              "Quick Thought",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reconstruct History"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Quick Thought",
+            "Slow Thought"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Reconstruct History"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reconstruct History can't return cards from seat 1's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reconstruct History"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reconstruct History"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket"
+          ],
+          "notChoices": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

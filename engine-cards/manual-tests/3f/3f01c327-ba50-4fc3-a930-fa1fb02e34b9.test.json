@@ -1,0 +1,212 @@
+{
+  "card": "3f01c327-ba50-4fc3-a930-fa1fb02e34b9",
+  "name": "Tangled Colony",
+  "tests": [
+    {
+      "name": "Tangled Colony dealt 3 damage by Lightning Bolt dies: three 1/1 black Rat tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Tangled Colony",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Tangled Colony"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tangled Colony",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tangled Colony destroyed by Murder (no damage): no Rats",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Tangled Colony",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Tangled Colony"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tangled Colony"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Rat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tangled Colony can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tangled Colony",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Tangled Colony"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tangled Colony",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tangled Colony"
+          ]
+        }
+      ]
+    }
+  ]
+}

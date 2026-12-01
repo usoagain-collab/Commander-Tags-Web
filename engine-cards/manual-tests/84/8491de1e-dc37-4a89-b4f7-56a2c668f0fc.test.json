@@ -1,0 +1,203 @@
+{
+  "card": "8491de1e-dc37-4a89-b4f7-56a2c668f0fc",
+  "name": "Out of Time",
+  "tests": [
+    {
+      "name": "Out of Time enters: untaps all creatures, they phase out, two time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Out of Time"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Out of Time"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Grizzly Bears"
+        },
+        {
+          "phasedOut": "Hill Giant"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Out of Time",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Out of Time: the creatures stay phased out through the untap step; vanishing removes the last counter, it is sacrificed and Grizzly Bears phases in",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Out of Time"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Out of Time"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Out of Time",
+              "kind": "time",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Grizzly Bears"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Out of Time"
+          ]
+        },
+        {
+          "phasedOut": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Out of Time with no creatures: no time counters; vanishing has nothing to remove",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Out of Time"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Out of Time"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Out of Time",
+          "kind": "time",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Out of Time"
+          ]
+        }
+      ]
+    }
+  ]
+}

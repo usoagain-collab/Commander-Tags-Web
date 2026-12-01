@@ -1,0 +1,222 @@
+{
+  "card": "a7656948-4d7d-47f7-b8a1-fc9716155e37",
+  "name": "Horde of Notions",
+  "tests": [
+    {
+      "name": "Horde of Notions {W}{U}{B}{R}{G}: play Yargle and Multani (an Elemental) from the graveyard without paying its cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horde of Notions",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ],
+            "graveyard": [
+              "Yargle and Multani"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horde of Notions",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Yargle and Multani"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Horde of Notions only targets Elemental cards: Grizzly Bears isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horde of Notions",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ],
+            "graveyard": [
+              "Yargle and Multani",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horde of Notions",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Yargle and Multani"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Horde of Notions has haste and vigilance: cast this turn, attacks for 5 and stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Horde of Notions"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Horde of Notions"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Horde of Notions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "tapped": "Horde of Notions",
+          "is": false
+        },
+        {
+          "keywords": "Horde of Notions",
+          "has": [
+            "trample",
+            "vigilance",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Horde of Notions' ability can't be paid without {G}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horde of Notions",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Island"
+            ],
+            "graveyard": [
+              "Yargle and Multani"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horde of Notions",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Yargle and Multani"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Yargle and Multani"
+          ]
+        }
+      ]
+    }
+  ]
+}

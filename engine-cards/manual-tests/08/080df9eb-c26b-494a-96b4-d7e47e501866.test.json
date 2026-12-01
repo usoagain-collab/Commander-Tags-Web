@@ -1,0 +1,237 @@
+{
+  "card": "080df9eb-c26b-494a-96b4-d7e47e501866",
+  "name": "Onakke Oathkeeper",
+  "tests": [
+    {
+      "name": "Onakke Oathkeeper {4}{W}{W}, exile it from your graveyard: returns Ajani from your graveyard to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Onakke Oathkeeper",
+              "Ajani, Caller of the Pride"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Onakke Oathkeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ajani, Caller of the Pride"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ajani, Caller of the Pride"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Onakke Oathkeeper"
+          ]
+        },
+        {
+          "counters": "Ajani, Caller of the Pride",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Onakke Oathkeeper's graveyard ability with only five Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Onakke Oathkeeper",
+              "Ajani, Caller of the Pride"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Onakke Oathkeeper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ajani, Caller of the Pride"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Onakke Oathkeeper",
+            "Ajani, Caller of the Pride"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Onakke Oathkeeper: attacking your planeswalker costs {1}; seat 1 pays with a Forest and Grizzly Bears removes 2 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Onakke Oathkeeper",
+              {
+                "card": "Ajani, Caller of the Pride",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "Ajani, Caller of the Pride"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest@1"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ajani, Caller of the Pride",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Onakke Oathkeeper: with no mana, Grizzly Bears can't attack the planeswalker but attacks the player for free",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Onakke Oathkeeper",
+              {
+                "card": "Ajani, Caller of the Pride",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "Ajani, Caller of the Pride"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "counters": "Ajani, Caller of the Pride",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

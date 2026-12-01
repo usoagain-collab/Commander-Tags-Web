@@ -1,0 +1,184 @@
+{
+  "card": "3e84d719-bb76-43a4-b61a-fee30c3aac68",
+  "name": "Star Whale",
+  "tests": [
+    {
+      "name": "Star Whale: flying and vigilance; your other creature (Grizzly Bears) has ward, Star Whale and seat 1's Grizzly Bears don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Star Whale",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Star Whale",
+          "has": [
+            "flying",
+            "vigilance"
+          ],
+          "lacks": [
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@0",
+          "has": [
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@1",
+          "lacks": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Star Whale gives Grizzly Bears ward {2}: seat 1's Lightning Bolt is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Star Whale",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Star Whale suspend 6 for {1}{U}: exiled with six time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Star Whale"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Star Whale"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Star Whale"
+          ]
+        },
+        {
+          "counters": "Star Whale",
+          "kind": "time",
+          "is": 6
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Star Whale suspend needs {U}: two Mountains are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Star Whale"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Star Whale"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Star Whale"
+          ]
+        }
+      ]
+    }
+  ]
+}

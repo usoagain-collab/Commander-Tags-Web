@@ -1,0 +1,280 @@
+{
+  "card": "9918eb7b-054e-4b1c-afc7-1163ab642d50",
+  "name": "Tersa Lightshatter",
+  "tests": [
+    {
+      "name": "Tersa Lightshatter enters: discard Hill Giant and Grizzly Bears, then draw two; it has haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tersa Lightshatter",
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tersa Lightshatter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "keywords": "Tersa Lightshatter",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tersa Lightshatter enters: discarding nothing draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tersa Lightshatter",
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tersa Lightshatter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Tersa Lightshatter attacks with seven cards in your graveyard: one is exiled at random and that Forest can be played this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tersa Lightshatter"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tersa Lightshatter": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ],
+              "count": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          }
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tersa Lightshatter attacks with six cards in your graveyard: no trigger, nothing exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tersa Lightshatter"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tersa Lightshatter": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}
