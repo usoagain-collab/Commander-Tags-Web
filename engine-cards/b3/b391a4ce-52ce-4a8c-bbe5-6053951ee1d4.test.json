@@ -1,0 +1,261 @@
+{
+  "card": "b391a4ce-52ce-4a8c-bbe5-6053951ee1d4",
+  "name": "Theater of Horrors",
+  "tests": [
+    {
+      "name": "Theater of Horrors: upkeep exiles Grizzly Bears; it can't be cast until seat 1 loses life, then the {3}{R} ping (1 damage to seat 1) lets you cast it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Theater of Horrors",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "activate": "Theater of Horrors",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Theater of Horrors: after seat 1 loses life, you may play the exiled Forest as your land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Theater of Horrors",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        },
+        {
+          "activate": "Theater of Horrors",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Theater of Horrors {3}{R} with three Mountains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Theater of Horrors",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Theater of Horrors",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

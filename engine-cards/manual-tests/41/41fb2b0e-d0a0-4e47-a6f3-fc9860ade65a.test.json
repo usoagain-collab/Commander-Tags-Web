@@ -1,0 +1,301 @@
+{
+  "card": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+  "name": "Marshal's Anthem",
+  "tests": [
+    {
+      "name": "Marshal's Anthem kicked once: returns Grizzly Bears from your graveyard; your creatures get +1/+1, seat 1's don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marshal's Anthem"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Marshal's Anthem"
+        },
+        {
+          "number": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Marshal's Anthem",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Marshal's Anthem kicked twice: up to two creature cards return (Grizzly Bears, Hill Giant); Sky Drake stays, Trinket isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marshal's Anthem"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Sky Drake",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Marshal's Anthem"
+        },
+        {
+          "number": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Sky Drake"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sky Drake",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marshal's Anthem not kicked: nothing returns, Savannah Lions is 3/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marshal's Anthem"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Marshal's Anthem"
+        },
+        {
+          "number": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Marshal's Anthem multikicked once with only five Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marshal's Anthem"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Marshal's Anthem"
+        },
+        {
+          "number": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Marshal's Anthem"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

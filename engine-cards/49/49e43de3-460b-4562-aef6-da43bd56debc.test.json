@@ -1,0 +1,211 @@
+{
+  "card": "49e43de3-460b-4562-aef6-da43bd56debc",
+  "name": "Spawning Bed",
+  "tests": [
+    {
+      "name": "Spawning Bed taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawning Bed"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Spawning Bed",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Spawning Bed"
+        }
+      ]
+    },
+    {
+      "name": "Spawning Bed {6},{T}, sacrifice it: three 1/1 colorless Eldrazi Scions; a Scion sacrifices itself for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawning Bed",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spawning Bed",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Spawning Bed"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Eldrazi Scion"
+              ],
+              "count": 9
+            },
+            {
+              "chars": "Eldrazi Scion",
+              "power": 1,
+              "toughness": 1,
+              "colors": [],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Eldrazi",
+                "Scion"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Scion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Spawning Bed"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Spawning Bed's Scion ability with only five other lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawning Bed",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spawning Bed",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spawning Bed"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Spawning Bed",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Spawning Bed: a tapped one can't use its Scion ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Spawning Bed",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Spawning Bed",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spawning Bed"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

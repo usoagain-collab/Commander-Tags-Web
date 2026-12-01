@@ -1,0 +1,178 @@
+{
+  "card": "6ed13a89-4284-4c01-8099-75e2d68c8c63",
+  "name": "Ruric Thar, the Unbowed",
+  "tests": [
+    {
+      "name": "Ruric Thar: the opponent casting Quick Thought (noncreature) takes 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ruric Thar, the Unbowed"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ruric Thar: its controller casting Trinket also takes 6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Ruric Thar, the Unbowed",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            34,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ruric Thar: a creature spell (Grizzly Bears) deals nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ruric Thar, the Unbowed"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ruric Thar must attack (declaring no attackers is refused); vigilance keeps it untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ruric Thar, the Unbowed"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Ruric Thar, the Unbowed": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "tapped": "Ruric Thar, the Unbowed",
+          "is": false
+        },
+        {
+          "keywords": "Ruric Thar, the Unbowed",
+          "has": [
+            "reach",
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

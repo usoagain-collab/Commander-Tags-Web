@@ -1,0 +1,200 @@
+{
+  "card": "e3e255e0-ab04-4488-bdc1-bb1542f51e16",
+  "name": "Heronblade Elite",
+  "tests": [
+    {
+      "name": "Heronblade Elite: Human Squire enters, +1/+1 counter; then it taps for two green (X = power 2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Human Squire"
+            ],
+            "battlefield": [
+              "Heronblade Elite",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Heronblade Elite",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "mana": "Heronblade Elite",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "chars": "Heronblade Elite",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Heronblade Elite: a non-Human (Grizzly Bears) entering gives no counter; it taps for one white",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Heronblade Elite",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "mana": "Heronblade Elite",
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "counters": "Heronblade Elite",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Heronblade Elite",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heronblade Elite: the opponent's Human Squire entering gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Heronblade Elite"
+            ]
+          },
+          {
+            "hand": [
+              "Human Squire"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Heronblade Elite",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Heronblade Elite can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Heronblade Elite",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Heronblade Elite",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

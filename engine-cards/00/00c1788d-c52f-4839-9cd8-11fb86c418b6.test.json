@@ -1,0 +1,243 @@
+{
+  "card": "00c1788d-c52f-4839-9cd8-11fb86c418b6",
+  "name": "Stormchaser's Talent",
+  "tests": [
+    {
+      "name": "Stormchaser's Talent enters: a 1/1 blue and red Otter token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stormchaser's Talent"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stormchaser's Talent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Otter"
+          ]
+        },
+        {
+          "chars": "Otter",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U",
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Otter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stormchaser's Talent level 2: return Quick Thought (not Grizzly Bears) from your graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormchaser's Talent",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stormchaser's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stormchaser's Talent level 3: casting Quick Thought makes an Otter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Stormchaser's Talent",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stormchaser's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Stormchaser's Talent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Otter"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Otter"
+          ],
+          "count": 13
+        }
+      ]
+    },
+    {
+      "name": "Stormchaser's Talent: level 3 can't be gained from level 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stormchaser's Talent",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Stormchaser's Talent",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

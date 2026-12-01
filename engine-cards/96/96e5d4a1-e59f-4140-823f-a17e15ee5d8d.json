@@ -1,0 +1,154 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "96e5d4a1-e59f-4140-823f-a17e15ee5d8d",
+  "name": "Aang, at the Crossroads // Aang, Destined Savior",
+  "oracleHash": "0b35e940ba819e1c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 5,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "kind": "card",
+                  "type": "creature",
+                  "manaValue": {
+                    "<=": 4
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a creature card with mana value 4 or less onto the battlefield",
+                "as": "pick"
+              }
+            },
+            {
+              "move": {
+                "objects": "$pick",
+                "to": "battlefield"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "random": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "effect": [
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "upkeep"
+                },
+                "effect": [
+                  {
+                    "transform": "self"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "allOf": [
+                    {
+                      "type": "land"
+                    },
+                    {
+                      "type": "creature"
+                    }
+                  ],
+                  "controller": "you"
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "vigilance"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "land",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "earthbend": {
+                "object": "$t",
+                "amount": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

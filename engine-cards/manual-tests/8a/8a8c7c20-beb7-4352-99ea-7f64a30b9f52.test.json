@@ -1,0 +1,226 @@
+{
+  "card": "8a8c7c20-beb7-4352-99ea-7f64a30b9f52",
+  "name": "Faramir, Prince of Ithilien",
+  "tests": [
+    {
+      "name": "Faramir: the chosen opponent didn't attack you, so at their end step you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Faramir, Prince of Ithilien"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Faramir: the chosen opponent attacked you, so at their end step you create three 1/1 white Human Soldiers and draw nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Faramir, Prince of Ithilien"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Soldier"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Human Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Human",
+            "Soldier"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Faramir (3 players): choosing seat 2 waits for seat 2's end step, not seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Faramir, Prince of Ithilien"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "player": 2
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "handSize": 1,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 2,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "card": "deeb7e22-b207-42de-b9d4-f790403d52a9",
+  "name": "World Breaker",
+  "tests": [
+    {
+      "name": "World Breaker cast trigger: targets artifact, enchantment or land (not a creature), exiles Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World Breaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "World Breaker"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble",
+            "Island",
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "World Breaker is colorless (devoid) with reach",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "World Breaker"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "World Breaker"
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "World Breaker",
+          "colors": [],
+          "power": 5,
+          "toughness": 7
+        },
+        {
+          "keywords": "World Breaker",
+          "has": [
+            "reach"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World Breaker: {2}{C} (Sol Ring and Island), sacrifice a Forest: back from the graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "World Breaker"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "World Breaker",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "World Breaker"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "World Breaker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World Breaker's return needs {C}: with only Islands it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "World Breaker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "World Breaker",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "World Breaker"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

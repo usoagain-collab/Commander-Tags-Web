@@ -1,0 +1,138 @@
+{
+  "card": "e970f2df-90cb-45b8-8ae5-71b762908925",
+  "name": "Smokebraider",
+  "tests": [
+    {
+      "name": "Smokebraider taps for two mana in any combination ({R}{G})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smokebraider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Smokebraider",
+          "bundle": "{R}{G}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Smokebraider"
+        }
+      ]
+    },
+    {
+      "name": "Smokebraider's mana casts an Elemental spell (Kediss, Emberclaw Familiar) by itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kediss, Emberclaw Familiar"
+            ],
+            "battlefield": [
+              "Smokebraider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Smokebraider",
+          "bundle": "{R}{R}"
+        },
+        {
+          "cast": "Kediss, Emberclaw Familiar"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kediss, Emberclaw Familiar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smokebraider's mana can't cast Grizzly Bears (not an Elemental): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Smokebraider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smokebraider: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Smokebraider",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Smokebraider",
+            "bundle": "{R}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0,
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

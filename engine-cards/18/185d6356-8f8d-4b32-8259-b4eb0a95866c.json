@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "185d6356-8f8d-4b32-8259-b4eb0a95866c",
+  "name": "Trail of Crumbs",
+  "oracleHash": "bc503f544374580c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "createToken": "Food"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "sacrificed",
+            "player": "you",
+            "object": {
+              "subtype": "Food"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{1}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "look": {
+                    "top": 2,
+                    "as": "seen"
+                  }
+                },
+                {
+                  "choose": {
+                    "from": "$seen",
+                    "select": {
+                      "kind": "card",
+                      "type": [
+                        "artifact",
+                        "creature",
+                        "enchantment",
+                        "land",
+                        "planeswalker",
+                        "battle"
+                      ]
+                    },
+                    "count": {
+                      "min": 0,
+                      "max": 1
+                    },
+                    "prompt": "You may reveal a permanent card from among them and put it into your hand",
+                    "as": "pick"
+                  }
+                },
+                {
+                  "reveal": {
+                    "objects": "$pick"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$pick",
+                    "to": "hand"
+                  }
+                },
+                {
+                  "putOnBottom": {
+                    "objects": {
+                      "select": {
+                        "is": "$seen",
+                        "zone": "library"
+                      }
+                    },
+                    "order": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

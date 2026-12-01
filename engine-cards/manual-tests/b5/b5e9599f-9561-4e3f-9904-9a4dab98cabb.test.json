@@ -1,0 +1,154 @@
+{
+  "card": "b5e9599f-9561-4e3f-9904-9a4dab98cabb",
+  "name": "Star Compass",
+  "tests": [
+    {
+      "name": "Star Compass enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Star Compass"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Star Compass"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Star Compass"
+          ]
+        },
+        {
+          "tapped": "Star Compass"
+        }
+      ]
+    },
+    {
+      "name": "Star Compass with a Forest and an Island: taps for {G}; then a second tap is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Star Compass",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Star Compass",
+          "color": "G"
+        },
+        {
+          "refused": {
+            "mana": "Star Compass",
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Star Compass"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Star Compass with a Forest and an Island: taps for {U}, but {R} (no Mountain) is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Star Compass",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Star Compass",
+            "color": "R"
+          }
+        },
+        {
+          "mana": "Star Compass",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Star Compass with only Savannah (nonbasic Forest Plains) can't make {G}: no basic land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Star Compass",
+              "Savannah"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Star Compass",
+            "color": "G"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Star Compass",
+            "color": "W"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Star Compass",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

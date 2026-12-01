@@ -1,0 +1,221 @@
+{
+  "card": "4bb1863e-50f3-4e08-884e-1f58ee55817f",
+  "name": "Component Pouch",
+  "tests": [
+    {
+      "name": "Component Pouch: {T}, remove a component counter: add {R}{G} (two different colors)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Component Pouch",
+                "counters": {
+                  "component": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Component Pouch",
+          "ability": 0,
+          "bundle": "{R}{G}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "counters": "Component Pouch",
+          "kind": "component",
+          "is": 0
+        },
+        {
+          "tapped": "Component Pouch"
+        }
+      ]
+    },
+    {
+      "name": "Component Pouch: two mana of the same color isn't allowed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Component Pouch",
+                "counters": {
+                  "component": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Component Pouch",
+            "ability": 0,
+            "bundle": "{G}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Component Pouch",
+          "kind": "component",
+          "is": 1
+        },
+        {
+          "tapped": "Component Pouch",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Component Pouch with no component counter can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Component Pouch"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Component Pouch",
+            "ability": 0,
+            "bundle": "{R}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Component Pouch",
+          "is": false
+        },
+        {
+          "pool": {
+            "R": 0,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Component Pouch rolls a d20, seed 1 rolls 13 (10-20): two component counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Component Pouch"
+            ]
+          },
+          {}
+        ],
+        "seed": 1
+      },
+      "do": [
+        {
+          "activate": "Component Pouch",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "counters": "Component Pouch",
+          "kind": "component",
+          "is": 2
+        },
+        {
+          "tapped": "Component Pouch"
+        }
+      ]
+    },
+    {
+      "name": "Component Pouch rolls a d20, seed 7 rolls 1 (1-9): one component counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Component Pouch"
+            ]
+          },
+          {}
+        ],
+        "seed": 7
+      },
+      "do": [
+        {
+          "activate": "Component Pouch",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "counters": "Component Pouch",
+          "kind": "component",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "a tapped Component Pouch can't roll",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Component Pouch",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Component Pouch",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Component Pouch",
+          "kind": "component",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

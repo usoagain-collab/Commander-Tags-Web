@@ -1,0 +1,111 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "48534bbf-06b6-46a0-8a86-b14f38caee58",
+  "name": "Sin, Unending Cataclysm",
+  "oracleHash": "1bbf60dbac3588f6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "select": {
+                  "type": [
+                    "artifact",
+                    "creature",
+                    "enchantment"
+                  ],
+                  "zone": "battlefield"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 999
+                },
+                "prompt": "Remove all counters from any number of artifacts, creatures, and enchantments",
+                "as": "rm"
+              }
+            },
+            {
+              "enterWithCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "times": [
+                    {
+                      "counters": {
+                        "on": "$rm",
+                        "kind": "any"
+                      }
+                    },
+                    2
+                  ]
+                }
+              }
+            },
+            {
+              "removeCounters": {
+                "kind": "all",
+                "on": "$rm"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "putCountersOf": {
+                "from": "$o",
+                "on": "$t"
+              }
+            },
+            {
+              "move": {
+                "object": "self",
+                "to": "library"
+              }
+            },
+            {
+              "shuffle": {
+                "player": {
+                  "ownerOf": "self"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "X is counted from the chosen permanents before their counters are removed; both happen as Sin enters."
+}

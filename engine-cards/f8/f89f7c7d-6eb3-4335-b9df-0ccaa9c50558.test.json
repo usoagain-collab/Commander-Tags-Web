@@ -1,0 +1,199 @@
+{
+  "card": "f89f7c7d-6eb3-4335-b9df-0ccaa9c50558",
+  "name": "Peacewalker Colossus",
+  "tests": [
+    {
+      "name": "Peacewalker Colossus {1}{W}: Smuggler's Copter becomes an artifact creature until end of turn (Peacewalker itself isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Peacewalker Colossus",
+              "Smuggler's Copter",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Peacewalker Colossus",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Smuggler's Copter"
+              ],
+              "notChoices": [
+                "Peacewalker Colossus",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Smuggler's Copter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Smuggler's Copter",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Peacewalker Colossus",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Smuggler's Copter",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Peacewalker Colossus {1}{W} with one Plains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Peacewalker Colossus",
+              "Smuggler's Copter",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Peacewalker Colossus",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Smuggler's Copter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Smuggler's Copter",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Peacewalker Colossus crew 4: Hill Giant and Elvish Scout make it a 6/6 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Peacewalker Colossus",
+              "Hill Giant",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Peacewalker Colossus",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Peacewalker Colossus",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Peacewalker Colossus crew 4: Hill Giant alone can't crew it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Peacewalker Colossus",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Peacewalker Colossus",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

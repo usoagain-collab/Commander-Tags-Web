@@ -1,0 +1,106 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "760ede92-a826-4144-9de8-84ba9b8743d1",
+  "name": "Sothera, the Supervoid",
+  "oracleHash": "1812d24f8bb69c1a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose a creature you control to exile",
+                      "as": "c"
+                    }
+                  }
+                ],
+                "collect": {
+                  "c": "chosen"
+                }
+              }
+            },
+            {
+              "move": {
+                "objects": "$chosen",
+                "to": "exile",
+                "link": "supervoid"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "if": {
+            "anyPlayer": {
+              "players": "each",
+              "as": "q",
+              "if": {
+                "not": {
+                  "exists": {
+                    "type": "creature",
+                    "controller": "$q"
+                  }
+                }
+              }
+            }
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "exile",
+                  "kind": "card",
+                  "type": "creature",
+                  "linked": "supervoid"
+                },
+                "count": 1,
+                "prompt": "Choose a creature card exiled with Sothera",
+                "as": "pick"
+              }
+            },
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            },
+            {
+              "move": {
+                "objects": "$pick",
+                "to": "battlefield",
+                "underControlOf": "you",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

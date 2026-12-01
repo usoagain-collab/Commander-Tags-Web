@@ -1,0 +1,309 @@
+{
+  "card": "24a29be4-5bc2-469b-b2ce-2fb305c3facb",
+  "name": "Emeritus of Ideation // Ancestral Recall",
+  "tests": [
+    {
+      "name": "Emeritus of Ideation enters prepared: the Ancestral Recall copy in exile makes seat 0 draw three, then it's gone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emeritus of Ideation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emeritus of Ideation"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ancestral Recall"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Emeritus of Ideation"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Ancestral Recall"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Ancestral Recall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Ancestral Recall"
+          ]
+        },
+        {
+          "chars": "Emeritus of Ideation",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Emeritus of Ideation",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emeritus of Ideation attacks with eight cards in the graveyard: exile all eight and it becomes prepared",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emeritus of Ideation"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Emeritus of Ideation": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 0
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Ancestral Recall",
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Ancestral Recall"
+          ],
+          "count": 9
+        }
+      ]
+    },
+    {
+      "name": "Emeritus of Ideation attacks with only seven cards in the graveyard: nothing is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emeritus of Ideation"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Emeritus of Ideation": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emeritus of Ideation's ward {2}: the opponent declines to pay, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emeritus of Ideation"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Emeritus of Ideation"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Emeritus of Ideation",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}
