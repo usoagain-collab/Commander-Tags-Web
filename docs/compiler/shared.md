@@ -12,7 +12,7 @@ None.
 None.
 
 
-## Same ability written in 3+ scripts (53)
+## Same ability written in 3+ scripts (54)
 
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
@@ -104,6 +104,8 @@ None.
   - `{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creature"]}}}],"kind":"static","station":8}`
 - **{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[** in 3 cards: Fireshrieker, Genji Glove, Lizard Blades
   - `{"effects":[{"continuous":{"affects":{"attachedTo":"self"},"do":{"gainAbility":[{"keyword":"double strike"}]},"layer":"6"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Canopy Tactician, Dwynen, Gilt-Leaf Daen, Imperious Perfect
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Elf","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden

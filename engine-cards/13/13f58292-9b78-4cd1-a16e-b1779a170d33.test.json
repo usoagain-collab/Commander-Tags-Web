@@ -1,0 +1,186 @@
+{
+  "card": "13f58292-9b78-4cd1-a16e-b1779a170d33",
+  "name": "Court of Ire",
+  "tests": [
+    {
+      "name": "Court of Ire enters: you become the monarch (draw at your end step); at your next upkeep it deals 7 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Court of Ire"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Court of Ire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 1,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Court of Ire when you aren't the monarch: your upkeep deals 2 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Court of Ire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Court of Ire when you aren't the monarch: 2 damage to seat 1's Hill Giant doesn't kill it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Court of Ire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

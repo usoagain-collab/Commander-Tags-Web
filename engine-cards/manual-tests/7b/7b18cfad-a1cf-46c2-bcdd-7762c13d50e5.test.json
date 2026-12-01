@@ -1,0 +1,197 @@
+{
+  "card": "7b18cfad-a1cf-46c2-bcdd-7762c13d50e5",
+  "name": "Thornvault Forager",
+  "tests": [
+    {
+      "name": "Thornvault Forager {T}: add {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornvault Forager"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Thornvault Forager",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Thornvault Forager"
+        }
+      ]
+    },
+    {
+      "name": "Thornvault Forager {T}, forage by exiling three graveyard cards: add {U}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornvault Forager"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Thornvault Forager",
+          "ability": 1,
+          "bundle": "{U}{R}"
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 1
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "count": 3
+        },
+        {
+          "tapped": "Thornvault Forager"
+        }
+      ]
+    },
+    {
+      "name": "Thornvault Forager: with only two graveyard cards and no Food it can't forage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornvault Forager"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Thornvault Forager",
+            "ability": 1,
+            "bundle": "{G}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Thornvault Forager",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Thornvault Forager {3}{G},{T}: search for a Squirrel card (Chatterfang or Ravenous Squirrel, not Grizzly Bears), put it in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thornvault Forager",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Chatterfang, Squirrel General",
+              "Ravenous Squirrel",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Thornvault Forager",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Chatterfang, Squirrel General",
+                "Ravenous Squirrel"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Chatterfang, Squirrel General"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Chatterfang, Squirrel General"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "tapped": "Thornvault Forager"
+        }
+      ]
+    }
+  ]
+}

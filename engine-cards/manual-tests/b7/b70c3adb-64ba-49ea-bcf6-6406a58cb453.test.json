@@ -1,0 +1,309 @@
+{
+  "card": "b70c3adb-64ba-49ea-bcf6-6406a58cb453",
+  "name": "Jin-Gitaxias // The Great Synthesis",
+  "tests": [
+    {
+      "name": "Jin-Gitaxias: casting Murder (mana value 3) draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Jin-Gitaxias",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Jin-Gitaxias: casting Night's Whisper (mana value 2) doesn't draw an extra card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Jin-Gitaxias",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Jin-Gitaxias with seven cards in hand: {3}{U} transforms it into The Great Synthesis; chapter I draws seven",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Jin-Gitaxias",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jin-Gitaxias",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Jin-Gitaxias",
+              "is": 1
+            },
+            {
+              "counters": "The Great Synthesis",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 14
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "chars": "The Great Synthesis",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jin-Gitaxias with six cards in hand can't transform",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Jin-Gitaxias",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jin-Gitaxias",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Jin-Gitaxias",
+          "is": 0
+        },
+        {
+          "handSize": 6
+        }
+      ]
+    },
+    {
+      "name": "Jin-Gitaxias ward {2}: an opponent who won't pay has Swords to Plowshares countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jin-Gitaxias"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Jin-Gitaxias"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jin-Gitaxias"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

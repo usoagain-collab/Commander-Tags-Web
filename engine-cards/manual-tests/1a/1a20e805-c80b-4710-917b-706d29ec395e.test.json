@@ -1,0 +1,294 @@
+{
+  "card": "1a20e805-c80b-4710-917b-706d29ec395e",
+  "name": "Hope of Ghirapur",
+  "tests": [
+    {
+      "name": "Hope of Ghirapur hits the opponent, then is sacrificed: on their turn they can't cast Lightning Bolt but can cast Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hope of Ghirapur"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hope of Ghirapur": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Hope of Ghirapur",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hope of Ghirapur"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hope of Ghirapur before dealing combat damage: no legal player to target, so the sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hope of Ghirapur"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hope of Ghirapur",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hope of Ghirapur"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hope of Ghirapur's lock ends when your next turn begins: then the opponent can Bolt you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hope of Ghirapur"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hope of Ghirapur": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Hope of Ghirapur",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hope of Ghirapur with three players: only the player it hit (seat 1) can be targeted, not seat 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hope of Ghirapur"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hope of Ghirapur": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Hope of Ghirapur",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:2",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hope of Ghirapur"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

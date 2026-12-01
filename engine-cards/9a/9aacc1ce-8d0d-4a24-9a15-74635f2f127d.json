@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9aacc1ce-8d0d-4a24-9a15-74635f2f127d",
+  "name": "Athreos, Shroud-Veiled",
+  "oracleHash": "719ad44ecd508d91",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "indestructible"
+        },
+        {
+          "kind": "static",
+          "if": {
+            "compare": [
+              {
+                "devotion": [
+                  "white",
+                  "black"
+                ]
+              },
+              "<",
+              7
+            ]
+          },
+          "effects": [
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "self",
+                "do": {
+                  "removeTypes": [
+                    "creature"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "other": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "coin",
+                "amount": 1,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "dies",
+                "object": {
+                  "type": "creature",
+                  "withCounter": "coin"
+                },
+                "as": {
+                  "object": "o"
+                }
+              },
+              {
+                "event": "zoneChange",
+                "from": "battlefield",
+                "to": "exile",
+                "object": {
+                  "type": "creature",
+                  "withCounter": "coin"
+                },
+                "as": {
+                  "object": "o"
+                }
+              }
+            ],
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": {
+                  "follow": "$o"
+                },
+                "underControlOf": "you"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

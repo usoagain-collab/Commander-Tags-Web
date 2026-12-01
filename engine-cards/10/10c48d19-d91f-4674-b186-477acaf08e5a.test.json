@@ -1,0 +1,252 @@
+{
+  "card": "10c48d19-d91f-4674-b186-477acaf08e5a",
+  "name": "Kellan, the Fae-Blooded // Birthright Boon",
+  "tests": [
+    {
+      "name": "Kellan with Lightning Greaves and Rancor attached: your other creatures get +2/+0, Kellan itself and the opponent's creature don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kellan, the Fae-Blooded",
+              "Grizzly Bears",
+              {
+                "card": "Lightning Greaves",
+                "attachedTo": "Kellan, the Fae-Blooded"
+              },
+              {
+                "card": "Rancor",
+                "attachedTo": "Kellan, the Fae-Blooded"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "chars": "Kellan, the Fae-Blooded",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Kellan, the Fae-Blooded",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kellan: equipping Lightning Greaves to Kellan raises Grizzly Bears from 2/2 to 3/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kellan, the Fae-Blooded",
+              "Grizzly Bears",
+              "Lightning Greaves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "activate": "Lightning Greaves",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Kellan, the Fae-Blooded"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lightning Greaves",
+          "to": "Kellan, the Fae-Blooded"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Kellan, the Fae-Blooded",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Kellan's double strike: attacking alone it deals 2 twice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kellan, the Fae-Blooded"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kellan, the Fae-Blooded": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Birthright Boon finds an Aura (not Grizzly Bears) and Kellan waits in exile, then is cast from there",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kellan, the Fae-Blooded // Birthright Boon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Lightning Greaves",
+              "Island",
+              "Rancor",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kellan, the Fae-Blooded",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Lightning Greaves",
+                "Rancor"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Rancor"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Rancor"
+              ],
+              "count": 1
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Kellan, the Fae-Blooded"
+              ]
+            },
+            {
+              "event": "shuffle"
+            }
+          ]
+        },
+        {
+          "cast": "Kellan, the Fae-Blooded",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kellan, the Fae-Blooded"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    }
+  ]
+}

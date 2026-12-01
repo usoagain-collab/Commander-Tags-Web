@@ -1,0 +1,207 @@
+{
+  "card": "2e17cd4c-ebf0-40d0-b52d-b4d84bbcf7b3",
+  "name": "Devastating Onslaught",
+  "tests": [
+    {
+      "name": "Devastating Onslaught X=2 on your Hill Giant: two token copies; they are sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Devastating Onslaught"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Devastating Onslaught"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ],
+              "count": 8
+            },
+            {
+              "event": "tokenCreated",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Devastating Onslaught X=1: the copy of a summoning-sick Hill Giant has haste and attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Devastating Onslaught"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Devastating Onslaught"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Devastating Onslaught targets an artifact or creature you control (Hill Giant, Trinket; not seat 1's Grizzly Bears or a land); copying Trinket makes a Trinket token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Devastating Onslaught"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Devastating Onslaught"
+        },
+        {
+          "x": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

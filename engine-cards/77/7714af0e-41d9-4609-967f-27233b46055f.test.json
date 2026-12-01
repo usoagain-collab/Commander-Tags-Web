@@ -1,0 +1,208 @@
+{
+  "card": "7714af0e-41d9-4609-967f-27233b46055f",
+  "name": "Lord of the Undead",
+  "tests": [
+    {
+      "name": "Lord of the Undead: other Zombies get +1/+1, both players' Zombie Thralls are 3/3; Lord itself stays 2/2, Grizzly Bears 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Undead",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Zombie Thrall@1",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Lord of the Undead",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Undead {1}{B},{T}: return Zombie Thrall from your graveyard to hand (Grizzly Bears isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Undead",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lord of the Undead",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "tapped": "Lord of the Undead"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Undead: only a Zombie in the opponent's graveyard, so the ability has no legal target and is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord of the Undead",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lord of the Undead",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Lord of the Undead",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Lord of the Undead: a tapped Lord can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lord of the Undead",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lord of the Undead",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

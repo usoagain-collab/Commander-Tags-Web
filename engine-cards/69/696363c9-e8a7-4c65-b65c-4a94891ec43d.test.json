@@ -1,0 +1,363 @@
+{
+  "card": "696363c9-e8a7-4c65-b65c-4a94891ec43d",
+  "name": "Gisa, the Hellraiser",
+  "tests": [
+    {
+      "name": "Gisa: your Zombies and Skeletons get +1/+1 and menace; Grizzly Bears, Gisa and the opponent's Zombie don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gisa, the Hellraiser",
+              "Zombie Thrall",
+              "Drudge Skeletons",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Zombie Thrall@0",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Drudge Skeletons",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Drudge Skeletons",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Zombie Thrall@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Zombie Thrall@1",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Gisa, the Hellraiser",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Gisa, the Hellraiser",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gisa: Lightning Bolt at the opponent is a crime: two tapped blue and black Zombie Rogues (3/3 with Gisa)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Gisa, the Hellraiser",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Zombie Rogue"
+              ],
+              "count": 4
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "tapped": "Zombie Rogue"
+        },
+        {
+          "chars": "Zombie Rogue",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "U",
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie",
+            "Rogue"
+          ]
+        },
+        {
+          "keywords": "Zombie Rogue",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gisa's crime trigger happens only once each turn: Bolt and then Shock at the opponent make two tokens, not four",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Shock"
+            ],
+            "battlefield": [
+              "Gisa, the Hellraiser",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gisa: Lightning Bolt at your own Grizzly Bears isn't a crime",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Gisa, the Hellraiser",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie Rogue"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gisa ward: the opponent pays {2} and 2 life, and Swords to Plowshares resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gisa, the Hellraiser"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Gisa, the Hellraiser"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Gisa, the Hellraiser"
+          ]
+        },
+        {
+          "life": [
+            44,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

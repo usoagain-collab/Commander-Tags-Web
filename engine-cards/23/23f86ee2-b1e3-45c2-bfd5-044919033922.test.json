@@ -1,0 +1,184 @@
+{
+  "card": "23f86ee2-b1e3-45c2-bfd5-044919033922",
+  "name": "Keeper of Secrets",
+  "tests": [
+    {
+      "name": "Keeper of Secrets: casting your commander Hill Giant (mana value 4) from the command zone deals 4 to the target opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of Secrets",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "command": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Keeper of Secrets: casting Murderous Rider from exile (on an adventure, mana value 3) deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of Secrets",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "exile": [
+              {
+                "card": "Murderous Rider // Swift End",
+                "onAdventure": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murderous Rider",
+          "face": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Keeper of Secrets: casting Hill Giant from your hand doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Keeper of Secrets",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Keeper of Secrets has haste and first strike: attacks the turn it arrives and deals 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Keeper of Secrets",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Keeper of Secrets": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "keywords": "Keeper of Secrets",
+          "has": [
+            "first strike",
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

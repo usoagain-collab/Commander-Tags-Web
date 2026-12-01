@@ -1,0 +1,85 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b46da6bd-578c-4040-97c3-0005b78e31be",
+  "name": "Mask of Griselbrand",
+  "oracleHash": "a3533b308e0243da",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "attachedTo": "self"
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "flying"
+                    },
+                    {
+                      "keyword": "lifelink"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "is": {
+                "attachedTo": "self"
+              }
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Pay X life, where X is its power, to draw X cards?",
+                "do": [
+                  {
+                    "payLife": {
+                      "amount": {
+                        "power": "$o",
+                        "lki": true
+                      },
+                      "as": "paid"
+                    }
+                  },
+                  {
+                    "if": "$paid",
+                    "then": [
+                      {
+                        "draw": {
+                          "amount": {
+                            "power": "$o",
+                            "lki": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "equip",
+          "cost": "{3}"
+        }
+      ]
+    }
+  ]
+}
