@@ -527,6 +527,8 @@ export type ContinuousEffect = {
   uses?: number;
   /** 611.2b: "for as long as": the effect ends once this object is gone (left its zone, 400.7). */
   whileExists?: ObjectId;
+  /** 611.2b (engine 0.34.0): "for as long as you control [it]": also ends once the effect's controller stops controlling whileExists. */
+  whileControl?: true;
 };
 
 /**
@@ -663,6 +665,8 @@ export type CastInProgress = {
   boughtBack?: boolean; // 702.27a (engine 0.33.0)
   gift?: Seat | null; // 702.174a (engine 0.16.0): null = asked and not promised
   gainsHaste?: boolean; // 702.62a (engine 0.18.0): cast by suspend; the creature it becomes has haste
+  /** engine 0.34.0 (614.1a): cast by an effect saying "if that spell would be put into a graveyard, exile it instead". */
+  exileAfter?: boolean;
   anyColor?: boolean; // 609.4b (engine 0.18.0): cast by a permission that lets mana be spent as any color
   anyType?: boolean; // 609.4b (engine 0.26.0): cast by a permission that lets mana of any type be spent
   costChoice?: number; // 601.2b (engine 0.16.0): the chosen one of a cost ability's `choice` costs
@@ -1021,6 +1025,9 @@ export type GameEvent =
   | { type: "cityBlessing"; seat: Seat } // 702.131b
   | { type: "cycled"; seat: Seat; object: ObjectId; x: number } // 702.29c: the card as it is after being discarded to a cycling cost
   | { type: "dieRolled"; seat: Seat; sides: number; result: number } // 706.2
+  // engine 0.34.0: a keyword action done by a player (scry 701.22, surveil 701.25, mill 701.17, proliferate 701.34,
+  // flipping a coin 705), for "whenever you scry", "whenever one or more cards are milled" and their like
+  | { type: "keywordAction"; action: "scry" | "surveil" | "mill" | "proliferate" | "flipCoin"; seat: Seat; amount: number; objects?: ObjectId[]; won?: boolean }
   | { type: "phaseAdded"; after: Step; steps: Step[] } // 500.8
   | { type: "ceased"; object: ObjectId } // a token off the battlefield (704.5d) or an ability leaving the stack
   | { type: "trigger"; object: ObjectId; source: ObjectId; seat: Seat } // a triggered ability put on the stack (603.3)

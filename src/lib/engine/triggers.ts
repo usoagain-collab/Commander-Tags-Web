@@ -68,6 +68,8 @@ const WATCHED = new Set<GameEvent["type"]>([
   "becameMonarch", // engine 0.25.0: becomesMonarch (726)
   "exploited", // engine 0.33.0: exploits (702.110b)
   "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
+  "keywordAction", // engine 0.34.0: scries, surveils, mills, proliferates, flipsCoin
+  "dieRolled", // engine 0.34.0: rollsDie (706)
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -576,6 +578,26 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       // engine 0.17.0: targetedBy: what did the targeting ("becomes the target of a spell": { kind: "spell" })
       if (w.targetedBy !== undefined && !objectIs(now, ctx, e.object, w.targetedBy)) return null;
       return seen({ spell: [{ o: e.object }], object: [{ o: e.target }], player: [{ p: e.seat }] }, `tg${e.object}:${e.target}`);
+    }
+    case "scries":
+    case "surveils":
+    case "mills":
+    case "proliferates":
+    case "flipsCoin": {
+      // engine 0.34.0: "whenever you scry / surveil", "whenever one or more [creature] cards are milled" (cards: a
+      // selector the milled cards must fit, as they are in the graveyard), "whenever you proliferate", "whenever you
+      // win a coin flip" (won)
+      const action = { scries: "scry", surveils: "surveil", mills: "mill", proliferates: "proliferate", flipsCoin: "flipCoin" }[w.event as string];
+      if (e.type !== "keywordAction" || e.action !== action || !playerIs(ctx, e.seat, w.player)) return null;
+      if (w.won !== undefined && e.won !== w.won) return null;
+      const objs = (e.objects ?? []).filter((id) => w.cards === undefined || objectIs(now, ctx, id, w.cards));
+      if (w.event === "mills" && !objs.length) return null;
+      return seen({ player: [{ p: e.seat }], object: objs.map((o) => ({ o })), amount: w.event === "mills" ? objs.length : e.amount, count: objs.length }, `ka${action}${e.seat}:${(e.objects ?? []).join(",")}:${e.amount}`);
+    }
+    case "rollsDie": {
+      // engine 0.34.0 (706): "whenever you roll a die"; as: { amount } binds the result
+      if (e.type !== "dieRolled" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }], amount: e.result }, `die${e.seat}:${e.result}:${e.sides}`);
     }
     case "searched": {
       // "Whenever an opponent searches their library" (701.23): `player` is who searched

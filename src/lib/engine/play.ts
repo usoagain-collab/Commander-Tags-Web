@@ -661,7 +661,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
     ...(via === "morph" ? { faceDown: "morph" as const } : {}), // 708.4: cast face down
     // 712.8a (engine 0.32.0): a transforming card cast "transformed" goes on the stack back face up (712.6b)
     upFace: o.def.layout === "modal_dfc" || o.def.layout === "transform" ? face : 0,
-    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}), ...(sorceryTime(s0, seat) ? { sorceryTime: true } : {}) },
+    castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter || preset.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}), ...(sorceryTime(s0, seat) ? { sorceryTime: true } : {}) },
   });
   // 601.3b (engine 0.27.0): begun at instant timing only through "as though it had flash if it targets ...": the
   // targets offered are the ones that make that true
@@ -1099,7 +1099,13 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
     if (!opps.length) return nextCastStep({ ...s, casting: { ...c, gift: null } }, ev);
     return ask(s, { kind: "yesNo", purpose: "gift", prompt: `Promise a gift for ${name}?`, default: { yes: false } });
   }
-  if (plan.hasX && c.x === undefined) return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: 0, max: xLimit(s, o, c.face), default: { number: 0 } });
+  if (plan.hasX && c.x === undefined) {
+    // engine 0.34.0 (107.3): "X can't be 0" (minX)
+    const lo = xMin(s, o, c.face);
+    const hi = xLimit(s, o, c.face);
+    if (lo > hi) return rollback(s, ev, `X can't be less than ${lo}`);
+    return ask(s, { kind: "chooseX", prompt: `Choose X for ${name}`, min: lo, max: hi, default: { number: lo } });
+  }
   const ctx = castCtx(s, c);
   for (const spec of plan.specs) {
     if (!(spec.id in c.targets)) {
@@ -1185,6 +1191,13 @@ function costOptionPayable(s: GameState, c: CastInProgress, cost: Json, i: numbe
     }
   }
   return true;
+}
+
+/** engine 0.34.0 (107.3): the least X can be ("X can't be 0" is minX 1). */
+function xMin(s: GameState, o: GameObject, face: number): number {
+  const a = o.ability ? stackActivatable(o) : null;
+  const min = o.ability ? (a?.def.script?.faces[a.face]?.abilities[a.index] as { minX?: Json } | undefined)?.minX : (spellAbility(o, face)?.minX as Json | undefined);
+  return min === undefined ? 0 : Math.max(0, numberOf(s, { controller: o.controller, self: o.id, vars: {}, x: 0, castWith: [] }, min));
 }
 
 /** 107.3: the most X can be: a "−X" loyalty ability removes at most the loyalty it has (606.6); otherwise 99. */
@@ -1669,7 +1682,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
       return go({ gift: choice.player });
     }
     case "chooseX":
-      if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < 0 || choice.number > (d.max ?? 99)) return `choose a whole number from 0 to ${d.max ?? 99}`;
+      if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < (d.min ?? 0) || choice.number > (d.max ?? 99)) return `choose a whole number from ${d.min ?? 0} to ${d.max ?? 99}`;
       return go(d.purpose === "multikicker" ? { kicks: choice.number } : { x: choice.number });
     case "chooseTargets": {
       if (!("targets" in choice)) return "choose targets";

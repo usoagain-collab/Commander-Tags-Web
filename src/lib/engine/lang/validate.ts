@@ -78,6 +78,13 @@ const EVENTS = [
   "becomesMonarch", // 726 (engine 0.25.0): "whenever [a player] becomes the monarch" (player)
   "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index)
   "state", // 603.8 (engine 0.26.0): a state trigger, { event: "state", if: <condition> } ("when this has no ice counters on it")
+  // engine 0.34.0: keyword actions (player; mills: cards = a selector for the milled cards; flipsCoin: won)
+  "scries",
+  "surveils",
+  "mills",
+  "proliferates",
+  "flipsCoin",
+  "rollsDie", // 706 (engine 0.34.0): "whenever you roll a die" (player; as: { amount } = the result)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -608,9 +615,9 @@ class Checker {
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in a continuous effect (allowed: ${allowed.join(", ")})`);
     if (!isObj(v.do)) return this.err(`${path}.do`, "a continuous effect needs do: { ... }");
     // engine 0.33.0: an unknown duration used to be read as "forever"
-    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource"];
-    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && "untilLeaves" in v.duration && Object.keys(v.duration).length === 1))
-      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")} or { untilLeaves: <object> }`);
+    const DURATIONS = ["endOfTurn", "thisTurn", "endOfCombat", "untilYourNextTurn", "yourNextTurn", "untilEndOfYourNextTurn", "endOfYourNextTurn", "nextUntapStep", "untilYourNextEndStep", "yourNextEndStep", "forever", "whileSource", "whileYouControl"];
+    if (v.duration !== undefined && !(typeof v.duration === "string" && DURATIONS.includes(v.duration)) && !(isObj(v.duration) && ("untilLeaves" in v.duration || "whileYouControl" in v.duration) && Object.keys(v.duration).length === 1))
+      this.err(`${path}.duration`, `duration is one of ${DURATIONS.join(", ")}, { untilLeaves: <object> } or { whileYouControl: <object> }`);
     const layer = v.layer === undefined ? undefined : String(v.layer);
     for (const k of Object.keys(v.do)) {
       const layers = LAYER_OF_DO[k];
@@ -741,6 +748,11 @@ class Checker {
           else scope.add(name);
         }
     }
+    if (v.cards !== undefined) {
+      if (v.event !== "mills") this.err(`${path}.cards`, "cards goes on a mills pattern (the milled cards it counts)");
+      else this.selector(`${path}.cards`, v.cards, scope);
+    }
+    if (v.won !== undefined && (v.event !== "flipsCoin" || typeof v.won !== "boolean")) this.err(`${path}.won`, "won: true or false goes on a flipsCoin pattern");
     // engine 0.26.0 (603.4): onlyIf: a condition of the trigger event itself, checked only as it triggers
     if (v.onlyIf !== undefined) this.condition(`${path}.onlyIf`, v.onlyIf, scope);
   }

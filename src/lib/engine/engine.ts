@@ -18,7 +18,7 @@ import { phaseInFor } from "./phasing";
 import { sagaChapters, sagasToSacrifice } from "./saga";
 import { chars, hasKeyword, rulesInForce } from "./chars";
 import { cantLose, landsPerTurn, maxHandSize, noMaxHandSize, restricted, untapsForOthers } from "./restrictions";
-import { dropDeadEffects, endCombatEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
+import { controlEffects, dropDeadEffects, endCombatEffects, endStepEffects, endTurnEffects, nextTurnEffects, spendRuleEffect, untapStepEffects } from "./effects";
 import { isBestowed, needsLayers as needsLayersCheck } from "./layers";
 import { answerAssignment, answerAttackers, answerBlockers, beginCombatDamage, beginDeclareAttackers, beginDeclareBlockers, resumeCombat, secondDamageStep } from "./combat";
 import { answerSbaChoice, companionRefusal, SBA_CHOICES, sbaChoice, takeCompanion } from "./commander";
@@ -78,7 +78,7 @@ setManaSourceProvider((s, seat, convoke) => manaSources(s, seat, convoke));
 setTargetProvider(targetSpecsFor);
 // engine 0.32.0 (712.8a): "cast it transformed": a transforming double-faced card is cast with its back face up.
 setCastProvider((s, ev, seat, id, opts = {}) =>
-  beginCast(s, ev, seat, id, opts.transformed && obj(s, id).def.layout === "transform" ? 1 : castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : opts.via, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}) }),
+  beginCast(s, ev, seat, id, opts.transformed && obj(s, id).def.layout === "transform" ? 1 : castableFaces(obj(s, id).def)[0] ?? 0, opts.free ? "free" : opts.via, { ...(opts.free ? { x: 0 } : {}), ...(opts.checkpoint ? { checkpoint: opts.checkpoint } : {}), ...(opts.gainsHaste ? { gainsHaste: true } : {}), ...(opts.exileAfter ? { exileAfter: true } : {}) }),
 );
 
 export const STEP_ORDER: Step[] = [
@@ -435,6 +435,7 @@ function settle(s0: GameState, ev: GameEvent[]): GameState {
   for (let round = 0; ; round++) {
     if (round > 1000) return drawGame(s, ev, `state-based actions and triggers didn't settle (${RULES.loopGuard})`);
     s = stateTriggers(stateBasedActions(noticeControl(flushTriggers(s, ev), ev), ev));
+    s = controlEffects(s, ev, (id) => (maybeObj(s, id)?.zone === "battlefield" ? chars(s, id).controller : null)); // 611.2b (engine 0.34.0)
     if (s.over) return s;
     const back = returnExiled(s, ev);
     if (back !== s) {

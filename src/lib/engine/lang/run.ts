@@ -19,7 +19,7 @@ import { planAutoPay, parseCost, payFromPool, addToPool, bundleOf, COLORS, type 
 import { eliminate } from "../players";
 import { cantBeSacrificed, cantLose, cantWin, damageUnpreventable, landsPerTurn, lifeFloor, lifeLocked, manaMultiplier } from "../restrictions";
 import { nextFloat, nextInt, shuffled } from "../rng";
-import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped } from "../state";
+import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped, useShield } from "../state";
 import { addRestricted, noteOrigins } from "../spend";
 import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent, simultaneously } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
@@ -47,7 +47,7 @@ export function setManaSourceProvider(f: typeof manaSourcesFor) {
  * Casting a card in the middle of a resolution (608.2g; cascade, "you may cast that card"); set by the engine.
  * `free`: without paying its mana cost (118.9). `checkpoint`: the state a cancelled cast goes back to.
  */
-let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean; via?: string; transformed?: boolean }) => GameState = (s) => s;
+let castFree: (s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, opts?: { free?: boolean; checkpoint?: GameState; gainsHaste?: boolean; via?: string; transformed?: boolean; exileAfter?: boolean }) => GameState = (s) => s;
 export function setCastProvider(f: typeof castFree) {
   castFree = f;
 }
@@ -313,6 +313,11 @@ export function dealDamage(s0: GameState, ev: GameEvent[], source: ObjectId, to:
   const [s1, p] = replaceEvent(s, ev, { kind: "damage", source, to, amount, combat: !!opts.combat });
   s = s1;
   if (!p || p.kind !== "damage" || p.amount <= 0) return [s, 0];
+  // 122.1c (engine 0.34.0): a shield counter is removed instead (unless the damage can't be prevented)
+  if ("o" in p.to && !unpreventable) {
+    const shielded = useShield(s, ev, p.to.o);
+    if (shielded) return [shielded, 0];
+  }
   return dealDamageNow(s, ev, p.source, p.to, p.amount, opts);
 }
 
@@ -602,6 +607,7 @@ function arrange(s0: GameState, ev: GameEvent[], seat: Seat, amount: number, ans
   // the cards kept on top: take them off and put them back in the chosen order
   const lib = s.zones.library[seat].filter((id) => !answer.top.includes(id));
   s = { ...s, zones: { ...s.zones, library: { ...s.zones.library, [seat]: [...lib, ...[...answer.top].reverse()] } } };
+  ev.push({ type: "keywordAction", action: purpose, seat, amount: seen.length }); // engine 0.34.0: "whenever you scry"
   return { s };
 }
 
@@ -927,6 +933,7 @@ const HANDLERS: Record<string, Handler> = {
     // engine 0.27.0 (701.17a, 614.1a): milling is an event replacement effects can change
     const [s1, n] = millAfterReplacement(s0, ev, seat, numberOf(s0, ctx, a.amount));
     const [s, moved] = moveAll(s1, ev, topOfLibrary(s1, seat, n), "graveyard");
+    if (moved.length) ev.push({ type: "keywordAction", action: "mill", seat, amount: moved.length, objects: moved }); // engine 0.34.0
     return { s, bind: bindAs(a, asRefs(moved)) };
   },
 
@@ -1150,6 +1157,7 @@ const HANDLERS: Record<string, Handler> = {
     for (const p of apnap(s)) if (p !== ctx.controller && s.seats[p].poison > 0) s = putCounters(s, ev, { p }, "poison", 1, ctx.controller);
     // engine 0.18.0: the proliferating player also chooses themself for their other counters (experience, energy)
     for (const [kind, n] of Object.entries(s.seats[ctx.controller].counters ?? {})) if (n > 0) s = putCounters(s, ev, { p: ctx.controller }, kind, 1, ctx.controller);
+    ev.push({ type: "keywordAction", action: "proliferate", seat: ctx.controller, amount: 1 }); // engine 0.34.0
     return { s, bind: bindAs(a, asRefs(picked)) };
   },
 
@@ -2104,7 +2112,7 @@ HANDLERS.castSpell = (s, ev, ctx, a, answer, data) => {
   let castId = id;
   let from = before;
   if (a.copy) [from, castId] = makeCardCopy(before, id, seat);
-  const after = castFree(from, ev, seat, castId, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}), ...(a.transformed ? { transformed: true } : {}) });
+  const after = castFree(from, ev, seat, castId, { free: !!a.free, checkpoint: before, ...(a.gainsHaste ? { gainsHaste: true } : {}), ...(typeof a.via === "string" ? { via: a.via } : {}), ...(a.transformed ? { transformed: true } : {}), ...(a.exileAfter ? { exileAfter: true } : {}) });
   if (!asKey || !after.resolving) return { s: after };
   return { s: { ...after, resolving: { ...after.resolving, vars: { ...after.resolving.vars, [asKey]: true } } } };
 };
@@ -2137,7 +2145,7 @@ HANDLERS.grantPermission = (s, ev, ctx, a) => {
   const ids = liveIds(s, refsOf(s, ctx, a.objects));
   if (!ids.length) return { s };
   const player = seatOf(s, ctx, a.player) ?? ctx.controller;
-  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}), ...(a.anyColor ? { anyColor: true } : {}), ...(a.anyType ? { anyType: true } : {}) };
+  const permission: JsonObject = { objects: ids, what: a.what ?? "cards", player, ...(a.free ? { free: true } : {}), ...(a.anyColor ? { anyColor: true } : {}), ...(a.anyType ? { anyType: true } : {}), ...(a.exileAfter ? { exileAfter: true } : {}) };
   return { s: addEffect(s, ev, ruleEffectFrom(s, ctx, { permission }, a.duration ?? "endOfTurn")) };
 };
 
@@ -2827,6 +2835,22 @@ HANDLERS.explore = (s, ev, ctx, a) => {
     );
   }
   return { s, push, bind };
+};
+
+// 705 (engine 0.34.0): "flip a coin": a win or a loss, from the game's seeded generator
+HANDLERS.flipCoin = (s, ev, ctx, a) => {
+  const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
+  const [i, rng] = nextInt(s.rng, 2);
+  ev.push({ type: "keywordAction", action: "flipCoin", seat, amount: 1, won: i === 1 });
+  return { s: { ...s, rng }, bind: bindAs(a, i === 1) };
+};
+
+// 608.2d (engine 0.34.0): "choose a card at random": N of the objects, picked by the seeded generator
+HANDLERS.chooseRandom = (s, ev, ctx, a) => {
+  const pool = a.select !== undefined ? objIds(selectAll(s, ctx, a.select)) : liveIds(s, objectsArg(s, ctx, a));
+  const n = Math.min(pool.length, a.count === undefined ? 1 : Math.max(0, numberOf(s, ctx, a.count)));
+  const [mixed, rng] = shuffled(pool, s.rng);
+  return { s: { ...s, rng }, bind: bindAs(a, asRefs(mixed.slice(0, n))) };
 };
 
 // engine 0.25.0: "choose 1, 2, or 3 at random" (Tibalt's Trickery): a number from `from` to `to`, from the game's seeded generator
