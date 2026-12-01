@@ -1,0 +1,235 @@
+{
+  "card": "2c5044ff-a303-4276-8e23-7caac30a275b",
+  "name": "Ninja Teen",
+  "tests": [
+    {
+      "name": "Ninja Teen level 1: your Grizzly Bears dies, each opponent loses 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ninja Teen",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ninja Teen level 2 ({1}{B}): your Grizzly Bears 3/2 with menace; the opponent's Hill Giant unchanged",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ninja Teen",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ninja Teen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ninja Teen level 3: Hill Giant cast from your graveyard with sneak {3}{B}, returning unblocked Savannah Lions; Lions leaving drains 1, Hill Giant (4/3) deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ninja Teen",
+              "Savannah Lions",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ninja Teen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Ninja Teen",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "sneak"
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ninja Teen level 2 with one Swamp is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ninja Teen",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ninja Teen",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

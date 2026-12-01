@@ -1,0 +1,190 @@
+{
+  "card": "73733fa5-d292-40ec-8f17-05ba5feb40ab",
+  "name": "Reckless Lackey",
+  "tests": [
+    {
+      "name": "Reckless Lackey {2}{R}, sacrifice: draw Grizzly Bears and create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reckless Lackey",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reckless Lackey",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Reckless Lackey"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reckless Lackey: {2}{R} can't be paid with two Mountains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reckless Lackey",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reckless Lackey",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reckless Lackey"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Reckless Lackey (haste, first strike) attacks the turn it arrives and kills blocking Savannah Lions unharmed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Reckless Lackey",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Reckless Lackey": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Reckless Lackey"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Reckless Lackey",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reckless Lackey"
+          ]
+        },
+        {
+          "keywords": "Reckless Lackey",
+          "has": [
+            "first strike",
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

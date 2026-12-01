@@ -1,0 +1,228 @@
+{
+  "card": "8d36d80e-9934-4b56-bf3c-2b18a6da3d2d",
+  "name": "Voracious Vermin",
+  "tests": [
+    {
+      "name": "Voracious Vermin enters: a 1/1 black Rat token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Voracious Vermin"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Voracious Vermin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Rat"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Voracious Vermin's Rat token can't block the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Voracious Vermin"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Voracious Vermin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Rat",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat",
+            "Voracious Vermin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voracious Vermin: another creature you control dies (Grizzly Bears sacrificed) gives it a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voracious Vermin",
+              "Grizzly Bears",
+              "Ashnod's Altar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Voracious Vermin",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Voracious Vermin",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Voracious Vermin: an opponent's creature dying (Shock on their Grizzly Bears) gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Voracious Vermin",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Voracious Vermin",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

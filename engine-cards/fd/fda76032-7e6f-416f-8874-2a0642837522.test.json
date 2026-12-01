@@ -1,0 +1,182 @@
+{
+  "card": "fda76032-7e6f-416f-8874-2a0642837522",
+  "name": "Jirina, Dauntless General",
+  "tests": [
+    {
+      "name": "Jirina enters: exile the target opponent's graveyard (Grizzly Bears, Forest); your own graveyard stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jirina, Dauntless General"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jirina, Dauntless General"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Jirina: sacrifice it: Human Squire gains hexproof and indestructible, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jirina, Dauntless General",
+              "Human Squire",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jirina, Dauntless General",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Jirina, Dauntless General"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Human Squire",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jirina: a Human that arrives after the ability resolved (Human Squire cast) doesn't gain hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Human Squire"
+            ],
+            "battlefield": [
+              "Jirina, Dauntless General",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jirina, Dauntless General",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Squire"
+          ]
+        },
+        {
+          "keywords": "Human Squire",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

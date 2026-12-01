@@ -1,0 +1,218 @@
+{
+  "card": "7e103748-3f76-42ce-a063-d0256b2dce2b",
+  "name": "Rockface Village",
+  "tests": [
+    {
+      "name": "Rockface Village's restricted {R} casts the creature Hasty Runner",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Rockface Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Rockface Village",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Hasty Runner",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "tapped": "Rockface Village"
+        }
+      ]
+    },
+    {
+      "name": "Rockface Village's restricted {R} can't pay for Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Rockface Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Rockface Village",
+          "ability": 1
+        },
+        {
+          "cast": "Lightning Bolt",
+          "hold": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rockface Village {R},{T}: summoning-sick Magebane Lizard gets +1/+0 and haste; Grizzly Bears isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rockface Village",
+              "Mountain",
+              {
+                "card": "Magebane Lizard",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rockface Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Magebane Lizard"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Magebane Lizard"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Magebane Lizard",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "keywords": "Magebane Lizard",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Rockface Village"
+        }
+      ]
+    },
+    {
+      "name": "Rockface Village's pump is sorcery speed (refused on the opponent's turn); its {C} works any time",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rockface Village",
+              "Mountain",
+              "Magebane Lizard"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Rockface Village",
+            "ability": 0
+          },
+          "seat": 0
+        },
+        {
+          "mana": "Rockface Village",
+          "ability": 0,
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          },
+          "seat": 0
+        },
+        {
+          "chars": "Magebane Lizard",
+          "power": 1
+        }
+      ]
+    }
+  ]
+}

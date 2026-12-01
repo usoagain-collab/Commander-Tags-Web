@@ -1,0 +1,186 @@
+{
+  "card": "2f3f5a1c-8b88-4080-bd80-14db4d6c8c50",
+  "name": "Eusocial Engineering",
+  "tests": [
+    {
+      "name": "Eusocial Engineering landfall: you play a Forest, a 2/2 colorless Robot artifact creature token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Eusocial Engineering"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Robot",
+          "power": 2,
+          "toughness": 2,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Robot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eusocial Engineering: the opponent's land doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eusocial Engineering"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Robot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eusocial Engineering warp {1}{G}: works this turn (Robot), exiled at the next end step, the Robot stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eusocial Engineering",
+              "Forest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eusocial Engineering",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Robot"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Eusocial Engineering"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Robot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eusocial Engineering warp {1}{G} with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eusocial Engineering"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eusocial Engineering",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eusocial Engineering"
+          ]
+        }
+      ]
+    }
+  ]
+}

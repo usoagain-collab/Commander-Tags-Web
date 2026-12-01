@@ -1,0 +1,192 @@
+{
+  "card": "2ca9e6e5-5eec-4593-8816-5c4317c79eb0",
+  "name": "Summoning Materia",
+  "tests": [
+    {
+      "name": "Summoning Materia equip {2}: Grizzly Bears becomes 4/4 with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Summoning Materia",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Summoning Materia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Summoning Materia",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summoning Materia equip without {2} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Summoning Materia",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Summoning Materia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Summoning Materia",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Summoning Materia attached: equipped Grizzly Bears taps for {G}, and Hill Giant is cast from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summoning Materia",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summoning Materia not attached to a creature: Hill Giant can't be cast from the top of the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Summoning Materia",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Hill Giant"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant",
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

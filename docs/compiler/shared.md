@@ -7,7 +7,7 @@ Pieces several card scripts write out by hand. Each is a candidate for one named
 None.
 
 
-## Same token defined in 2+ scripts (5)
+## Same token defined in 2+ scripts (6)
 
 - **Angel** in 2 cards: Angelic Accord, Speaker of the Heavens
   - `{"abilities":[{"keyword":"flying"}],"colors":["white"],"name":"Angel","pt":[4,4],"subtypes":["Angel"],"types":["creature"]}`
@@ -15,12 +15,14 @@ None.
   - `{"abilities":[{"add":"{C}","cost":[{"sacrifice":{"object":"self"}}],"kind":"mana"}],"colors":[],"name":"Eldrazi Spawn","pt":[0,1],"subtypes":["Eldrazi","Spawn"],"types":["creature"]}`
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
+- **Soldier** in 2 cards: Deploy to the Front, Raise the Alarm
+  - `{"colors":["white"],"name":"Soldier","pt":[1,1],"subtypes":["Soldier"],"types":["creature"]}`
 - **Spirit** in 2 cards: Kaya the Inexorable, Kaya, Geist Hunter
   - `{"abilities":[{"keyword":"flying","kind":"keyword"}],"colors":["white"],"name":"Spirit","pt":[1,1],"subtypes":["Spirit"],"types":["creature"]}`
 - **Thopter** in 2 cards: Efficient Construction, Whirler Virtuoso
   - `{"abilities":[{"keyword":"flying"}],"colors":[],"name":"Thopter","pt":[1,1],"subtypes":["Thopter"],"types":["artifact","creature"]}`
 
-## Same ability written in 3+ scripts (77)
+## Same ability written in 3+ scripts (84)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 6 cards: Field of the Dead, Hanweir Battlements, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -40,6 +42,8 @@ None.
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"zoneChange","from":"battlefield","object":"self","to":"graveyard"}}`
 - **{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets** in 4 cards: Badgermole, Earth Kingdom General, Earthbending Student, Toph, the Blind Bandit
   - `{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets":[{"select":{"controller":"you","type":"land"}}],"when":{"event":"enters","object":"self"}}`
+- **{"effect":[{"extraTurn":"you"}],"kind":"spell"}** in 4 cards: Capture of Jingzhou, Nexus of Fate, Temporal Extortion, Temporal Manipulation
+  - `{"effect":[{"extraTurn":"you"}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 4 cards: Defiant Bloodlord, Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"addTypes":["artifact","creatu** in 4 cards: Entropic Battlecruiser, Exploration Broodship, Hearthhull, the Worldseed, Inspirit, Flagship Vessel
@@ -64,6 +68,8 @@ None.
   - `{"cost":["{1}",{"sacrifice":{"object":"self"}}],"effect":[{"destroy":"$t"}],"kind":"activated","targets":[{"select":{"type":["artifact","enchantment"]}}]}`
 - **{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"ac** in 3 cards: Scene of the Crime, Tangletrove Kelp, Yavimaya Elder
   - `{"cost":["{2}",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
+- **{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}** in 3 cards: Prismari Campus, Quandrix Campus, Silverquill Campus
+  - `{"cost":["{4}","tap"],"effect":[{"scry":1}],"kind":"activated"}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kin** in 3 cards: Bronze Guardian, Brotherhood Vertibird, Mendicant Core, Guidelight
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
@@ -74,10 +80,16 @@ None.
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"event":"draw","player":"you"}}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
   - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
+- **{"effect":[{"addMana":{"mana":{"produced":true},"player":{"controllerOf":"$land"** in 3 cards: Dictate of Karametra, Heartbeat of Spring, Mana Flare
+  - `{"effect":[{"addMana":{"mana":{"produced":true},"player":{"controllerOf":"$land"}}}],"kind":"triggered","when":{"as":{"object":"land"},"event":"tapForMana","object":{"type":"land"}}}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
   - `{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"event":"tapForMana","object":{"controller":"you","type":"land"}}}`
+- **{"effect":[{"attach":{"object":"self","to":"$t"}}],"kind":"triggered","targets":** in 3 cards: Cliffhaven Kitesail, Embercleave, Maul of the Skyclaves
+  - `{"effect":[{"attach":{"object":"self","to":"$t"}}],"kind":"triggered","targets":[{"select":{"controller":"you","type":"creature"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","objec** in 3 cards: Breaching Dragonstorm, Encroaching Dragonstorm, Roiling Dragonstorm
   - `{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","subtype":"Dragon"}}}`
+- **{"effect":[{"continuous":{"affects":{"select":{"attacking":true,"other":true,"ty** in 3 cards: Hero of Bladehold, Iraxxa, Empress of Mars, Signal Pest
+  - `{"effect":[{"continuous":{"affects":{"select":{"attacking":true,"other":true,"type":"creature"}},"do":{"modifyPT":[1,0]},"duration":"endOfTurn","layer":"7c"}}],"kind":"triggered","when":{"event":"attacks","object":"self"}}`
 - **{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}** in 3 cards: Flare of Duplication, Reiterate, Reverberate
   - `{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}}],"kind":"spell","targets":[{"select":{"kind":"spell","type":["instant","sorcery"]}}]}`
 - **{"effect":[{"createToken":"soldier"}],"kind":"loyalty","loyalty":1}** in 3 cards: Archangel Elspeth, Elspeth, Knight-Errant, Elspeth, Storm Slayer
@@ -92,6 +104,8 @@ None.
   - `{"effect":[{"dealDamage":{"amount":1,"to":{"select":{"kind":"player","player":"opponent"}}}}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":["instant","sorcery"]}}}`
 - **{"effect":[{"dealDamage":{"amount":3,"to":"$t"}}],"kind":"spell","targets":[{"se** in 3 cards: Emeritus of Conflict // Lightning Bolt, Lightning Bolt, Lightning Strike
   - `{"effect":[{"dealDamage":{"amount":3,"to":"$t"}}],"kind":"spell","targets":[{"select":{"anyOf":[{"type":["creature","planeswalker","battle"]},{"kind":"player"}]}}]}`
+- **{"effect":[{"draw":{"amount":{"x":true}}}],"kind":"spell"}** in 3 cards: Mind Spring, Transcendent Message, Universal Surveillance
+  - `{"effect":[{"draw":{"amount":{"x":true}}}],"kind":"spell"}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","obj** in 3 cards: Argothian Enchantress, Enchantress's Presence, Satyr Enchanter
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"by":"you","event":"cast","object":{"type":"enchantment"}}}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"event":"attacks","object":"se** in 3 cards: Balamb Garden, SeeD Academy // Balamb Garden, Airborne, Dream Trawler, Svyelun of Sea and Sky
@@ -100,8 +114,8 @@ None.
   - `{"effect":[{"draw":2},{"createToken":{"count":2,"token":"Treasure"}}],"kind":"spell"}`
 - **{"effect":[{"exile":{"objects":"$t","untilLeaves":true}}],"kind":"triggered","ta** in 3 cards: Banishing Light, Chains of Custody, White Auracite
   - `{"effect":[{"exile":{"objects":"$t","untilLeaves":true}}],"kind":"triggered","targets":[{"select":{"controller":"opponent","kind":"permanent","not":{"type":"land"}}}],"when":{"event":"enters","object":"self"}}`
-- **{"effect":[{"extraTurn":"you"}],"kind":"spell"}** in 3 cards: Capture of Jingzhou, Nexus of Fate, Temporal Manipulation
-  - `{"effect":[{"extraTurn":"you"}],"kind":"spell"}`
+- **{"effect":[{"exile":{"select":{"owner":"$t","zone":"graveyard"}}}],"kind":"trigg** in 3 cards: Boggart Trawler // Boggart Bog, Bojuka Bog, Jirina, Dauntless General
+  - `{"effect":[{"exile":{"select":{"owner":"$t","zone":"graveyard"}}}],"kind":"triggered","targets":[{"select":{"kind":"player"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"ha** in 3 cards: Commit // Memory, Echo of Eons, Timetwister
   - `{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"hand"},"to":"library"}},{"move":{"select":{"owner":"$p","zone":"graveyard"},"to":"library"}},{"shuffle":"$p"}],"player":"each"}},{"forEach":{"as":"q","do":[{"draw":{"amount":7,"player":"$q"}}],"player":"each"}}],"kind":"sp`
 - **{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"ev** in 3 cards: Armadillo Cloak, Spirit Link, Vampiric Link
@@ -142,6 +156,8 @@ None.
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature","with":{"counter":"+1/+1"}},"do":{"gainAbility":[{"keyword":"trample"}]},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 3 cards: Cryptolith Rite, Elven Chorus, Enduring Vitality
   - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"controller":"you","type":"land"},"do":{"g** in 3 cards: Chromatic Lantern, Dune Chanter, Wrenn and Realmbreaker
+  - `{"effects":[{"continuous":{"affects":{"controller":"you","type":"land"},"do":{"gainAbility":{"add":{"anyColor":1},"cost":"tap","kind":"mana"}},"layer":"6"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"select":{"controller":"you","other":true,** in 3 cards: Angel of Invention, King Darien XLVIII, Maja, Bretagard Protector
   - `{"effects":[{"continuous":{"affects":{"select":{"controller":"you","other":true,"type":"creature"}},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"permission":{"from":"library","what":"lands"}}],"kind":"static"}** in 3 cards: Augur of Autumn, Courser of Kruphix, Oracle of Mul Daya

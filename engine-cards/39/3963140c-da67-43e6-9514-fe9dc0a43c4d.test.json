@@ -1,0 +1,198 @@
+{
+  "card": "3963140c-da67-43e6-9514-fe9dc0a43c4d",
+  "name": "Armillary Sphere",
+  "tests": [
+    {
+      "name": "Armillary Sphere: two basic lands (Plains, Forest) to hand; not Hill Giant or nonbasic Bojuka Bog",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Armillary Sphere",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Hill Giant",
+              "Forest",
+              "Bojuka Bog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Armillary Sphere",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Forest"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Bojuka Bog"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Armillary Sphere"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Armillary Sphere: up to two, so one Plains is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Armillary Sphere",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Armillary Sphere",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Armillary Sphere {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Armillary Sphere",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Armillary Sphere",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Armillary Sphere"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Armillary Sphere tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Armillary Sphere",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Armillary Sphere",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Armillary Sphere"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

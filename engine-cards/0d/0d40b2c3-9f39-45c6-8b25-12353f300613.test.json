@@ -1,0 +1,170 @@
+{
+  "card": "0d40b2c3-9f39-45c6-8b25-12353f300613",
+  "name": "Red Death, Shipwrecker",
+  "tests": [
+    {
+      "name": "Red Death {T}: goad seat 1's Hill Giant (your own creatures aren't offered); seat 1 draws a card and you add {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Red Death, Shipwrecker",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Red Death, Shipwrecker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Red Death, Shipwrecker"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Red Death, Shipwrecker"
+        }
+      ]
+    },
+    {
+      "name": "Red Death: the goaded Hill Giant must attack on seat 1's turn (no attack is refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Red Death, Shipwrecker"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Red Death, Shipwrecker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Red Death's {T} ability is refused while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Red Death, Shipwrecker",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Red Death, Shipwrecker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}

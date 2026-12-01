@@ -1,0 +1,209 @@
+{
+  "card": "5859fd59-8732-414a-8932-007980af495d",
+  "name": "Woodland Bellower",
+  "tests": [
+    {
+      "name": "Woodland Bellower enters: search for a nonlegendary green creature card with mana value 3 or less (Grizzly Bears) and put it onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Woodland Bellower"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Azusa, Lost but Seeking",
+              "Hill Giant",
+              "Beast Whisperer",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Woodland Bellower"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Azusa, Lost but Seeking",
+                "Hill Giant",
+                "Beast Whisperer"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Woodland Bellower"
+          ],
+          "count": 8
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Woodland Bellower: declining the search leaves the library as it was",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Woodland Bellower"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Elvish Scout",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Woodland Bellower"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "noEvent": "shuffle"
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Elvish Scout",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Woodland Bellower: no qualifying card (Hill Giant is red, Azusa legendary, Beast Whisperer mana value 4), nothing is found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Woodland Bellower"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Azusa, Lost but Seeking",
+              "Beast Whisperer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Woodland Bellower"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
