@@ -2014,7 +2014,9 @@ export function recheckTargets(s: GameState, o: GameObject): { vars: Record<stri
   const chosen = o.targets ?? {};
   const info = o.castInfo;
   const plan = planFor(s, o, { seat: o.controller, face: o.ability ? o.ability.face : info?.face ?? 0, via: info?.via, modes: modesOf(o), kicked: info?.kicked, kicks: info?.kicks, offspring: info?.offspring, gift: info?.gift, x: xOf(o), targets: chosen });
-  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...chosen }, x: xOf(o) ?? 0, castWith: castWords(info) };
+  // engine 0.33.0 (107.3m): a trigger's X-dependent targets are rechecked with the X its source was cast with
+  const src = o.ability && xOf(o) === undefined ? triggerSourceCast(s, o) : undefined;
+  const ctx: EvalCtx = { controller: o.controller, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...chosen }, x: xOf(o) ?? src?.x ?? 0, castWith: src ? [...new Set([...castWords(info), ...castWords(src)])] : castWords(info) };
   const vars: Record<string, Ref[]> = {};
   let had = false;
   let anyLegal = false;
