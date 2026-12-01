@@ -1,0 +1,251 @@
+{
+  "card": "77eb76cf-a361-44e0-aeee-e8ef4b695799",
+  "name": "Persistent Marshstalker",
+  "tests": [
+    {
+      "name": "Persistent Marshstalker gets +1/+0 for each other Rat: with Rat Colony and Burglar Rat it's 5/1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Persistent Marshstalker",
+              "Rat Colony",
+              "Burglar Rat",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Persistent Marshstalker",
+          "power": 5,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Persistent Marshstalker threshold: attacking with Rat Colony, seven cards in the graveyard, pay {2}{B}: it returns tapped and attacking",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rat Colony",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Persistent Marshstalker",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rat Colony": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Persistent Marshstalker"
+              ]
+            },
+            {
+              "tapped": "Persistent Marshstalker"
+            },
+            {
+              "chars": "Persistent Marshstalker",
+              "power": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Persistent Marshstalker: only six cards in the graveyard (itself included): no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rat Colony",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Persistent Marshstalker",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rat Colony": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Persistent Marshstalker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persistent Marshstalker: attacking with Grizzly Bears (not a Rat) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Persistent Marshstalker",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Persistent Marshstalker"
+          ]
+        }
+      ]
+    }
+  ]
+}

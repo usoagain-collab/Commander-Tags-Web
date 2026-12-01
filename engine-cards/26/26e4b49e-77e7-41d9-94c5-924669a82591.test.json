@@ -1,0 +1,192 @@
+{
+  "card": "26e4b49e-77e7-41d9-94c5-924669a82591",
+  "name": "Gallifrey Council Chamber",
+  "tests": [
+    {
+      "name": "Gallifrey Council Chamber enters untapped, surveil 1 puts the Forest in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gallifrey Council Chamber"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Gallifrey Council Chamber"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Gallifrey Council Chamber",
+              "is": false
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Gallifrey Council Chamber taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gallifrey Council Chamber"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gallifrey Council Chamber",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gallifrey Council Chamber's colored mana pays for an Alien (PuPu UFO)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "PuPu UFO"
+            ],
+            "battlefield": [
+              "Gallifrey Council Chamber",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gallifrey Council Chamber",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "PuPu UFO"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "PuPu UFO"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gallifrey Council Chamber's colored mana can't pay for Grizzly Bears (not a Time Lord or Alien): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gallifrey Council Chamber",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gallifrey Council Chamber",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

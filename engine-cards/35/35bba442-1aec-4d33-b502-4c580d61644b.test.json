@@ -1,0 +1,226 @@
+{
+  "card": "35bba442-1aec-4d33-b502-4c580d61644b",
+  "name": "Fateful Absence",
+  "tests": [
+    {
+      "name": "Fateful Absence destroys seat 1's Hill Giant; seat 1 (its controller) gets a Clue, not seat 0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fateful Absence"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fateful Absence"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Clue"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fateful Absence"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fateful Absence targets a creature or planeswalker (Grizzly Bears, Chandra), not Trinket or Forest; destroys Chandra",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fateful Absence"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Chandra, Torch of Defiance",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fateful Absence"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Chandra, Torch of Defiance",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Chandra, Torch of Defiance"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Chandra, Torch of Defiance"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Clue"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fateful Absence on your own Grizzly Bears: you investigate; the Clue's {2}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fateful Absence"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fateful Absence"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Clue"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Clue",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Fateful Absence"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ]
+        }
+      ]
+    }
+  ]
+}

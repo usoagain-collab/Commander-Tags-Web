@@ -1,0 +1,175 @@
+{
+  "card": "aece819e-3678-48bc-9677-d06ebfa58b4e",
+  "name": "Verge Rangers",
+  "tests": [
+    {
+      "name": "Verge Rangers: the opponent has more lands, so the Forest on top of your library can be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Verge Rangers",
+              "Plains"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "playLand",
+                "card": "Forest"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Verge Rangers: equal land counts, the top Forest can't be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Verge Rangers",
+              "Plains"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        },
+        {
+          "keywords": "Verge Rangers",
+          "has": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Verge Rangers: only lands, Grizzly Bears on top can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Verge Rangers",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Verge Rangers: after playing Plains from hand, the top Forest can't be played too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains"
+            ],
+            "battlefield": [
+              "Verge Rangers"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Plains"
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

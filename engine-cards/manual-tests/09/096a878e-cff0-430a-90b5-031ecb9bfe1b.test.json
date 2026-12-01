@@ -1,0 +1,254 @@
+{
+  "card": "096a878e-cff0-430a-90b5-031ecb9bfe1b",
+  "name": "Tam, Mindful First-Year",
+  "tests": [
+    {
+      "name": "Tam: the opponent's red Lightning Bolt can target your green Grizzly Bears and Tam, not your red Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tam, Mindful First-Year",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tam, Mindful First-Year",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Tam, Mindful First-Year"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tam, Mindful First-Year"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tam: the opponent's green Giant Growth can't target your Grizzly Bears but can target your Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tam, Mindful First-Year",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Tam {T}: Grizzly Bears becomes all colors until end of turn, so the opponent's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tam, Mindful First-Year",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tam, Mindful First-Year",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "colors": [
+                "W",
+                "U",
+                "B",
+                "R",
+                "G"
+              ]
+            },
+            {
+              "tapped": "Tam, Mindful First-Year"
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "choices": [
+                "Tam, Mindful First-Year"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Tam, Mindful First-Year"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tam, Mindful First-Year"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tam: a tapped Tam can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tam, Mindful First-Year",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tam, Mindful First-Year",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

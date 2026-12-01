@@ -1,0 +1,210 @@
+{
+  "card": "be4499e6-616a-4c11-b37e-9201d2492682",
+  "name": "Offer Immortality",
+  "tests": [
+    {
+      "name": "Offer Immortality: Grizzly Bears gains deathtouch and indestructible and survives Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Offer Immortality",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "cast": "Offer Immortality"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "deathtouch",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Offer Immortality: attacking Grizzly Bears blocked by Big Colossus kills it and survives",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Offer Immortality"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Offer Immortality"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Offer Immortality lasts until end of turn: on seat 1's turn the Bears have neither keyword",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Offer Immortality"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Offer Immortality"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "deathtouch",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

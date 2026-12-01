@@ -1,0 +1,210 @@
+{
+  "card": "f9516b60-36dd-4f8a-bebb-ac1bc0961f07",
+  "name": "Candlekeep Sage",
+  "tests": [
+    {
+      "name": "Candlekeep Sage: your commander Lone Legend cast from the command zone enters and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "command": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Candlekeep Sage",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Candlekeep Sage: your commander Lone Legend dies (Lightning Bolt), goes to the command zone, and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Candlekeep Sage",
+              "Mountain",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "commanderToCommandZone"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "command",
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Candlekeep Sage: a noncommander Grizzly Bears entering draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Candlekeep Sage",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Candlekeep Sage: seat 1's commander (not one you own) entering draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Candlekeep Sage"
+            ]
+          },
+          {
+            "command": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

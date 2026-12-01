@@ -1,0 +1,163 @@
+{
+  "card": "caa69b51-1efd-4d0e-803b-914a83ccb836",
+  "name": "Lifecraft Engine",
+  "tests": [
+    {
+      "name": "Lifecraft Engine enters choosing Bear: your Grizzly Bears gets +1/+1; Hill Giant and the opponent's Grizzly Bears don't; the Engine isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lifecraft Engine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lifecraft Engine"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseCreatureType"
+            }
+          ]
+        },
+        {
+          "creatureType": "Bear"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Lifecraft Engine",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lifecraft Engine (Bear) crewed by Hill Giant: a 4/4 Bear Vehicle creature, no bonus for itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lifecraft Engine",
+                "chosenType": "Bear"
+              },
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lifecraft Engine",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Lifecraft Engine",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Vehicle",
+            "Bear"
+          ],
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Lifecraft Engine crew 3: Grizzly Bears (power 2, chosen type Giant) can't crew it alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lifecraft Engine",
+                "chosenType": "Giant"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lifecraft Engine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Lifecraft Engine",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

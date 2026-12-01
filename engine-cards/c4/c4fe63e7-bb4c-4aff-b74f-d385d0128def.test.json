@@ -1,0 +1,256 @@
+{
+  "card": "c4fe63e7-bb4c-4aff-b74f-d385d0128def",
+  "name": "Staff of Eden, Vault's Key",
+  "tests": [
+    {
+      "name": "Staff of Eden enters: legendary permanent cards in any graveyard are choices (not Hill Giant); seat 1's Ancient Dragon comes back under your control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Staff of Eden, Vault's Key"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Lone Legend"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ancient Dragon",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Staff of Eden, Vault's Key"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon",
+            "Staff of Eden, Vault's Key"
+          ]
+        },
+        {
+          "chars": "Ancient Dragon",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Staff of Eden {T}: draws one card for the stolen Ancient Dragon (a permanent you control but don't own)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Staff of Eden, Vault's Key"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Staff of Eden, Vault's Key"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Staff of Eden, Vault's Key",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Staff of Eden, Vault's Key"
+        }
+      ]
+    },
+    {
+      "name": "Staff of Eden {T} with only permanents you own draws nothing; a tapped Staff can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Staff of Eden, Vault's Key",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Staff of Eden, Vault's Key",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Staff of Eden, Vault's Key",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Staff of Eden, Vault's Key"
+        }
+      ]
+    },
+    {
+      "name": "Staff of Eden can't return another Staff of Eden: only Lone Legend is offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Staff of Eden, Vault's Key"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Staff of Eden, Vault's Key",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Staff of Eden, Vault's Key"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Staff of Eden, Vault's Key"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

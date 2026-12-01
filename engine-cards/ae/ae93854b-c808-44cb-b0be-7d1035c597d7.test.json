@@ -1,0 +1,217 @@
+{
+  "card": "ae93854b-c808-44cb-b0be-7d1035c597d7",
+  "name": "Response // Resurgence",
+  "tests": [
+    {
+      "name": "Response deals 5 damage to seat 1's attacking Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Response // Resurgence"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Response"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Response // Resurgence"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Response can't target a creature that isn't attacking or blocking: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Response // Resurgence"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Response"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Response // Resurgence"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Resurgence: Grizzly Bears gets first strike and vigilance and attacks in two combats",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Response // Resurgence"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain",
+              "Plains",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Resurgence"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "first strike",
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1
+          }
+        }
+      ]
+    }
+  ]
+}

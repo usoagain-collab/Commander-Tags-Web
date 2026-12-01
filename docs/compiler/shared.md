@@ -16,7 +16,7 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (58)
+## Same ability written in 3+ scripts (62)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
@@ -24,6 +24,8 @@ None.
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"crea** in 4 cards: Abundant Countryside, Ancient Ziggurat, Beastcaller Savant, Herd Heirloom
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
+- **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 4 cards: Constant Mists, Darkness, Fog, Moment's Peace
+  - `{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with":{"prevent":"all"}}}],"kind":"spell"}`
 - **{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}** in 4 cards: Day of Judgment, Doomskar, Supreme Verdict, Vanquish the Horde
   - `{"effect":[{"destroy":{"select":{"type":"creature"}}}],"kind":"spell"}`
 - **{"effect":[{"earthbend":{"amount":2,"object":"$t"}}],"kind":"triggered","targets** in 4 cards: Badgermole, Earth Kingdom General, Earthbending Student, Toph, the Blind Bandit
@@ -46,12 +48,12 @@ None.
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"artifact"}},null]},"kind":"cda"}`
 - **{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}** in 3 cards: Body of Knowledge, Psychosis Crawler, Tishana, Voice of Thunder
   - `{"do":{"setBasePT":[{"handSize":"you"},{"handSize":"you"}]},"kind":"cda"}`
+- **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 3 cards: Chasm Skulker, Clinquant Skymage, Toothy, Imaginary Friend
+  - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"event":"draw","player":"you"}}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual
   - `{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}`
 - **{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"e** in 3 cards: Mirari's Wake, Vorinclex, Voice of Hunger, Zendikar Resurgent
   - `{"effect":[{"addMana":{"mana":{"produced":true}}}],"kind":"triggered","when":{"event":"tapForMana","object":{"controller":"you","type":"land"}}}`
-- **{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with"** in 3 cards: Constant Mists, Darkness, Fog
-  - `{"effect":[{"addReplacement":{"replaces":{"combat":true,"event":"damage"},"with":{"prevent":"all"}}}],"kind":"spell"}`
 - **{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","objec** in 3 cards: Breaching Dragonstorm, Encroaching Dragonstorm, Roiling Dragonstorm
   - `{"effect":[{"bounce":"self"}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","subtype":"Dragon"}}}`
 - **{"effect":[{"copy":{"as":"c","object":"$t"}},{"chooseNewTargets":{"object":"$c"}** in 3 cards: Flare of Duplication, Reiterate, Reverberate
@@ -76,6 +78,8 @@ None.
   - `{"effect":[{"extraTurn":"you"}],"kind":"spell"}`
 - **{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"ha** in 3 cards: Commit // Memory, Echo of Eons, Timetwister
   - `{"effect":[{"forEach":{"as":"p","do":[{"move":{"select":{"owner":"$p","zone":"hand"},"to":"library"}},{"move":{"select":{"owner":"$p","zone":"graveyard"},"to":"library"}},{"shuffle":"$p"}],"player":"each"}},{"forEach":{"as":"q","do":[{"draw":{"amount":7,"player":"$q"}}],"player":"each"}}],"kind":"sp`
+- **{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"ev** in 3 cards: Armadillo Cloak, Spirit Link, Vampiric Link
+  - `{"effect":[{"gainLife":"$n"}],"kind":"triggered","when":{"as":{"amount":"n"},"event":"damage","source":{"is":{"attachedTo":"self"}}}}`
 - **{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}** in 3 cards: Light Up the Stage, Reckless Impulse, Wrenn's Resolve
   - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 3 cards: Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
@@ -100,6 +104,8 @@ None.
   - `{"effect":[{"unless":{"pay":"{1}","player":{"controllerOf":"$t"},"then":[{"counter":"$t"}]}}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
 - **{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":** in 3 cards: Fiend Artisan, Jarad, Golgari Lich Lord, Wight of the Reliquary
   - `{"effects":[{"continuous":{"affects":"self","do":{"modifyPT":[{"count":{"owner":"you","type":"creature","zone":"graveyard"}},{"count":{"owner":"you","type":"creature","zone":"graveyard"}}]},"layer":"7c"}}],"kind":"static"}`
+- **{"effects":[{"continuous":{"affects":{"chosenType":true,"controller":"you","type** in 3 cards: Etchings of the Chosen, Radiant Destiny, Rally the Ranks
+  - `{"effects":[{"continuous":{"affects":{"chosenType":true,"controller":"you","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Merfolk Sovereign, Merrow Reejerey, Vodalian Hexcatcher
   - `{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":"Merfolk","type":"creature"},"do":{"modifyPT":[1,1]},"layer":"7c"}}],"kind":"static"}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","other":true,"subtype":** in 3 cards: Canopy Tactician, Dwynen, Gilt-Leaf Daen, Imperious Perfect
@@ -126,6 +132,8 @@ None.
   - `{"effects":[{"ruleEffect":{"maxSpells":{"count":1,"players":"each"}}}],"kind":"static"}`
 - **{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","obje** in 3 cards: Authority of the Consuls, Kinjalli's Sunwing, Urabrask the Hidden
   - `{"kind":"replacement","replaces":{"controller":"opponent","event":"enters","object":{"type":"creature"}},"with":{"enterTapped":true}}`
+- **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Citadel Siege, Frontier Siege, Outpost Siege
+  - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"choose":{"as":"mode","option":["Khans","Dragons"],"prompt":"Choose Khans or Dragons"}}]}`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Clone, Naga Fleshcrafter, Stunt Double
   - `{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,"with":[{"may":{"do":[{"choose":{"as":"orig","prompt":"Choose a creature to copy","select":{"type":"creature","zone":"battlefield"}}},{"continuous":{"affects":"self","do":{"copyOf":"$orig"}}}],"prompt":"Enter as a copy o`
 - **{"kind":"replacement","replaces":{"event":"enters","object":"self"},"self":true,** in 3 cards: Genesis Hydra, Hydroid Krasis, Mikaeus, the Lunarch

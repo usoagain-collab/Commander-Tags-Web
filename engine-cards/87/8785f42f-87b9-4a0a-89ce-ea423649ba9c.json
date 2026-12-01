@@ -1,0 +1,83 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8785f42f-87b9-4a0a-89ce-ea423649ba9c",
+  "name": "Chain Lightning",
+  "oracleHash": "353cc00d7e85f129",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "type": [
+                      "creature",
+                      "planeswalker"
+                    ]
+                  },
+                  {
+                    "kind": "player"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 3,
+                "to": "$t"
+              }
+            },
+            {
+              "unless": {
+                "player": {
+                  "controllerOf": "$t"
+                },
+                "pay": "{R}{R}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "may": {
+                    "player": {
+                      "controllerOf": "$t"
+                    },
+                    "prompt": "Copy Chain Lightning and choose a new target?",
+                    "do": [
+                      {
+                        "copy": {
+                          "object": "self",
+                          "controller": {
+                            "controllerOf": "$t"
+                          },
+                          "as": "c"
+                        }
+                      },
+                      {
+                        "chooseNewTargets": {
+                          "object": "$c",
+                          "player": {
+                            "controllerOf": "$t"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

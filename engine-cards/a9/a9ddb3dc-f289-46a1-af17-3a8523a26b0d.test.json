@@ -1,0 +1,280 @@
+{
+  "card": "a9ddb3dc-f289-46a1-af17-3a8523a26b0d",
+  "name": "The Watcher in the Water",
+  "tests": [
+    {
+      "name": "The Watcher in the Water cast for {3}{U}{U}: enters tapped with nine stun counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Watcher in the Water"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Watcher in the Water"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Watcher in the Water"
+          ]
+        },
+        {
+          "tapped": "The Watcher in the Water"
+        },
+        {
+          "counters": "The Watcher in the Water",
+          "kind": "stun",
+          "is": 9
+        },
+        {
+          "chars": "The Watcher in the Water",
+          "power": 9,
+          "toughness": 9
+        }
+      ]
+    },
+    {
+      "name": "The Watcher in the Water: drawing with Opt during the opponent's turn makes a 1/1 blue Tentacle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt"
+            ],
+            "battlefield": [
+              "The Watcher in the Water",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tentacle"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Tentacle",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "subtypes": [
+            "Tentacle"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "The Watcher in the Water: drawing with Opt during your own turn makes no Tentacle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt"
+            ],
+            "battlefield": [
+              "The Watcher in the Water",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "The Watcher in the Water: its Tentacle dies to Shock; untapping the stunned Watcher removes a stun counter instead, and Hill Giant gets a stun counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt",
+              "Shock"
+            ],
+            "battlefield": [
+              {
+                "card": "The Watcher in the Water",
+                "tapped": true,
+                "counters": {
+                  "stun": 9
+                }
+              },
+              "Island",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Tentacle"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "The Watcher in the Water"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The Watcher in the Water"
+        },
+        {
+          "counters": "The Watcher in the Water",
+          "kind": "stun",
+          "is": 8
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Tentacle"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

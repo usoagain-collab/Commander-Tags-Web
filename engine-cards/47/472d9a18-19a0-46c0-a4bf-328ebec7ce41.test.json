@@ -1,0 +1,177 @@
+{
+  "card": "472d9a18-19a0-46c0-a4bf-328ebec7ce41",
+  "name": "Mutagen Man, Living Ooze",
+  "tests": [
+    {
+      "name": "Mutagen Man cast with X=2: two Mutagen artifact tokens; a 2/3 trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mutagen Man, Living Ooze"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mutagen Man, Living Ooze"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mutagen",
+            "Mutagen Man, Living Ooze"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Mutagen",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "chars": "Mutagen Man, Living Ooze",
+          "power": 2,
+          "toughness": 3
+        },
+        {
+          "keywords": "Mutagen Man, Living Ooze",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mutagen Man makes a Mutagen's {1} cost {0}: with no mana left it puts a +1/+1 counter on Mutagen Man",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mutagen Man, Living Ooze"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mutagen Man, Living Ooze"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Mutagen",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Mutagen Man, Living Ooze"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mutagen Man, Living Ooze",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Mutagen Man, Living Ooze",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mutagen"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Mutagen Man doesn't reduce Mind Stone (not a token): with no other mana its {1} can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mutagen Man, Living Ooze",
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

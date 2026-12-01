@@ -1,0 +1,213 @@
+{
+  "card": "f02557b0-f422-48cb-875e-2c814c39967d",
+  "name": "Hellrider",
+  "tests": [
+    {
+      "name": "Hellrider and Grizzly Bears attack: two triggers deal 1 each, plus 5 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hellrider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hellrider": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hellrider stays home: Grizzly Bears attacking alone still triggers it for 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hellrider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "tapped": "Hellrider",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hellrider with three players: each trigger hits the player that creature attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hellrider",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hellrider": "player:1",
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hellrider: the opponent's attacking Hill Giant doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hellrider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

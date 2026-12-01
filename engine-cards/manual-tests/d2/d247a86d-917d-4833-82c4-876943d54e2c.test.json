@@ -1,0 +1,214 @@
+{
+  "card": "d247a86d-917d-4833-82c4-876943d54e2c",
+  "name": "Raul, Trouble Shooter",
+  "tests": [
+    {
+      "name": "Raul {T}: each player mills a card; you may cast the milled Grizzly Bears from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raul, Trouble Shooter",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Raul, Trouble Shooter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Raul, Trouble Shooter"
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Raul: a card that was already in your graveyard (not milled this turn) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raul, Trouble Shooter",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Hill Giant"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Raul: milled during the opponent's turn, Lightning Bolt can't be cast (only during your turns)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raul, Trouble Shooter",
+              "Mountain"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Raul, Trouble Shooter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raul: a tapped Raul can't activate its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Raul, Trouble Shooter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Raul, Trouble Shooter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "card": "1135ebc3-9537-4341-956b-6e22d8be5f20",
+  "name": "Troyan, Gutsy Explorer",
+  "tests": [
+    {
+      "name": "Troyan taps for {G}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Troyan, Gutsy Explorer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Troyan, Gutsy Explorer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Troyan, Gutsy Explorer"
+        }
+      ]
+    },
+    {
+      "name": "Troyan's mana helps cast Big Colossus (mana value 7)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Troyan, Gutsy Explorer",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Troyan, Gutsy Explorer",
+          "ability": 0
+        },
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Troyan's mana can't pay for Grizzly Bears (mana value 2): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Troyan, Gutsy Explorer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Troyan, Gutsy Explorer",
+          "ability": 0
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Troyan {U},{T}: draw the Forest, then discard Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Troyan, Gutsy Explorer",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Troyan, Gutsy Explorer",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Troyan, Gutsy Explorer"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

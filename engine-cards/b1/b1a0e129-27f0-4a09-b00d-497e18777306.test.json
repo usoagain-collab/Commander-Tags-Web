@@ -1,0 +1,233 @@
+{
+  "card": "b1a0e129-27f0-4a09-b00d-497e18777306",
+  "name": "Abhorrent Oculus",
+  "tests": [
+    {
+      "name": "Abhorrent Oculus: cast by exiling six of seven graveyard cards; Trinket stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abhorrent Oculus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abhorrent Oculus"
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest",
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Abhorrent Oculus"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "keywords": "Abhorrent Oculus",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Abhorrent Oculus",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Abhorrent Oculus: only five cards in the graveyard: the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abhorrent Oculus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abhorrent Oculus"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Abhorrent Oculus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Abhorrent Oculus: at the opponent's upkeep, manifest dread: Hill Giant face down as a 2/2, Forest to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abhorrent Oculus"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Abhorrent Oculus: your own upkeep doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abhorrent Oculus"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

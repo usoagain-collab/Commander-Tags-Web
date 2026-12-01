@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "818f908c-9af6-4edc-bb0e-193bc830e2e4",
+  "name": "Chandra, Flameshaper",
+  "oracleHash": "67aefe4c892e8bd0",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "effect": [
+            {
+              "addMana": "{R}{R}{R}"
+            },
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 3
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "choose": {
+                "from": "$ex",
+                "count": 1,
+                "prompt": "Choose one. You may play that card this turn",
+                "as": "c"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$c",
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "copy": {
+                "object": "$t",
+                "except": {
+                  "abilities": [
+                    {
+                      "keyword": "haste"
+                    },
+                    {
+                      "kind": "triggered",
+                      "when": {
+                        "event": "beginStep",
+                        "step": "end"
+                      },
+                      "effect": [
+                        {
+                          "sacrifice": "self"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -4,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "creature",
+                  "planeswalker"
+                ]
+              },
+              "count": {
+                "min": 1,
+                "max": 8
+              },
+              "divide": 8
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "to": "$t",
+                "divided": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

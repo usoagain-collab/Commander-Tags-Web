@@ -1,0 +1,254 @@
+{
+  "card": "fd4a1f4b-674d-41f3-a9a6-c2b65bf5c1ab",
+  "name": "Vivi's Persistence",
+  "tests": [
+    {
+      "name": "Vivi's Persistence makes a 0/1 black Wizard token; your Quick Thought makes it deal 1 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vivi's Persistence",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Vivi's Persistence"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Wizard",
+              "power": 0,
+              "toughness": 1,
+              "colors": [
+                "B"
+              ],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vivi's Persistence: the Wizard token doesn't trigger on a creature spell (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vivi's Persistence",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vivi's Persistence"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wizard",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vivi's Persistence: your commander Lone Legend enters, you pay {2}, the card returns from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Vivi's Persistence"
+            ],
+            "command": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Vivi's Persistence"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Vivi's Persistence: your commander Lone Legend attacks; declining to pay leaves it in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Vivi's Persistence"
+            ],
+            "battlefield": [
+              {
+                "card": "Lone Legend",
+                "commander": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Vivi's Persistence"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
