@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/admin/access";
 import { notFound } from "next/navigation";
 import { DeckUnavailable } from "@/components/deck-unavailable";
 import { entryKey, type Board, type Categories, type Entries, type Printings } from "@/lib/deck/model";
@@ -82,6 +83,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
       savedTagView={profile?.tag_view ?? {}}
       hiddenTags={profile?.hidden_tags ?? []}
       userId={user?.id ?? null}
+      alpha={isAdmin(user?.id)}
       roleTargets={readTargets(deck.role_targets)}
       customRoles={readCustomRoles(deck.custom_roles)}
       suggestSettings={readSuggestSettings(owner ? deck.suggest_settings : null)}

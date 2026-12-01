@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
   // Pin the project root. Without it, Next.js sees a stray package-lock.json in the home folder
   // and guesses the wrong root (harmless on Vercel, noisy locally).
   outputFileTracingRoot: process.cwd(),
+  // Playtester alpha (Dec 1, 2026): the rules engine's card scripts ship only with the functions that read them.
+  outputFileTracingIncludes: {
+    "/api/engine/coverage": ["./engine-cards/[0-9a-f][0-9a-f]/*.json"],
+    "/decks/[id]/table": ["./engine-cards/[0-9a-f][0-9a-f]/*.json"],
+  },
+  outputFileTracingExcludes: {
+    "/api/engine/coverage": ["./engine-cards/**/*.test.json"],
+    "/decks/[id]/table": ["./engine-cards/**/*.test.json"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
