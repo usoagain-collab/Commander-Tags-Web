@@ -14,14 +14,14 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (47)
+## Same ability written in 3+ scripts (48)
 
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
+- **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 5 cards: Fate Unraveler, Nekusar, the Mindrazer, Ob Nixilis, the Hate-Twisted, Razorkin Needlehead, Underworld Dreams
+  - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
 - **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 5 cards: Dictate of Kruphix, Kami of the Crescent Moon, Nekusar, the Mindrazer, Rites of Flourishing, Spiteful Visions
   - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
-- **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 4 cards: Fate Unraveler, Nekusar, the Mindrazer, Razorkin Needlehead, Underworld Dreams
-  - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":"$t"}}],"kind":"triggered","targets":[** in 4 cards: Bristling Backwoods, Creosote Heath, Eroded Canyon, Jagged Barrens
   - `{"effect":[{"dealDamage":{"amount":1,"to":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"event":"enters","object":"self"}}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage"** in 4 cards: Enduring Curiosity, Ohran Frostfang, The Indomitable, Toski, Bearer of Secrets
@@ -38,6 +38,8 @@ None.
   - `{"add":{"anyColor":1},"cost":"tap","kind":"mana","spend":{"spells":{"type":"creature"}}}`
 - **{"add":{"anyColor":3},"cost":"tap","kind":"mana"}** in 3 cards: Coveted Jewel, Dowsing Dagger // Lost Vale, Lotus Field
   - `{"add":{"anyColor":3},"cost":"tap","kind":"mana"}`
+- **{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}]** in 3 cards: Crystalline Crawler, Mikaeus, the Lunarch, Tender Wildguide
+  - `{"cost":"tap","effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"activated"}`
 - **{"cost":["{2}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"gainLife":3}],** in 3 cards: Gingerbrute, Heaped Harvest, Lembas
   - `{"cost":["{2}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"gainLife":3}],"kind":"activated"}`
 - **{"effect":[{"addMana":"{R}{R}{R}"}],"kind":"spell"}** in 3 cards: Desperate Ritual, Infernal Plunge, Pyretic Ritual

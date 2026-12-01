@@ -1,0 +1,184 @@
+{
+  "card": "d43463d2-4395-4616-acc3-c4f80ebe3242",
+  "name": "Watcher of the Spheres",
+  "tests": [
+    {
+      "name": "Watcher of the Spheres: Sky Drake (flying) costs {1} less, cast with one Island; its entering gives Watcher +1/+1 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sky Drake"
+            ],
+            "battlefield": [
+              "Watcher of the Spheres",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sky Drake"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Watcher of the Spheres",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "chars": "Watcher of the Spheres",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Watcher of the Spheres: Grizzly Bears (no flying) isn't cheaper: with one Forest it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Watcher of the Spheres",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Watcher of the Spheres: a creature without flying entering gives no +1/+1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Watcher of the Spheres",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Watcher of the Spheres",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Watcher of the Spheres",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Watcher of the Spheres: the opponent's Sky Drake isn't cheaper (one Island: rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Watcher of the Spheres"
+            ]
+          },
+          {
+            "hand": [
+              "Sky Drake"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Sky Drake"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        }
+      ]
+    }
+  ]
+}

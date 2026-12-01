@@ -1,0 +1,245 @@
+{
+  "card": "0b95c115-6745-4ce1-896b-9021e93c161e",
+  "name": "Chaos Wand",
+  "tests": [
+    {
+      "name": "Chaos Wand: seat 1 exiles Grizzly Bears, Forest, then Lightning Bolt; I cast the Bolt free at seat 1; the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chaos Wand",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Lightning Bolt",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chaos Wand",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Island"
+          ],
+          "seat": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Chaos Wand: casting is optional; declined, every exiled card goes to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chaos Wand",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Lightning Bolt",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chaos Wand",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "top": [
+            "Island"
+          ],
+          "seat": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Chaos Wand: no instant or sorcery in the library: all exiled cards go back to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chaos Wand",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chaos Wand",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Chaos Wand: a tapped Wand can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chaos Wand",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Chaos Wand",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

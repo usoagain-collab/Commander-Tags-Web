@@ -1,0 +1,144 @@
+{
+  "card": "4fb254cf-b60c-4a3e-b753-4213cb572837",
+  "name": "Wyll, Blade of Frontiers",
+  "tests": [
+    {
+      "name": "Wyll: Hoarding Ogre's d20 roll becomes two rolls (lowest ignored), and Wyll gets one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wyll, Blade of Frontiers",
+              "Hoarding Ogre"
+            ]
+          },
+          {}
+        ],
+        "seed": 14
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hoarding Ogre": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 2
+        },
+        {
+          "counters": "Wyll, Blade of Frontiers",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Wyll, Blade of Frontiers",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wyll: an opponent's die roll (their Hoarding Ogre) is one roll and gives Wyll no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wyll, Blade of Frontiers"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hoarding Ogre"
+            ]
+          }
+        ],
+        "active": 1,
+        "seed": 14
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hoarding Ogre": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "counters": "Wyll, Blade of Frontiers",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Wyll with no dice rolled stays a 1/1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wyll, Blade of Frontiers"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Wyll, Blade of Frontiers",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "noEvent": "dieRolled"
+        }
+      ]
+    }
+  ]
+}

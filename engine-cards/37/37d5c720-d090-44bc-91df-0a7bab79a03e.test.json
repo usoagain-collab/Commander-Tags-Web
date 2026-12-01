@@ -1,0 +1,207 @@
+{
+  "card": "37d5c720-d090-44bc-91df-0a7bab79a03e",
+  "name": "The Underworld Cookbook",
+  "tests": [
+    {
+      "name": "The Underworld Cookbook {T}, discard Island: create a Food",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "The Underworld Cookbook"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Underworld Cookbook",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "The Underworld Cookbook"
+        }
+      ]
+    },
+    {
+      "name": "The Underworld Cookbook with an empty hand can't make Food: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Underworld Cookbook"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Underworld Cookbook",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Underworld Cookbook",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Underworld Cookbook {4}, {T}, sacrifice: return Grizzly Bears (not Island) from your graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ],
+            "battlefield": [
+              "The Underworld Cookbook",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Underworld Cookbook",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "The Underworld Cookbook",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Underworld Cookbook, tapped, can't use {T}, discard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "The Underworld Cookbook",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Underworld Cookbook",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

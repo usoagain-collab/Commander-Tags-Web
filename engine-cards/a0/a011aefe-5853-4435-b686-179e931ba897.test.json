@@ -1,0 +1,203 @@
+{
+  "card": "a011aefe-5853-4435-b686-179e931ba897",
+  "name": "Joraga Treespeaker",
+  "tests": [
+    {
+      "name": "Joraga Treespeaker level up {1}{G}: one level counter, it's 1/2 and taps for {G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Joraga Treespeaker",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Joraga Treespeaker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Joraga Treespeaker",
+              "kind": "level",
+              "is": 1
+            },
+            {
+              "chars": "Joraga Treespeaker",
+              "power": 1,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "mana": "Joraga Treespeaker"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "tapped": "Joraga Treespeaker"
+        }
+      ]
+    },
+    {
+      "name": "Joraga Treespeaker at level 0 is a 1/1 with no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Joraga Treespeaker"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Joraga Treespeaker"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Joraga Treespeaker",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Joraga Treespeaker",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Joraga Treespeaker level up is sorcery speed: refused while Lightning Bolt is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Joraga Treespeaker",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Joraga Treespeaker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Joraga Treespeaker",
+          "kind": "level",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Joraga Treespeaker level up can't be paid with one Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Joraga Treespeaker",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Joraga Treespeaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Joraga Treespeaker",
+          "kind": "level",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Joraga Treespeaker at level 5 is 1/4 and gives Elvish Scout \"{T}: Add {G}{G}\"",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Joraga Treespeaker",
+                "counters": {
+                  "level": 5
+                }
+              },
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Joraga Treespeaker",
+              "power": 1,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "mana": "Elvish Scout"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "tapped": "Elvish Scout"
+        }
+      ]
+    }
+  ]
+}

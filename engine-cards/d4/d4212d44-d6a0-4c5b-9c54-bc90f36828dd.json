@@ -1,0 +1,121 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d4212d44-d6a0-4c5b-9c54-bc90f36828dd",
+  "name": "Minn, Wily Illusionist",
+  "oracleHash": "d5846ff4795037a1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "draw",
+            "player": "you",
+            "nth": 2
+          },
+          "effect": [
+            {
+              "createToken": "illusion"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "subtype": "Illusion",
+              "controller": "you"
+            },
+            "as": {
+              "object": "was"
+            }
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": [
+                    "artifact",
+                    "creature",
+                    "enchantment",
+                    "land",
+                    "planeswalker",
+                    "battle"
+                  ],
+                  "manaValue": {
+                    "<=": {
+                      "power": "$was",
+                      "lki": true
+                    }
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a permanent card with mana value up to that creature's power from your hand onto the battlefield",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "illusion",
+      "name": "Illusion",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Illusion"
+      ],
+      "colors": [
+        "blue"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": "self",
+                "do": {
+                  "modifyPT": [
+                    {
+                      "count": {
+                        "type": "creature",
+                        "subtype": "Illusion",
+                        "controller": "you",
+                        "other": true
+                      }
+                    },
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

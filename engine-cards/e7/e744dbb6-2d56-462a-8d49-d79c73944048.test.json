@@ -1,0 +1,272 @@
+{
+  "card": "e744dbb6-2d56-462a-8d49-d79c73944048",
+  "name": "Portent",
+  "tests": [
+    {
+      "name": "Portent on yourself: reorder the top three, no shuffle, then draw at the next turn's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Portent"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Portent"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            },
+            {
+              "top": [
+                "Plains",
+                "Forest",
+                "Mountain",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Forest",
+            "Mountain",
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Portent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Portent on seat 1: seat 1's top three reordered; seat 0 (not seat 1) draws at the next upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Portent"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Portent"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "top": [
+                "Forest",
+                "Hill Giant",
+                "Grizzly Bears",
+                "Island"
+              ],
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 4,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Portent: you may have the player shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Portent"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Portent"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains",
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "shuffle"
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

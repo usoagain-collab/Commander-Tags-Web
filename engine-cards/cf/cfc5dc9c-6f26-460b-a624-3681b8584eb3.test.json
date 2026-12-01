@@ -1,0 +1,189 @@
+{
+  "card": "cfc5dc9c-6f26-460b-a624-3681b8584eb3",
+  "name": "Zur, Eternal Schemer",
+  "tests": [
+    {
+      "name": "Zur gives your enchantment creature (Alseid) deathtouch, lifelink and hexproof; not Grizzly Bears or the opponent's Alseid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zur, Eternal Schemer",
+              "Alseid of Life's Bounty",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Zur, Eternal Schemer",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Alseid of Life's Bounty@0",
+          "has": [
+            "deathtouch",
+            "lifelink",
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "deathtouch",
+            "lifelink",
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Alseid of Life's Bounty@1",
+          "lacks": [
+            "deathtouch",
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zur {1}{W}: your Charm Bauble (mana value 1) becomes a 1/1 enchantment creature with deathtouch, lifelink and hexproof, and stays one on later turns",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zur, Eternal Schemer",
+              "Charm Bauble",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zur, Eternal Schemer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Charm Bauble",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Charm Bauble",
+          "has": [
+            "deathtouch",
+            "lifelink",
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zur's ability targets only an enchantment you control: not the opponent's Charm Bauble or your Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zur, Eternal Schemer",
+              "Charm Bauble",
+              "Trinket",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zur, Eternal Schemer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Charm Bauble@0"
+          ],
+          "notChoices": [
+            "Charm Bauble@1",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zur's ability can't be paid with one Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zur, Eternal Schemer",
+              "Charm Bauble",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zur, Eternal Schemer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Charm Bauble",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

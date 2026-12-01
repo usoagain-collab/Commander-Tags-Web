@@ -1,0 +1,111 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "131096a3-2d53-4ec2-96d3-fcb58e698a13",
+  "name": "Vraska, Golgari Queen",
+  "oracleHash": "02f0880da1dc4c43",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice another permanent?",
+                "do": [
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "kind": "permanent",
+                        "controller": "you",
+                        "other": true
+                      },
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$sac"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "gainLife": 1
+                      },
+                      {
+                        "draw": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "not": {
+                  "type": "land"
+                },
+                "manaValue": {
+                  "<=": 3
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "destroy": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -9,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "damage",
+                      "combat": true,
+                      "source": {
+                        "type": "creature",
+                        "controller": "you"
+                      },
+                      "to": {
+                        "kind": "player"
+                      },
+                      "as": {
+                        "target": "p"
+                      }
+                    },
+                    "effect": [
+                      {
+                        "loseGame": "$p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
