@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import type { CardSummary } from "@/lib/deck/model";
 import { createClient } from "@/lib/supabase/client";
+import { refreshLook } from "@/lib/look/look-client";
 
 const BUCKET = "avatars";
 const SIZE = 256;
@@ -62,6 +63,8 @@ export function AvatarSetting({ userId, name, initial }: { userId: string; name:
     const { data: files } = await supabase.storage.from(BUCKET).list(userId);
     const old = (files ?? []).filter((f) => f.name !== keep).map((f) => `${userId}/${f.name}`);
     if (old.length) await supabase.storage.from(BUCKET).remove(old);
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them now.
+    await refreshLook();
     router.refresh();
     return true;
   }

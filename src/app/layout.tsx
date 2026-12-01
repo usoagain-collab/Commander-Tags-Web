@@ -4,7 +4,8 @@ import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
-import { getProfileLook } from "@/lib/supabase/profile";
+import { LookSync } from "@/components/look-sync";
+import { HEAD_SCRIPT } from "@/lib/look/look";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
@@ -16,16 +17,21 @@ export const metadata: Metadata = {
   description: "Build Commander decks by what cards do. Role targets, tag-driven suggestions and a goldfish table.",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Set on the server, so a light-mode user never sees a dark flash while the page loads.
-  const { theme } = await getProfileLook();
+  // No database read here (refactor M2, Dec 1, 2026), so pages without their own user data are built once and served
+  // from the edge. The head script sets the theme and the signed-in look from cookies before the first paint
+  // (src/lib/look/look.ts), which is why <html> may differ from the server's and skips the hydration check.
   return (
-    <html lang="en" data-theme={theme} className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="en" data-theme="dark" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
       <body className="antialiased min-h-screen flex flex-col">
+        <LookSync />
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <footer className="space-y-1.5 px-6 py-4 text-xs leading-relaxed opacity-70">

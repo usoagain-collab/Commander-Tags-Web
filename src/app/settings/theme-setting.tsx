@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { refreshLook } from "@/lib/look/look-client";
 import type { Theme } from "@/lib/supabase/profile";
 
 const OPTIONS: { value: Theme; name: string; about: string }[] = [
@@ -32,6 +33,8 @@ export function ThemeSetting({ userId, initial }: { userId: string; initial: The
       return;
     }
     setMessage("Saved.");
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them now.
+    await refreshLook();
     router.refresh();
   }
 

@@ -47,3 +47,10 @@ test("browse public decks loads", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Browse decks" })).toBeVisible();
   await expect(page.getByPlaceholder("Any commander, e.g. Atraxa")).toBeVisible();
 });
+
+test("browse reads a search from the address", async ({ page }) => {
+  await page.goto("/browse?q=Atraxa&precons=1");
+  await expect(page.getByPlaceholder("Any commander, e.g. Atraxa")).toHaveValue("Atraxa");
+  await expect(page.getByRole("checkbox", { name: "Include precons" })).toBeChecked();
+  await expect(page.locator('[aria-busy="false"] a[href^="/decks/"]').first()).toBeVisible({ timeout: 30_000 });
+});

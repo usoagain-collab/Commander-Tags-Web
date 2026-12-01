@@ -37,7 +37,7 @@ export function PublicDeckTile({ deck, showAge = false }: { deck: DeckTile; show
             </span>
             {bracket && <span>Bracket {bracket.n}</span>}
             {deck.precon && <span>Precon</span>}
-            {showAge && !deck.precon && <span>Edited {editedAgo(deck.updated_at)}</span>}
+            {showAge && !deck.precon && <span suppressHydrationWarning>Edited {editedAgo(deck.updated_at)}</span>}
             {deck.needsHelp && <span className="rounded bg-gold px-1.5 text-gold-ink">Wants feedback</span>}
           </p>
         </div>

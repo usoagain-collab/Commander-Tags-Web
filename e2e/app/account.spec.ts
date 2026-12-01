@@ -33,3 +33,34 @@ test("the scanner screen opens from a deck", async ({ page, deck }) => {
   await expect(page.getByText(/Scanning into/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Mainboard" })).toBeVisible();
 });
+
+// Refactor M2: public pages are one cached copy for everyone, and the header picks its signed-in half in the browser.
+test("cached public pages show the signed-in header", async ({ page }) => {
+  for (const path of ["/guide", "/precons", "/browse"]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name: "My decks" }).first(), path).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeHidden();
+  }
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Go to my decks" })).toBeVisible();
+});
+
+test("signed in, Login and Try move on", async ({ page }) => {
+  await page.goto("/login?next=/wishlist");
+  await expect(page).toHaveURL(/\/wishlist/);
+  await page.goto("/try");
+  await expect(page).toHaveURL(/\/(try\/save|decks)/);
+});
+
+test("the theme follows the account through its cookie", async ({ page }) => {
+  await admin().from("profiles").update({ theme: "dark" }).eq("id", e2eUserId());
+  try {
+    await page.goto("/settings");
+    await page.getByRole("radio", { name: /Light/ }).check();
+    await expect(page.getByText("Saved.").first()).toBeVisible();
+    await page.goto("/guide");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  } finally {
+    await admin().from("profiles").update({ theme: "dark" }).eq("id", e2eUserId());
+  }
+});
