@@ -1,0 +1,203 @@
+{
+  "card": "6b1d178f-9713-4dcf-920b-ddf2c94cc427",
+  "name": "Brood Sliver",
+  "tests": [
+    {
+      "name": "Brood Sliver deals combat damage: you may create a 1/1 colorless Sliver",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brood Sliver"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Brood Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "chars": "Sliver",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "subtypes": [
+            "Sliver"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brood Sliver: seat 1's Galerider Sliver hits you, and seat 1 (its controller) gets the Sliver",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brood Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Galerider Sliver"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Galerider Sliver": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Brood Sliver: Grizzly Bears (not a Sliver) doesn't trigger it, and declining Brood Sliver's own trigger makes nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brood Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Brood Sliver": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

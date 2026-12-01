@@ -1,0 +1,270 @@
+{
+  "card": "40262ae5-1472-4777-b759-d1752c0b0148",
+  "name": "The Master, Transcendent",
+  "tests": [
+    {
+      "name": "The Master enters: seat 1 gets two rad counters, so at seat 1's main phase it mills Grizzly Bears and Forest and loses 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Master, Transcendent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Master, Transcendent"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "The Master {T}: Big Colossus milled this turn comes back under your control as a 3/3 green Mutant; Grizzly Bears (not milled this turn) can't be chosen",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "The Master, Transcendent",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Big Colossus",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "The Master, Transcendent",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "chars": "Big Colossus",
+          "controller": 0,
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Mutant"
+          ],
+          "notSubtypes": [
+            "Golem"
+          ]
+        },
+        {
+          "tapped": "The Master, Transcendent"
+        }
+      ]
+    },
+    {
+      "name": "The Master: no creature card was milled this turn, so the {T} ability has no target (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Master, Transcendent"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Master, Transcendent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Master, Transcendent",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Master: a tapped Master can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              {
+                "card": "The Master, Transcendent",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Big Colossus",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "The Master, Transcendent",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    }
+  ]
+}

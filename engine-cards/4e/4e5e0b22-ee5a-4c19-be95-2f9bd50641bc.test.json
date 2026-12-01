@@ -1,0 +1,237 @@
+{
+  "card": "4e5e0b22-ee5a-4c19-be95-2f9bd50641bc",
+  "name": "Olivia, Opulent Outlaw",
+  "tests": [
+    {
+      "name": "Olivia (an Assassin, an outlaw) deals combat damage: a Treasure, and lifelink gains 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Opulent Outlaw"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Olivia, Opulent Outlaw": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "keywords": "Olivia, Opulent Outlaw",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Olivia: Grizzly Bears (not an outlaw) deals combat damage: no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Opulent Outlaw",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Olivia's {3}, sacrifice two Treasures: two +1/+1 counters on each creature you control, not seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Opulent Outlaw",
+              "Grizzly Bears",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Olivia, Opulent Outlaw",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Treasure",
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Olivia, Opulent Outlaw",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Olivia's ability with only one Treasure is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Opulent Outlaw",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Olivia, Opulent Outlaw",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "counters": "Olivia, Opulent Outlaw",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

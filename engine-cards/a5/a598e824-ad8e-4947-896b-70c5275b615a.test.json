@@ -1,0 +1,213 @@
+{
+  "card": "a598e824-ad8e-4947-896b-70c5275b615a",
+  "name": "Moria Scavenger",
+  "tests": [
+    {
+      "name": "Moria Scavenger: tap, discard Grizzly Bears (a creature): draw a card and amass Orcs 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Moria Scavenger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Moria Scavenger",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Moria Scavenger"
+        },
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Orc Army",
+          "power": 1,
+          "toughness": 1,
+          "subtypes": [
+            "Orc",
+            "Army"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moria Scavenger: discarding a Forest draws a card but makes no Army",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Moria Scavenger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Moria Scavenger",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Moria Scavenger: a tapped one can't activate",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Moria Scavenger",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Moria Scavenger",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Moria Scavenger has haste: attacks the turn it arrives and deals 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Moria Scavenger",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Moria Scavenger",
+              "has": [
+                "deathtouch",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Moria Scavenger": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

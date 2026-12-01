@@ -1,0 +1,212 @@
+{
+  "card": "dd35a377-0865-4b25-bd0f-aaead29a9f0e",
+  "name": "Doran, Besieged by Time",
+  "tests": [
+    {
+      "name": "Doran: Tall Spider (1/3, toughness above power) costs {G}: one Forest pays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tall Spider"
+            ],
+            "battlefield": [
+              "Doran, Besieged by Time",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tall Spider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Doran: Grizzly Bears (2/2) isn't reduced: one Forest can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Doran, Besieged by Time",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Doran (0/5) and Hill Giant (3/3) attack: Doran gets +5/+5, Hill Giant +0/+0; 8 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doran, Besieged by Time",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Doran, Besieged by Time": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "chars": "Doran, Besieged by Time",
+          "power": 5,
+          "toughness": 10
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Doran: your blocking Tall Spider (1/3) gets +2/+2 and kills seat 1's attacking Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doran, Besieged by Time",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "chars": "Tall Spider",
+          "power": 3,
+          "toughness": 5
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

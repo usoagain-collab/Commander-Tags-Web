@@ -1,0 +1,203 @@
+{
+  "card": "971b30a8-4ab4-4e96-9d50-597da4d52994",
+  "name": "Danitha, New Benalia's Light",
+  "tests": [
+    {
+      "name": "Danitha: cast Pacifism (an Aura) from your graveyard onto seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Danitha, New Benalia's Light",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Pacifism"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pacifism"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Pacifism",
+          "to": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Danitha: only once each turn: the first Skullclamp is cast from the graveyard, the second is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Danitha, New Benalia's Light",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Skullclamp",
+              "Skullclamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skullclamp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Skullclamp"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Skullclamp"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Skullclamp"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skullclamp"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Danitha: Trinket (an artifact, not an Aura or Equipment) can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Danitha, New Benalia's Light",
+              "Plains"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Trinket"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Danitha attacks: vigilance keeps it untapped, lifelink gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Danitha, New Benalia's Light"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Danitha, New Benalia's Light",
+              "has": [
+                "vigilance",
+                "trample",
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Danitha, New Benalia's Light": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "tapped": "Danitha, New Benalia's Light",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

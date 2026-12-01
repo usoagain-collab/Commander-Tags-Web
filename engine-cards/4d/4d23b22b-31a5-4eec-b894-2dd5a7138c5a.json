@@ -1,0 +1,153 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "4d23b22b-31a5-4eec-b894-2dd5a7138c5a",
+  "name": "The Kami War // O-Kagachi Made Manifest",
+  "oracleHash": "2c5aa1df91e09dcf",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "controller": "opponent",
+                "not": {
+                  "type": "land"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "other": true,
+                "not": {
+                  "type": "land"
+                }
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "bounce": {
+                "objects": "$t"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "player": "$p"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "piece",
+          "piece": "sagaTransformChapter",
+          "chapter": 3
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "cda",
+          "do": {
+            "setColors": [
+              "white",
+              "blue",
+              "black",
+              "red",
+              "green"
+            ]
+          }
+        },
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "kind": "card",
+                  "not": {
+                    "type": "land"
+                  }
+                },
+                "count": 1,
+                "player": "defending",
+                "prompt": "Choose a nonland card in the attacking player's graveyard",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "hand"
+              }
+            },
+            {
+              "continuous": {
+                "affects": "self",
+                "layer": "7c",
+                "do": {
+                  "modifyPT": [
+                    {
+                      "manaValue": "$c"
+                    },
+                    0
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

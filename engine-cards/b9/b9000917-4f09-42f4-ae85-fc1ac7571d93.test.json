@@ -1,0 +1,170 @@
+{
+  "card": "b9000917-4f09-42f4-ae85-fc1ac7571d93",
+  "name": "Benthic Biomancer",
+  "tests": [
+    {
+      "name": "Benthic Biomancer adapt 1: a +1/+1 counter, then draw Grizzly Bears and discard Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Benthic Biomancer",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Benthic Biomancer",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Benthic Biomancer",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Benthic Biomancer",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Benthic Biomancer adapt with a +1/+1 counter already on it puts none, so no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Benthic Biomancer",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Benthic Biomancer",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Benthic Biomancer",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Benthic Biomancer adapt can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Benthic Biomancer",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Benthic Biomancer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Benthic Biomancer",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b0edba6f-8f54-4dc4-b952-20b57a797d60",
+  "name": "Rampart Architect",
+  "oracleHash": "4f6c9032e37426eb",
+  "tokens": [
+    {
+      "id": "wall",
+      "name": "Wall",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Wall"
+      ],
+      "colors": [
+        "white"
+      ],
+      "pt": [
+        1,
+        3
+      ],
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "defender"
+        }
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "createToken": "wall"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "with": {
+                "keyword": "defender"
+              }
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Search your library for a basic land card?",
+                "do": [
+                  {
+                    "search": {
+                      "select": {
+                        "kind": "card",
+                        "supertype": "basic",
+                        "type": "land"
+                      },
+                      "as": "found"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$found",
+                      "to": "battlefield",
+                      "tapped": true
+                    }
+                  },
+                  {
+                    "shuffle": "you"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

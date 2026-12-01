@@ -1,0 +1,201 @@
+{
+  "card": "41d6cce0-b852-4d0e-aee2-081df13dd9b8",
+  "name": "Toothy, Imaginary Friend",
+  "tests": [
+    {
+      "name": "Toothy: your draw step draw puts a +1/+1 counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toothy, Imaginary Friend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Toothy, Imaginary Friend",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Toothy, Imaginary Friend",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Toothy: Night's Whisper draws two cards, two counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Toothy, Imaginary Friend",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Toothy, Imaginary Friend",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toothy with three counters dies to Murder: draw three cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Toothy, Imaginary Friend",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Toothy, Imaginary Friend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Toothy, Imaginary Friend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toothy: the opponent drawing doesn't add a counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toothy, Imaginary Friend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Toothy, Imaginary Friend",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

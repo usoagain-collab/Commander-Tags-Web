@@ -1,0 +1,145 @@
+{
+  "card": "85b8902f-2515-4ded-b28a-a83334f089f1",
+  "name": "Boompile",
+  "tests": [
+    {
+      "name": "Boompile: the coin is won (seed 1): every nonland permanent is destroyed, Boompile too; lands stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boompile",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Mountain"
+            ]
+          }
+        ],
+        "seed": 1
+      },
+      "do": [
+        {
+          "activate": "Boompile",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "keywordAction"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Boompile",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Boompile: the coin is lost (seed 7): nothing is destroyed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boompile",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Mountain"
+            ]
+          }
+        ],
+        "seed": 7
+      },
+      "do": [
+        {
+          "activate": "Boompile",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "keywordAction"
+        },
+        {
+          "zone": "battlefield",
+          "count": 6
+        },
+        {
+          "tapped": "Boompile"
+        }
+      ]
+    },
+    {
+      "name": "Boompile: a tapped Boompile can't flip",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Boompile",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Boompile",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Boompile"
+          ]
+        },
+        {
+          "noEvent": "keywordAction"
+        }
+      ]
+    }
+  ]
+}

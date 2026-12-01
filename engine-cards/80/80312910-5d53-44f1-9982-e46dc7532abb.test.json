@@ -1,0 +1,213 @@
+{
+  "card": "80312910-5d53-44f1-9982-e46dc7532abb",
+  "name": "The Unbeatable Squirrel Girl",
+  "tests": [
+    {
+      "name": "Squirrel Girl enters: a 1/1 green Squirrel token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Unbeatable Squirrel Girl"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Unbeatable Squirrel Girl"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Squirrel",
+            "The Unbeatable Squirrel Girl"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Squirrel",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Squirrel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Squirrel Girl's ability counts Squirrels you control, herself included: once makes 1, again makes 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Unbeatable Squirrel Girl",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Unbeatable Squirrel Girl",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 10
+            }
+          ]
+        },
+        {
+          "activate": "The Unbeatable Squirrel Girl",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "name": "Squirrel Girl attacks: a Squirrel token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Unbeatable Squirrel Girl"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Unbeatable Squirrel Girl": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Squirrel"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Squirrel Girl's {1}{G}{G}{G} can't be paid with three Forests (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Unbeatable Squirrel Girl",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Unbeatable Squirrel Girl",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

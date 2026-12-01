@@ -1,0 +1,179 @@
+{
+  "card": "9c8007ac-4b3d-4444-93e9-f583185e5d81",
+  "name": "Blasted Landscape",
+  "tests": [
+    {
+      "name": "Blasted Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blasted Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Blasted Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Blasted Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Blasted Landscape cycling {2} from the hand: discard it, draw Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blasted Landscape"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blasted Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Blasted Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blasted Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blasted Landscape's cycling can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blasted Landscape"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Blasted Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blasted Landscape"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Blasted Landscape can't cycle from the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blasted Landscape",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Blasted Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blasted Landscape"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

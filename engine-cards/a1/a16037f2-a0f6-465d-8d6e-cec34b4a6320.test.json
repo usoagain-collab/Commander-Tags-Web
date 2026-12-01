@@ -1,0 +1,196 @@
+{
+  "card": "a16037f2-a0f6-465d-8d6e-cec34b4a6320",
+  "name": "Araña, Heart of the Spider",
+  "tests": [
+    {
+      "name": "Araña: you attack with Grizzly Bears, it gets a +1/+1 counter, deals 3, and the exiled top card (Mountain) can be played this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Araña, Heart of the Spider",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Mountain",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Mountain"
+              ]
+            },
+            {
+              "librarySize": 3
+            }
+          ]
+        },
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Araña's counter goes on target attacking creature: Savannah Lions (not attacking) isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Araña, Heart of the Spider",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Savannah Lions",
+            "Araña, Heart of the Spider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Araña: only the modified attacker exiles a card; unmodified Savannah Lions deals damage without one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Araña, Heart of the Spider",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    }
+  ]
+}

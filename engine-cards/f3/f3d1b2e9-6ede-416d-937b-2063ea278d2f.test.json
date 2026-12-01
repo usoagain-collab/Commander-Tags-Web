@@ -1,0 +1,256 @@
+{
+  "card": "f3d1b2e9-6ede-416d-937b-2063ea278d2f",
+  "name": "Kulrath Knight",
+  "tests": [
+    {
+      "name": "Kulrath Knight's wither: blocking seat 1's Big Colossus, it deals 3 as -1/-1 counters (no damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kulrath Knight"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Kulrath Knight",
+              "Big Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Big Colossus",
+          "kind": "-1/-1",
+          "is": 3
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Kulrath Knight"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kulrath Knight: seat 1's Hill Giant with a +1/+1 counter can't attack; its Grizzly Bears (no counters) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kulrath Knight"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kulrath Knight: seat 1's Hill Giant with a -1/-1 counter can't block; Savannah Lions can; your own countered Grizzly Bears still attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kulrath Knight",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Kulrath Knight"
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers"
+        },
+        {
+          "choices": [
+            "Savannah Lions"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kulrath Knight flies over seat 1's Grizzly Bears for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kulrath Knight"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Kulrath Knight",
+              "has": [
+                "flying",
+                "wither"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kulrath Knight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

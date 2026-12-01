@@ -1,0 +1,203 @@
+{
+  "card": "9eba1789-6e58-4d78-8a0d-b54a8be76ec5",
+  "name": "Joint Exploration",
+  "tests": [
+    {
+      "name": "Joint Exploration unkicked: scry 2 (Hill Giant to the bottom, Forest on top), draw Forest; no land put down",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Joint Exploration",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Joint Exploration"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ],
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Joint Exploration kicked: scry 2, draw, then put Mountain from your hand onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Joint Exploration",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Joint Exploration"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Joint Exploration: kicker {G} can't be paid with two Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Joint Exploration",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Joint Exploration"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Joint Exploration"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

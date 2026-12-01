@@ -1,0 +1,200 @@
+{
+  "card": "8ca3852a-fa37-46ef-a74d-3c7487ae50fc",
+  "name": "Leyline Prowler",
+  "tests": [
+    {
+      "name": "Leyline Prowler taps for one mana of any color (green here)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline Prowler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Leyline Prowler",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Leyline Prowler"
+        }
+      ]
+    },
+    {
+      "name": "Leyline Prowler that is summoning sick can't tap for mana, a tapped one neither",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Leyline Prowler",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Leyline Prowler",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Leyline Prowler",
+            "color": "B"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 0
+          }
+        },
+        {
+          "tapped": "Leyline Prowler@0",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Leyline Prowler attacks unblocked: 2 damage, its controller gains 2 (lifelink)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline Prowler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Leyline Prowler": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "keywords": "Leyline Prowler",
+          "has": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leyline Prowler blocks Big Colossus: deathtouch kills the 7/7, lifelink gains 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Leyline Prowler"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Leyline Prowler",
+              "Big Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Leyline Prowler"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "1f57a9f1-6b95-4395-bdf0-c5289b786ab1",
+  "name": "The Everflowing Well // The Myriad Pools",
+  "oracleHash": "70e3aa7937713602",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "mill": 2
+            },
+            {
+              "draw": 2
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "you"
+          },
+          "if": {
+            "compare": [
+              {
+                "count": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "type": [
+                    "artifact",
+                    "creature",
+                    "enchantment",
+                    "land",
+                    "planeswalker",
+                    "battle"
+                  ]
+                }
+              },
+              ">=",
+              8
+            ]
+          },
+          "effect": [
+            {
+              "transform": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{U}"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "type": [
+                "artifact",
+                "creature",
+                "enchantment",
+                "planeswalker",
+                "battle"
+              ],
+              "manaFrom": {
+                "source": "self"
+              }
+            },
+            "as": {
+              "spell": "sp"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "controller": "you",
+                "other": true
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "copyOf": {
+                    "of": "$sp"
+                  }
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "card": "8f8fd2ba-df0e-49bd-a916-cc4f50b9fa24",
+  "name": "Earthbending Student",
+  "tests": [
+    {
+      "name": "Earthbending Student enters, earthbend 2 on your Plains: a 2/2 land creature with haste, two +1/+1 counters and vigilance (Student itself has none)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthbending Student"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Earthbending Student"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Plains",
+                "Forest@0"
+              ],
+              "notChoices": [
+                "Forest@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Plains",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "haste",
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Earthbending Student",
+          "lacks": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Earthbending Student: the earthbent Plains attacks without tapping (vigilance)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthbending Student"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Earthbending Student"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Plains": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Plains",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Earthbending Student: the earthbent Plains dies to Lightning Bolt and returns to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Earthbending Student",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Earthbending Student"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "chars": "Plains",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

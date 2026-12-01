@@ -1,0 +1,207 @@
+{
+  "card": "f39f33ac-074d-442d-ae4c-1d694ee315f3",
+  "name": "Jund Panorama",
+  "tests": [
+    {
+      "name": "Jund Panorama taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jund Panorama"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Jund Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Jund Panorama"
+        }
+      ]
+    },
+    {
+      "name": "Jund Panorama: {1},{T}, sacrifice finds a basic Swamp, Mountain or Forest (not Plains or Island), tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jund Panorama",
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jund Panorama",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Jund Panorama"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Swamp",
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Island"
+          ],
+          "lacks": [
+            "Jund Panorama"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Jund Panorama's search can't be activated without {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jund Panorama"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jund Panorama",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jund Panorama"
+          ]
+        },
+        {
+          "tapped": "Jund Panorama",
+          "is": false
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "a tapped Jund Panorama can't activate its search",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jund Panorama",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jund Panorama",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jund Panorama"
+          ]
+        }
+      ]
+    }
+  ]
+}

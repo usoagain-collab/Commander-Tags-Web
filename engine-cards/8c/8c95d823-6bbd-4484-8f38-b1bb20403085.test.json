@@ -1,0 +1,124 @@
+{
+  "card": "8c95d823-6bbd-4484-8f38-b1bb20403085",
+  "name": "Filter Out",
+  "tests": [
+    {
+      "name": "Filter Out returns Trinket, Charm Bauble, Sol Ring and Elspeth; Ornithopter (a creature) and lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Filter Out"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter",
+              "Forest",
+              "Elspeth, Sun's Champion"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Filter Out"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Charm Bauble",
+            "Elspeth, Sun's Champion"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ornithopter",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Filter Out: a Treasure token returned to hand ceases to exist",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Filter Out"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Filter Out"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Treasure"
+          ],
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "card": "1f57a9f1-6b95-4395-bdf0-c5289b786ab1",
+  "name": "The Everflowing Well // The Myriad Pools",
+  "tests": [
+    {
+      "name": "The Everflowing Well enters: mill two (Hill Giant, Forest), then draw two (Grizzly Bears, Mountain)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Everflowing Well // The Myriad Pools"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Grizzly Bears",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Everflowing Well"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Everflowing Well descend 8: eight permanent cards in your graveyard at your upkeep: it transforms into The Myriad Pools, which taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Everflowing Well"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Trinket",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "The Everflowing Well",
+          "is": 1
+        },
+        {
+          "chars": "The Myriad Pools",
+          "name": "The Myriad Pools",
+          "types": [
+            "Artifact",
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Everflowing Well: seven permanent cards plus two instants/sorceries is not descend 8: no trigger, stays front face",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Everflowing Well"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Trinket",
+              "Quick Thought",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "The Everflowing Well",
+          "is": 0
+        },
+        {
+          "noEvent": "transformed"
+        }
+      ]
+    },
+    {
+      "name": "The Myriad Pools: {T} adds {U}; Grizzly Bears cast with its mana makes Trinket a copy of Bears until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Everflowing Well // The Myriad Pools",
+                "face": 1
+              },
+              "Forest",
+              "Trinket"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Myriad Pools",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Trinket",
+              "name": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2,
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "name": "Trinket",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}
