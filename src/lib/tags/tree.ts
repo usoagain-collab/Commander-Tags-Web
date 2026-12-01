@@ -135,3 +135,6 @@ export class TagTree {
     return i === undefined ? slug : this.labels[i];
   }
 }
+
+/** The tag tree's address. With a version the browser and the CDN keep it for a year (a new build gets a new address). */
+export const tagTreeUrl = (version?: string) => (version ? `/api/tag-tree?v=${encodeURIComponent(version)}` : "/api/tag-tree");

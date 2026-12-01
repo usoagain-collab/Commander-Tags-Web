@@ -190,6 +190,11 @@ try {
   const counts = { listed: list.length, checked: todo.length, written: changed.length, missing_cards: missingCards };
   await client.query("update public.import_runs set status = 'succeeded', finished_at = now(), counts = $2 where id = $1", [runId, counts]);
   console.log("Done:", counts);
+  // The precons page reads a list built here (refactor M1, migration 0069). A failure keeps yesterday's.
+  if (changed.length) {
+    await client.query("select public.refresh_prepared() as r").then((r) => console.log("Prepared data refreshed:", r.rows[0].r))
+      .catch((e) => console.log("Prepared data refresh skipped:", e instanceof Error ? e.message : e));
+  }
 } catch (err) {
   await client.query("rollback").catch(() => {});
   await client.query("update public.import_runs set status = 'failed', finished_at = now(), error = $2 where id = $1", [runId, String(err)]);

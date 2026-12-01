@@ -16,7 +16,7 @@ type ScryfallCard = {
   game_changer?: boolean; produced_mana?: string[]; released_at?: string;
 };
 
-const IMAGE_SIZES = ["small", "normal", "large", "art_crop", "png"];
+const IMAGE_SIZES = ["normal", "art_crop"]; // the only sizes anything reads (migration 0069)
 const joinFaces = (c: ScryfallCard, key: "type_line" | "oracle_text" | "mana_cost", sep: string) =>
   c[key] ?? ((c.card_faces ?? []).map((f) => f[key]).filter((s): s is string => s !== undefined).join(sep) || null);
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     type_line: joinFaces(c, "type_line", " // ") ?? "",
     oracle_text: joinFaces(c, "oracle_text", "\n//\n"),
     color_identity: c.color_identity ?? [],
-    legalities: c.legalities ?? {},
+    legalities: c.legalities?.commander ? { commander: c.legalities.commander } : {},
     games: c.games ?? [],
     edhrec_rank: c.edhrec_rank ?? null,
     price_usd: c.prices?.usd ? Number(c.prices.usd) : null,

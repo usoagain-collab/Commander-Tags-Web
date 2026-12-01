@@ -239,6 +239,9 @@ try {
   const counts = { day, printings_matched: ids.size, cards_priced: perCard.size, cards_updated: cardsUpdated.rowCount, trends: trends.size, printings_in_use: inUse.size, printings_priced: exact.size, decks: history.length };
   await client.query("update public.import_runs set status = 'succeeded', finished_at = now(), counts = $2 where id = $1", [runId, counts]);
   log(`Done: ${JSON.stringify(counts)}`);
+  // Store prices feed card_pool summaries (refactor M1, migration 0069). A failure keeps yesterday's.
+  await client.query("select public.refresh_prepared() as r").then((r) => log(`  prepared data refreshed: ${JSON.stringify(r.rows[0].r)}`))
+    .catch((e) => log(`  prepared data refresh skipped: ${e instanceof Error ? e.message : e}`));
 } catch (err) {
   await client.query("rollback").catch(() => {});
   await client.query("update public.import_runs set status = 'failed', finished_at = now(), error = $2 where id = $1", [runId, String(err)]);
