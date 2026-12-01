@@ -11,6 +11,7 @@
 import { ABILITY_COMMON, ABILITY_KINDS, BLOCK_BY_NAME, KEYWORDS, LAYER_OF_DO, ZONE_NAMES, type Field } from "./blocks";
 import { SUPPORTED_LANGUAGES, type CardScript, type Json, type JsonObject } from "./script-types";
 import { BUILT_IN_TOKENS } from "./tokens";
+import { expandPieces, hasPieces } from "./pieces";
 
 export type ScriptError = { path: string; message: string };
 export type ValidateResult = { ok: true; script: CardScript; errors: [] } | { ok: false; errors: ScriptError[] };
@@ -85,10 +86,17 @@ function tokenFilterOk(t: Json): boolean {
 }
 
 export function validateScript(input: unknown, printed?: PrintedFacts): ValidateResult {
+  // engine 0.33.0: shared pieces (pieces.ts) are expanded first, so the check and the engine see plain abilities
+  let script = input as Json;
+  if (hasPieces(script)) {
+    const pieceErrors: ScriptError[] = [];
+    script = expandPieces(script, pieceErrors);
+    if (pieceErrors.length) return { ok: false, errors: pieceErrors };
+  }
   const v = new Checker();
-  v.script(input, printed);
+  v.script(script, printed);
   if (v.errors.length) return { ok: false, errors: v.errors };
-  return { ok: true, script: input as CardScript, errors: [] };
+  return { ok: true, script: script as unknown as CardScript, errors: [] };
 }
 
 /** One readable line per error, for test output and the compiler's retry prompt. */
