@@ -167,6 +167,7 @@ function relation(s: GameState, ctx: EvalCtx, seat: Seat, rel: string): boolean 
       return true;
     case "defending":
     case "active":
+    case "enchanted":
       // engine 0.35.0: "creatures defending player controls" (the selector check accepted it, nothing matched)
       return seatOf(s, ctx, rel) === seat;
     default:
@@ -275,6 +276,13 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         // 115.9a: "a spell with a single target": how many times a target was chosen for it (a spell or ability on the stack)
         if (o.zone !== "stack" || !compareNum(s, ctx, Object.values(o.targets ?? {}).reduce((n, r) => n + r.length, 0), v)) return false;
         break;
+      case "source": {
+        // engine 0.37.0 (113.7): an ability on the stack whose source matches (as it last existed, if it has left)
+        if (o.zone !== "stack" || !o.ability) return false;
+        const sid = o.ability.source;
+        if (!(maybeObj(s, sid) ? matches(s, ctx, { o: sid }, v) : matchesLki(s, ctx, sid, { ...(v as object), lki: true }))) return false;
+        break;
+      }
       case "abilityKind":
         // engine 0.19.0 (113.3b-c): a triggered or an activated ability on the stack
         if (o.zone !== "stack" || !o.ability || (v === "triggered") !== !!o.ability.trigger) return false;
@@ -285,6 +293,10 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       case "tapped":
         if (o.status.tapped !== v) return false;
+        break;
+      case "faceDown":
+        // 708.2 (engine 0.37.0): a face-down permanent or spell
+        if (!!o.status.faceDown !== v) return false;
         break;
       case "other":
         if ((ref.o !== ctx.self) !== v) return false;
@@ -434,7 +446,8 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
       case "named": {
         // engine 0.26.0 (201.3): has the chosen name ("a card with the chosen name"); a two-faced card has either face's
         // name or its full name
-        const want = String(typeof v === "string" && v.startsWith("$") ? ctx.vars[v.slice(1)] : v).toLowerCase();
+        // engine 0.37.0: { chosen: true }: the name chosen for this ability's source (607.2d)
+        const want = String(v && typeof v === "object" && (v as { chosen?: boolean }).chosen === true ? chosenOf(s, ctx.self)?.cardName ?? "\u0000" : typeof v === "string" && v.startsWith("$") ? ctx.vars[v.slice(1)] : v).toLowerCase();
         const names = [c.name, ...o.def.faces.map((f) => f.name), o.def.faces.map((f) => f.name).join(" // ")].map((n) => n.toLowerCase());
         if (!names.includes(want)) return false;
         break;
@@ -777,6 +790,11 @@ export function refsOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Ref[
       .map((o) => ({ o }));
   }
   if ("first" in e) return refsOf(s, ctx, e.first).slice(0, 1);
+  // engine 0.37.0 (113.7): "that ability's source": the source of abilities on the stack (Trickbind, Green Slime)
+  if ("sourceOf" in e) return objIds(refsOf(s, ctx, e.sourceOf)).flatMap((id) => {
+    const src = (maybeObj(s, id) ?? (s.lastKnownSpells ? pmapGet(s.lastKnownSpells, id) : undefined))?.ability?.source;
+    return src !== undefined && maybeObj(s, src) ? [{ o: src }] : [];
+  });
   if ("linked" in e) return linkedIds(s, ctx, e.linked).filter((id) => maybeObj(s, id)).map((o) => ({ o }));
   return [];
 }
@@ -823,6 +841,11 @@ function battleProtector(s: GameState, id: ObjectId): Seat | undefined {
 export function seatOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Seat | null {
   if (expr === undefined || expr === "you") return ctx.controller;
   if (expr === "active") return s.turn.activeSeat;
+  // engine 0.37.0 (303.4): "enchanted player": the player this Aura enchants (as it last was, if it has left)
+  if (expr === "enchanted") {
+    const o = maybeObj(s, ctx.self) ?? pmapGet(s.lastKnown, ctx.self);
+    return o?.attachedPlayer ?? null;
+  }
   if (expr === "defending") {
     // 506.2: the player this object attacks, or the controller of the planeswalker it attacks
     // engine 0.32.0 (310.9d, 508.5): or the protector of the battle it attacks
@@ -912,7 +935,15 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
   const arg = e[key];
   const firstChars = () => {
     const r = refsOf(s, ctx, arg).find(isObjRef);
-    return r ? charsOf(s, r.o) : null;
+    if (!r) return null;
+    // engine 0.37.0 (608.2h): with `lki: true`, an object that moved to a new zone (a dies trigger's own source,
+    // 400.7e) is read as it last existed in its old zone, counters and effects included, not as the new card
+    if (e.lki === true && ctx.moved) {
+      const old = Object.entries(ctx.moved).find(([, n]) => n === r.o);
+      const c = old ? pmapGet(s.lki, Number(old[0])) : undefined;
+      if (c) return c;
+    }
+    return charsOf(s, r.o);
   };
   switch (key) {
     case "count":

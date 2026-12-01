@@ -74,6 +74,9 @@ const WATCHED = new Set<GameEvent["type"]>([
   "keywordAction", // engine 0.34.0: scries, surveils, mills, proliferates, flipsCoin
   "dieRolled", // engine 0.34.0: rollsDie (706)
   "designated", // engine 0.35.0: becomes monstrous, suspected, saddled
+  "turnedFaceUp", // engine 0.37.0: turnedFaceUp (708.8)
+  "transformed", // engine 0.37.0: transformsInto (701.28)
+  "lose", // engine 0.37.0: losesGame (104.3)
 ]);
 
 /**
@@ -314,7 +317,7 @@ function holders(look: GameState, now: GameState): Holder[] {
       const o = pmapGet(now.objects, id)!;
       // Off the battlefield only printed triggers matter here (granted ones work on the battlefield), so skip cards with
       // none; engine 0.27.0: except a spell on the stack, which can be given one ("has cascade", Wild-Magic Sorcerer)
-      if (o.ability || (!triggeredAbilitiesOf(o.def).length && zone !== "stack")) continue;
+      if (o.ability || (!triggeredAbilitiesOf(o.def).length && zone !== "stack" && !o.marks?.includes("suspend"))) continue;
       // An emblem's abilities work in the command zone (114.4).
       const triggers = objectTriggers(chars(now, id).abilities).filter((t) => t.zone === zone || (zone === "command" && o.def.layout === "emblem"));
       if (triggers.length) out.push({ o, zone, past: false, triggers });
@@ -328,17 +331,20 @@ function ctxFor(s: GameState, o: GameObject): EvalCtx {
   // 107.3m, 702.74a: a permanent's triggers see how it was cast (its X, an evoke or kicker cost paid)
   const info = o.zone === "battlefield" && !o.ability ? o.castInfo : undefined;
   const castWith = castWords(info);
-  return { controller, self: o.id, vars: {}, x: info?.x ?? 0, castWith };
+  // engine 0.37.0 (303.4): trigger patterns can name "enchanted" player (the player this Aura enchants)
+  const vars: Record<string, Val> = o.attachedPlayer !== undefined ? { __enchanted: [{ p: o.attachedPlayer }] } : {};
+  return { controller, self: o.id, vars, x: info?.x ?? 0, castWith };
 }
 
 // ---------------------------------------------------------------- matching one event (603.2)
 
-const isRel = (v: unknown) => v === "you" || v === "opponent" || v === "notYou" || v === "any" || v === "each";
+const isRel = (v: unknown) => v === "you" || v === "opponent" || v === "notYou" || v === "any" || v === "each" || v === "enchanted";
 
 function playerIs(ctx: EvalCtx, seat: Seat, rel: Json | undefined): boolean {
   if (rel === undefined || rel === "any" || rel === "each") return true;
   if (rel === "you") return seat === ctx.controller;
   if (rel === "opponent" || rel === "notYou") return seat !== ctx.controller;
+  if (rel === "enchanted") return ((ctx.vars.__enchanted ?? []) as Ref[]).some((r) => "p" in r && r.p === seat);
   // engine 0.28.0: a player variable ("at the beginning of that player's next end step", The Eternal Wanderer)
   if (typeof rel === "string" && rel.startsWith("$")) {
     const v = ctx.vars[rel.slice(1)];
@@ -517,6 +523,23 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (e.type !== "dungeonCompleted" || !playerIs(ctx, e.seat, w.player)) return null;
       return seen({ player: [{ p: e.seat }] }, `dc${e.seat}:${e.name}`);
     }
+    case "turnedFaceUp": {
+      // 708.8 (engine 0.37.0): "when this creature is turned face up" (object; player: who turned it up)
+      if (e.type !== "turnedFaceUp" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
+      if (w.player !== undefined && !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `fu${e.object}`);
+    }
+    case "transformsInto": {
+      // 701.28 (engine 0.37.0): "when this permanent transforms into [face]" (face: 0 front, 1 back; omitted: either)
+      if (e.type !== "transformed" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
+      if (w.face !== undefined && w.face !== e.face) return null;
+      return seen({ object: [{ o: e.object }] }, `tf${e.object}:${e.face}`);
+    }
+    case "losesGame": {
+      // 104.3 (engine 0.37.0): "whenever [a player] loses the game"
+      if (e.type !== "lose" || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ player: [{ p: e.seat }] }, `lose${e.seat}`);
+    }
     case "becomesMonarch": {
       // 726 (engine 0.25.0): "whenever [a player] becomes the monarch"
       if (e.type !== "becameMonarch" || !playerIs(ctx, e.seat, w.player)) return null;
@@ -605,6 +628,9 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       // 709.5h (engine 0.31.0): "When you unlock this door": `door` is the half (0 or 1) the ability is printed on
       if (e.type !== "unlocked" || !objectIs(now, ctx, e.object, w.object ?? "self")) return null;
       if (w.door !== undefined && w.door !== e.door) return null;
+      // 709.5i (engine 0.37.0): "whenever you fully unlock a Room": this unlock left no door locked
+      if (w.fully === true && (maybeObj(now, e.object)?.unlocked?.length ?? 0) < 2) return null;
+      if (w.player !== undefined && !playerIs(ctx, e.seat, w.player)) return null;
       return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `ul${e.object}:${e.door}`);
     }
     case "levelUp": {

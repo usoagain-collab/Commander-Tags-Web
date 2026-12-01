@@ -222,15 +222,20 @@ function paradigm(s0: GameState, ev: GameEvent[], o: GameObject): GameState {
 
 /** A spell leaving the stack without resolving, or after: flashback exiles it wherever it was going (702.34a). */
 export function leaveStack(s: GameState, ev: GameEvent[], id: ObjectId, to: "graveyard" | "hand" | "exile" | "library", where: { bottom?: boolean; fromTop?: number } = {}): GameState {
+  return leaveStackId(s, ev, id, to, where)[0];
+}
+
+/** engine 0.37.0: leaveStack, also giving the card's new id (null when a copy or an ability ceases to exist). */
+export function leaveStackId(s: GameState, ev: GameEvent[], id: ObjectId, to: "graveyard" | "hand" | "exile" | "library", where: { bottom?: boolean; fromTop?: number } = {}): [GameState, ObjectId | null] {
   const o = obj(s, id);
-  if (o.ability || o.isCopy) return ceaseToExist(s, ev, id); // 707.10a: a copy of a spell off the stack ceases to exist
+  if (o.ability || o.isCopy) return [ceaseToExist(s, ev, id), null]; // 707.10a: a copy of a spell off the stack ceases to exist
   // 702.180c (engine 0.29.0): so does harmonize
-  if (o.castInfo?.via === "flashback" || o.castInfo?.via === "harmonize") return moveObject(s, ev, id, "exile")[0];
+  if (o.castInfo?.via === "flashback" || o.castInfo?.via === "harmonize") return moveObject(s, ev, id, "exile");
   // engine 0.29.0 (614.1a): "If a spell cast this way would be put into a graveyard, exile it instead" (The Great Work)
-  if (o.castInfo?.exileAfter && to === "graveyard") return moveObject(s, ev, id, "exile")[0];
+  if (o.castInfo?.exileAfter && to === "graveyard") return moveObject(s, ev, id, "exile");
   // 702.127a (engine 0.25.0): an aftermath half cast from a graveyard is exiled whenever it would leave the stack
-  if (o.castInfo?.fromZone === "graveyard" && o.def.script?.faces[o.castInfo.face]?.abilities.some((a) => a.kind === "keyword" && (a as { keyword?: string }).keyword === "aftermath")) return moveObject(s, ev, id, "exile")[0];
-  return moveObject(s, ev, id, to, to === "library" ? where : {})[0];
+  if (o.castInfo?.fromZone === "graveyard" && o.def.script?.faces[o.castInfo.face]?.abilities.some((a) => a.kind === "keyword" && (a as { keyword?: string }).keyword === "aftermath")) return moveObject(s, ev, id, "exile");
+  return moveObject(s, ev, id, to, to === "library" ? where : {});
 }
 
 // ---------------------------------------------------------------- helpers
@@ -256,7 +261,10 @@ function moveAll(s0: GameState, ev: GameEvent[], ids: ObjectId[], to: Parameters
   for (const id of ids) {
     if (!maybeObj(s, id)) continue;
     if (obj(s, id).zone === "stack") {
-      s = leaveStack(s, ev, id, to === "battlefield" || to === "command" || to === "stack" ? "exile" : (to as "graveyard" | "hand" | "exile" | "library"), { bottom: opts.bottom, fromTop: opts.fromTop });
+      // engine 0.37.0: a spell moved off the stack is bound and linked like any other moved card (Knowledge Pool)
+      let sid: ObjectId | null;
+      [s, sid] = leaveStackId(s, ev, id, to === "battlefield" || to === "command" || to === "stack" ? "exile" : (to as "graveyard" | "hand" | "exile" | "library"), { bottom: opts.bottom, fromTop: opts.fromTop });
+      if (sid !== null && maybeObj(s, sid)) out.push(sid);
       continue;
     }
     const tok = obj(s, id);
@@ -805,6 +813,8 @@ function unlessCheck(s0: GameState, ctx: EvalCtx, seat: Seat, pay: Json): { able
   const objectParts = parts.filter((p) => "sacrifice" in p || "discard" in p || "tapUntapped" in p) as ({ sacrifice: JsonObject } | { discard: JsonObject } | { tapUntapped: JsonObject })[];
   const objectsOk = objectParts.every((p) => {
     const spec = "sacrifice" in p ? p.sacrifice : "discard" in p ? p.discard : p.tapUntapped;
+    // engine 0.37.0: "unless you sacrifice it" names the object instead of choosing one (Canoptek Wraith)
+    if ("sacrifice" in p && spec.object !== undefined) return objIds(refsOf(s0, ctx, spec.object as Json)).some((id) => maybeObj(s0, id)?.zone === "battlefield" && chars(s0, id).controller === seat);
     // engine 0.34.0: "unless they tap an untapped creature they control" needs untapped ones to choose from
     const pool = "discard" in p ? s0.zones.hand[seat] : s0.zones.battlefield.filter((id) => chars(s0, id).controller === seat && (!("tapUntapped" in p) || !obj(s0, id).status.tapped));
     const n = typeof spec.count === "number" ? spec.count : 1;
@@ -824,7 +834,9 @@ function payUnless(s0: GameState, ev: GameEvent[], ctx: EvalCtx, a: A, seat: Sea
   if (!objectParts.length) return { s: paid, bind: bindAs(a, true) };
   const payer = "__unlessPayer";
   const steps: unknown[] = objectParts.map((p) =>
-    "sacrifice" in p
+    "sacrifice" in p && p.sacrifice.object !== undefined
+      ? { sacrifice: { object: p.sacrifice.object } }
+      : "sacrifice" in p
       ? { sacrifice: { player: `$${payer}`, select: p.sacrifice.select ?? {}, ...(p.sacrifice.count !== undefined ? { count: p.sacrifice.count } : {}) } }
       : "discard" in p
         ? { discard: { player: `$${payer}`, select: p.discard.select ?? { kind: "card" }, ...(p.discard.count !== undefined ? { count: p.discard.count } : {}) } }
@@ -1073,9 +1085,20 @@ const HANDLERS: Record<string, Handler> = {
   },
 
   // ---- moving
-  move(s0, ev, ctx, a, answer, data) {
+  move(s0, ev, ctx, a0, answer0, data) {
+    let a = a0;
+    let answer = answer0;
     const controller = a.underControlOf !== undefined ? seatOf(s0, ctx, a.underControlOf) ?? ctx.controller : undefined;
     const ids0 = liveIds(s0, objectsArg(s0, ctx, a));
+    // 508.4 (engine 0.37.0): cards put onto the battlefield attacking: their controller chooses the player they attack,
+    // as for tokens (Alesha, Ilharg, Kinscaer Sentry)
+    if (a.attacking === true && a.to === "battlefield" && ids0.length && a.attachTo === undefined) {
+      const pk = attackPick(s0, ctx, a, answer, controller ?? obj(s0, ids0[0]).owner);
+      if (typeof pk === "string") return pk;
+      if ("ask" in pk) return { s: s0, ask: pk.ask };
+      if (pk.a.attacking !== a.attacking) answer = undefined;
+      a = pk.a;
+    }
     const host = a.attachTo !== undefined && a.to === "battlefield" ? onField(s0, refsOf(s0, ctx, a.attachTo))[0] ?? null : undefined;
     const ids = host === undefined ? ids0 : ids0.filter((id) => auraMayEnter(s0, ctx, id, host, controller ?? obj(s0, id).owner));
     const opts = { tapped: !!a.tapped, faceDown: !!a.faceDown, bottom: a.position === "bottom", ...(typeof a.position === "number" ? { fromTop: a.position } : {}), ...(controller !== undefined ? { controller } : {}), ...(a.counters ? { counters: countersArg(s0, ctx, a.counters) } : {}) };
@@ -1287,6 +1310,7 @@ const HANDLERS: Record<string, Handler> = {
     // 601.2d: divided damage uses the amounts chosen while casting, matched to each target.
     const divided = a.divided ? dividedAmounts(ctx, a.to) : null;
     let total = 0;
+    let excess = 0;
     const excessTo = a.excessTo !== undefined ? seatOf(s, ctx, a.excessTo) : null;
     for (const r of recipients) {
       const n = divided ? divided.get(refKey(r)) ?? 0 : numberOf(s, ctx, a.amount);
@@ -1300,11 +1324,14 @@ const HANDLERS: Record<string, Handler> = {
         total += dealt + more;
         continue;
       }
+      // 120.10 (engine 0.37.0): excess damage: what a permanent was dealt beyond lethal (Windswift Slice, Hell to Pay)
+      const lethal = typeof a.excess === "string" && "o" in r && maybeObj(s, r.o)?.zone === "battlefield" ? lethalDamage(s, r.o, source, true) : null;
       [s, dealt] = dealDamage(s, ev, source, r, n);
       total += dealt;
+      if (lethal !== null) excess += Math.max(0, dealt - lethal);
     }
     // engine 0.17.0: `as` binds the damage dealt this way, after prevention (120.4; Creeping Bloodsucker)
-    return { s, bind: bindAs(a, total) };
+    return { s, bind: { ...bindAs(a, total), ...(typeof a.excess === "string" ? { [a.excess]: excess } : {}) } };
   },
 
   addCounters(s0, ev, ctx, a) {
@@ -1403,7 +1430,7 @@ const HANDLERS: Record<string, Handler> = {
   // engine 0.19.0: "double the number of each kind of counter on [them]": put as many more of each kind
   doubleCounters(s0, ev, ctx, a) {
     let s = s0;
-    for (const id of onField(s, objectsArg(s, ctx, a))) for (const [k, n] of Object.entries(obj(s, id).counters)) if (n > 0 && maybeObj(s, id)) s = putCounters(s, ev, { o: id }, k, n, ctx.controller);
+    for (const id of onField(s, objectsArg(s, ctx, a))) for (const [k, n] of Object.entries(obj(s, id).counters)) if (n > 0 && (a.kind === undefined || a.kind === k) && maybeObj(s, id)) s = putCounters(s, ev, { o: id }, k, n, ctx.controller);
     return { s };
   },
 
@@ -1708,7 +1735,8 @@ const HANDLERS: Record<string, Handler> = {
       // engine takes any name, since cards outside the game can be named too)
       if (!answer) return { s, ask: { decision: decision({ seat, kind: "chooseCardName", prompt: a.prompt ?? "Choose a card name", default: { cardName: s.zones.library[seat].length ? obj(s, s.zones.library[seat][0]).def.faces[0].name : "Island" } }), data: null } };
       if (!("cardName" in answer) || typeof answer.cardName !== "string" || !answer.cardName.trim()) return `choose a card name, like { cardName: "Island" }`;
-      return { s, bind: { [a.as]: answer.cardName.trim() } };
+      // engine 0.37.0 (607.2d): the source remembers it for "the chosen name" (Pithing Needle, Phyrexian Revoker)
+      return { ...rememberChoice(s, ctx, { cardName: answer.cardName.trim() }), bind: { [a.as]: answer.cardName.trim() } };
     }
     if (a.creatureType) {
       // 205.3m: any one creature type; 607.2d: the source remembers it for "the chosen type"
@@ -1923,7 +1951,9 @@ HANDLERS.link = (s, ev, ctx, a) => {
   const src = maybeObj(s, ctx.self);
   if (!src) return { s };
   const ids = liveIds(s, refsOf(s, ctx, a.objects));
-  return { s: setObj(s, { ...src, linked: { ...(src.linked ?? {}), [a.name]: ids } }) };
+  // engine 0.37.0 (607.2a): "cards exiled with it" keeps every card noted so far; `replace: true` starts the list over
+  const kept = a.replace === true ? [] : (src.linked?.[a.name] ?? []).filter((id) => !ids.includes(id));
+  return { s: setObj(s, { ...src, linked: { ...(src.linked ?? {}), [a.name]: [...kept, ...ids] } }) };
 };
 
 // 702.85a: cascade. Exile from the top until a nonland card with a lower mana value; the controller may
@@ -2466,11 +2496,27 @@ export function markObjects(s0: GameState, ev: GameEvent[], ids: ObjectId[], mar
   return s;
 }
 // 701.37a (engine 0.35.0): monstrosity's effect: "If this permanent isn't monstrous, put N +1/+1 counters on it and it becomes monstrous."
+// engine 0.37.0: also renown's effect (702.112a, `mark: "renowned"`)
 HANDLERS.__monstrosity = (s0, ev, ctx, a) => {
+  const mark = typeof a.mark === "string" ? a.mark : "monstrous";
   const o = maybeObj(s0, ctx.self);
-  if (!o || o.zone !== "battlefield" || o.marks?.includes("monstrous")) return { s: s0 };
+  if (!o || o.zone !== "battlefield" || o.marks?.includes(mark)) return { s: s0 };
   const s1 = putCounters(s0, ev, { o: o.id }, "+1/+1", numberOf(s0, ctx, a.amount as Json), ctx.controller);
-  return { s: markObjects(s1, ev, maybeObj(s1, o.id) ? [o.id] : [], "monstrous", false, ctx.controller) };
+  return { s: markObjects(s1, ev, maybeObj(s1, o.id) ? [o.id] : [], mark, false, ctx.controller) };
+};
+// 701.39a (engine 0.37.0): "bolster N": choose a creature with the least toughness among creatures you control and put
+// N +1/+1 counters on it. `as` binds it.
+HANDLERS.bolster = (s, _ev, ctx, a) => {
+  const mine = s.zones.battlefield.filter((id) => { const c = chars(s, id); return c.controller === ctx.controller && c.types.includes("Creature"); });
+  if (!mine.length) return { s };
+  const least = Math.min(...mine.map((id) => chars(s, id).toughness ?? 0));
+  const tied = mine.filter((id) => (chars(s, id).toughness ?? 0) === least);
+  const as = typeof a.as === "string" ? a.as : "__bolstered";
+  const push = [
+    { choose: { from: tied.map((o) => ({ o })), count: 1, prompt: `Choose a creature to bolster ${String(a.amount)}`, as } },
+    { addCounters: { kind: "+1/+1", amount: a.amount, on: "$" + as } },
+  ];
+  return { s, push: push as unknown as Step[] };
 };
 // 701.60a-c (engine 0.35.0): "suspect it": it becomes suspected (menace and can't block while it is); `off`: it's no longer suspected
 HANDLERS.suspect = (s, ev, ctx, a) => ({ s: markObjects(s, ev, onField(s, objectsArg(s, ctx, a)), "suspected", a.off === true, ctx.controller) });
@@ -3202,3 +3248,52 @@ export function newResolution(p: Omit<Resolution, "todo" | "vars" | "moved" | "w
   const { effect, vars, ...rest } = p;
   return { ...rest, todo: effect.map((step) => ({ step })), vars: vars ?? {}, moved: {}, waiting: null };
 }
+
+// 708.8 (engine 0.37.0): "turn it face up" by an effect: no cost is paid, and it doesn't enter (it keeps its id).
+// 701.40g: a face-down instant or sorcery card stays face down.
+HANDLERS.turnFaceUp = (s0, ev, ctx, a) => {
+  let s = s0;
+  for (const id of onField(s0, objectsArg(s0, ctx, a))) {
+    const o = obj(s, id);
+    if (!o.status.faceDown) continue;
+    const front = o.def.faces[0];
+    if (front.types.includes("Instant") || front.types.includes("Sorcery")) continue;
+    s = setObj(s, { ...o, status: { ...o.status, faceDown: null } });
+    ev.push({ type: "turnedFaceUp", seat: ctx.controller, object: id });
+  }
+  return { s };
+};
+
+// engine 0.37.0 (107.1b): "you may pay any amount of mana" / "you may pay {X}": the player names how much (0 pays
+// nothing), then pays that much generic mana; an amount they can't pay is refused and asked again
+HANDLERS.payAny = (s0, ev, ctx, a, answer) => {
+  const seat = seatOf(s0, ctx, a.player) ?? ctx.controller;
+  const max = a.max === undefined ? 99 : Math.max(0, numberOf(s0, ctx, a.max));
+  if (!answer) return { s: s0, ask: { decision: decision({ seat, kind: "chooseNumber", purpose: "cost", prompt: `Pay any amount of mana (0 to ${max})`, min: 0, max, default: { number: 0 } }), data: null } };
+  if (!("number" in answer) || !Number.isInteger(answer.number) || answer.number < 0 || answer.number > max) return `choose a whole number from 0 to ${max}`;
+  if (answer.number === 0) return { s: s0, bind: bindAs(a, 0) };
+  const paid = payCostNow(s0, ev, seat, `{${answer.number}}`);
+  if (!paid) return `you can't pay {${answer.number}}`;
+  return { s: paid, bind: bindAs(a, answer.number) };
+};
+
+// 702.62 (engine 0.37.0): "exile it with N time counters on it; if it doesn't have suspend, it gains suspend": the
+// card goes to exile (a spell leaves the stack, a card already in exile stays), gets the counters and is marked as
+// having suspend, so its upkeep and last-counter triggers work (layers.ts gives a marked exiled card the keyword).
+HANDLERS.suspend = (s0, ev, ctx, a) => {
+  let s = s0;
+  const n = Math.max(0, numberOf(s0, ctx, a.counters));
+  const out: ObjectId[] = [];
+  for (const id of liveIds(s0, objectsArg(s0, ctx, a))) {
+    let nid: ObjectId | null = id;
+    const o = obj(s, id);
+    if (o.zone === "stack") [s, nid] = leaveStackId(s, ev, id, "exile");
+    else if (o.zone !== "exile") [s, nid] = moveObject(s, ev, id, "exile");
+    if (nid === null || maybeObj(s, nid)?.zone !== "exile") continue;
+    const now = obj(s, nid);
+    s = setObj(s, { ...now, marks: [...new Set([...(now.marks ?? []), "suspend"])] });
+    if (n > 0) s = putCounters(s, ev, { o: nid }, "time", n, ctx.controller);
+    out.push(nid);
+  }
+  return { s, bind: bindAs(a, asRefs(out)) };
+};

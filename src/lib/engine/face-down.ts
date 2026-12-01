@@ -47,7 +47,7 @@ export function faceUpWays(s: GameState, id: ObjectId): { via: "morph" | "manife
   if (!o || o.zone !== "battlefield" || !o.status.faceDown) return [];
   const out: { via: "morph" | "manifest"; cost: string; mega: boolean }[] = [];
   // 702.37e: a permanent with a morph ability if it were face up (701.40c: a manifested card with morph too)
-  const k = faceKeyword(o, 0, "morph");
+  const k = faceKeyword(o, 0, "morph") ?? faceKeyword(o, 0, "disguise"); // 702.168d (engine 0.37.0): disguise turns up for its cost
   if (k && typeof k.cost === "string") out.push({ via: "morph", cost: k.cost, mega: k.mega === true });
   // 701.40b: a manifested permanent whose card is a creature card with a mana cost (701.40g: never an instant or sorcery)
   const front = o.def.faces[0];

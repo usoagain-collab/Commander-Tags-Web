@@ -1,0 +1,110 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "92bf8f05-cbfd-42d8-8bc1-d7f2e46f9872",
+  "name": "Victor, Valgavoth's Seneschal",
+  "oracleHash": "10e2385736c5d7b7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": {
+                  "type": "enchantment",
+                  "controller": "you"
+                }
+              },
+              {
+                "event": "unlocksDoor",
+                "object": {
+                  "subtype": "Room",
+                  "controller": "you"
+                },
+                "fully": true
+              }
+            ]
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "resolvedThisTurn": true
+                  },
+                  "==",
+                  1
+                ]
+              },
+              "then": [
+                {
+                  "surveil": 2
+                }
+              ]
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "resolvedThisTurn": true
+                  },
+                  "==",
+                  2
+                ]
+              },
+              "then": [
+                {
+                  "forEach": {
+                    "player": "opponents",
+                    "as": "p",
+                    "do": [
+                      {
+                        "discard": {
+                          "amount": 1,
+                          "player": "$p"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "resolvedThisTurn": true
+                  },
+                  "==",
+                  3
+                ]
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "zone": "graveyard",
+                      "kind": "card",
+                      "type": "creature"
+                    },
+                    "as": "c",
+                    "prompt": "Choose a creature card in a graveyard"
+                  }
+                },
+                {
+                  "returnToBattlefield": {
+                    "object": "$c",
+                    "underControlOf": "you"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

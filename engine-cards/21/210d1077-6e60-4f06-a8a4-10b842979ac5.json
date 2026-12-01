@@ -1,0 +1,78 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "210d1077-6e60-4f06-a8a4-10b842979ac5",
+  "name": "Halo Forager",
+  "oracleHash": "f017f4ea77579a3e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "number": 99,
+                "prompt": "Choose X for {X}",
+                "as": "n"
+              }
+            },
+            {
+              "unless": {
+                "player": "you",
+                "payGeneric": "$n",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "reflexive": {
+                "if": "$paid",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "kind": "card",
+                      "type": [
+                        "instant",
+                        "sorcery"
+                      ],
+                      "manaValue": {
+                        "==": "$n"
+                      }
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "may": {
+                      "prompt": "Cast it without paying its mana cost?",
+                      "do": [
+                        {
+                          "castSpell": {
+                            "objects": "$t",
+                            "free": true,
+                            "exileAfter": true,
+                            "optional": false
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

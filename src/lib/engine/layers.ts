@@ -84,6 +84,10 @@ export function printedChars(o: GameObject): Characteristics {
   // 310.12b (engine 0.32.0): a Siege has the intrinsic "When the last defense counter is removed from this permanent,
   // exile it, then you may cast it transformed without paying its mana cost."
   if (f.subtypes.includes("Siege") && f.types.includes("Battle") && !o.status.faceDown) abilities.push({ ability: SIEGE_TRIGGER, def: siegeDef(o.def, f.name), face: 0, index: 0, key: "i:siege", printed: false });
+  // 702.62 (engine 0.37.0): a card in exile that was given suspend by an effect ("it gains suspend": Delay, Jhoira)
+  if (o.zone === "exile" && o.marks?.includes("suspend") && !abilities.some((a) => a.ability.kind === "keyword" && (a.ability as { keyword?: string }).keyword === "suspend")) abilities.push({ ability: GRANTED_SUSPEND, def: GRANTED_SUSPEND_DEF, face: 0, index: 0, key: "i:suspend", printed: false });
+  // 702.168a, 701.58a (engine 0.37.0): a disguised or cloaked face-down permanent has ward {2}
+  if ((o.status.faceDown === "disguise" || o.status.faceDown === "cloak") && (o.zone === "battlefield" || o.zone === "stack")) abilities.push({ ability: FACE_DOWN_WARD, def: FACE_DOWN_WARD_DEF, face: 0, index: 0, key: "i:ward2", printed: false });
   return {
     name: f.name,
     manaCost: f.manaCost,
@@ -117,6 +121,22 @@ export const SIEGE_TRIGGER: Ability = {
 
 const siegeDefs = new WeakMap<CardDef, CardDef>();
 /** The intrinsic ability lives on its own small card definition (like a granted ability), named after the battle. */
+const FACE_DOWN_WARD = { kind: "keyword", keyword: "ward", cost: "{2}" } as unknown as Ability;
+const FACE_DOWN_WARD_DEF: CardDef = {
+  oracleId: "face-down-ward",
+  layout: "normal",
+  faces: [{ name: "", manaCost: null, typeLine: "", supertypes: [], types: [], subtypes: [], oracleText: "", power: null, toughness: null, loyalty: null, defense: null, colors: [] }],
+  script: { schema: LANGUAGE_VERSION, oracleId: "face-down-ward", name: "", faces: [{ abilities: [FACE_DOWN_WARD] }] },
+};
+
+const GRANTED_SUSPEND = { kind: "keyword", keyword: "suspend", count: 0, cost: "{0}" } as unknown as Ability;
+const GRANTED_SUSPEND_DEF: CardDef = {
+  oracleId: "granted-suspend",
+  layout: "normal",
+  faces: [{ name: "Suspend", manaCost: null, typeLine: "", supertypes: [], types: [], subtypes: [], oracleText: "", power: null, toughness: null, loyalty: null, defense: null, colors: [] }],
+  script: { schema: LANGUAGE_VERSION, oracleId: "granted-suspend", name: "Suspend", faces: [{ abilities: [GRANTED_SUSPEND] }] },
+};
+
 function siegeDef(of: CardDef, name: string): CardDef {
   const hit = siegeDefs.get(of);
   if (hit) return hit;
@@ -175,7 +195,7 @@ export function hasLayerAbilities(def: CardDef): boolean {
   const hit = defHasLayerAbilities.get(def);
   if (hit !== undefined) return hit;
   const yes = (def.script?.faces ?? []).some((f) =>
-    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "reconfigure" || a.keyword === "impending" || a.keyword === "bestow")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
+    f.abilities.some((a) => a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "devoid" || a.keyword === "reconfigure" || a.keyword === "impending" || a.keyword === "bestow")) || (a.kind === "static" && Array.isArray(a.effects) && (a.effects as JsonObject[]).some((e) => !!e && typeof e === "object" && "continuous" in e))),
   );
   defHasLayerAbilities.set(def, yes);
   return yes;
@@ -291,9 +311,11 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
     const ctx: EvalCtx = { controller: o.zone === "battlefield" || o.zone === "stack" ? c.controller : o.owner, self: id, vars: {}, x: 0, castWith: [] };
     for (const inst of c.abilities) {
       const a = inst.ability;
-      if (a.kind === "cda" || (a.kind === "keyword" && a.keyword === "changeling")) {
-        // 702.73a: changeling is a characteristic-defining ability, "this object is every creature type"
-        for (const p of partsOf({ do: a.kind === "cda" ? a.do : { allCreatureTypes: true } } as JsonObject, true)) {
+      if (a.kind === "cda" || (a.kind === "keyword" && (a.keyword === "changeling" || a.keyword === "devoid"))) {
+        // 702.73a: changeling is a characteristic-defining ability, "this object is every creature type";
+        // 702.114a (engine 0.37.0): devoid, "this object is colorless"
+        const cda = a.kind === "cda" ? a.do : a.keyword === "devoid" ? { setColors: [] } : { allCreatureTypes: true };
+        for (const p of partsOf({ do: cda } as JsonObject, true)) {
           out.push({ effectKey: `a${id}|${inst.key}`, order: order++, ...p, affects: "self", ctx, timestamp: -1, cda: true, source: id, abilityKey: inst.key, name: c.name });
         }
       } else if (a.kind === "keyword" && a.keyword === "reconfigure" && staticsWork) {
@@ -333,7 +355,7 @@ function gather(s: GameState, table: Table, domain: ObjectId[]): Part[] {
   return out;
 }
 
-const REF_KEYS = ["select", "minus", "union", "topOf", "follow", "attachedTo", "first", "linked"];
+const REF_KEYS = ["select", "minus", "union", "topOf", "follow", "attachedTo", "first", "linked", "sourceOf"];
 
 /** What `affects` names: "self", a reference ("$x", { attachedTo: self }, { select }), or a bare selector. */
 export function affectedNow(s: GameState, ctx: EvalCtx, affects: Json | undefined): ObjectId[] {
@@ -686,7 +708,7 @@ export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, thr
     // 208.4b (engine 0.22.0): what layers 7a and 7b leave is the base power and toughness
     if (layer === "7c") table = mapAll(table, (c, o) => withPTCounters({ ...c, basePower: c.power, baseToughness: c.toughness }, o), s);
 
-    const all = gather(s, table, onlyCda !== undefined ? [onlyCda] : domain).filter((p) => (onlyCda === undefined ? true : p.cda));
+    let all = gather(s, table, onlyCda !== undefined ? [onlyCda] : domain).filter((p) => (onlyCda === undefined ? true : p.cda));
     const fresh = all.filter((p) => p.layer === layer && !started.has(p.effectKey));
     const locked = [...started.values()].flatMap((x) => x.parts.filter((p) => p.layer === layer));
     const parts = [...locked, ...fresh];
@@ -721,6 +743,20 @@ export function derive(s: GameState, domain: ObjectId[], onlyCda?: ObjectId, thr
       rest = rest.filter((x) => x !== pick); // 613.8c: the rest are looked at again
     }
     for (const p of late) run(p);
+    // engine 0.37.0 (613.8, 611.3a): a static ability gained in layer 6 whose own effect is a layer 6 effect
+    // (Rune of Sustenance gives an Equipment "equipped creature has lifelink") applies too, after the grant
+    if (layer === "6" && parts.some((p) => p.op === "gainAbility" || p.op === "gainActivatedOf")) {
+      const seen = new Set(parts.map((p) => p.effectKey));
+      for (let round = 0; round < 4; round++) {
+        all = gather(s, table, onlyCda !== undefined ? [onlyCda] : domain).filter((p) => (onlyCda === undefined ? true : p.cda));
+        const more = all.filter((p) => p.layer === "6" && !seen.has(p.effectKey) && !started.has(p.effectKey));
+        if (!more.length) break;
+        for (const p of more) seen.add(p.effectKey);
+        for (const p of more.filter((x) => x.op !== "cantHave").sort(byTime)) run(p);
+        for (const p of more.filter((x) => x.op === "cantHave").sort(byTime)) run(p);
+        for (const p of late) run(p);
+      }
+    }
     if (layer === through) break;
   }
   return table;
