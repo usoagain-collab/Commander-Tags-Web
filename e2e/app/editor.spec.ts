@@ -27,7 +27,7 @@ test("Ctrl+Z undoes an add and Ctrl+Y redoes it", async ({ page, deck }) => {
 test("import a pasted list into the deck", async ({ page, deck }) => {
   await openDeck(page, deck);
   await fromMore(page, "Import a list");
-  await page.locator("textarea:not([readonly])").fill("1 Mystic Remora\n1 Explore\n\nMaybeboard\n1 Fact or Fiction");
+  await page.getByPlaceholder(/^Commander\n1 Meren/).fill("1 Mystic Remora\n1 Explore\n\nMaybeboard\n1 Fact or Fiction");
   await page.getByRole("button", { name: "Check list" }).click();
   await page.getByRole("button", { name: "Add cards" }).click();
   await waitForSaved(deck, (rows) => has(rows, "Mystic Remora") && has(rows, "Explore") && has(rows, "Fact or Fiction", "maybe"));
@@ -49,6 +49,8 @@ test("the card sheet opens on a card and removes it", async ({ page, deck }) => 
   const sheet = page.getByRole("dialog", { name: "Rhystic Study" });
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: /Remove from deck/ }).click();
+  // Rhystic Study fills Card advantage, which the seeded deck is short on, so the editor asks first.
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
   await waitForSaved(deck, (rows) => !has(rows, "Rhystic Study"));
 });
 

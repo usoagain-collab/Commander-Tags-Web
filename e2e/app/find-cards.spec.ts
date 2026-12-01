@@ -6,7 +6,7 @@ needsSignIn();
 test("Suggest shows picks for the deck and + Main adds one", async ({ page, deck }) => {
   await openDeck(page, deck);
   await page.getByRole("button", { name: /✦ Suggest/ }).click();
-  const add = page.getByRole("button", { name: "+ Main" }).first();
+  const add = page.getByRole("button", { name: "+ Main", exact: true }).first();
   // The first Suggest after a quiet spell can take several seconds on the free database.
   await expect(add).toBeVisible({ timeout: 45_000 });
   const title = (await add.getAttribute("title")) ?? "";

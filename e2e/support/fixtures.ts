@@ -19,7 +19,9 @@ export const test = base.extend<{ deck: string }>({
     await use(page);
   },
   deck: async ({}, use, testInfo) => {
-    const id = await seedDeck({ name: testInfo.title });
+    // A plain name: the test's title would put words like "Bracket" or "+ Main" in the hero's rename button,
+    // and role-name lookups for those buttons would find the deck name first.
+    const id = await seedDeck({ name: `test deck ${testInfo.workerIndex}-${Date.now()}` });
     await use(id);
     await deleteDeck(id);
   },

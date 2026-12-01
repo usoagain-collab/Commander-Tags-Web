@@ -13,7 +13,7 @@ test("Stats shows the mana curve and deck health", async ({ page, deck }) => {
 
 test("the bracket badge opens the Bracket screen", async ({ page, deck }) => {
   await openDeck(page, deck);
-  await page.getByRole("button", { name: /Bracket/ }).first().click();
+  await page.getByRole("button", { name: /^Bracket/ }).first().click();
   await expect(page.getByText("Brackets are a rough guide")).toBeVisible();
 });
 
