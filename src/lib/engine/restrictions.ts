@@ -68,6 +68,8 @@ const anyRule = (s: GameState, key: string) => rulesInForce(s).some((r) => r.rul
 /** Is this object under a restriction (cantAttack also counts cantAttackOrBlock; cantBlock without `blocking` only). */
 export function restricted(s: GameState, key: RestrictionKey, id: ObjectId): boolean {
   const keys: string[] = key === "cantAttack" || key === "cantBlock" ? [key, "cantAttackOrBlock"] : [key];
+  // 701.60c (engine 0.35.0): a suspected creature can't block
+  if (key === "cantBlock" && maybeObj(s, id)?.marks?.includes("suspected")) return true;
   if (!keys.some((k) => anyRule(s, k))) return false;
   return rulesInForce(s).some((r) => keys.some((k) => r.rule[k] !== undefined && (k !== "cantBlock" || r.rule.blocking === undefined) && (k !== "cantAttack" || r.rule.defender === undefined) && ruleObjects(s, r, r.rule[k]).includes(id)));
 }

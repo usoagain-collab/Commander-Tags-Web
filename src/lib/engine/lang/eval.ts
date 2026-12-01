@@ -3,7 +3,7 @@
 // and falls back to last known information (LKI) for an object that has already changed zones.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
-import { chars } from "../chars";
+import { chars, rulesInForce } from "../chars";
 import { printedFace } from "../cards";
 import { isCreatureType } from "../layers";
 import { manaAbilitiesOf } from "./abilities";
@@ -158,6 +158,10 @@ function relation(s: GameState, ctx: EvalCtx, seat: Seat, rel: string): boolean 
     case "any":
     case "each":
       return true;
+    case "defending":
+    case "active":
+      // engine 0.35.0: "creatures defending player controls" (the selector check accepted it, nothing matched)
+      return seatOf(s, ctx, rel) === seat;
     default:
       // engine 0.21.0: a variable holding several players ("those opponents") matches any of them
       if (rel.startsWith("$")) return seatOf(s, ctx, rel) === seat || seatsOf(s, ctx, rel).includes(seat);
@@ -331,6 +335,23 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         if ((at < 0 ? casts : casts.slice(0, at)).some((r) => r.seat === seat && r.from !== undefined && zoneIn(r.from, v))) return false;
         break;
       }
+      case "goaded": {
+        // 701.15 (engine 0.35.0): goaded by any player
+        const g = rulesInForce(s).some((r) => {
+          const arg = r.rule.goaded as any;
+          if (arg === undefined) return false;
+          const ids = arg && typeof arg === "object" && Array.isArray(arg.ids) ? (arg.ids as number[]) : objIds(refsOf(s, { controller: r.controller, self: r.source, vars: r.effect?.vars ?? {}, x: 0, castWith: [] }, arg));
+          return ids.includes(ref.o);
+        });
+        if (g !== v) return false;
+        break;
+      }
+      case "marked": {
+        // engine 0.35.0: a designation (monstrous, suspected, saddled)
+        const marks = maybeObj(s, ref.o)?.marks ?? [];
+        if (typeof v === "string" ? !marks.includes(v) : marks.includes((v as any).not)) return false;
+        break;
+      }
       case "paired":
         // 702.95 (engine 0.30.0): paired with another creature by soulbond
         if ((pairedOf(s, ref.o) !== null) !== v) return false;
@@ -425,8 +446,9 @@ export function matches(s: GameState, ctx: EvalCtx, ref: Ref, sel: any): boolean
         break;
       }
       case "sharesCreatureType": {
-        // engine 0.15.0: shares at least one creature type with one of those objects (changeling counts as all)
-        const others = objIds(refsOf(s, ctx, v as Json)).filter((x) => x !== ref.o);
+        // engine 0.15.0: shares at least one creature type with one of those objects (changeling counts as all);
+        // engine 0.35.0: an object with a creature type shares one with itself (Mana Echoes, Everything Comes to Dust)
+        const others = objIds(refsOf(s, ctx, v as Json));
         if (!others.some((x) => { const oc = charsOf(s, x); return !!oc && sharesCreatureType(c, oc); })) return false;
         break;
       }
@@ -772,7 +794,9 @@ export function seatOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): Seat
   if (expr === "defending") {
     // 506.2: the player this object attacks, or the controller of the planeswalker it attacks
     // engine 0.32.0 (310.9d, 508.5): or the protector of the battle it attacks
-    const t = s.combat?.attackers.find((a) => a.id === ctx.self)?.target;
+    // engine 0.35.0: for an Equipment or Aura, the creature it is attached to ("equipped creature attacks")
+    const host = maybeObj(s, ctx.self)?.attachedTo;
+    const t = s.combat?.attackers.find((a) => a.id === ctx.self)?.target ?? (host !== null && host !== undefined ? s.combat?.attackers.find((a) => a.id === host)?.target : undefined);
     if (!t) return null;
     return "p" in t ? t.p : battleProtector(s, t.o) ?? charsOf(s, t.o)?.controller ?? null;
   }
@@ -831,6 +855,13 @@ export function apnap(s: GameState): Seat[] {
   return order.filter((p) => live.includes(p));
 }
 
+/** engine 0.35.0: the players still in the game in turn order, starting with `first` (701.38a, "starting with you"). */
+export function turnOrderFrom(s: GameState, first: Seat): Seat[] {
+  const live = living(s);
+  const start = Math.max(0, s.seatOrder.indexOf(first));
+  return [...s.seatOrder.slice(start), ...s.seatOrder.slice(0, start)].filter((p) => live.includes(p));
+}
+
 // ---------------------------------------------------------------- numbers
 
 export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): number {
@@ -859,6 +890,22 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       return Array.isArray(arg) ? devotion(s, ctx.controller, arg.map((c: string) => COLOR_CODE[c] ?? c)) : devotion(s, ctx.controller, COLOR_CODE[arg] ?? arg);
     case "x":
       return ctx.x;
+    case "domain": {
+      // 207.2c (engine 0.35.0): domain: the number of basic land types among lands that player controls
+      const seat = seatOf(s, ctx, arg === true ? "you" : arg);
+      if (seat === null) return 0;
+      const types = new Set<string>();
+      for (const id of s.zones.battlefield) {
+        const c = chars(s, id);
+        if (c.controller === seat && c.types.includes("Land")) for (const t of c.subtypes) if (["Plains", "Island", "Swamp", "Mountain", "Forest"].includes(t)) types.add(t);
+      }
+      return types.size;
+    }
+    case "timesSquadPaid": {
+      // 702.157a (engine 0.35.0): how many times its squad cost was paid
+      const w = ctx.castWith.find((x) => x.startsWith("squads:"));
+      return w ? Number(w.slice(7)) : 0;
+    }
     case "timesKicked": {
       // 702.33c (engine 0.18.0): how many times a multikicker spell was kicked (castWith carries "kicks:N")
       const w = ctx.castWith.find((x) => x.startsWith("kicks:"));
@@ -1040,6 +1087,8 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
       const typed = (c: { types: string[] }, ts: Json) => (ts as string[]).some((t) => c.types.some((x) => x.toLowerCase() === t.toLowerCase()));
       if (Array.isArray(arg.types)) list = list.filter((c) => typed(c, arg.types));
       if (Array.isArray(arg.notTypes)) list = list.filter((c) => !typed(c, arg.notTypes));
+      // engine 0.35.0: castThisTurn { subtypes } ("Otter spells you've cast this turn")
+      if (Array.isArray(arg.subtypes)) list = list.filter((c) => (arg.subtypes as string[]).some((t) => (c.subtypes ?? []).includes(t)));
       if (Array.isArray(arg.colors)) list = list.filter((c) => (arg.colors as string[]).some((x) => (c.colors as string[]).includes(x)));
       return arg.sum === "manaValue" ? list.reduce((n, c) => n + c.manaValue, 0) : list.length;
     }
@@ -1173,6 +1222,15 @@ export function test(s: GameState, ctx: EvalCtx, cond: Json | undefined): boolea
     case "combatPhaseOf":
       // engine 0.15.0, 506.1: "if it's your combat phase": that player's turn, in one of the combat steps
       return seatOf(s, ctx, arg) === s.turn.activeSeat && ["beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat"].includes(s.turn.step);
+    case "duringStep": {
+      // engine 0.35.0: the current step is one of these (and, with player, it's that player's turn)
+      const a = arg as JsonObject;
+      const steps = (Array.isArray(a.step) ? a.step : [a.step]) as string[];
+      const cur = s.turn.step as string;
+      const combatSteps = ["beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat"];
+      const inStep = steps.some((x) => x === cur || (x === "main" && (cur === "main1" || cur === "main2")) || (x === "combat" && combatSteps.includes(cur)));
+      return inStep && (a.player === undefined || seatOf(s, ctx, a.player) === s.turn.activeSeat);
+    }
     case "mainPhaseOf":
       // engine 0.24.0, 505.1: "if it's your main phase": that player's turn, in a main phase
       return seatOf(s, ctx, arg) === s.turn.activeSeat && (s.turn.step === "main1" || s.turn.step === "main2");

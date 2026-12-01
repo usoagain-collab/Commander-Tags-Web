@@ -175,10 +175,24 @@ function manaOptions(add: Json | undefined, read?: ManaReader): ManaType[][] {
       const out = all.filter((b) => b.length > 0);
       return all.some((b) => b.length === 0) ? [...out, []] : out;
     }
+    // engine 0.35.0: "Add N mana of different colors": every set of N different colors
+    if (add.differentColors !== undefined) return distinctColorSets(amount(add.differentColors));
     // 106.1b: "in any combination of colors" / "{R}{R}, {R}{G}, or {G}{G}": every mix of the colors, n mana in all
     if (add.combination !== undefined) return combinations(add.combination === "any" ? COLORS : (add.combination as ManaType[]), amount(add.amount));
   }
   return [];
+}
+
+/** engine 0.35.0: every set of n different colors (WUBRG order kept). */
+function distinctColorSets(n: number): ManaType[][] {
+  if (n <= 0) return [[]];
+  const out: ManaType[][] = [];
+  const pick = (from: number, acc: ManaType[]) => {
+    if (acc.length === n) return void out.push(acc);
+    for (let i = from; i < COLORS.length; i++) pick(i + 1, [...acc, COLORS[i]]);
+  };
+  pick(0, []);
+  return out;
 }
 
 /** engine 0.16.0: the mana a `landsCouldMake` add may be; `colorsOnly` leaves out colorless ("any color"). */
@@ -233,6 +247,8 @@ export type Activatable = {
   part?: number;
   /** engine 0.26.0: a boast ability (702.142a): only if this creature attacked this turn, once a turn (twice with boastTwice). */
   boast?: boolean;
+  /** 702.177a (engine 0.35.0): an exhaust ability, activated only once per object. */
+  exhaust?: boolean;
 };
 
 /** Activated abilities among an object's abilities after layers (`chars(s, id).abilities`), in order. */
@@ -296,6 +312,7 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
       ...(a.modes !== undefined ? { modes: a.modes } : {}),
       sorcery: a.timing === "sorcery",
       oncePerTurn: a.limit === "oncePerTurn",
+      ...(a.limit === "exhaust" ? { exhaust: true } : {}),
       from: "activated",
       ...(a.if !== undefined ? { if: a.if } : {}),
       ...(a.reduce !== undefined ? { reduce: a.reduce } : {}),
@@ -386,6 +403,29 @@ function toActivatable(a: Ability, def: CardDef, face: number, index: number): A
         sorcery: false,
         oncePerTurn: false,
         from: "crew",
+      };
+    } else if (k === "monstrosity") {
+      // 701.37a (engine 0.35.0): "[Cost]: Monstrosity N" = "If this permanent isn't monstrous, put N +1/+1 counters on it and it becomes monstrous."
+      return { ...base, kind: "activated", zone: "battlefield", parts: costParts(a.cost), effect: [{ __monstrosity: { amount: a.amount as Json } }], sorcery: false, oncePerTurn: false, from: "monstrosity" };
+    } else if (k === "saddle") {
+      // 702.171a (engine 0.35.0): "Tap any number of other untapped creatures you control with total power N or greater:
+      // This permanent becomes saddled until end of turn. Saddle only as a sorcery."
+      return { ...base, kind: "activated", zone: "battlefield", parts: [{ tapCreatures: { power: a.amount as Json } }], effect: [{ __saddle: {} }], sorcery: true, oncePerTurn: false, from: "saddle" };
+    } else if (k === "levelUp") {
+      // 702.87a (engine 0.35.0): "[Cost]: Put a level counter on this permanent. Activate only as a sorcery."
+      return { ...base, kind: "activated", zone: "battlefield", parts: costParts(a.cost), effect: [{ addCounters: { on: "self", kind: "level", amount: 1 } }], sorcery: true, oncePerTurn: false, from: "levelUp" };
+    } else if (k === "embalm") {
+      // 702.128a (engine 0.35.0): "[Cost], Exile this card from your graveyard: Create a token that's a copy of it, except
+      // it's white and it's a Zombie in addition to its other types and has no mana cost. Embalm only as a sorcery."
+      return {
+        ...base,
+        kind: "activated",
+        zone: "graveyard",
+        parts: [...costParts(a.cost), { exile: { object: "self" } }],
+        effect: [{ copy: { object: "$paidExiled", except: { colors: ["W"], addSubtypes: ["Zombie"], noManaCost: true } } }],
+        sorcery: true,
+        oncePerTurn: false,
+        from: "embalm",
       };
     } else if (k === "classLevel") {
       // 717.2a: "[Cost]: Level N" = "[Cost]: This Class's level becomes N. Activate only if this Class is level
@@ -717,6 +757,38 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
         effect: [{ continuous: { layer: "7c", affects: "self", do: { modifyPT: [{ opponentsAttacked: true }, { opponentsAttacked: true }] }, duration: "endOfTurn" } }],
         zone: "battlefield",
         from: "melee",
+      };
+    case "squad":
+      // 702.157a (engine 0.35.0): "When this creature enters, if its squad cost was paid, create a token that's a copy of
+      // it for each time its squad cost was paid."
+      return {
+        ...base,
+        when: { event: "enters", object: "self" },
+        if: { compare: [{ timesSquadPaid: true }, ">=", 1] },
+        effect: [{ repeat: { times: { timesSquadPaid: true }, do: [{ copy: { object: "self" } }] } }],
+        zone: "battlefield",
+        from: "squad",
+      };
+    case "training":
+      // 702.149a (engine 0.35.0): "Whenever this creature and at least one other creature with power greater than this
+      // creature's power attack, put a +1/+1 counter on this creature."
+      return {
+        ...base,
+        when: { event: "attacks", object: "self" },
+        if: { exists: { type: "creature", attacking: true, other: true, power: { ">": { power: "self" } } } },
+        effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "self" } }],
+        zone: "battlefield",
+        from: "training",
+      };
+    case "mentor":
+      // 702.134a (engine 0.35.0): "Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power."
+      return {
+        ...base,
+        when: { event: "attacks", object: "self" },
+        targets: [{ id: "mentorT", select: { type: "creature", attacking: true, power: { "<": { power: "self" } } } }],
+        effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "$mentorT" } }],
+        zone: "battlefield",
+        from: "mentor",
       };
     case "exalted":
       // 702.83a: "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn."

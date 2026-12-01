@@ -70,6 +70,7 @@ const WATCHED = new Set<GameEvent["type"]>([
   "unlocked", // engine 0.31.0: unlocksDoor (709.5h)
   "keywordAction", // engine 0.34.0: scries, surveils, mills, proliferates, flipsCoin
   "dieRolled", // engine 0.34.0: rollsDie (706)
+  "designated", // engine 0.35.0: becomes monstrous, suspected, saddled
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
@@ -614,6 +615,14 @@ function matchEvent(now: GameState, sx: GameState, ctx: EvalCtx, when: JsonObjec
       if (w.event === "ringBearerChosen" && (e.bearer === null || !objectIs(now, ctx, e.bearer, w.object))) return null;
       return seen({ player: [{ p: e.seat }], ...(e.bearer !== null ? { object: [{ o: e.bearer }] } : {}) }, `rt${e.seat}:${e.bearer ?? "none"}`);
     }
+    case "designated": {
+      // engine 0.35.0: "when this creature becomes monstrous" (701.37b), "whenever a creature becomes suspected",
+      // "whenever this becomes saddled" (702.171b); mark names which, player who did it
+      if (e.type !== "designated" || !maybeObj(now, e.object)) return null;
+      if (w.mark !== undefined && w.mark !== e.mark) return null;
+      if (!objectIs(now, ctx, e.object, w.object) || !playerIs(ctx, e.seat, w.player)) return null;
+      return seen({ object: [{ o: e.object }], player: [{ p: e.seat }] }, `dg${e.object}:${e.mark}`);
+    }
     case "exerted": {
       // 701.43 (engine 0.23.0): a permanent was exerted ("When you do", the reflexive trigger of 701.43d)
       if (e.type !== "exerted" || !maybeObj(now, e.object)) return null;
@@ -731,9 +740,11 @@ function group(when: JsonObject, hits: Seen[]): Seen[] {
 }
 
 /** engine 0.17.0: which of that player's spells this turn of these card types this one is (1 = the first). */
-function nthAmong(s: GameState, seat: Seat, object: ObjectId, f: { types?: string[]; notTypes?: string[] }): number {
+function nthAmong(s: GameState, seat: Seat, object: ObjectId, f: { types?: string[]; notTypes?: string[]; subtypes?: string[] }): number {
   const typed = (c: CastRecord, ts: string[]) => ts.some((t) => c.types.some((x) => x.toLowerCase() === t.toLowerCase()));
-  const list = (s.turnMemory.casts ?? []).filter((c) => c.seat === seat && (!f.types || typed(c, f.types)) && (!f.notTypes || !typed(c, f.notTypes)));
+  // engine 0.35.0: subtypes ("your first Human creature spell each turn", Torgal; "first Otter spell", Alania)
+  const sub = (c: CastRecord, ts: string[]) => ts.some((t) => (c.subtypes ?? []).includes(t));
+  const list = (s.turnMemory.casts ?? []).filter((c) => c.seat === seat && (!f.types || typed(c, f.types)) && (!f.notTypes || !typed(c, f.notTypes)) && (!f.subtypes || sub(c, f.subtypes)));
   return list.findIndex((c) => c.object === object) + 1;
 }
 

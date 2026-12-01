@@ -591,6 +591,8 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
     if ((a.loyalty ?? 0) < 0 && (o.counters.loyalty ?? 0) < -(a.loyalty ?? 0)) return "not enough loyalty";
   }
   if (a.oncePerTurn && s.turnMemory.activated.includes(`${o.cardId}:${a.face}:${a.index}`)) return "only once each turn";
+  // 702.177a (engine 0.35.0): an exhaust ability works once per object
+  if (a.exhaust && o.marks?.includes(`exhausted:${a.face}:${a.index}`)) return "each exhaust ability can be activated only once (702.177a)";
   if (a.boast) {
     // 702.142a: only if this creature attacked this turn, and only once each turn (twice under a boastTwice rule)
     if (!attackedThisTurn(s, id)) return "boast only if this creature attacked this turn (702.142a)";
@@ -780,7 +782,9 @@ function modeParts(options: any[], chosen: number[]): { effect: Step[]; targets:
 
 /** Everything the stack object will need chosen, given the choices made so far. */
 export function planFor(s: GameState, o: GameObject, c: { seat: Seat; face: number; via?: string; modes?: number[]; kicked?: boolean; kicks?: number; offspring?: boolean; gift?: Seat | null; x?: number; spliced?: ObjectId[]; targets: Record<string, Ref[]> }): Plan {
-  const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? 0, castWith: castingWords(s, o, c) };
+  // engine 0.35.0 (107.3m): an enters trigger's target count reads its source's cast (X, times kicked), as castCtx does
+  const src = c.x === undefined ? triggerSourceCast(s, o) : undefined;
+  const ctx: EvalCtx = { controller: c.seat, self: selfOf(o), vars: { ...(o.ability?.trigger?.vars ?? {}), ...c.targets }, x: c.x ?? src?.x ?? 0, castWith: src ? [...new Set([...castingWords(s, o, c), ...castWords(src)])] : castingWords(s, o, c) };
   let effect: Step[] = [];
   let topTargets: Json | undefined;
   let modes: Plan["modes"];
@@ -966,7 +970,8 @@ function hexproofAgainst(keywords: { keyword: string; [k: string]: unknown }[], 
     if (k.keyword !== "hexproof") return false;
     if (!Array.isArray(k.from)) return true;
     const from = k.from.map((c) => ({ white: "W", blue: "U", black: "B", red: "R", green: "G" })[c as string] ?? c);
-    return colors.some((c) => from.includes(c)) || (from.includes("multicolored") && colors.length > 1);
+    // engine 0.35.0: "hexproof from monocolored" / "from colorless"
+    return colors.some((c) => from.includes(c)) || (from.includes("multicolored") && colors.length > 1) || (from.includes("monocolored") && colors.length === 1) || (from.includes("colorless") && colors.length === 0);
   });
 }
 
@@ -1060,6 +1065,8 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
   if (plan.kicker !== undefined && c.kicked === undefined) return ask(s, { kind: "yesNo", purpose: "kicker", prompt: `Kick ${name}?`, default: { yes: false } });
   // 702.33c (engine 0.18.0): multikicker: the player announces how many times they'll pay it (601.2b)
   if (!o.ability && faceKeyword(o, c.face, "multikicker") && c.kicks === undefined) return ask(s, { kind: "chooseX", purpose: "multikicker", prompt: `How many times to kick ${name}?`, min: 0, max: 99, default: { number: 0 } });
+  // 702.157a (engine 0.35.0): squad: "you may pay [cost] any number of times", announced like multikicker
+  if (!o.ability && faceKeyword(o, c.face, "squad") && c.squads === undefined) return ask(s, { kind: "chooseX", purpose: "squad", prompt: `How many times to pay the squad cost of ${name}?`, min: 0, max: 99, default: { number: 0 } });
   // 702.175a (engine 0.16.0): offspring is an optional additional cost, like kicker
   if (plan.offspring !== undefined && c.offspring === undefined) return ask(s, { kind: "yesNo", purpose: "offspring", prompt: `Pay the offspring cost of ${name}?`, default: { yes: false } });
   // 702.166a (engine 0.25.0): bargain, an optional additional cost; asked only when something can be sacrificed (601.2b)
@@ -1111,6 +1118,8 @@ export function nextCastStep(s: GameState, ev: GameEvent[]): GameState {
       // 601.2c: a spell needs legal targets; with too few, the cast can't be made. 603.3d: a triggered
       // ability without the targets it needs is removed from the stack (rollback does that for triggers).
       if (refs.length < spec.min) return rollback(s, ev, `no legal target for ${name}`);
+      // engine 0.35.0: "X targets" with X = 0 asks nothing
+      if (spec.min === 0 && spec.max === 0) return nextCastStep({ ...s, casting: { ...c, targets: { ...c.targets, [spec.id]: [] } } }, ev);
       return ask(s, { kind: "chooseTargets", prompt: spec.prompt ?? `Choose ${spec.min === spec.max ? spec.min : `${spec.min} to ${spec.max}`} target${spec.max === 1 ? "" : "s"} for ${name}`, refs, min: spec.min, max: Math.min(spec.max, refs.length), default: { targets: refs.slice(0, Math.max(spec.min, 1)) } });
     }
     if (spec.divide !== undefined && !(spec.id in c.divide)) {
@@ -1243,6 +1252,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   }
   if (c.kicked) extra.push(...costParts(faceKeyword(o, f, "kicker")?.cost as Json));
   for (let i = 0; i < (c.kicks ?? 0); i++) extra.push(...costParts(faceKeyword(o, f, "multikicker")?.cost as Json));
+  for (let i = 0; i < (c.squads ?? 0); i++) extra.push(...costParts(faceKeyword(o, f, "squad")?.cost as Json)); // 702.157a (engine 0.35.0)
   if (c.offspring) extra.push(...costParts(faceKeyword(o, f, "offspring")?.cost as Json));
   if (c.bargained) extra.push(BARGAIN_COST); // 702.166a (engine 0.25.0)
   if (c.boughtBack) extra.push(...costParts(faceKeyword(o, f, "buyback")?.cost as Json)); // 702.27a (engine 0.33.0)
@@ -1677,7 +1687,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
     }
     case "chooseX":
       if (!("number" in choice) || !Number.isInteger(choice.number) || choice.number < (d.min ?? 0) || choice.number > (d.max ?? 99)) return `choose a whole number from ${d.min ?? 0} to ${d.max ?? 99}`;
-      return go(d.purpose === "multikicker" ? { kicks: choice.number } : { x: choice.number });
+      return go(d.purpose === "multikicker" ? { kicks: choice.number } : d.purpose === "squad" ? { squads: choice.number } : { x: choice.number });
     case "chooseTargets": {
       if (!("targets" in choice)) return "choose targets";
       const t = choice.targets;
@@ -1894,7 +1904,7 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
   // 106.6 (engine 0.23.0): "If any of that mana is spent on a creature spell, it gains haste until end of turn"
   const riderHaste = paid.riders.some((r) => (r.spend.rider as JsonObject | undefined)?.haste === true);
   const spentInfo = { ...(manaFrom.length ? { manaFrom } : {}), ...(riderHaste ? { riderHaste: true as const } : {}), ...(Object.keys(spent).length ? { spent } : {}), ...(paid.uncounterable || next?.uncounterable ? { uncounterable: true } : {}), ...(riderCounters.length ? { riderCounters } : {}) };
-  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.boughtBack ? { boughtBack: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...(c.spliced?.length ? { spliced: splicedDefs(s, o, c.spliced) } : {}), ...spentInfo } };
+  if (!o.ability) o = { ...o, castInfo: { ...o.castInfo!, ...(c.modes ? { modes: c.modes } : {}), ...(c.kicked ? { kicked: true } : {}), ...(c.phyrexianLife ? { phyrexianPaid: c.phyrexianLife / 2 } : {}), ...(c.kicks ? { kicks: c.kicks } : {}), ...(c.squads ? { squads: c.squads } : {}), ...(c.gainsHaste ? { gainsHaste: true } : {}), ...(c.offspring ? { offspring: true } : {}), ...(c.bargained ? { bargained: true } : {}), ...(c.boughtBack ? { boughtBack: true } : {}), ...(c.gift !== undefined && c.gift !== null ? { gift: c.gift } : {}), ...(c.costChoice !== undefined ? { costChoice: c.costChoice } : {}), ...(c.x !== undefined ? { x: c.x } : {}), ...(c.spliced?.length ? { spliced: splicedDefs(s, o, c.spliced) } : {}), ...spentInfo } };
   s = { ...setObj(s, o), casting: null, pendingDecision: null };
   if (o.ability && (c.x !== undefined || c.modes)) {
     o = { ...o, ability: { ...o.ability, ...(c.x !== undefined ? { x: c.x } : {}), ...(c.modes ? { modes: c.modes } : {}) } };
@@ -1911,12 +1921,15 @@ export function completeCast(s0: GameState, ev: GameEvent[], plan: ReturnType<ty
         activated: [...tm.activated, ...(a.oncePerTurn || a.boast ? [`${o.ability.sourceCard}:${a.face}:${a.index}`] : []), ...(a.from === "equip" && s.turn.activeSeat === c.seat ? [`equip:${c.seat}`] : [])],
       },
     };
+    // 702.177a (engine 0.35.0): note the exhaust ability as used on its source
+    const exSrc = a.exhaust ? maybeObj(s, o.ability.source) : undefined;
+    if (exSrc) s = setObj(s, { ...exSrc, marks: [...(exSrc.marks ?? []), `exhausted:${a.face}:${a.index}`] });
     ev.push({ type: "activate", seat: c.seat, object: o.id, source: o.ability.source });
   } else {
     const nth = (s.turnMemory.spellsCast[c.seat] ?? 0) + 1;
     const spellsCast = { ...s.turnMemory.spellsCast, [c.seat]: nth };
     const ch = chars(s, o.id);
-    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}), ...(manaFrom.length ? { manaFrom } : {}) };
+    const cast = { seat: c.seat, object: o.id, types: ch.types, colors: ch.colors, manaValue: ch.manaValue, subtypes: ch.subtypes, name: ch.name, ...(o.castInfo?.fromZone ? { from: o.castInfo.fromZone } : {}), ...(manaFrom.length ? { manaFrom } : {}) };
     s = { ...s, turnMemory: { ...s.turnMemory, spellsCast, casts: [...(s.turnMemory.casts ?? []), cast] } };
     // engine 0.26.0: names cast this game ("you've cast another spell named Approach of the Second Sun this game")
     const names = s.gameMemory.castNames ?? {};

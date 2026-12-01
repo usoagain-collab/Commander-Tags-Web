@@ -773,6 +773,9 @@ function finishCleanup(s0: GameState, ev: GameEvent[]): GameState {
       s = setObj(s, { ...o, damage: 0, deathtouchHit: false });
       any = true;
     }
+    // 702.171b (engine 0.35.0): a permanent stays saddled until end of turn
+    const o2 = obj(s, id);
+    if (o2.marks?.includes("saddled")) s = setObj(s, { ...o2, marks: o2.marks.filter((m) => m !== "saddled") });
   }
   if (any) ev.push({ type: "damageRemoved" });
   s = dropDeadEffects(endTurnEffects(endTurnShields(s), ev));

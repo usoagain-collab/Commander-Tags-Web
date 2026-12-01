@@ -36,7 +36,8 @@ export function parseTypeLine(typeLine: string): Pick<FaceDef, "supertypes" | "t
   return {
     supertypes: words.filter((w) => SUPERTYPES.has(w)),
     types: words.filter((w) => !SUPERTYPES.has(w)),
-    subtypes: right.split(/\s+/).filter(Boolean),
+    // engine 0.35.0 (205.3m): "Time Lord" is one creature type of two words
+    subtypes: right.replace(/\bTime Lord\b/g, "Time_Lord").split(/\s+/).filter(Boolean).map((w) => w.replace("_", " ")),
   };
 }
 

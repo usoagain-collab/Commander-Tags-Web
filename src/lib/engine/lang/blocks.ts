@@ -179,6 +179,10 @@ export const BLOCKS: BlockDef[] = [
   block("phaseOut", "state", "702.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   // engine 0.28.0, 701.64a: "harness [this permanent]": it becomes harnessed (a designation, 701.64b)
   block("harness", "state", "701.64", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
+  // engine 0.35.0 (701.38): "each player votes for X or Y", starting with you (or `starting`), in turn order
+  block("vote", "choices", "701.38", "now", { options: f("any"), select: f("selector"), starting: f("player"), prompt: f("string"), as: f("bind", true) }, { oneOf: ["options", "select"], core: false }),
+  // engine 0.35.0 (701.60): "suspect it" (menace and can't block while suspected); off: "it's no longer suspected"
+  block("suspect", "state", "701.60", "now", { ...OBJ, off: f("bool") }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   // engine 0.28.0, 702.179c: "increase your speed by N" (a player with no speed gets N)
   block("increaseSpeed", "game", "702.179c", "now", { amount: f("number"), player: f("player") }, { core: false }),
   block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
@@ -380,7 +384,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
       effect: f("steps"),
       modes: f("any"), // 700.2: "Choose one —" (Koma)
       timing: f("string", false, ["sorcery", "instant"]),
-      limit: f("string", false, ["oncePerTurn"]),
+      // engine 0.35.0: "exhaust" (702.177a: "Activate each exhaust ability only once", per object)
+      limit: f("string", false, ["oncePerTurn", "exhaust"]),
       minX: f("number"), // engine 0.34.0 (107.3): "X can't be 0"
       if: f("condition"), // 602.5b: "Activate only if ..."
       reduce: f("number"), // 601.2f: costs this much generic mana less
@@ -579,6 +584,16 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   // engine 0.28.0
   startYourEngines: kw("702.179", "now", "its controller gets speed 1 if they have none (704.5aa); speed rises once on each of their turns when an opponent loses life, to 4 at most (702.179d)"),
   toSolve: kw("720.3a", "now", "a Case: at the beginning of your end step, if `if` holds and it isn't solved, it becomes solved; abilities with solved: true work only then (702.169)", { if: f("condition", true) }),
+  // engine 0.35.0
+  monstrosity: kw("701.37", "now", "an activated ability: if this isn't monstrous, put N +1/+1 counters on it and it becomes monstrous (701.37a); selector marked: \"monstrous\"", { amount: f("number", true), cost: f("cost", true) }),
+  saddle: kw("702.171", "now", "tap other untapped creatures you control with total power N or more: this becomes saddled until end of turn; only as a sorcery (702.171a)", { amount: f("number", true) }),
+  levelUp: kw("702.87", "now", "pay the cost: put a level counter on this; only as a sorcery (702.87a)", { cost: f("cost", true) }),
+  embalm: kw("702.128", "now", "from your graveyard, pay and exile it: a token copy that's a white Zombie with no mana cost, only as a sorcery (702.128a)", { cost: f("cost", true) }),
+  squad: kw("702.157", "now", "an additional cost paid any number of times; when it enters, a token copy for each time ({ timesSquadPaid: true } counts them) (702.157a)", { cost: f("cost", true) }),
+  training: kw("702.149", "now", "whenever this attacks with another creature with greater power, put a +1/+1 counter on this (702.149a)"),
+  mentor: kw("702.134", "now", "whenever this attacks, put a +1/+1 counter on target attacking creature with lesser power (702.134a)"),
+  devour: kw("702.82", "now", "as this enters, you may sacrifice any number of creatures; it enters with N +1/+1 counters for each (702.82a); `select` narrows what can be devoured", { amount: f("number", true), select: f("selector") }),
+  sunburst: kw("702.44", "now", "enters with a +1/+1 counter (charge counter if not a creature) for each color of mana spent to cast it (702.44a)"),
   companion: kw("702.139", "now", "deck condition and the {3} special action (116.2g); the condition is checked when the deck is built, not by the engine", { condition: f("any", true) }),
 };
 
