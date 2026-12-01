@@ -26,7 +26,7 @@ import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, PlayerControl, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task, ZoneName } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
 import { cantBeCountered, costParts, giftSteps, landTypes, manaAbilitiesOf, manaPart, spendOf } from "./abilities";
-import { apnap, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
+import { apnap, turnOrderFrom, charsOf, manaReader, isObjRef, matches, numberOf, objIds, refKey, refsOf, seatOf, seatsOf, selectAll, test, topOfLibrary, valRefs, type EvalCtx } from "./eval";
 import type { Json, JsonObject, Ref, Step, Val } from "./script-types";
 import { LANGUAGE_VERSION } from "./script-types";
 import { BUILT_IN_TOKENS, tokenDef, tokenFits } from "./tokens";
@@ -297,7 +297,8 @@ function putOnBottom(s0: GameState, ev: GameEvent[], ids: ObjectId[]): GameState
 
 function chooseCount(s: GameState, ctx: EvalCtx, a: A, available: number): { min: number; max: number } {
   if (a.count !== undefined) {
-    if (typeof a.count === "object" && a.count !== null && ("min" in a.count || "max" in a.count)) {
+    // engine 0.35.0: `{ max: [a, b] }` is the number expression "the greater of", not a range
+    if (typeof a.count === "object" && a.count !== null && ("min" in a.count || "max" in a.count) && !("max" in a.count && Array.isArray(a.count.max) && !("min" in a.count))) {
       const min = a.count.min === undefined ? 0 : numberOf(s, ctx, a.count.min);
       const max = a.count.max === undefined ? available : numberOf(s, ctx, a.count.max);
       return { min: Math.min(min, available), max: Math.min(max, available) };
@@ -1138,6 +1139,8 @@ const HANDLERS: Record<string, Handler> = {
     const { min, max } = chooseCount(s, ctx, { count: a.count ?? 1 }, candidates.length);
     // engine 0.33.0: with a choice of how many (min below max, "sacrifice up to N"), the player is asked even when
     // there are N or fewer candidates
+    // engine 0.35.0: sacrificing none (a count of 0, "half, rounded down" of 1) asks nothing
+    if (max === 0) return finish([]);
     if (candidates.length <= max && min >= Math.min(max, candidates.length)) return finish(candidates);
     if (!candidates.length) return finish([]);
     if (!answer) {
@@ -1334,6 +1337,16 @@ const HANDLERS: Record<string, Handler> = {
       if (typeof r === "string" || !("picks" in r)) return r;
       return { s: takeCounters(s, ev, id, r.picks) };
     }
+    // engine 0.35.0: counters on players ("removes one rad counter from themselves", 729.1)
+    for (const r of refsOf(s, ctx, a.on)) {
+      if (!("p" in r)) continue;
+      const seat = s.seats[r.p];
+      const have = a.kind === "poison" ? seat.poison : seat.counters?.[a.kind] ?? 0;
+      const n = a.amount === undefined ? have : Math.min(have, numberOf(s, ctx, a.amount));
+      if (n <= 0) continue;
+      s = a.kind === "poison" ? setSeat(s, r.p, { poison: have - n }) : setSeat(s, r.p, { counters: { ...(seat.counters ?? {}), [a.kind]: have - n } });
+      ev.push({ type: "counters", object: null, seat: r.p, kind: a.kind, amount: -n });
+    }
     // engine 0.18.0: a card in exile can lose counters too (suspend's time counters, 702.62a)
     for (const id of liveIds(s, refsOf(s, ctx, a.on)).filter((x) => ["battlefield", "exile"].includes(obj(s, x).zone))) {
       const o = obj(s, id);
@@ -1399,7 +1412,21 @@ const HANDLERS: Record<string, Handler> = {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     let bundle: ManaType[];
     if (typeof a.mana === "string") bundle = bundleOf(a.mana);
-    else if (a.mana.combination !== undefined) {
+    else if (a.mana.differentColors !== undefined) {
+      // engine 0.35.0: "Add N mana of different colors": one color at a time, each different from those already chosen
+      const n = Math.min(5, numberOf(s, ctx, a.mana.differentColors));
+      const chosen = asked ? [...((data as unknown as ManaType[]) ?? [])] : [];
+      if (asked) {
+        if (!("color" in asked) || !(COLORS as string[]).includes(asked.color) || chosen.includes(asked.color)) return `choose a color not chosen yet: ${COLORS.filter((c) => !chosen.includes(c)).join(", ")}`;
+        chosen.push(asked.color);
+      }
+      if (chosen.length >= n) {
+        for (const c of chosen) ev.push({ type: "manaAdded", seat, mana: c, amount: 1 });
+        return { s: setSeat(s, seat, { pool: addToPool(s.seats[seat].pool, chosen) }) };
+      }
+      const left = COLORS.filter((c) => !chosen.includes(c));
+      return { s, ask: { decision: decision({ seat, kind: "chooseColor", prompt: `Choose a different color of mana (${n - chosen.length} left)`, options: [], default: { color: left[0] } }), data: chosen as unknown as Val } };
+    } else if (a.mana.combination !== undefined) {
       // 106.1b: "in any combination": one color chosen for each mana, one question at a time
       const colors: ManaType[] = a.mana.combination === "any" ? COLORS : [...new Set(a.mana.combination as ManaType[])];
       const left = asked ? (data as unknown as number) : a.mana.amount === undefined ? 1 : numberOf(s, ctx, a.mana.amount);
@@ -1718,6 +1745,47 @@ const HANDLERS: Record<string, Handler> = {
     return groupRefusal(s, ctx, picked, a.group) ?? { s, bind: { [a.as]: asRefs(picked) } };
   },
 
+  // 701.38a (engine 0.35.0): "each player votes for X or Y": each player, starting with `starting` (you) and going in
+  // turn order, chooses one option. Words bind "<as>_<word>" to the number of votes each got; objects (`select`)
+  // bind `as` to the objects with the most votes or tied for most, and "<as>_<n>"-style counts aren't kept.
+  vote(s, ev, ctx, a, answer, data) {
+    const first = a.starting === undefined ? ctx.controller : seatOf(s, ctx, a.starting) ?? ctx.controller;
+    const voters = turnOrderFrom(s, first);
+    const words = Array.isArray(a.options) ? (a.options as string[]) : null;
+    const cands = words ? [] : liveIds(s, selectAll(s, ctx, a.select));
+    const size = words ? words.length : cands.length;
+    // data: [[{ p: next voter index }], tallies as { o: count } in option order]
+    let at = 0;
+    let tally: number[] = new Array(size).fill(0);
+    if (answer && Array.isArray(data)) {
+      const [cur, t] = data as Ref[][];
+      at = (cur[0] as { p: number }).p;
+      tally = t.map((r) => (r as { o: number }).o);
+      let pick: number;
+      if (words) {
+        if (!("modes" in answer) || answer.modes.length !== 1 || !Number.isInteger(answer.modes[0]) || answer.modes[0] < 0 || answer.modes[0] >= words.length) return `vote for one of ${words.join(", ")} (modes: [index])`;
+        pick = answer.modes[0];
+      } else {
+        const picked = pickObjects(answer, cands, 1, 1);
+        if (typeof picked === "string") return picked;
+        pick = cands.indexOf(picked[0]);
+      }
+      tally[pick]++;
+      at++;
+    }
+    if (size > 0)
+      for (; at < voters.length; ) {
+        const seat = voters[at];
+        const next: Val = [[{ p: at }], tally.map((o) => ({ o }))];
+        if (words) return { s, ask: { decision: decision({ seat, kind: "chooseModes", purpose: "vote", prompt: `Vote: ${words.join(" or ")}`, min: 1, max: 1, default: { modes: [0] } }), data: next } };
+        return { s, ask: { decision: decision({ seat, kind: "chooseObjects", purpose: "vote", prompt: a.prompt ?? "Vote for one", candidates: cands, min: 1, max: 1, default: { objects: cands.slice(0, 1) } }), data: next } };
+      }
+    ev.push({ type: "voted", seat: ctx.controller, votes: tally });
+    if (words) return { s, bind: Object.fromEntries(words.map((w, i) => [`${a.as}_${w}`, tally[i]])) };
+    const most = Math.max(0, ...tally);
+    return { s, bind: { [a.as]: asRefs(cands.filter((_, i) => most > 0 && tally[i] === most)) } };
+  },
+
   splitPiles(s, ev, ctx, a, answer, data) {
     const seat = seatOf(s, ctx, a.player) ?? ctx.controller;
     const ids = liveIds(s, refsOf(s, ctx, a.objects));
@@ -1926,6 +1994,16 @@ HANDLERS.amass = (s, ev, ctx, a) => {
     { choose: { select: army, count: 1, prompt: `Choose an Army to amass ${sub} ${String(a.amount)}`, as } },
     { addCounters: { kind: "+1/+1", amount: a.amount, on: "$" + as } },
     { continuous: { layer: "4", affects: "$" + as, do: { addSubtypes: [sub] } } },
+  ];
+  return { s, push: push as unknown as Step[] };
+};
+
+// 701.53a (engine 0.35.0): "incubate N": create an Incubator token with N +1/+1 counters on it. `as` binds the token.
+HANDLERS.incubate = (s, _ev, _ctx, a) => {
+  const as = typeof a.as === "string" ? a.as : "__incubated";
+  const push = [
+    { createToken: { token: "Incubator", controller: a.player ?? "you", as } },
+    { addCounters: { kind: "+1/+1", amount: a.amount, on: "$" + as } },
   ];
   return { s, push: push as unknown as Step[] };
 };
@@ -2279,6 +2357,32 @@ HANDLERS.harness = (s0, ev, ctx, a) => {
   }
   return { s };
 };
+/** engine 0.35.0: gives permanents a designation (monstrous, suspected, saddled), or takes it away (`off`). */
+export function markObjects(s0: GameState, ev: GameEvent[], ids: ObjectId[], mark: string, off = false, seat?: Seat): GameState {
+  let s = s0;
+  for (const id of ids) {
+    const o = maybeObj(s, id);
+    if (!o || o.zone !== "battlefield") continue;
+    const has = !!o.marks?.includes(mark);
+    if (has === !off) continue;
+    s = setObj(s, { ...o, marks: off ? (o.marks ?? []).filter((m) => m !== mark) : [...(o.marks ?? []), mark] });
+    if (!off) ev.push({ type: "designated", object: id, mark, seat: seat ?? chars(s, id).controller });
+  }
+  return s;
+}
+// 701.37a (engine 0.35.0): monstrosity's effect: "If this permanent isn't monstrous, put N +1/+1 counters on it and it becomes monstrous."
+HANDLERS.__monstrosity = (s0, ev, ctx, a) => {
+  const o = maybeObj(s0, ctx.self);
+  if (!o || o.zone !== "battlefield" || o.marks?.includes("monstrous")) return { s: s0 };
+  const s1 = putCounters(s0, ev, { o: o.id }, "+1/+1", numberOf(s0, ctx, a.amount as Json), ctx.controller);
+  return { s: markObjects(s1, ev, maybeObj(s1, o.id) ? [o.id] : [], "monstrous", false, ctx.controller) };
+};
+// 701.60a-c (engine 0.35.0): "suspect it": it becomes suspected (menace and can't block while it is); `off`: it's no longer suspected
+HANDLERS.suspect = (s, ev, ctx, a) => ({ s: markObjects(s, ev, onField(s, objectsArg(s, ctx, a)), "suspected", a.off === true, ctx.controller) });
+// 702.171a (engine 0.35.0): saddle's effect: "This permanent becomes saddled until end of turn."
+HANDLERS.__saddle = (s, ev, ctx) => ({ s: markObjects(s, ev, onField(s, [{ o: ctx.self }]), "saddled", false, ctx.controller) });
+BLOCK_BY_NAME.__monstrosity = { name: "__monstrosity", group: "structure", rule: "701.37a", runs: "now", core: false, fields: {} };
+BLOCK_BY_NAME.__saddle = { name: "__saddle", group: "structure", rule: "702.171a", runs: "now", core: false, fields: {} };
 // 720.3a (engine 0.28.0): a Case's to-solve trigger resolving: it becomes solved (only while on the battlefield).
 HANDLERS.__solve = (s, ev, ctx) => {
   const o = maybeObj(s, ctx.self);
@@ -2963,6 +3067,7 @@ function sacrificeEach(s: GameState, ev: GameEvent[], ctx: EvalCtx & { r: Resolu
     const cands = candidatesOf(seat);
     const { min, max } = chooseCount(s, { ...ctx, controller: seat }, { count: a.count ?? 1 }, cands.length);
     if (cands.length === 0) none = [...none, seat];
+    if (max === 0) continue; // engine 0.35.0: a count of 0 asks nothing
     if (cands.length <= max) {
       picked = [...picked, ...cands];
       continue;

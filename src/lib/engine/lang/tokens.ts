@@ -65,8 +65,33 @@ export const GOLD: TokenScript = {
   abilities: [{ kind: "mana", cost: [{ sacrifice: { object: "self" } }], add: { anyColor: 1 } }],
 };
 
-// engine 0.16.0: Food, Clue, Fish and Octopus are built in too (gift, Academy Manufactor, Peregrin Took); engine 0.25.0: Map
-export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS, Map: MAP, Gold: GOLD };
+/**
+ * 701.53a (engine 0.35.0): an Incubator is a colorless Incubator artifact with "{2}: Transform this artifact"; its back
+ * face is a 0/0 colorless Phyrexian artifact creature named Phyrexian Token. Played here as an effect that makes it
+ * that back face for good (its counters stay).
+ */
+export const INCUBATOR: TokenScript = {
+  id: "Incubator",
+  name: "Incubator",
+  types: ["artifact"],
+  subtypes: ["Incubator"],
+  abilities: [
+    {
+      kind: "activated",
+      cost: ["{2}"],
+      effect: [
+        { continuous: { layer: "3", affects: "self", do: { setName: "Phyrexian Token" } } },
+        { continuous: { layer: "4", affects: "self", do: { addTypes: ["creature"], removeSubtypes: ["Incubator"], addSubtypes: ["Phyrexian"] } } },
+        { continuous: { layer: "6", affects: "self", do: { removeAllAbilities: true } } },
+        { continuous: { layer: "7b", affects: "self", do: { setBasePT: [0, 0] } } },
+      ],
+    },
+  ],
+};
+
+// engine 0.16.0: Food, Clue, Fish and Octopus are built in too (gift, Academy Manufactor, Peregrin Took); engine 0.25.0: Map;
+// engine 0.35.0: Incubator
+export const BUILT_IN_TOKENS: Record<string, TokenScript> = { Treasure: TREASURE, Food: FOOD, Clue: CLUE, Fish: FISH, Octopus: OCTOPUS, Map: MAP, Gold: GOLD, Incubator: INCUBATOR };
 
 export function tokenDef(t: TokenScript): CardDef {
   const types = t.types.map(cap);

@@ -152,6 +152,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.34.0: by: the player who puts them (122.6; "they put two +1/+1 counters on a creature they control"), default you
   block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool"), by: f("player") }),
   block("proliferate", "numbers", "701.34", "now", { ...AS }, { core: false }),
+  // engine 0.35.0: "incubate N" (701.53a): an Incubator token with N +1/+1 counters
+  block("incubate", "making", "701.53", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount", core: false }),
   // engine 0.19.0: kind "any" with upTo: "remove up to three counters from target permanent" (its controller picks the kinds)
   block("removeCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), upTo: f("bool") }),
   // engine 0.19.0 (122.5): move counters from one object to another: one (of a kind chosen), "any number", or "all"
@@ -179,6 +181,10 @@ export const BLOCKS: BlockDef[] = [
   block("phaseOut", "state", "702.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   // engine 0.28.0, 701.64a: "harness [this permanent]": it becomes harnessed (a designation, 701.64b)
   block("harness", "state", "701.64", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
+  // engine 0.35.0 (701.38): "each player votes for X or Y", starting with you (or `starting`), in turn order
+  block("vote", "choices", "701.38", "now", { options: f("any"), select: f("selector"), starting: f("player"), prompt: f("string"), as: f("bind", true) }, { oneOf: ["options", "select"], core: false }),
+  // engine 0.35.0 (701.60): "suspect it" (menace and can't block while suspected); off: "it's no longer suspected"
+  block("suspect", "state", "701.60", "now", { ...OBJ, off: f("bool") }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   // engine 0.28.0, 702.179c: "increase your speed by N" (a player with no speed gets N)
   block("increaseSpeed", "game", "702.179c", "now", { amount: f("number"), player: f("player") }, { core: false }),
   block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
@@ -245,7 +251,6 @@ export const BLOCKS: BlockDef[] = [
   ),
   block("splitPiles", "choices", "700.3", "now", { objects: f("objects", true), player: f("player"), piles: f("number"), as: f("bind", true) }),
   block("choosePile", "choices", "700.3", "now", { from: f("objects", true), player: f("player"), as: f("bind", true), other: f("bind") }),
-  block("vote", "choices", "701.38", "later", { options: f("any", true), as: f("bind", true) }),
 
   // ---- control flow (if is written { if, then, else })
   block("if", "flow", "608.2c", "now", { if: f("condition", true), then: f("steps", true), else: f("steps") }),
@@ -380,7 +385,8 @@ export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
       effect: f("steps"),
       modes: f("any"), // 700.2: "Choose one —" (Koma)
       timing: f("string", false, ["sorcery", "instant"]),
-      limit: f("string", false, ["oncePerTurn"]),
+      // engine 0.35.0: "exhaust" (702.177a: "Activate each exhaust ability only once", per object)
+      limit: f("string", false, ["oncePerTurn", "exhaust"]),
       minX: f("number"), // engine 0.34.0 (107.3): "X can't be 0"
       if: f("condition"), // 602.5b: "Activate only if ..."
       reduce: f("number"), // 601.2f: costs this much generic mana less
@@ -485,6 +491,12 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   fuse: kw("702.102", "now", "you may cast both halves of this split card from your hand (702.102a)", {}),
   // engine 0.29.0: cast from your graveyard for this cost, tapping a creature to reduce it, then exiled (702.180a-c)
   harmonize: kw("702.180", "now", "you may cast this card from your graveyard for its harmonize cost, tapping an untapped creature you control to reduce it by that creature's power; then it is exiled (702.180)", { cost: f("cost", true) }),
+  // engine 0.35.0: an alternative cost after your Assassin or commander dealt combat damage to a player this turn (702.173a)
+  freerunning: kw("702.173", "now", "you may cast this spell for its freerunning cost if you dealt combat damage to a player this turn with an Assassin or commander (702.173a)", { cost: f("cost", true) }),
+  // engine 0.35.0: cast during your declare blockers step for this cost, returning an unblocked attacker; it enters tapped and attacking (702.190)
+  sneak: kw("702.190", "now", "during your declare blockers step you may cast this spell for its sneak cost, returning an unblocked creature you control to its owner's hand; it enters tapped and attacking (702.190)", { cost: f("cost", true) }),
+  // engine 0.35.0: cast this card transformed from your graveyard for this cost (702.146a)
+  disturb: kw("702.146", "now", "you may cast this card transformed from your graveyard for its disturb cost (702.146a)", { cost: f("cost", true) }),
   mayhem: kw("702.187", "now", "as long as you discarded this card this turn, you may cast it from your graveyard for its mayhem cost (702.187b)", { cost: f("cost", true) }),
   boast: kw("702.142", "now", "an activated ability: activate only if this creature attacked this turn and only once each turn (702.142a); rule boastTwice lets it twice", { cost: f("cost", true), effect: f("steps", true), targets: f("any") }),
   encore: kw("702.141", "now", "from your graveyard, pay and exile it: for each opponent a hasty token copy that attacks that opponent this turn if able, sacrificed at the next end step; only as a sorcery (702.141a)", { cost: f("cost", true) }),
@@ -579,6 +591,18 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   // engine 0.28.0
   startYourEngines: kw("702.179", "now", "its controller gets speed 1 if they have none (704.5aa); speed rises once on each of their turns when an opponent loses life, to 4 at most (702.179d)"),
   toSolve: kw("720.3a", "now", "a Case: at the beginning of your end step, if `if` holds and it isn't solved, it becomes solved; abilities with solved: true work only then (702.169)", { if: f("condition", true) }),
+  // engine 0.35.0
+  monstrosity: kw("701.37", "now", "an activated ability: if this isn't monstrous, put N +1/+1 counters on it and it becomes monstrous (701.37a); selector marked: \"monstrous\"", { amount: f("number", true), cost: f("cost", true) }),
+  saddle: kw("702.171", "now", "tap other untapped creatures you control with total power N or more: this becomes saddled until end of turn; only as a sorcery (702.171a)", { amount: f("number", true) }),
+  levelUp: kw("702.87", "now", "pay the cost: put a level counter on this; only as a sorcery (702.87a)", { cost: f("cost", true) }),
+  embalm: kw("702.128", "now", "from your graveyard, pay and exile it: a token copy that's a white Zombie with no mana cost, only as a sorcery (702.128a)", { cost: f("cost", true) }),
+  squad: kw("702.157", "now", "an additional cost paid any number of times; when it enters, a token copy for each time ({ timesSquadPaid: true } counts them) (702.157a)", { cost: f("cost", true) }),
+  training: kw("702.149", "now", "whenever this attacks with another creature with greater power, put a +1/+1 counter on this (702.149a)"),
+  mentor: kw("702.134", "now", "whenever this attacks, put a +1/+1 counter on target attacking creature with lesser power (702.134a)"),
+  devour: kw("702.82", "now", "as this enters, you may sacrifice any number of creatures; it enters with N +1/+1 counters for each (702.82a); `select` narrows what can be devoured", { amount: f("number", true), select: f("selector") }),
+  // engine 0.35.0: "This creature enters prepared" (723.3a): it becomes prepared as it enters
+  entersPrepared: kw("723.3a", "now", "this permanent enters prepared (723.3a)"),
+  sunburst: kw("702.44", "now", "enters with a +1/+1 counter (charge counter if not a creature) for each color of mana spent to cast it (702.44a)"),
   companion: kw("702.139", "now", "deck condition and the {3} special action (116.2g); the condition is checked when the deck is built, not by the engine", { condition: f("any", true) }),
 };
 

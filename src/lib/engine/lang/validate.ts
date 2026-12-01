@@ -29,6 +29,10 @@ const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T
 /** Rule-change fields that name objects (restrictions.ts). */
 const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked", "attackDespiteDefender", "damageByToughness"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
+/** engine 0.35.0: designations a selector's `marked` reads. */
+const MARKS = ["monstrous", "suspected", "saddled"];
+/** engine 0.35.0: step names (500.1); "main" is either main phase, "combat" any step of the combat phase. */
+const STEP_WORDS = ["untap", "upkeep", "draw", "main1", "beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat", "main2", "end", "cleanup"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
 /** Bound in every spell, activated and loyalty ability: the objects its costs used (118.3). */
@@ -85,6 +89,7 @@ const EVENTS = [
   "proliferates",
   "flipsCoin",
   "rollsDie", // 706 (engine 0.34.0): "whenever you roll a die" (player; as: { amount } = the result)
+  "designated", // engine 0.35.0: a permanent becomes monstrous, suspected or saddled (object, mark, player: who did it)
 ];
 
 /** engine 0.16.0: a token filter { type, subtype, name }, each a word or a list of words. */
@@ -357,6 +362,9 @@ class Checker {
       if (!ok) this.err(`${path}.from`, 'protection "from" is a list of colors, "everything", a chosen color ("$color"), "outsideCommanderColors", or a selector');
       if (isObj(from)) this.selector(`${path}.from`, from, scope);
     }
+    // engine 0.35.0: hexproof "from" reads colors and color counts only; other words did nothing silently
+    if (name === "hexproof" && a.from !== undefined && !(Array.isArray(a.from) && a.from.every((c) => typeof c === "string" && [...COLORS_WORDS, "monocolored", "colorless"].includes(c))))
+      this.err(`${path}.from`, 'hexproof "from" is a list of colors, "multicolored", "monocolored" or "colorless"');
     if (name === "companion" && a.condition !== undefined) this.deckCondition(`${path}.condition`, a.condition, scope);
   }
 
@@ -695,6 +703,9 @@ class Checker {
     if (typeof v.event !== "string" || !EVENTS.includes(v.event)) this.err(`${path}.event`, `"${String(v.event)}" is not an event (${EVENTS.join(", ")})`);
     // 106.12a: "whenever you tap a permanent for {C}": the mana type it must have made
     if (v.mana !== undefined && (v.event !== "tapForMana" || typeof v.mana !== "string" || !/^([WUBRGC]|chosen)$/.test(v.mana))) this.err(`${path}.mana`, 'mana is one mana letter, like "C", or "chosen" (the source\'s chosen color), on a tapForMana pattern');
+    // engine 0.35.0: a beginStep pattern's step must be a real step name ("combat" passed and never fired)
+    if (v.event === "beginStep" && v.step !== undefined && !(typeof v.step === "string" ? STEP_WORDS.includes(v.step) : Array.isArray(v.step) && v.step.every((x) => typeof x === "string" && STEP_WORDS.includes(x))))
+      this.err(`${path}.step`, `step is one of ${STEP_WORDS.join(", ")} (or a list of them)`);
     if (v.nth !== undefined && ((v.event !== "draw" && v.event !== "cast" && v.event !== "beginStep") || typeof v.nth !== "number" || !Number.isInteger(v.nth) || v.nth < 1)) this.err(`${path}.nth`, 'nth is a whole number 1 or more, on a draw, cast or beginStep pattern ("their second card each turn" = 2; "your second main phase" = beginStep main2 with nth 2)');
     // engine 0.20.0 (504.1): "except the first one [you] draw in each of [your] draw steps", on a draw pattern
     if (v.exceptFirstInDrawStep !== undefined && (v.event !== "draw" || v.exceptFirstInDrawStep !== true)) this.err(`${path}.exceptFirstInDrawStep`, "exceptFirstInDrawStep is true, on a draw pattern");
@@ -708,8 +719,8 @@ class Checker {
     if (v.nthOf !== undefined) {
       const n = v.nthOf;
       const list = (x: Json) => x === undefined || (Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === "string"));
-      if (v.event !== "cast" || v.nth === undefined || !isObj(n) || (n.types === undefined && n.notTypes === undefined) || !list(n.types) || !list(n.notTypes) || Object.keys(n).some((k) => k !== "types" && k !== "notTypes"))
-        this.err(`${path}.nthOf`, "nthOf is { types?: [...], notTypes?: [...] } on a cast pattern with nth");
+      if (v.event !== "cast" || v.nth === undefined || !isObj(n) || (n.types === undefined && n.notTypes === undefined && n.subtypes === undefined) || !list(n.types) || !list(n.notTypes) || !list(n.subtypes) || Object.keys(n).some((k) => !["types", "notTypes", "subtypes"].includes(k)))
+        this.err(`${path}.nthOf`, "nthOf is { types?: [...], notTypes?: [...], subtypes?: [...] } on a cast pattern with nth");
     }
     // 601.2a (engine 0.17.0): "whenever you cast a spell from exile" / "from anywhere other than their hand"
     if (v.event === "cast" && v.from !== undefined && !zoneListOk(v.from)) this.err(`${path}.from`, 'from on a cast pattern is a zone, a list of zones, or { not: zone }');
@@ -907,6 +918,12 @@ class Checker {
     }
     // a may / unless step's own `as` is visible after it
     if ((def.name === "may" || def.name === "unless") && typeof args.as === "string") scope.add(args.as);
+    // engine 0.35.0 (701.38): a vote on words binds "<as>_<word>", the votes each word got
+    if (def.name === "vote") {
+      if (args.options !== undefined && !(Array.isArray(args.options) && args.options.length >= 2 && args.options.every((w) => typeof w === "string" && NAME.test(w))))
+        this.err(`${p}.options`, "options is a list of two or more words (letters, digits and _)");
+      else if (Array.isArray(args.options) && typeof args.as === "string") for (const w of args.options) scope.add(`${args.as}_${w}`);
+    }
   }
 
   // ---------------------------------------------------------------- expressions
@@ -1000,8 +1017,12 @@ class Checker {
       case "x":
         if (arg !== true) this.err(`${path}.x`, "use { x: true } for the X paid");
         return;
+      case "domain": // 207.2c (engine 0.35.0): true (you) or a player
+        if (arg !== true) this.player(`${path}.domain`, arg, scope);
+        return;
       case "timesKicked": // 702.33c (engine 0.18.0)
-        if (arg !== true) this.err(`${path}.timesKicked`, "use { timesKicked: true }");
+      case "timesSquadPaid": // 702.157a (engine 0.35.0)
+        if (arg !== true) this.err(`${path}.${k}`, `use { ${k}: true }`);
         return;
       case "totalPower":
       case "totalToughness": // engine 0.34.0
@@ -1090,12 +1111,12 @@ class Checker {
           } else if (f === "types" || f === "colors") {
             if (!Array.isArray(x) || !x.every((y) => typeof y === "string")) this.err(q, `${f} is a list of words, like ["instant", "sorcery"]`);
             else if (f === "colors" && !x.every((y) => /^[WUBRG]$/.test(y as string))) this.err(q, "colors are letters W U B R G");
-          } else if (f === "notTypes") {
-            if (!Array.isArray(x) || !x.every((y) => typeof y === "string")) this.err(q, 'notTypes is a list of words, like ["creature"]');
+          } else if (f === "notTypes" || f === "subtypes") {
+            if (!Array.isArray(x) || !x.every((y) => typeof y === "string")) this.err(q, `${f} is a list of words, like ["creature"]`);
           } else if (f === "before") this.objects(q, x, scope);
           else if (f === "sum") {
             if (x !== "manaValue") this.err(q, 'sum is "manaValue" (the total mana value instead of the count)');
-          } else this.err(q, `unknown field "${f}" in castThisTurn (allowed: by, types, notTypes, colors, before, sum)`);
+          } else this.err(q, `unknown field "${f}" in castThisTurn (allowed: by, types, notTypes, subtypes, colors, before, sum)`);
         }
         return;
       }
@@ -1137,7 +1158,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn, domain, timesKicked, timesSquadPaid)`);
     }
   }
 
@@ -1212,6 +1233,14 @@ class Checker {
       case "harnessed": // 701.64b (engine 0.28.0): "if this permanent is harnessed"
       case "solved": // 720.3b (engine 0.28.0): "if this Case is solved"
         return this.objects(`${path}.${k}`, arg, scope);
+      case "duringStep": {
+        // engine 0.35.0: "during your end step", "activate only during your upkeep": { step: a step or list, player? }
+        const ok = (x: Json) => typeof x === "string" && [...STEP_WORDS, "main", "combat"].includes(x);
+        if (!isObj(arg) || !(ok(arg.step as Json) || (Array.isArray(arg.step) && arg.step.length > 0 && arg.step.every(ok))) || Object.keys(arg).some((x) => x !== "step" && x !== "player"))
+          return this.err(`${path}.duringStep`, `duringStep is { step, player? }; steps: ${STEP_WORDS.join(", ")}, main, combat`);
+        if (arg.player !== undefined) this.player(`${path}.duringStep.player`, arg.player, scope);
+        return;
+      }
       case "firstCombatPhase": // 505.1, 506.1: "if it's the first combat phase of the turn"
         if (typeof arg !== "boolean") this.err(`${path}.firstCombatPhase`, "firstCombatPhase is true or false");
         return;
@@ -1294,7 +1323,11 @@ class Checker {
           } else this.value(p, x, { kind: "zone" }, scope);
           break;
         case "paired": // 702.95 (engine 0.30.0): a soulbond pair member (true) or unpaired (false)
-          if (typeof x !== "boolean") this.err(p, "paired is true or false");
+        case "goaded": // 701.15 (engine 0.35.0): goaded (true) or not (false)
+          if (typeof x !== "boolean") this.err(p, `${k} is true or false`);
+          break;
+        case "marked": // engine 0.35.0: has a designation: "monstrous", "suspected", "saddled"; { not: "monstrous" } for one without
+          if (!(typeof x === "string" && MARKS.includes(x)) && !(isObj(x) && typeof x.not === "string" && MARKS.includes(x.not))) this.err(p, `marked is one of ${MARKS.join(", ")}, or { not: one of them }`);
           break;
         case "pairedWith": // 702.95 (engine 0.30.0): the creature paired with these
           this.objects(p, x, scope);
@@ -1402,7 +1435,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, drawnThisTurn, named, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, drawnThisTurn, named, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, goaded, marked, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }
@@ -1432,6 +1465,11 @@ class Checker {
         if (!Array.isArray(v.oneOf) || !v.oneOf.every((c) => typeof c === "string" && /^([WUBRGC]|chosen)$/.test(c))) this.err(`${path}.oneOf`, 'oneOf is a list of mana letters or "chosen", like ["G", "U"]');
         if (v.amount !== undefined) this.number(`${path}.amount`, v.amount, scope);
         return;
+      }
+      if ("differentColors" in v) {
+        // engine 0.35.0: "Add N mana of different colors" (one of each of N different colors)
+        if (Object.keys(v).length !== 1) this.err(path, "differentColors takes no other fields");
+        return this.number(`${path}.differentColors`, v.differentColors, scope);
       }
       if ("combination" in v) {
         // 106.1b: mana in any combination of these colors
@@ -1479,10 +1517,14 @@ class Checker {
       if (!MANA_STRING.test(v)) this.err(path, `"${v}" isn't a cost (a mana cost like "{2}{U}", or tap)`);
       return;
     }
-    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }, { energy }");
+    if (!isObj(v) || Object.keys(v).length !== 1) return this.err(path, "a cost part is a mana string, tap, or one of { payLife }, { sacrifice }, { discard }, { removeCounters }, { exile }, { tapCreatures }, { tapUntapped }, { untapTapped }, { returnToHand }, { mill }, { putCounters }, { exert }, { energy }, { waterbend }");
     const [k] = Object.keys(v);
     const arg = v[k];
     switch (k) {
+      case "waterbend":
+        // 701.67a (engine 0.35.0): { waterbend: N }
+        if (!Number.isInteger(arg) || (arg as number) < 1) this.err(`${path}.waterbend`, "waterbend is a whole number, 1 or more");
+        return;
       case "payLife":
       case "life":
         return this.number(`${path}.${k}`, arg, scope);
@@ -1526,7 +1568,8 @@ class Checker {
         // 701.26a: "Tap an untapped creature you control"
         if (!isObj(arg) || arg.select === undefined) return this.err(`${path}.tapUntapped`, "tapUntapped is { select, count? }");
         // engine 0.29.0: upTo (you may tap up to count of them), reducePower (the cost is that much less, 702.180b)
-        for (const x of Object.keys(arg)) if (!["select", "count", "upTo", "reducePower"].includes(x)) this.err(`${path}.tapUntapped.${x}`, `unknown field "${x}" (allowed: select, count, upTo, reducePower)`);
+        for (const x of Object.keys(arg)) if (!["select", "count", "upTo", "reducePower", "reduceEach"].includes(x)) this.err(`${path}.tapUntapped.${x}`, `unknown field "${x}" (allowed: select, count, upTo, reducePower, reduceEach)`);
+        if (arg.reduceEach !== undefined && !(Number.isInteger(arg.reduceEach) && (arg.reduceEach as number) > 0)) this.err(`${path}.tapUntapped.reduceEach`, "reduceEach is a whole number, 1 or more");
         for (const x of ["upTo", "reducePower"]) if (arg[x] !== undefined && arg[x] !== true) this.err(`${path}.tapUntapped.${x}`, `${x} is true`);
         this.selector(`${path}.tapUntapped.select`, arg.select, scope);
         if (arg.count !== undefined && !(Number.isInteger(arg.count) && (arg.count as number) > 0)) this.err(`${path}.tapUntapped.count`, "count is a whole number, 1 or more");

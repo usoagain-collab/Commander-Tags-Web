@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8b67d192-9a05-4a47-82ae-5fc4b7834d88",
+  "name": "Berserk",
+  "oracleHash": "ba05bf3a83ab478b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "castOnlyIf": {
+            "duringStep": {
+              "step": [
+                "upkeep",
+                "draw",
+                "main1",
+                "beginCombat",
+                "declareAttackers",
+                "declareBlockers"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "trample"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": "$t",
+                "do": {
+                  "modifyPT": [
+                    {
+                      "power": "$t"
+                    },
+                    0
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$t",
+                        "attackedThisTurn": true
+                      }
+                    },
+                    "then": [
+                      {
+                        "destroy": "$t"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

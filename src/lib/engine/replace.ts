@@ -20,6 +20,7 @@
 // in the log, so replays and rewinds work as before.
 /* eslint-disable @typescript-eslint/no-explicit-any -- scripts are checked by validate.ts before they get here */
 
+import { becomePrepared } from "./prepare";
 import { chars, rulesInForce } from "./chars";
 import { addEffect } from "./effects";
 import { printedAbilities } from "./lang/abilities";
@@ -27,6 +28,7 @@ import { tokenFits } from "./lang/tokens";
 import { matches, test, zoneIn, type EvalCtx } from "./lang/eval";
 import { execute } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
+import { ensureRadiation } from "./radiation";
 import { castWords, createObject, freshStatus, maybeObj, obj, placeObject, setObj, setSeat, spendShield } from "./state";
 import { sagaChapters } from "./saga";
 import { printedFace } from "./cards";
@@ -361,6 +363,21 @@ function keywordReplacement(a: Ability): Ability | null {
   // 702.43a (engine 0.21.0): modular N: "This permanent enters with N +1/+1 counters on it"
   if (a.keyword === "modular") return { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, with: { enterWithCounters: { kind: "+1/+1", amount: a.amount as Json } } };
   if (a.keyword === "riot") return RIOT;
+  // 702.82a (engine 0.35.0): devour N: "As this object enters, you may sacrifice any number of creatures. This permanent
+  // enters with N +1/+1 counters on it for each creature sacrificed this way." (`select` narrows: "Devour artifact")
+  if (a.keyword === "devour")
+    return {
+      kind: "replacement",
+      self: true,
+      replaces: { event: "enters", object: "self" },
+      with: [
+        { sacrifice: { select: { type: "creature", ...((a.select as JsonObject | undefined) ?? {}) }, count: { min: 0 }, as: "__devoured" } },
+        { enterWithCounters: { kind: "+1/+1", amount: { times: [a.amount as Json, { count: "$__devoured" }] } } },
+      ],
+    } as unknown as Ability;
+  // 702.44a (engine 0.35.0): sunburst: "This permanent enters with a +1/+1 counter on it for each color of mana spent to
+  // cast it if it's a creature, or a charge counter for each if it isn't" (`kind` is filled in from the face, below)
+  if (a.keyword === "sunburst") return { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, with: { enterWithCounters: { kind: a.counter === "charge" ? "charge" : "+1/+1", amount: { manaSpent: { of: "self", colors: true } } } } } as unknown as Ability;
   // 702.176a (engine 0.25.0): impending N: "If you chose to pay this permanent's impending cost, it enters with N time counters on it"
   if (a.keyword === "impending") return { kind: "replacement", self: true, replaces: { event: "enters", object: "self" }, if: { castWith: "impending" }, with: { enterWithCounters: { kind: "time", amount: a.amount as Json } } };
   return null;
@@ -385,7 +402,7 @@ const grantsReplacement = new WeakMap<CardDef, boolean>();
 function grantsReplacementKeyword(def: CardDef): boolean {
   let v = grantsReplacement.get(def);
   if (v === undefined) {
-    v = /"keyword":"(riot|modular|dredge|umbraArmor)"/.test(JSON.stringify(def.script ?? {}).replace(/\s/g, ""));
+    v = /"keyword":"(riot|modular|dredge|umbraArmor|devour|sunburst)"/.test(JSON.stringify(def.script ?? {}).replace(/\s/g, ""));
     grantsReplacement.set(def, v);
   }
   return v;
@@ -437,7 +454,9 @@ function candidates(s: GameState, p: ProposedEvent): Candidate[] {
     for (const inst of list) {
       const { ability: printed, face, index } = inst;
       const granted = "printed" in inst && inst.printed === false;
-      const a = keywordReplacement(printed) ?? printed;
+      // 702.44a (engine 0.35.0): a sunburst permanent that isn't a creature gets charge counters
+      const sun = printed.kind === "keyword" && printed.keyword === "sunburst" && !chars(onBattlefield(s, o), o.id).types.includes("Creature") ? ({ ...printed, counter: "charge" } as Ability) : printed;
+      const a = keywordReplacement(sun) ?? sun;
       if (a.kind !== "replacement") continue;
       const w = a.replaces as JsonObject;
       const selfPattern = w.object === "self";
@@ -685,7 +704,10 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   const tok = maybeObj(s0, id);
   if (tok?.isToken && tok.zone !== "battlefield" && tok.zone !== "stack") return [s0, id];
   const { counters: withCounters, ...rest } = opts;
-  const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to, opts: rest, counters: { ...(withCounters ?? {}) } });
+  // 122.1h (engine 0.35.0): "If a permanent with a finality counter on it would be put into a graveyard from the
+  // battlefield, exile it instead."
+  const final = to === "graveyard" && tok?.zone === "battlefield" && (tok.counters.finality ?? 0) > 0 ? "exile" : to;
+  const [s, p] = replaceEvent(s0, ev, { kind: "move", object: id, to: final, opts: rest, counters: { ...(withCounters ?? {}) } });
   if (!p || p.kind !== "move" || !maybeObj(s, id)) return [s, id];
   const entering = p.to === "battlefield";
   const { linkTo, ...placeOpts } = p.opts;
@@ -704,6 +726,8 @@ export function moveObject(s0: GameState, ev: GameEvent[], id: ObjectId, to: Zon
   for (const e of p.opts.effects ?? []) s1 = addEffect(s1, ev, { ...e, objects: [nid] });
   // 310.9a, 310.12a (engine 0.32.0): as a battle enters, its controller chooses its protector
   if (maybeObj(s1, nid) && chars(s1, nid).types.includes("Battle")) s1 = chooseProtector(s1, ev, nid);
+  // 723.3a (engine 0.35.0): "This creature enters prepared"
+  if (maybeObj(s1, nid) && chars(s1, nid).keywords.some((k) => k.keyword === "entersPrepared")) s1 = becomePrepared(s1, ev, nid);
   return [enterWithCounters(s1, ev, nid, p.counters), nid];
 }
 
@@ -873,7 +897,9 @@ export function putCounters(s0: GameState, ev: GameEvent[], on: Ref, kind: strin
   const n = p.amount;
   if ("p" in on) {
     const seat = s.seats[on.p];
-    const s1 = kind === "poison" ? setSeat(s, on.p, { poison: seat.poison + n }) : setSeat(s, on.p, { counters: { ...(seat.counters ?? {}), [kind]: (seat.counters?.[kind] ?? 0) + n } });
+    const s1r = kind === "poison" ? setSeat(s, on.p, { poison: seat.poison + n }) : setSeat(s, on.p, { counters: { ...(seat.counters ?? {}), [kind]: (seat.counters?.[kind] ?? 0) + n } });
+    // 729.1 (engine 0.35.0): rad counters bring their inherent trigger into the game
+    const s1 = kind === "rad" ? ensureRadiation(s1r, on.p) : s1r;
     ev.push({ type: "counters", object: null, seat: on.p, kind, amount: n, by: p.by });
     return s1;
   }

@@ -1,0 +1,101 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5958e9e3-9457-48e1-afc1-a5c89e3b0ed0",
+  "name": "Struggle for Project Purity",
+  "oracleHash": "6fd8bae11d8a57af",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "option": [
+                  "Brotherhood",
+                  "Enclave"
+                ],
+                "prompt": "Choose Brotherhood or Enclave",
+                "as": "mode"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "if": {
+            "chosenOption": "Brotherhood"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "opp",
+                "collect": {
+                  "got": "drew"
+                },
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 1,
+                      "player": "$opp",
+                      "as": "got"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "draw": {
+                "amount": {
+                  "count": "$drew"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "any",
+            "defender": "you",
+            "as": {
+              "player": "p",
+              "object": "atk"
+            }
+          },
+          "if": {
+            "chosenOption": "Enclave"
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "rad",
+                "amount": {
+                  "times": [
+                    {
+                      "count": "$atk"
+                    },
+                    2
+                  ]
+                },
+                "on": "$p"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

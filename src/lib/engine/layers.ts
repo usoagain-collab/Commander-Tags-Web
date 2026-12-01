@@ -139,6 +139,8 @@ function withKeywordCounters(c: Characteristics, o: GameObject): Characteristics
     if (n <= 0 || !KEYWORDS[kind] || c.abilities.some((a) => a.key === `k:${kind}`)) continue;
     extra.push({ ability: { kind: "keyword", keyword: kind } as Ability, def: o.def, face: 0, index: -1, key: `k:${kind}`, printed: false });
   }
+  // 701.60c (engine 0.35.0): a suspected creature has menace
+  if (o.marks?.includes("suspected") && !c.abilities.some((a) => a.key === "k:suspected")) extra.push({ ability: { kind: "keyword", keyword: "menace" } as Ability, def: o.def, face: 0, index: -1, key: "k:suspected", printed: false });
   if (!extra.length) return c;
   const abilities = [...c.abilities, ...extra];
   return { ...c, abilities, keywords: keywordsIn(abilities) };

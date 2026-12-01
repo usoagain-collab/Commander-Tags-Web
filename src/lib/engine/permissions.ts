@@ -124,6 +124,8 @@ export function findPermission(s: GameState, seat: Seat, id: ObjectId, kind: "sp
     if (kind === "spell" && what === "lands") continue;
     if (kind === "land" && what === "spells") continue;
     if (free && !p.free) continue;
+    // engine 0.35.0 (118.9): "you may cast it without paying its mana cost" allows only that; paying the cost isn't offered
+    if (!free && p.free && kind === "spell") continue;
     // 118.9b (engine 0.22.0): a permission that says how to pay ("pay life rather than its mana cost") casts only that way
     if (kind === "spell" && !free && (how === "payLife") !== !!p.payLife) continue;
     if ((p.player ?? f.controller) !== seat) continue;

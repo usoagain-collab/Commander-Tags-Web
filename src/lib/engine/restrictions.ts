@@ -68,6 +68,8 @@ const anyRule = (s: GameState, key: string) => rulesInForce(s).some((r) => r.rul
 /** Is this object under a restriction (cantAttack also counts cantAttackOrBlock; cantBlock without `blocking` only). */
 export function restricted(s: GameState, key: RestrictionKey, id: ObjectId): boolean {
   const keys: string[] = key === "cantAttack" || key === "cantBlock" ? [key, "cantAttackOrBlock"] : [key];
+  // 701.60c (engine 0.35.0): a suspected creature can't block
+  if (key === "cantBlock" && maybeObj(s, id)?.marks?.includes("suspected")) return true;
   if (!keys.some((k) => anyRule(s, k))) return false;
   return rulesInForce(s).some((r) => keys.some((k) => r.rule[k] !== undefined && (k !== "cantBlock" || r.rule.blocking === undefined) && (k !== "cantAttack" || r.rule.defender === undefined) && ruleObjects(s, r, r.rule[k]).includes(id)));
 }
@@ -139,6 +141,8 @@ export function attackPlayerRequirements(s: GameState, candidates: ObjectId[]): 
 
 /** 509.1b: may `blocker` block `attacker`, as far as rule effects go? ("can't block", "can't be blocked", Champion of Lambholt) */
 export function blockAllowed(s: GameState, blocker: ObjectId, attacker: ObjectId): boolean {
+  // 701.60c (engine 0.35.0): a suspected creature can't block
+  if (maybeObj(s, blocker)?.marks?.includes("suspected")) return false;
   if (!anyRule(s, "cantBlock") && !anyRule(s, "cantAttackOrBlock") && !anyRule(s, "cantBeBlocked")) return true;
   for (const r of rulesInForce(s)) {
     // engine 0.20.0: "can't be blocked except by creatures with haste" (Gingerbrute): exceptBy names the blockers still allowed

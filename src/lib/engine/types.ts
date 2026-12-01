@@ -95,6 +95,8 @@ export type CastInfo = {
   exileAfter?: boolean;
   /** 702.33c (engine 0.18.0): multikicker: the number of times it was kicked. */
   kicks?: number;
+  /** 702.157a (engine 0.35.0): squad: the number of times its squad cost was paid. */
+  squads?: number;
   /** 702.62a (engine 0.18.0): cast as the last time counter came off (suspend): the permanent gains haste. */
   gainsHaste?: boolean;
   /** 702.175a (engine 0.16.0): its offspring cost was paid. */
@@ -228,6 +230,12 @@ export type GameObject = {
   prepared?: ObjectId;
   /** 723.3c (engine 0.31.0): this is the copy of a prepared permanent's prepare spell (that permanent's id). */
   preparedFrom?: ObjectId;
+  /**
+   * engine 0.35.0: designations a permanent keeps until it leaves the battlefield (not copiable): "monstrous"
+   * (701.37b), "suspected" (701.60b), "saddled" (702.171b, until end of turn), "exhausted:<face>:<index>"
+   * (702.177b, an exhaust ability was activated).
+   */
+  marks?: string[];
 };
 
 /** Values chosen for an object ("As this enters, choose a creature type"), kept until it changes zones (400.7). */
@@ -411,7 +419,7 @@ export type MulliganState = {
 };
 
 /** A spell cast this turn: who cast it, its stack object, and its types, colors and mana value on the stack. */
-export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number; from?: ZoneName; manaFrom?: ManaOrigin[] }; // from: engine 0.27.0; manaFrom: engine 0.30.0
+export type CastRecord = { seat: Seat; object: ObjectId; types: string[]; colors: Color[]; manaValue: number; subtypes?: string[]; name?: string; from?: ZoneName; manaFrom?: ManaOrigin[] }; // from: engine 0.27.0; manaFrom: engine 0.30.0
 
 export type TurnMemory = {
   landsPlayed: Record<Seat, number>;
@@ -662,6 +670,7 @@ export type CastInProgress = {
   modes?: number[];
   kicked?: boolean;
   kicks?: number; // 702.33c (engine 0.18.0): multikicker
+  squads?: number; // 702.157a (engine 0.35.0): squad
   offspring?: boolean; // 702.175a (engine 0.16.0)
   bargained?: boolean; // 702.166b (engine 0.25.0)
   boughtBack?: boolean; // 702.27a (engine 0.33.0)
@@ -905,7 +914,7 @@ export type Decision = {
   default?: Choice;
   hiddenFromOthers: boolean;
   /** chooseObjects / arrange / yesNo: what the choice is for. */
-  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "buyback" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret" | "protector";
+  purpose?: "openingHand" | "openingHandExile" | "discard" | "sacrifice" | "search" | "choose" | "scry" | "surveil" | "kicker" | "multikicker" | "offspring" | "bargain" | "buyback" | "optionalCost" | "gift" | "may" | "crew" | "cost" | "unless" | "cast" | "option" | "splice" | "counters" | "secret" | "protector" | "vote" | "squad";
   candidates?: ObjectId[];
   /** chooseTargets: every legal target (objects and players). */
   refs?: Ref[];
@@ -1021,6 +1030,8 @@ export type GameEvent =
   | { type: "phasedIn"; objects: ObjectId[] } // 702.26c
   | { type: "levelUp"; object: ObjectId; level: number } // 717.2a
   | { type: "harnessed"; object: ObjectId } // 701.64a (engine 0.28.0)
+  | { type: "designated"; object: ObjectId; mark: string; seat: Seat }
+  | { type: "voted"; seat: Seat; votes: number[] } // 701.38 (engine 0.35.0) // engine 0.35.0: becomes monstrous, suspected, saddled
   | { type: "solved"; object: ObjectId } // 720.3a (engine 0.28.0)
   | { type: "speed"; seat: Seat; speed: number } // 702.179 (engine 0.28.0): a player's speed became this
   | { type: "extraTurn"; seat: Seat }
