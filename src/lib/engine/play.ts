@@ -522,6 +522,9 @@ export function castRefusal(s: GameState, seat: Seat, id: ObjectId, face?: numbe
   // 601.3b, 601.3d (engine 0.27.0): "as though it had flash if it targets a commander": it may begin at instant
   // timing, and then only targets that make the condition true are offered
   if (!instant && !sorceryTime(s, seat) && flashIf === undefined) return "that can only be cast in your main phase with an empty stack";
+  // 601.3 (engine 0.33.0): "Cast this spell only ..." (castOnlyIf on the face's spell ability)
+  const onlyIf = (o.def.script?.faces[fi]?.abilities ?? []).find((a) => a.kind === "spell" && (a as { castOnlyIf?: Json }).castOnlyIf !== undefined) as { castOnlyIf?: Json } | undefined;
+  if (onlyIf && !conditionHolds(s, seat, id, onlyIf.castOnlyIf)) return "its casting condition isn't met (601.3)";
   // 702.170d (engine 0.29.0): a plotted card is cast only as a sorcery
   if (instant && via === "free" && o.zone === "exile" && !sorceryTime(s, seat) && findPermission(s, seat, id, "spell", true)?.p.asSorcery) return "a plotted card is cast only as a sorcery (702.170d)";
   // engine 0.15.0, 101.2: "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler)

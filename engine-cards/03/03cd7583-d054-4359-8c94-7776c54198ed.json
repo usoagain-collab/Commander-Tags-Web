@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "03cd7583-d054-4359-8c94-7776c54198ed",
+  "name": "Party Thrasher",
+  "oracleHash": "40c7ad1bfeca6048",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "select": {
+                    "kind": "spell",
+                    "controller": "you",
+                    "castFrom": "exile",
+                    "not": {
+                      "type": "creature"
+                    }
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "keyword",
+                      "keyword": "convoke"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "main1",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Discard a card to exile the top two cards of your library?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "d"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$d"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "exile": {
+                          "objects": {
+                            "topOf": {
+                              "library": "you",
+                              "count": 2
+                            }
+                          },
+                          "as": "ex"
+                        }
+                      },
+                      {
+                        "choose": {
+                          "from": "$ex",
+                          "count": 1,
+                          "prompt": "Choose a card you may play this turn",
+                          "as": "c"
+                        }
+                      },
+                      {
+                        "grantPermission": {
+                          "objects": "$c",
+                          "what": "cards",
+                          "duration": "endOfTurn"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

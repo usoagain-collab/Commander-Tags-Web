@@ -70,7 +70,8 @@ const WATCHED = new Set<GameEvent["type"]>([
 ]);
 
 /** 603.10a: events that took something off the battlefield, whose triggers look back in time. */
-const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed";
+// engine 0.33.0: "exploits" looks back too, so a creature that exploited itself still triggers (702.110b)
+const leavesField = (e: GameEvent): boolean => (e.type === "zoneChange" && e.from === "battlefield") || e.type === "sacrificed" || e.type === "exploited";
 
 /** What one event showed a trigger: the values its `as:` can bind, and objects that moved (old id -> new id). */
 type Seen = { bind: Record<string, Val>; moved: Record<number, number>; key: string; ev?: GameEvent };
@@ -92,6 +93,8 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
 
   // 603.10a: the permanents that left in these events, put back as they were, for looking back in time.
   const left = fresh.filter((e): e is Extract<GameEvent, { type: "zoneChange" }> => e.type === "zoneChange" && e.from === "battlefield").map((e) => e.oldId);
+  // engine 0.33.0 (702.110b): an exploiter that sacrificed itself looks back as it last was
+  for (const e of fresh) if (e.type === "exploited" && !maybeObj(s0, e.source)) left.push(e.source);
   const look = left.length ? lookBack(s0, left) : s0;
 
   const found: Omit<PendingTrigger, "id">[] = [];

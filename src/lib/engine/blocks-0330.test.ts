@@ -394,3 +394,11 @@ describe("engine 0.33.0 blocks pass the schema check", () => {
     expect(ok([stat([{ ruleEffect: { damageCantBePrevented: { bogus: 1 } } }])]).length).toBeGreaterThan(0);
   });
 });
+
+describe("702.110b: exploiting itself", () => {
+  run("the exploits trigger still fires when it sacrificed itself", {
+    setup: { seats: [{ hand: ["Test Sidisi"] }, {}] },
+    do: [{ cast: "Test Sidisi" }, { resolve: true }, { resolve: true }, { choose: ["Test Sidisi"] }, { resolve: true }],
+    expect: [{ zone: "graveyard", seat: 0, has: ["Test Sidisi"] }, { handSize: 1, seat: 0 }],
+  });
+});

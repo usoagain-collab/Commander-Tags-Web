@@ -1,0 +1,98 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b4dbbf56-d7df-4183-bb48-cfc6b4d0468f",
+  "name": "Armored Skyhunter",
+  "oracleHash": "b142a5398e238111",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 6,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "subtype": [
+                    "Aura",
+                    "Equipment"
+                  ]
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put an Aura or Equipment card from among them onto the battlefield",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "as": "put"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$put",
+                  "subtype": "Equipment",
+                  "zone": "battlefield"
+                }
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "type": "creature",
+                      "controller": "you",
+                      "zone": "battlefield"
+                    },
+                    "count": {
+                      "min": 0,
+                      "max": 1
+                    },
+                    "prompt": "You may attach the Equipment to a creature you control",
+                    "as": "host"
+                  }
+                },
+                {
+                  "attach": {
+                    "object": "$put",
+                    "to": "$host"
+                  }
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$c"
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

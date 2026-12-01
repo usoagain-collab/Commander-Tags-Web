@@ -362,7 +362,8 @@ const TARGETS = { targets: f("any"), resolvesWithoutTargets: f("bool") };
 export const ABILITY_KINDS: Record<string, AbilityKindDef> = {
   keyword: { rule: "702", runs: "now", fields: {} }, // fields depend on the keyword (KEYWORDS below)
   // engine 0.24.0 (107.3, 601.2b): maxX: "X can't be greater than ..." (Open the Way)
-  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), ...TARGETS } },
+  // engine 0.33.0 (601.3): castOnlyIf: "Cast this spell only during combat on your turn" (Savage Beating)
+  spell: { rule: "608", runs: "now", fields: { effect: f("steps"), modes: f("any"), maxX: f("number"), castOnlyIf: f("condition"), ...TARGETS } },
   activated: {
     rule: "602",
     runs: "now",
