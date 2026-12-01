@@ -1,0 +1,253 @@
+{
+  "card": "cce3dcc3-57bb-4b95-8b70-337c67bb3c4e",
+  "name": "Extinguisher Battleship",
+  "tests": [
+    {
+      "name": "Extinguisher Battleship enters: destroys seat 1's Trinket, then 4 damage to each creature (Hill Giant and Grizzly Bears die, Big Colossus survives)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Extinguisher Battleship"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Extinguisher Battleship"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "chars": "Extinguisher Battleship",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "damage": "Extinguisher Battleship",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Extinguisher Battleship's enter trigger targets only noncreature permanents",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Extinguisher Battleship"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Extinguisher Battleship"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Trinket",
+            "Island"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Extinguisher Battleship station: Hill Giant gives 3 charge (not a creature), Grizzly Bears 2 more: at 5 it is a 10/10 artifact creature with flying and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Extinguisher Battleship",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Extinguisher Battleship",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Extinguisher Battleship",
+              "kind": "charge",
+              "is": 3
+            },
+            {
+              "chars": "Extinguisher Battleship",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Extinguisher Battleship",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Extinguisher Battleship",
+          "kind": "charge",
+          "is": 5
+        },
+        {
+          "chars": "Extinguisher Battleship",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 10,
+          "toughness": 10
+        },
+        {
+          "keywords": "Extinguisher Battleship",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Extinguisher Battleship station is sorcery speed: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Extinguisher Battleship",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Extinguisher Battleship",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Extinguisher Battleship",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

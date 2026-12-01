@@ -1,0 +1,257 @@
+{
+  "card": "b7da26c9-78a6-41c5-a5ef-6555e8274d7a",
+  "name": "Ral, Storm Conduit",
+  "tests": [
+    {
+      "name": "Ral, Storm Conduit: casting an instant deals 1 damage to target opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral, Storm Conduit",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ral, Storm Conduit doesn't trigger on a creature spell",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral, Storm Conduit",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ral, Storm Conduit +2: scry 1, Forest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral, Storm Conduit"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral, Storm Conduit",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "counters": "Ral, Storm Conduit",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Ral, Storm Conduit -2: the next instant is copied, and Ral pings for the cast and for the copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ral, Storm Conduit",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ral, Storm Conduit",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Ral, Storm Conduit",
+              "kind": "loyalty",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

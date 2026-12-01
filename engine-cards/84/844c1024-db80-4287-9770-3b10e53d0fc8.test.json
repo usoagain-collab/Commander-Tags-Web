@@ -1,0 +1,244 @@
+{
+  "card": "844c1024-db80-4287-9770-3b10e53d0fc8",
+  "name": "Glorious Sunrise",
+  "tests": [
+    {
+      "name": "Glorious Sunrise mode 1: your creatures get +1/+1 and trample until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glorious Sunrise",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glorious Sunrise mode 2: target Forest gains {T}: Add {G}{G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glorious Sunrise",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Forest",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Glorious Sunrise mode 3 with Hill Giant (power 3): draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glorious Sunrise",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Glorious Sunrise: mode 3 with only Grizzly Bears draws nothing; next turn mode 4 gains 3 life (not on seat 1's turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glorious Sunrise",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0
+            },
+            {
+              "librarySize": 10
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseModes"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "modes": [
+            3
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

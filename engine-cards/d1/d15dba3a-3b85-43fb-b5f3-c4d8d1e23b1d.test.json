@@ -1,0 +1,190 @@
+{
+  "card": "d15dba3a-3b85-43fb-b5f3-c4d8d1e23b1d",
+  "name": "Echoing Assault",
+  "tests": [
+    {
+      "name": "Echoing Assault: Hill Giant attacks, a 1/1 copy enters tapped and attacking (3 + 1 damage), sacrificed at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Echoing Assault",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Echoing Assault"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Echoing Assault gives your creature tokens menace, not your nontoken Savannah Lions or seat 1's token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Echoing Assault",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Echoing Assault: only a token attacks, no legal target, nothing is copied",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Echoing Assault",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

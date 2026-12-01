@@ -1,0 +1,273 @@
+{
+  "card": "cc65821a-1893-4087-b461-35cf9fd26c71",
+  "name": "Orcrist, Goblin-cleaver",
+  "tests": [
+    {
+      "name": "Orcrist: equipped Goblin Raider is 4/4 with trample; it deals 4 to seat 1, choose Goblin: a Treasure for each of your two Goblin Raiders",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Raider",
+              {
+                "card": "Goblin Raider",
+                "tapped": true
+              },
+              {
+                "card": "Orcrist, Goblin-cleaver",
+                "attachedTo": "Goblin Raider"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Goblin Raider",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseCreatureType"
+          }
+        },
+        {
+          "creatureType": "Goblin"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Orcrist: choosing a type you control none of (Dragon) makes no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Raider",
+              {
+                "card": "Goblin Raider",
+                "tapped": true
+              },
+              {
+                "card": "Orcrist, Goblin-cleaver",
+                "attachedTo": "Goblin Raider"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseCreatureType"
+          }
+        },
+        {
+          "creatureType": "Dragon"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Orcrist's trample: blocked by Savannah Lions, 3 damage tramples over, so it triggers; Goblin gives one Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Raider",
+              {
+                "card": "Orcrist, Goblin-cleaver",
+                "attachedTo": "Goblin Raider"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Goblin Raider"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseCreatureType"
+          }
+        },
+        {
+          "creatureType": "Goblin"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Orcrist equip {3}: rolled back with two lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Orcrist, Goblin-cleaver",
+              "Goblin Raider",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Orcrist, Goblin-cleaver",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Orcrist, Goblin-cleaver",
+          "to": null
+        },
+        {
+          "chars": "Goblin Raider",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

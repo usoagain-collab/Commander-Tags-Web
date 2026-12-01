@@ -1,0 +1,244 @@
+{
+  "card": "f40a1a41-d340-4256-8f97-77499cd511a8",
+  "name": "MacCready, Lamplight Mayor",
+  "tests": [
+    {
+      "name": "MacCready: your Grizzly Bears (power 2) attacks and gains skulk",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "MacCready, Lamplight Mayor",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "skulk"
+          ]
+        },
+        {
+          "keywords": "MacCready, Lamplight Mayor",
+          "lacks": [
+            "skulk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MacCready: the skulking Grizzly Bears can't be blocked by Hill Giant (power 3), but Tall Spider (power 1) can block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "MacCready, Lamplight Mayor",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "skulk"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Tall Spider"
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "MacCready: your Hill Giant (power 3) attacking gets no skulk",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "MacCready, Lamplight Mayor",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "skulk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MacCready: seat 1's Big Colossus (power 7) attacks you: seat 1 loses 2, you gain 2; their Hill Giant (3) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "MacCready, Lamplight Mayor"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0",
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

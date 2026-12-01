@@ -1,0 +1,135 @@
+{
+  "card": "8a5e3c8e-8e22-49b9-8ee5-4a36361f0da6",
+  "name": "Nekusar, the Mindrazer",
+  "tests": [
+    {
+      "name": "Nekusar: the opponent draws an extra card in their draw step and takes 1 damage per card drawn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nekusar, the Mindrazer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nekusar: its controller draws an extra card in their own draw step and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nekusar, the Mindrazer"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nekusar: an opponent's Night's Whisper draws 2: 2 damage from Nekusar plus 2 life lost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nekusar, the Mindrazer"
+            ]
+          },
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

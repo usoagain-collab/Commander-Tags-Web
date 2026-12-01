@@ -1,0 +1,71 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0236ad13-d8e4-49b4-b397-fe2f6136665d",
+  "name": "Astarion's Thirst",
+  "oracleHash": "89bef54549a9e671",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "zone": "battlefield"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "let": {
+                "x": {
+                  "power": "$t",
+                  "lki": true
+                }
+              }
+            },
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$ex",
+                  "zone": "exile"
+                }
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "commander": true,
+                      "type": "creature",
+                      "controller": "you",
+                      "zone": "battlefield"
+                    },
+                    "count": 1,
+                    "prompt": "Choose a commander creature you control",
+                    "as": "c"
+                  }
+                },
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": "$x",
+                    "on": "$c"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "X is the creature's power as it last existed on the battlefield; if it wasn't exiled (a commander sent to the command zone instead), no counters are put."
+}

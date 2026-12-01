@@ -32,6 +32,8 @@ None.
   - `{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":"battlefield"}},"kind":"cost","name":"free"}`
 - **{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"** in 5 cards: Cancel, Counterspell, Flare of Denial, Force of Will, Saw It Coming
   - `{"effect":[{"counter":"$t"}],"kind":"spell","targets":[{"select":{"kind":"spell"}}]}`
+- **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 5 cards: Dictate of Kruphix, Kami of the Crescent Moon, Nekusar, the Mindrazer, Rites of Flourishing, Spiteful Visions
+  - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
 - **{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"objec** in 5 cards: Enduring Courage, Enduring Curiosity, Enduring Innocence, Enduring Tenacity, Enduring Vitality
   - `{"effect":[{"returnToBattlefield":{"becomes":{"setTypes":["enchantment"]},"object":"self","underControlOf":{"ownerOf":"self"}}}],"kind":"triggered","when":{"event":"dies","object":{"self":true,"type":"creature"}}}`
 - **{"effects":[{"continuous":{"affects":{"controller":"you","type":"creature"},"do"** in 5 cards: Fervor, Fires of Yavimaya, Hammer of Purphoros, Maelstrom Wanderer, Urabrask the Hidden
@@ -44,10 +46,10 @@ None.
   - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 4 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant, Voice of the Blessed
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 4 cards: Fate Unraveler, Nekusar, the Mindrazer, Razorkin Needlehead, Underworld Dreams
+  - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
 - **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creat** in 4 cards: Bitter Triumph, Bone Shards, Fell the Profane // Fell Mire, Hero's Downfall
   - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["creature","planeswalker"]}}]}`
-- **{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":** in 4 cards: Dictate of Kruphix, Kami of the Crescent Moon, Rites of Flourishing, Spiteful Visions
-  - `{"effect":[{"draw":{"amount":1,"player":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"beginStep","step":"draw"}}`
 - **{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage"** in 4 cards: Enduring Curiosity, Ohran Frostfang, The Indomitable, Toski, Bearer of Secrets
   - `{"effect":[{"draw":1}],"kind":"triggered","when":{"combat":true,"event":"damage","source":{"controller":"you","type":"creature"},"to":{"kind":"player"}}}`
 - **{"effect":[{"draw":3}],"kind":"spell"}** in 4 cards: Cathartic Reunion, Harmonize, Lórien Revealed, Treasure Cruise
@@ -86,8 +88,6 @@ None.
   - `{"effect":[{"createToken":"Treasure"}],"kind":"triggered","when":{"event":"attacks","object":"self"}}`
 - **{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}** in 3 cards: Dragon Fodder, Empty the Warrens, Krenko's Command
   - `{"effect":[{"createToken":{"count":2,"token":"goblin"}}],"kind":"spell"}`
-- **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 3 cards: Fate Unraveler, Razorkin Needlehead, Underworld Dreams
-  - `{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as":{"player":"p"},"event":"draw","player":"opponent"}}`
 - **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":"creatu** in 3 cards: Fell, Hagra Mauling // Hagra Broodpit, Murder
   - `{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":"creature"}}]}`
 - **{"effect":[{"destroy":"$t"}],"kind":"spell","targets":[{"select":{"type":["artif** in 3 cards: Disenchant, Krosan Grip, Naturalize

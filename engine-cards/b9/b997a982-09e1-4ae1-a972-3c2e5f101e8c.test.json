@@ -1,0 +1,204 @@
+{
+  "card": "b997a982-09e1-4ae1-a972-3c2e5f101e8c",
+  "name": "Faithful Mending",
+  "tests": [
+    {
+      "name": "Faithful Mending: gain 2 life, draw two, then discard two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithful Mending",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithful Mending"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            },
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest",
+            "Faithful Mending"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Faithful Mending flashback {1}{W}{U} from the graveyard, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Faithful Mending"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithful Mending",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Faithful Mending"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Savannah Lions"
+          ],
+          "lacks": [
+            "Faithful Mending"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Faithful Mending flashback with only two lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Faithful Mending"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithful Mending",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Faithful Mending"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

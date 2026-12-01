@@ -1,0 +1,258 @@
+{
+  "card": "f7f78825-10d6-441a-ae26-51b77cc271cd",
+  "name": "Hexplate Wallbreaker",
+  "tests": [
+    {
+      "name": "Hexplate Wallbreaker, For Mirrodin!: a 2/2 red Rebel token, equipped, is 4/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hexplate Wallbreaker"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hexplate Wallbreaker"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hexplate Wallbreaker",
+          "to": "Rebel"
+        },
+        {
+          "chars": "Rebel",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Rebel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hexplate Wallbreaker: equipped Grizzly Bears (4/4) attacks, untaps, and an additional combat lets it attack again (8 damage); no trigger in the second combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Hexplate Wallbreaker",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hexplate Wallbreaker untaps each attacking creature (Savannah Lions too), not Hill Giant that stayed home tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Hexplate Wallbreaker",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Hexplate Wallbreaker equip {3}{R}: rolled back with three Mountains",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hexplate Wallbreaker",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hexplate Wallbreaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Hexplate Wallbreaker",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

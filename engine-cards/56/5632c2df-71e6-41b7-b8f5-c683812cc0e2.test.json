@@ -1,0 +1,145 @@
+{
+  "card": "5632c2df-71e6-41b7-b8f5-c683812cc0e2",
+  "name": "Pack Rat",
+  "tests": [
+    {
+      "name": "Pack Rat counts only Rats you control: 1/1 with seat 1's Pack Rat out",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pack Rat"
+            ]
+          },
+          {
+            "battlefield": [
+              "Pack Rat"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Pack Rat@0",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Pack Rat@1",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Pack Rat: {2}{B}, discard Island: a token copy; both Pack Rats are 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Pack Rat",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pack Rat",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pack Rat"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Pack Rat",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Pack Rat's ability with no card to discard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pack Rat",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pack Rat",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}
