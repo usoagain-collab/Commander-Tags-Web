@@ -11,6 +11,10 @@ test("a guest picks a commander, adds a card, and keeps them after a reload", as
   await expect(add).toBeVisible();
   await add.fill("Sol Ring");
   await page.getByRole("option").filter({ hasText: "Sol Ring" }).first().click();
+  // The guest deck is written to local storage just after the edit; reloading sooner would lose it.
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("deckgenome:guest-deck") ?? ""))
+    .toContain("Sol Ring");
 
   await page.reload();
   await page.getByRole("button", { name: /^More/ }).click();
