@@ -1,0 +1,199 @@
+{
+  "card": "2c1d288a-22ea-482c-947e-f3ab04172da0",
+  "name": "Gravebreaker Lamia",
+  "tests": [
+    {
+      "name": "Gravebreaker Lamia enters: Hill Giant from the library goes to your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gravebreaker Lamia"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gravebreaker Lamia"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gravebreaker Lamia"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gravebreaker Lamia: Think Twice's flashback {2}{U} costs {1}{U}, castable with two Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gravebreaker Lamia",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Think Twice"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Think Twice",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Think Twice"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Gravebreaker Lamia: Think Twice's flashback with one Island is still too much ({1}{U}), rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gravebreaker Lamia",
+              "Island"
+            ],
+            "graveyard": [
+              "Think Twice"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Think Twice",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Think Twice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gravebreaker Lamia has lifelink: attacking for 4 gains 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gravebreaker Lamia"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gravebreaker Lamia": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

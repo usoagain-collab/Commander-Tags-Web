@@ -1,0 +1,226 @@
+{
+ "card": "99957aa7-b654-41b5-9b96-7bce47545d25",
+ "name": "Rite of Oblivion",
+ "tests": [
+  {
+   "name": "Rite of Oblivion: sacrifice Trinket (not a land) as the extra cost, exile seat 1's Hill Giant",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Rite of Oblivion"
+      ],
+      "battlefield": [
+       "Plains",
+       "Swamp",
+       "Trinket"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Rite of Oblivion"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "check": [
+      {
+       "choices": [
+        "Trinket"
+       ],
+       "notChoices": [
+        "Plains",
+        "Swamp"
+       ]
+      }
+     ]
+    },
+    {
+     "choose": [
+      "Trinket"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "exile",
+     "has": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Trinket",
+      "Rite of Oblivion"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rite of Oblivion targets only nonland permanents (Charm Bauble, not Forest)",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Rite of Oblivion"
+      ],
+      "battlefield": [
+       "Plains",
+       "Swamp",
+       "Trinket"
+      ]
+     },
+     {
+      "battlefield": [
+       "Forest",
+       "Charm Bauble"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Rite of Oblivion"
+    }
+   ],
+   "expect": [
+    {
+     "choices": [
+      "Charm Bauble"
+     ],
+     "notChoices": [
+      "Forest"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rite of Oblivion with only lands to sacrifice: the cast rolls back",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Rite of Oblivion"
+      ],
+      "battlefield": [
+       "Plains",
+       "Swamp",
+       "Plains"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Rite of Oblivion"
+    },
+    {
+     "targets": [
+      "Hill Giant"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "event": "castRolledBack"
+    },
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Rite of Oblivion"
+     ]
+    },
+    {
+     "zone": "battlefield",
+     "seat": 1,
+     "has": [
+      "Hill Giant"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rite of Oblivion flashback {2}{W}{B}, sacrificing Grizzly Bears: exile seat 1's Charm Bauble, then Rite is exiled",
+   "setup": {
+    "seats": [
+     {
+      "graveyard": [
+       "Rite of Oblivion"
+      ],
+      "battlefield": [
+       "Plains",
+       "Plains",
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {
+      "battlefield": [
+       "Charm Bauble"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Rite of Oblivion",
+     "via": "flashback"
+    },
+    {
+     "targets": [
+      "Charm Bauble"
+     ]
+    },
+    {
+     "choose": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "exile",
+     "has": [
+      "Charm Bauble",
+      "Rite of Oblivion"
+     ]
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ],
+     "lacks": [
+      "Rite of Oblivion"
+     ]
+    }
+   ]
+  }
+ ]
+}

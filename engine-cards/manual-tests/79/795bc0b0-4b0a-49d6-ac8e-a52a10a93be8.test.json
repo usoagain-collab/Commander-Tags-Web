@@ -1,0 +1,223 @@
+{
+  "card": "795bc0b0-4b0a-49d6-ac8e-a52a10a93be8",
+  "name": "Evendo Brushrazer",
+  "tests": [
+    {
+      "name": "Evendo Brushrazer: {T}, sacrifice Mountain adds {R}{R}; the sacrifice exiles Hill Giant from the top, which you cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evendo Brushrazer",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Evendo Brushrazer",
+          "sacrifice": [
+            "Mountain"
+          ]
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Evendo Brushrazer"
+        }
+      ]
+    },
+    {
+      "name": "Evendo Brushrazer: a Forest exiled this way can be played as your land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evendo Brushrazer",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Evendo Brushrazer",
+          "sacrifice": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Evendo Brushrazer: sacrificing a Treasure token exiles nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evendo Brushrazer",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Evendo Brushrazer: on your next turn, with no sacrifice that turn, the exiled Hill Giant can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Evendo Brushrazer",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Evendo Brushrazer",
+          "sacrifice": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Hill Giant"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "84e84532-498b-40ea-9510-46fb2403939b",
+  "name": "Sorin of House Markov // Sorin, Ravenous Neonate",
+  "oracleHash": "915126720599a934",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "lifelink"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "extort"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "main2",
+            "turnOf": "you"
+          },
+          "if": {
+            "compare": [
+              {
+                "lifeGained": "you"
+              },
+              ">=",
+              3
+            ]
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": {
+                  "ownerOf": "$ex"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "extort"
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "effect": [
+            {
+              "createToken": "Food"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "kind": "player"
+                  },
+                  {
+                    "type": [
+                      "creature",
+                      "planeswalker",
+                      "battle"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": {
+                  "lifeGained": "you"
+                },
+                "to": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -6,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "gainControl": {
+                "object": "$t"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "$t",
+                "do": {
+                  "addSubtypes": [
+                    "Vampire"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "color": "white",
+                  "controller": "you",
+                  "other": true,
+                  "not": {
+                    "is": "$t"
+                  }
+                }
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "lifelink",
+                    "amount": 1,
+                    "on": "$t"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

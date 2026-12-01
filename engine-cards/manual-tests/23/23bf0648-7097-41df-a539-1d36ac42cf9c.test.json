@@ -1,0 +1,280 @@
+{
+  "card": "23bf0648-7097-41df-a539-1d36ac42cf9c",
+  "name": "Depthshaker Titan",
+  "tests": [
+    {
+      "name": "Depthshaker Titan enters: Trinket (a noncreature artifact) becomes a 3/3 artifact creature with trample and haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Depthshaker Titan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Depthshaker Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Ornithopter",
+                "Depthshaker Titan",
+                "Trinket@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket@0",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Trinket@0",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Depthshaker Titan",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Trinket@1",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Depthshaker Titan: the animated Trinket is sacrificed at the beginning of the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Depthshaker Titan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Depthshaker Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Depthshaker Titan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Depthshaker Titan: zero targets is allowed, Trinket stays a noncreature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Depthshaker Titan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Depthshaker Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Depthshaker Titan's melee: attacking two opponents, Titan and Ornithopter each get +2/+2 (7 and 2 damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Depthshaker Titan",
+              "Ornithopter"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Depthshaker Titan": "player:1",
+            "Ornithopter": "player:2"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

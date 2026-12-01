@@ -1,0 +1,214 @@
+{
+ "card": "15e4938d-1cd3-4670-9de5-2dc10abe4c19",
+ "name": "Wheel of Fate",
+ "tests": [
+  {
+   "name": "Wheel of Fate: suspend 4 for {1}{R} exiles it with four time counters",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Wheel of Fate"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "special": "suspend",
+     "card": "Wheel of Fate"
+    }
+   ],
+   "expect": [
+    {
+     "zone": "exile",
+     "has": [
+      "Wheel of Fate"
+     ]
+    },
+    {
+     "counters": "Wheel of Fate",
+     "kind": "time",
+     "is": 4
+    },
+    {
+     "tapped": "Mountain"
+    }
+   ]
+  },
+  {
+   "name": "Wheel of Fate has no mana cost: it can't be cast from hand, and suspend needs {R}",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Wheel of Fate"
+      ],
+      "battlefield": [
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "refused": {
+      "special": "suspend",
+      "card": "Wheel of Fate"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "legal": {
+      "kind": "cast",
+      "card": "Wheel of Fate"
+     },
+     "is": false
+    },
+    {
+     "zone": "hand",
+     "seat": 0,
+     "has": [
+      "Wheel of Fate"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wheel of Fate loses a time counter in my upkeep (4 to 3)",
+   "setup": {
+    "seats": [
+     {
+      "exile": [
+       {
+        "card": "Wheel of Fate",
+        "counters": {
+         "time": 4
+        }
+       }
+      ]
+     },
+     {}
+    ],
+    "active": 1
+   },
+   "do": [
+    {
+     "passTo": {
+      "seat": 0,
+      "step": "main1"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "counters": "Wheel of Fate",
+     "kind": "time",
+     "is": 3
+    },
+    {
+     "zone": "exile",
+     "has": [
+      "Wheel of Fate"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wheel of Fate's last time counter: cast free, each player discards its hand and draws seven",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Grizzly Bears",
+       "Hill Giant"
+      ],
+      "exile": [
+       {
+        "card": "Wheel of Fate",
+        "counters": {
+         "time": 1
+        }
+       }
+      ]
+     },
+     {
+      "hand": [
+       "Savannah Lions"
+      ]
+     }
+    ],
+    "active": 1
+   },
+   "do": [
+    {
+     "passTo": {
+      "decision": "chooseObjects"
+     }
+    },
+    {
+     "check": [
+      {
+       "turn": {
+        "seat": 0,
+        "step": "upkeep"
+       }
+      }
+     ]
+    },
+    {
+     "choose": [
+      "Wheel of Fate"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "handSize": 7
+    },
+    {
+     "handSize": 7,
+     "seat": 1
+    },
+    {
+     "librarySize": 3
+    },
+    {
+     "librarySize": 3,
+     "seat": 1
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears",
+      "Hill Giant",
+      "Wheel of Fate"
+     ]
+    },
+    {
+     "zone": "graveyard",
+     "seat": 1,
+     "has": [
+      "Savannah Lions"
+     ]
+    },
+    {
+     "zone": "exile",
+     "count": 0
+    }
+   ]
+  }
+ ]
+}

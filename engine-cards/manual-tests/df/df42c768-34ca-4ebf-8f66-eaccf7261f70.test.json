@@ -1,0 +1,263 @@
+{
+  "card": "df42c768-34ca-4ebf-8f66-eaccf7261f70",
+  "name": "Firion, Wild Rose Warrior",
+  "tests": [
+    {
+      "name": "Firion: Skullclamp entering makes a token copy; the token is sacrificed at the next upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skullclamp"
+            ],
+            "battlefield": [
+              "Firion, Wild Rose Warrior",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skullclamp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Skullclamp"
+              ],
+              "count": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skullclamp",
+            "Firion, Wild Rose Warrior",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Firion: the Skullclamp token's equip costs {2} less ({0}); the equipped sick Grizzly Bears has haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skullclamp",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Firion, Wild Rose Warrior",
+              "Island",
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Skullclamp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Skullclamp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Skullclamp",
+                "Disenchant"
+              ],
+              "count": 2
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Skullclamp"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Skullclamp",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Skullclamp",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "noEvent": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "Firion gives haste only to equipped creatures: equipped Grizzly Bears has it, unequipped Savannah Lions doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firion, Wild Rose Warrior",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Skullclamp",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Savannah Lions",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firion: a nontoken non-Equipment artifact (Trinket) entering makes no copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Firion, Wild Rose Warrior",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "f343b6f9-41c3-419b-a57c-a7b08603ef5c",
+  "name": "Shadow of the Goblin",
+  "tests": [
+    {
+      "name": "Shadow of the Goblin Unreliable Visions on your turn-1 main phase: discard Hill Giant, then draw Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Shadow of the Goblin"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Shadow of the Goblin Unreliable Visions with an empty hand: nothing discarded, so no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadow of the Goblin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shadow of the Goblin Undying Vengeance: casting commander Hill Giant from the command zone deals 1 to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadow of the Goblin",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "command": [
+              "Hill Giant"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Shadow of the Goblin: playing Forest and casting Grizzly Bears from your hand deal no damage; no trigger in the second main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Grizzly Bears",
+              "Island"
+            ],
+            "battlefield": [
+              "Shadow of the Goblin",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

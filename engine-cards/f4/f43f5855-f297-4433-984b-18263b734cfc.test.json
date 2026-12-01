@@ -1,0 +1,219 @@
+{
+  "card": "f43f5855-f297-4433-984b-18263b734cfc",
+  "name": "Eriette of the Charmed Apple",
+  "tests": [
+    {
+      "name": "Eriette's end step with two Auras you control (three players): each opponent loses 2, you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eriette of the Charmed Apple",
+              "Grizzly Bears",
+              {
+                "card": "Keen Sense",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Curiosity",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eriette: an Aura the opponent controls doesn't count (X = 1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eriette of the Charmed Apple",
+              "Grizzly Bears",
+              {
+                "card": "Keen Sense",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Curiosity",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eriette: the opponent's Hill Giant, enchanted by your Keen Sense, can't attack you; their Grizzly Bears can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eriette of the Charmed Apple",
+              {
+                "card": "Keen Sense",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hill Giant": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Eriette: the Hill Giant enchanted by your Stoneskin can still attack another opponent (three players)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eriette of the Charmed Apple",
+              {
+                "card": "Stoneskin",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

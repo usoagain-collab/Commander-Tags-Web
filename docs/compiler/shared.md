@@ -14,18 +14,18 @@ None.
 - **Inkling** in 2 cards: Fain, the Broker, Inkshield
   - `{"abilities":[{"keyword":"flying"}],"colors":["white","black"],"name":"Inkling","pt":[2,1],"subtypes":["Inkling"],"types":["creature"]}`
 
-## Same ability written in 3+ scripts (62)
+## Same ability written in 3+ scripts (64)
 
+- **{"effect":[{"draw":2}],"kind":"spell"}** in 11 cards: Corrupted Conviction, Costly Plunder, Demand Answers, Eviscerator's Insight, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites, Winged Words
+  - `{"effect":[{"draw":2}],"kind":"spell"}`
 - **{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kin** in 10 cards: Fiery Islet, Horizon Canopy, Horizon of Progress, Mind Stone, Nurturing Peatland, Silent Clearing, Soul-Guide Lantern, Sunbaked Canyon, Vexing Bauble, Waterlogged Grove
   - `{"cost":["{1}","tap",{"sacrifice":{"object":"self"}}],"effect":[{"draw":1}],"kind":"activated"}`
-- **{"effect":[{"draw":2}],"kind":"spell"}** in 10 cards: Corrupted Conviction, Costly Plunder, Demand Answers, Laughing Mad, Quick Study, Thoughtcast, Thrill of Possibility, Tormenting Voice, Village Rites, Winged Words
-  - `{"effect":[{"draw":2}],"kind":"spell"}`
 - **{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}** in 8 cards: Abstergo Entertainment, Capital City, Daily Bugle Building, Heap Gate, Hidden Grotto, Prismatic Lens, Rumble Arena, Talon Gates of Madara
   - `{"add":{"anyColor":1},"cost":"{1}{T}","kind":"mana"}`
+- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 7 cards: Daxos, Blessed by the Sun, Dazzling Angel, Elas il-Kor, Sadistic Pilgrim, Hinterland Sanctifier, Lifecreed Duo, Prosperous Innkeeper, Virulent Emissary
+  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
 - **{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"cont** in 6 cards: Ashaya, Soul of the Wild, Beanstalk Giant // Fertile Footsteps, Cultivator Colossus, Greensleeves, Maro-Sorcerer, Lumra, Bellow of the Woods, Ulvenwald Hydra
   - `{"do":{"setBasePT":[{"count":{"controller":"you","type":"land"}},{"count":{"controller":"you","type":"land"}}]},"kind":"cda"}`
-- **{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":** in 6 cards: Daxos, Blessed by the Sun, Dazzling Angel, Elas il-Kor, Sadistic Pilgrim, Hinterland Sanctifier, Prosperous Innkeeper, Virulent Emissary
-  - `{"effect":[{"gainLife":1}],"kind":"triggered","when":{"event":"enters","object":{"controller":"you","other":true,"type":"creature"}}}`
 - **{"add":"{C}","cost":"{T}","kind":"mana"}** in 5 cards: Field of the Dead, Muraganda Raceway, Secret Tunnel, Starting Town, Talon Gates of Madara
   - `{"add":"{C}","cost":"{T}","kind":"mana"}`
 - **{"alternative":"{0}","if":{"exists":{"commander":true,"controller":"you","zone":** in 5 cards: Deadly Rollick, Deflecting Swat, Fierce Guardianship, Flawless Maneuver, Obscuring Haze
@@ -44,6 +44,8 @@ None.
   - `{"add":{"anyColor":1},"cost":["tap",{"tapUntapped":{"select":{"type":"creature"}}}],"kind":"mana"}`
 - **{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}** in 4 cards: Arcane Signet, Command Tower, Commander's Sphere, Hidden Hideout
   - `{"add":{"commanderColors":true},"cost":"tap","kind":"mana"}`
+- **{"additional":{"sacrifice":{"select":{"controller":"you","type":["artifact","cre** in 4 cards: Costly Plunder, Deadly Dispute, Eviscerator's Insight, Reckoner's Bargain
+  - `{"additional":{"sacrifice":{"select":{"controller":"you","type":["artifact","creature"]}}},"kind":"cost"}`
 - **{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"trig** in 4 cards: Aerith Gainsborough, Ajani's Pridemate, Elenda's Hierophant, Voice of the Blessed
   - `{"effect":[{"addCounters":{"amount":1,"kind":"+1/+1","on":"self"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"dealDamage":{"amount":1,"to":"$p"}}],"kind":"triggered","when":{"as** in 4 cards: Fate Unraveler, Nekusar, the Mindrazer, Razorkin Needlehead, Underworld Dreams
@@ -104,6 +106,8 @@ None.
   - `{"effect":[{"look":{"as":"seen","top":2}},{"exile":{"as":"ex","objects":"$seen"}},{"grantPermission":{"duration":"untilEndOfYourNextTurn","objects":"$ex"}}],"kind":"spell"}`
 - **{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targe** in 3 cards: Enduring Tenacity, Sanguine Bond, Vito, Thorn of the Dusk Rose
   - `{"effect":[{"loseLife":{"amount":"$n","player":"$t"}}],"kind":"triggered","targets":[{"select":{"kind":"player","player":"opponent"}}],"when":{"as":{"amount":"n"},"change":"gain","event":"lifeChange","player":"you"}}`
+- **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount"** in 3 cards: Cauldron of Essence, Grave Venerations, Zulaport Cutthroat
+  - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}},{"gainLife":{"amount":1,"player":"you"}}],"kind":"triggered","when":{"event":"dies","object":{"controller":"you","type":"creature"}}}`
 - **{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","** in 3 cards: Dina, Soul Steeper, Marauding Blight-Priest, Starscape Cleric
   - `{"effect":[{"loseLife":{"amount":1,"players":"opponents"}}],"kind":"triggered","when":{"change":"gain","event":"lifeChange","player":"you"}}`
 - **{"effect":[{"move":{"object":"self","to":"hand"}}],"kind":"triggered","when":{"e** in 3 cards: Eye of Nidhogg, Rancor, Spine of Ish Sah

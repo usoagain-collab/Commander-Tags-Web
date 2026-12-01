@@ -1,0 +1,220 @@
+{
+  "card": "ebdf26a4-77ee-4635-8d52-926bdca623f7",
+  "name": "Lux Cannon",
+  "tests": [
+    {
+      "name": "Lux Cannon's first {T}: puts a charge counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lux Cannon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lux Cannon",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lux Cannon",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Lux Cannon"
+        }
+      ]
+    },
+    {
+      "name": "Lux Cannon with three charge counters: {T}, remove three: destroy seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lux Cannon",
+                "counters": {
+                  "charge": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lux Cannon",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Lux Cannon",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Lux Cannon"
+        }
+      ]
+    },
+    {
+      "name": "Lux Cannon can destroy a noncreature permanent (seat 1's Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lux Cannon",
+                "counters": {
+                  "charge": 4
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lux Cannon",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Lux Cannon",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Lux Cannon with only two charge counters: the destroy ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lux Cannon",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lux Cannon",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Lux Cannon",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "tapped": "Lux Cannon",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Lux Cannon: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lux Cannon",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lux Cannon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lux Cannon",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

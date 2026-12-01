@@ -1,0 +1,217 @@
+{
+  "card": "c1c78144-b335-4d22-a668-9173ab6a0d04",
+  "name": "Traxos, Scourge of Kroog",
+  "tests": [
+    {
+      "name": "Traxos enters tapped and doesn't untap during your next untap step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Traxos, Scourge of Kroog"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Traxos, Scourge of Kroog"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Traxos, Scourge of Kroog"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Traxos, Scourge of Kroog"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Traxos: casting Charm Bauble (not historic) doesn't untap it; casting Trinket (an artifact) does",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble",
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Traxos, Scourge of Kroog",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Traxos, Scourge of Kroog",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Traxos: casting Ancient Dragon (legendary) untaps it; it has trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              {
+                "card": "Traxos, Scourge of Kroog",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Traxos, Scourge of Kroog",
+          "is": false
+        },
+        {
+          "keywords": "Traxos, Scourge of Kroog",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Traxos: the opponent casting Trinket doesn't untap it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Traxos, Scourge of Kroog",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Traxos, Scourge of Kroog"
+        }
+      ]
+    }
+  ]
+}

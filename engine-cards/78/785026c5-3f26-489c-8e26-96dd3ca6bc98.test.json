@@ -1,0 +1,225 @@
+{
+  "card": "785026c5-3f26-489c-8e26-96dd3ca6bc98",
+  "name": "Breaker of Creation",
+  "tests": [
+    {
+      "name": "Breaker of Creation's cast trigger: gain 1 life per colorless permanent (three Sol Rings, two Islands, Ornithopter; not Grizzly Bears or the opponent's Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Breaker of Creation"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Sol Ring",
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Breaker of Creation"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                46,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Breaker of Creation"
+          ]
+        },
+        {
+          "life": [
+            46,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Breaker of Creation: the opponent's Swords to Plowshares can't target it (hexproof from each color), Hill Giant can be",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Breaker of Creation"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Breaker of Creation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Breaker of Creation: your own Giant Growth can target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Breaker of Creation",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Breaker of Creation"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Breaker of Creation",
+          "power": 11,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Breaker of Creation's annihilator 2: the defending player sacrifices two permanents of their choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Breaker of Creation"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Breaker of Creation": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Plains",
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

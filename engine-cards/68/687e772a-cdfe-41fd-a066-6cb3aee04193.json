@@ -1,0 +1,80 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "687e772a-cdfe-41fd-a066-6cb3aee04193",
+  "name": "Hakbal of the Surging Soul",
+  "oracleHash": "ab46d317a5c27354",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "explore": {
+                "objects": {
+                  "select": {
+                    "type": "creature",
+                    "subtype": "Merfolk",
+                    "controller": "you"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "type": "land",
+                  "kind": "card"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a land card from your hand onto the battlefield (if you don't, draw a card)",
+                "as": "land"
+              }
+            },
+            {
+              "move": {
+                "objects": "$land",
+                "to": "battlefield"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$land"
+                  },
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "draw": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
