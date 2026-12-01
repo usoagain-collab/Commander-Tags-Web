@@ -1,0 +1,301 @@
+{
+  "card": "2e728381-6db0-4c66-883d-82d718fef833",
+  "name": "My Precious // Allure of Power",
+  "tests": [
+    {
+      "name": "My Precious equip {2} and 2 life: Grizzly Bears gets hexproof; you're at 38",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "My Precious // Allure of Power",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "My Precious",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "My Precious",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "My Precious: equipped Grizzly Bears can't be blocked by Tall Spider and can't be targeted by the opponent's Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "My Precious // Allure of Power",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Tall Spider",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Grizzly Bears@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Savannah Lions"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Allure of Power: sacrifice Grizzly Bears, draw two; the card goes on an adventure and My Precious can be cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "My Precious // Allure of Power"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "My Precious // Allure of Power",
+          "face": 1
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "My Precious"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "cast": "My Precious",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "My Precious"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Allure of Power with no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "My Precious // Allure of Power"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "My Precious // Allure of Power",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "My Precious"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "My Precious equip can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "My Precious // Allure of Power",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "My Precious",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "My Precious",
+          "to": null
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "card": "dfedb968-f27c-4117-aff6-da707dd43e82",
+  "name": "With Great Power . . .",
+  "tests": [
+    {
+      "name": "With Great Power: Hill Giant with it and Swiftfoot Boots attached gets +4/+4 (7/7)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "With Great Power . . .",
+                "attachedTo": "Hill Giant"
+              },
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "With Great Power: the opponent's Lightning Bolt at you deals 3 to your enchanted Hill Giant (5/5) instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "With Great Power . . .",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "With Great Power . . ."
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "With Great Power: redirected Lightning Bolt kills the enchanted Elvish Scout (3/3); the Aura goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elvish Scout",
+              {
+                "card": "With Great Power . . .",
+                "attachedTo": "Elvish Scout"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elvish Scout",
+            "With Great Power . . ."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "With Great Power enchants only a creature you control: Hill Giant, not the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "With Great Power . . ."
+            ],
+            "battlefield": [
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "With Great Power . . ."
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "With Great Power . . .",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

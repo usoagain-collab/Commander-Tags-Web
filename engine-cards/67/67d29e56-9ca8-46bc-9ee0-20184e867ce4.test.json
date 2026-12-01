@@ -1,0 +1,297 @@
+{
+  "card": "67d29e56-9ca8-46bc-9ee0-20184e867ce4",
+  "name": "Summon: Valefor",
+  "tests": [
+    {
+      "name": "Summon: Valefor chapter I: the opponent's Hill Giant (greatest mana value) returns to hand; their Grizzly Bears and your Big Colossus stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Valefor"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Valefor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Valefor",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Summon: Valefor"
+          ]
+        },
+        {
+          "chars": "Summon: Valefor",
+          "power": 5,
+          "toughness": 4,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Summon: Valefor",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Valefor chapter I with a tie: the opponent chooses Goblin Raider over Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Valefor"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Valefor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Goblin Raider"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Summon: Valefor chapter II taps the opponent's Hill Giant and puts a stun counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Valefor",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Valefor",
+              "kind": "lore",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Valefor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Valefor chapter IV with no target chosen; then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Valefor",
+                "counters": {
+                  "lore": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Summon: Valefor"
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

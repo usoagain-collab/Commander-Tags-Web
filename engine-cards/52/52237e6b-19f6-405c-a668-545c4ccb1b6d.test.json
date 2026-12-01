@@ -1,0 +1,185 @@
+{
+  "card": "52237e6b-19f6-405c-a668-545c4ccb1b6d",
+  "name": "Mothdust Changeling",
+  "tests": [
+    {
+      "name": "Mothdust Changeling is every creature type",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mothdust Changeling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Mothdust Changeling",
+          "subtypes": [
+            "Goblin",
+            "Elf",
+            "Sliver",
+            "Bird"
+          ],
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "keywords": "Mothdust Changeling",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mothdust Changeling: tap your summoning-sick Grizzly Bears to gain flying until end of turn; the opponent's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mothdust Changeling",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mothdust Changeling",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Mothdust Changeling",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Mothdust Changeling",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mothdust Changeling can tap itself for its own cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mothdust Changeling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mothdust Changeling",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Mothdust Changeling"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Mothdust Changeling",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Mothdust Changeling"
+        }
+      ]
+    },
+    {
+      "name": "Mothdust Changeling: with no untapped creature (itself tapped) the cost can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mothdust Changeling",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mothdust Changeling",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Mothdust Changeling",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

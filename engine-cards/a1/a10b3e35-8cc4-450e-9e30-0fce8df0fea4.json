@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a10b3e35-8cc4-450e-9e30-0fce8df0fea4",
+  "name": "Necrodominance",
+  "oracleHash": "23477e0738502ad1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "skipStep": "draw",
+                "player": "you"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "choose": {
+                "number": {
+                  "min": 0,
+                  "max": {
+                    "life": "you"
+                  }
+                },
+                "prompt": "Pay any amount of life (0 to pay none)",
+                "as": "n"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$n",
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "payLife": {
+                    "amount": "$n",
+                    "as": "pd"
+                  }
+                },
+                {
+                  "if": "$pd",
+                  "then": [
+                    {
+                      "draw": {
+                        "amount": "$n"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "maxHandSize": {
+                  "players": "you",
+                  "set": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "zoneChange",
+            "to": "graveyard",
+            "owner": "you"
+          },
+          "with": {
+            "moveTo": "exile"
+          }
+        }
+      ]
+    }
+  ]
+}

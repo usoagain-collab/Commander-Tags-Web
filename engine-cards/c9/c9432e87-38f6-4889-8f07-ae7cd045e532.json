@@ -1,0 +1,119 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c9432e87-38f6-4889-8f07-ae7cd045e532",
+  "name": "Gilgamesh, Master-at-Arms",
+  "oracleHash": "b1c609283c5ac2f7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 6,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "subtype": "Equipment"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 6
+                },
+                "prompt": "Put any number of Equipment cards onto the battlefield",
+                "as": "eq"
+              }
+            },
+            {
+              "move": {
+                "objects": "$eq",
+                "to": "battlefield",
+                "as": "put"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "random": true
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    {
+                      "count": "$put"
+                    },
+                    ">",
+                    0
+                  ]
+                },
+                "effect": [
+                  {
+                    "may": {
+                      "prompt": "Attach one of them to a Samurai you control?",
+                      "do": [
+                        {
+                          "choose": {
+                            "from": "$put",
+                            "select": {
+                              "zone": "battlefield"
+                            },
+                            "count": 1,
+                            "prompt": "Choose an Equipment to attach",
+                            "as": "e"
+                          }
+                        },
+                        {
+                          "choose": {
+                            "select": {
+                              "subtype": "Samurai",
+                              "controller": "you",
+                              "zone": "battlefield"
+                            },
+                            "count": 1,
+                            "prompt": "Choose a Samurai you control",
+                            "as": "sam"
+                          }
+                        },
+                        {
+                          "attach": {
+                            "object": "$e",
+                            "to": "$sam"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

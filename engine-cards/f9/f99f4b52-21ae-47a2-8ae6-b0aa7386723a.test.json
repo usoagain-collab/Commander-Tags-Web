@@ -1,0 +1,183 @@
+{
+  "card": "f99f4b52-21ae-47a2-8ae6-b0aa7386723a",
+  "name": "Staff of Titania",
+  "tests": [
+    {
+      "name": "Staff of Titania equip {3}: Grizzly Bears gets +3/+3 for your three Forests; the opponent's Forest doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Staff of Titania",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Staff of Titania",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Staff of Titania",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Staff of Titania: equipped Grizzly Bears attacks, a 1/1 green Forest Dryad land creature token is made (a Forest, so +1/+1 more)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Staff of Titania",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Forest Dryad",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Forest",
+                "Dryad"
+              ],
+              "colors": [
+                "G"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest Dryad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Staff of Titania equip {3} can't be paid with two Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Staff of Titania",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Staff of Titania",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Staff of Titania",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

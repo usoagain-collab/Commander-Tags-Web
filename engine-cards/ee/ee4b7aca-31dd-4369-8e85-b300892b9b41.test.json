@@ -1,0 +1,251 @@
+{
+  "card": "ee4b7aca-31dd-4369-8e85-b300892b9b41",
+  "name": "Perennial Behemoth",
+  "tests": [
+    {
+      "name": "Perennial Behemoth: you may play a Forest from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Perennial Behemoth"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "playLand",
+                "card": "Forest"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Perennial Behemoth: still one land a turn; nonland Grizzly Bears in the graveyard can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Perennial Behemoth",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Perennial Behemoth: an opponent's Behemoth doesn't let you play lands from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Perennial Behemoth"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Perennial Behemoth unearth {G}{G}: returns with haste, attacks, and is exiled at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Perennial Behemoth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perennial Behemoth",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Perennial Behemoth"
+              ]
+            },
+            {
+              "keywords": "Perennial Behemoth",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Perennial Behemoth": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Perennial Behemoth"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Perennial Behemoth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perennial Behemoth unearth can't be paid with one Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Perennial Behemoth"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perennial Behemoth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Perennial Behemoth"
+          ]
+        }
+      ]
+    }
+  ]
+}

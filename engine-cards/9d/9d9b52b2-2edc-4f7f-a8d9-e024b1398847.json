@@ -1,0 +1,178 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9d9b52b2-2edc-4f7f-a8d9-e024b1398847",
+  "name": "The Restoration of Eiganjo // Architect of Restoration",
+  "oracleHash": "245569e59c69454e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "effect": [
+            {
+              "search": {
+                "player": "you",
+                "select": {
+                  "supertype": "basic",
+                  "subtype": "Plains"
+                },
+                "max": 1,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": {
+                "player": "you"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "effect": [
+            {
+              "let": {
+                "d": 0
+              }
+            },
+            {
+              "may": {
+                "prompt": "Discard a card?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "disc"
+                    }
+                  },
+                  {
+                    "let": {
+                      "d": {
+                        "count": "$disc"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "compare": [
+                    "$d",
+                    ">",
+                    0
+                  ]
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": [
+                        "artifact",
+                        "creature",
+                        "enchantment",
+                        "land",
+                        "planeswalker",
+                        "battle"
+                      ],
+                      "manaValue": {
+                        "<=": 2
+                      }
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "move": {
+                      "object": "$t",
+                      "to": "battlefield",
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": "you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "vigilance"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacksOrBlocks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "createToken": "spirit"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "spirit",
+      "name": "Spirit",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Spirit"
+      ],
+      "colors": [],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}
