@@ -252,7 +252,7 @@ describe("shared pieces", () => {
   it("every piece expands to a valid ability", () => {
     for (const [name, def] of Object.entries(PIECES)) {
       const args: JsonObject = {};
-      for (const p of Object.keys(def.params)) args[p] = p === "effect" ? [{ draw: 1 }] : p === "select" ? { type: "creature" } : p === "colors" ? ["B", "G"] : p === "if" ? { compare: [1, "<", 2] } : p === "as" ? "x" : p === "counter" ? "+1/+1" : p === "cost" ? "{2}" : 1;
+      for (const p of Object.keys(def.params)) args[p] = p === "effect" ? [{ draw: 1 }] : p === "select" ? { type: "creature" } : p === "colors" ? ["B", "G"] : p === "if" ? { compare: [1, "<", 2] } : p === "as" ? "x" : p === "counter" ? "+1/+1" : p === "cost" ? "{2}" : p === "keyword" ? "double strike" : 1;
       const script = { schema: "dg-card/1", oracleId: "00000000-0000-0000-0000-000000000000", name: "X", faces: [{ abilities: [{ kind: "piece", piece: name, ...args }] }] };
       const v = validateScript(script);
       expect(v.errors, name).toEqual([]);

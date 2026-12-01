@@ -204,6 +204,66 @@ export const PIECES: Record<string, PieceDef> = {
     template: { kind: "spell", effect: [{ search: { as: "found", select: { kind: "card" } } }, { move: { objects: "$found", to: "hand" } }, { shuffle: "you" }] },
   },
 
+  // ---- engine 0.35.0: from the shared-pieces report after cards 4001-5000
+  entersTappedChooseColor: {
+    says: "This enters tapped. As it enters, choose a color.",
+    params: { as: "the variable the chosen color is kept in" },
+    template: etbReplacement([{ enterTapped: true }, { choose: { as: "@as", color: true } }]),
+  },
+  pingOpponentOnEnter: {
+    says: "When this enters, it deals N damage to target opponent.",
+    params: { amount: "the damage" },
+    template: { kind: "triggered", when: ENTERS_SELF, targets: [{ id: "t", select: { kind: "player", player: "opponent" } }], effect: [{ dealDamage: { amount: "@amount", to: "$t" } }] },
+  },
+  damageOnOpponentDraw: {
+    says: "Whenever an opponent draws a card, this deals N damage to that player.",
+    params: { amount: "the damage" },
+    template: { kind: "triggered", when: { as: { player: "p" }, event: "draw", player: "opponent" }, effect: [{ dealDamage: { amount: "@amount", to: "$p" } }] },
+  },
+  extraDrawEachDrawStep: {
+    says: "At the beginning of each player's draw step, that player draws an additional card.",
+    params: {},
+    template: { kind: "triggered", when: { as: { player: "p" }, event: "beginStep", step: "draw" }, effect: [{ draw: { amount: 1, player: "$p" } }] },
+  },
+  sagaTransformChapter: {
+    says: "<chapter> — Exile this Saga, then return it to the battlefield transformed under your control.",
+    params: { chapter: "the chapter number" },
+    template: { kind: "triggered", when: { chapter: "@chapter", event: "chapter" }, effect: [{ exile: { as: "ex", object: "self" } }, { returnToBattlefield: { object: "$ex", transformed: true, underControlOf: "you" } }] },
+  },
+  equippedHasKeyword: {
+    says: "Equipped (or enchanted) creature has <keyword>.",
+    params: { keyword: "the keyword, e.g. double strike" },
+    template: { kind: "static", effects: [{ continuous: { affects: { attachedTo: "self" }, do: { gainAbility: [{ keyword: "@keyword" }] }, layer: "6" } }] },
+  },
+  drawOnCombatDamageToPlayer: {
+    says: "Whenever a creature you control deals combat damage to a player, draw a card.",
+    params: {},
+    template: { kind: "triggered", when: { combat: true, event: "damage", source: { controller: "you", type: "creature" }, to: { kind: "player" } }, effect: [{ draw: 1 }] },
+  },
+  isChosenType: {
+    says: "This is the chosen type in addition to its other types.",
+    params: {},
+    template: { kind: "static", effects: [{ continuous: { affects: "self", do: { addSubtypes: { chosenType: true } }, layer: "4" } }] },
+  },
+  creatureSpellsUncounterable: {
+    says: "Creature spells you control can't be countered.",
+    params: {},
+    template: { kind: "static", effects: [{ ruleEffect: { cantBeCountered: { controller: "you", kind: "spell", type: "creature" } } }] },
+  },
+  attacksEachCombat: { says: "This creature attacks each combat if able.", params: {}, template: { kind: "static", effects: [{ ruleEffect: { mustAttack: "self" } }] } },
+  skipYourDrawStep: { says: "Skip your draw step.", params: {}, template: { kind: "static", effects: [{ ruleEffect: { player: "you", skipStep: "draw" } }] } },
+  extraPlusOneCounter: {
+    says: "If one or more +1/+1 counters would be put on a creature you control, that many plus one are put on it instead.",
+    params: {},
+    template: { kind: "replacement", replaces: { event: "putCounters", kind: "+1/+1", on: { controller: "you", type: "creature" } }, with: { addCount: 1 } },
+  },
+  looter: { says: "{T}: Draw a card, then discard a card.", params: {}, template: { kind: "activated", cost: "tap", effect: [{ draw: 1 }, { discard: 1 }] } },
+  foodLike: {
+    says: "{2}, {T}, Sacrifice this: You gain 3 life.",
+    params: {},
+    template: { kind: "activated", cost: ["{2}", "tap", { sacrifice: { object: "self" } }], effect: [{ gainLife: 3 }] },
+  },
+
   // ---- doublers
   doubleTokens: {
     says: "If one or more tokens would be created under your control, twice that many are created instead.",
