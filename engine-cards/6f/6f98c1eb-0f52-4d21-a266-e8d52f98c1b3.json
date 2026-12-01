@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "6f98c1eb-0f52-4d21-a266-e8d52f98c1b3",
+  "name": "Molten Psyche",
+  "oracleHash": "b4ffdb06fb3f66eb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "h": "allH"
+                },
+                "do": [
+                  {
+                    "move": {
+                      "select": {
+                        "zone": "hand",
+                        "owner": "$p"
+                      },
+                      "to": "library",
+                      "as": "h"
+                    }
+                  },
+                  {
+                    "shuffle": "$p"
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "q",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": {
+                        "count": {
+                          "is": "$allH",
+                          "zone": "library",
+                          "owner": "$q"
+                        }
+                      },
+                      "player": "$q"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "type": "artifact",
+                      "controller": "you"
+                    }
+                  },
+                  ">=",
+                  3
+                ]
+              },
+              "then": [
+                {
+                  "forEach": {
+                    "player": "opponents",
+                    "as": "o",
+                    "do": [
+                      {
+                        "dealDamage": {
+                          "amount": {
+                            "cardsDrawn": "$o"
+                          },
+                          "to": "$o"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

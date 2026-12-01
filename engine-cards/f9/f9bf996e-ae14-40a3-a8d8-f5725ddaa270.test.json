@@ -1,0 +1,245 @@
+{
+  "card": "f9bf996e-ae14-40a3-a8d8-f5725ddaa270",
+  "name": "Spell Stutter",
+  "tests": [
+    {
+      "name": "Spell Stutter with no Faeries: Grizzly Bears' controller declines {2}, it is countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Spell Stutter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spell Stutter",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Spell Stutter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spell Stutter with two Faerie Seers under its caster: the tax is {4}; paying it uses all four spare Forests, so a second Grizzly Bears can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Spell Stutter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Faerie Seer",
+              "Faerie Seer"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spell Stutter",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "noEvent": "countered"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Spell Stutter: Faeries the spell's controller has don't count (Bears' controller pays only {2} with two spare Forests)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Faerie Seer",
+              "Faerie Seer"
+            ]
+          },
+          {
+            "hand": [
+              "Spell Stutter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spell Stutter",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "noEvent": "countered"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

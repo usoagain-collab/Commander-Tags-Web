@@ -1,0 +1,234 @@
+{
+  "card": "6cbd36d9-de47-41b0-9ef4-a72ca01adccd",
+  "name": "Curse of Disturbance",
+  "tests": [
+    {
+      "name": "Curse of Disturbance: I attack the enchanted player, I get one 2/2 black Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Curse of Disturbance"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Curse of Disturbance"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ]
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Curse of Disturbance: seat 1 attacks the enchanted seat 2, so seat 1 and I each get a Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Curse of Disturbance"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Curse of Disturbance"
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Zombie",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 2,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Curse of Disturbance: no Zombie when a different player is attacked",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Curse of Disturbance"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Curse of Disturbance"
+        },
+        {
+          "targets": [
+            "player:2"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Zombie"
+          ]
+        }
+      ]
+    }
+  ]
+}

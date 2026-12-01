@@ -1,0 +1,180 @@
+{
+  "card": "df9ec9b0-be22-4136-923b-11a71ca4b6c2",
+  "name": "Shield Sphere",
+  "tests": [
+    {
+      "name": "Shield Sphere blocks Grizzly Bears: a -0/-1 counter goes on it (0/5), takes 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shield Sphere"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Shield Sphere",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Shield Sphere",
+          "kind": "-0/-1",
+          "is": 1
+        },
+        {
+          "chars": "Shield Sphere",
+          "power": 0,
+          "toughness": 5
+        },
+        {
+          "damage": "Shield Sphere",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shield Sphere"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shield Sphere has defender: it can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shield Sphere"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Shield Sphere",
+              "has": [
+                "defender"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Shield Sphere": "player:1"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shield Sphere costs {0}: cast with no lands, a 0/6 with no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shield Sphere"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shield Sphere"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shield Sphere"
+          ]
+        },
+        {
+          "chars": "Shield Sphere",
+          "power": 0,
+          "toughness": 6
+        },
+        {
+          "counters": "Shield Sphere",
+          "kind": "-0/-1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

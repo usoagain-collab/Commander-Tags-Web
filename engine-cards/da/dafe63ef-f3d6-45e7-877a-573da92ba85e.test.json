@@ -1,0 +1,205 @@
+{
+  "card": "dafe63ef-f3d6-45e7-877a-573da92ba85e",
+  "name": "Pestilence",
+  "tests": [
+    {
+      "name": "Pestilence {B}: 1 damage to each creature and each player (Savannah Lions dies)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pestilence",
+              "Swamp",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pestilence",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "life": [
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pestilence: after killing the last creature, it is sacrificed at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pestilence",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pestilence",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Pestilence",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "life": [
+                38,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Pestilence"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pestilence stays while any creature (seat 1's Hill Giant) is on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pestilence"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pestilence"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Pestilence with no Swamp: {B} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pestilence",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pestilence",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

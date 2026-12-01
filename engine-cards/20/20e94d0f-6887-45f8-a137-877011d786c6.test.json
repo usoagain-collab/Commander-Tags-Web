@@ -1,0 +1,258 @@
+{
+  "card": "20e94d0f-6887-45f8-a137-877011d786c6",
+  "name": "Gisa and Geralf",
+  "tests": [
+    {
+      "name": "Gisa and Geralf enters: mill four; then cast the milled Zombie Thrall from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gisa and Geralf"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Zombie Thrall",
+              "Grizzly Bears",
+              "Island",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "cast": "Gisa and Geralf"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Zombie Thrall",
+                "Grizzly Bears",
+                "Island",
+                "Hill Giant"
+              ],
+              "count": 4
+            },
+            {
+              "librarySize": 2
+            },
+            {
+              "top": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gisa and Geralf",
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Zombie Thrall"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Gisa and Geralf: only once each turn, a second Zombie Thrall can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gisa and Geralf",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Zombie Thrall"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Gisa and Geralf: a non-Zombie (Grizzly Bears) can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gisa and Geralf",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gisa and Geralf: the permission renews on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gisa and Geralf",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    }
+  ]
+}

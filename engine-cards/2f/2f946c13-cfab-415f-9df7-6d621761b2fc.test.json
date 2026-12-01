@@ -1,0 +1,209 @@
+{
+  "card": "2f946c13-cfab-415f-9df7-6d621761b2fc",
+  "name": "Slippery Bogbonder",
+  "tests": [
+    {
+      "name": "Slippery Bogbonder enters: a hexproof counter on Grizzly Bears gives it hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slippery Bogbonder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slippery Bogbonder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "hexproof",
+          "is": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Slippery Bogbonder",
+          "has": [
+            "hexproof",
+            "flash"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Slippery Bogbonder: then both +1/+1 counters move from your Hill Giant onto Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slippery Bogbonder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slippery Bogbonder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "number": 2
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "hexproof",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Slippery Bogbonder has flash: cast on seat 1's turn; then seat 1's Lightning Bolt can't target the Bogbonder or the hexproof Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slippery Bogbonder"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Slippery Bogbonder",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "notChoices": [
+            "Slippery Bogbonder",
+            "Grizzly Bears"
+          ],
+          "choices": [
+            "player:0"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "card": "7e60a641-1f2d-45ff-b3f2-d389be938b22",
+  "name": "Lumbering Worldwagon",
+  "tests": [
+    {
+      "name": "Lumbering Worldwagon enters: search for Plains (not Grizzly Bears), onto the battlefield tapped; power = 4 lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lumbering Worldwagon"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lumbering Worldwagon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "chars": "Lumbering Worldwagon",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lumbering Worldwagon declined search: library unchanged, power 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lumbering Worldwagon"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lumbering Worldwagon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "chars": "Lumbering Worldwagon",
+          "power": 3
+        }
+      ]
+    },
+    {
+      "name": "Lumbering Worldwagon crewed by Ruby Golem + Elvish Scout attacks: the attack trigger fetches Plains, it deals 3 (lands)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lumbering Worldwagon",
+              "Forest",
+              "Forest",
+              "Ruby Golem",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lumbering Worldwagon",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ruby Golem",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lumbering Worldwagon": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lumbering Worldwagon crew 4: Ruby Golem alone (power 3) can't crew it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lumbering Worldwagon",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lumbering Worldwagon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ruby Golem",
+          "is": false
+        },
+        {
+          "chars": "Lumbering Worldwagon",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

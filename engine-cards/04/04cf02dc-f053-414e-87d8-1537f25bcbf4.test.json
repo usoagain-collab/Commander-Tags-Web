@@ -1,0 +1,170 @@
+{
+  "card": "04cf02dc-f053-414e-87d8-1537f25bcbf4",
+  "name": "Lotus Bloom",
+  "tests": [
+    {
+      "name": "Lotus Bloom: suspend 3 for {0} exiles it with three time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lotus Bloom"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Lotus Bloom"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lotus Bloom"
+          ]
+        },
+        {
+          "counters": "Lotus Bloom",
+          "kind": "time",
+          "is": 3
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Lotus Bloom has no mana cost: it can't be cast from the hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lotus Bloom"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lotus Bloom"
+          },
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lotus Bloom"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lotus Bloom {T}, sacrifice: three green mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lotus Bloom"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lotus Bloom",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lotus Bloom"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Lotus Bloom's last time counter is removed in your upkeep: cast it free, it enters the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Lotus Bloom",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lotus Bloom"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lotus Bloom"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "card": "08377424-619e-48ae-bc3c-fb199cd77cf9",
+  "name": "Llanowar Loamspeaker",
+  "tests": [
+    {
+      "name": "Llanowar Loamspeaker taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Llanowar Loamspeaker"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Loamspeaker",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Llanowar Loamspeaker"
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Loamspeaker makes a Forest played this turn a 3/3 Elemental with haste; it attacks for 3; seat 1's Mountain isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Llanowar Loamspeaker"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "activate": "Llanowar Loamspeaker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Forest",
+              "power": 3,
+              "toughness": 3,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental",
+                "Forest"
+              ]
+            },
+            {
+              "keywords": "Forest",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Forest": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Loamspeaker's animate ability is sorcery-speed: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Llanowar Loamspeaker",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Llanowar Loamspeaker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Llanowar Loamspeaker",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Loamspeaker: the animated Forest stops being a creature at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Llanowar Loamspeaker",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Llanowar Loamspeaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

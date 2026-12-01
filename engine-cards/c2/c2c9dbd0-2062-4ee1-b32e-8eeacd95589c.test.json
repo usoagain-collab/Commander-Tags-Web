@@ -1,0 +1,189 @@
+{
+  "card": "c2c9dbd0-2062-4ee1-b32e-8eeacd95589c",
+  "name": "Shared Summons",
+  "tests": [
+    {
+      "name": "Shared Summons: Grizzly Bears and Hill Giant (creatures, different names) to hand; Island isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shared Summons"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shared Summons"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shared Summons"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shared Summons: two Grizzly Bears (same name) are refused; one Bears alone is fine (up to two)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shared Summons"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shared Summons"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Shared Summons with no creature in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shared Summons"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shared Summons"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shared Summons"
+          ]
+        }
+      ]
+    }
+  ]
+}

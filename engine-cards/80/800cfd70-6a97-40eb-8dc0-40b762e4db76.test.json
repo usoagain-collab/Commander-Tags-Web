@@ -1,0 +1,244 @@
+{
+  "card": "800cfd70-6a97-40eb-8dc0-40b762e4db76",
+  "name": "Unfinished Business",
+  "tests": [
+    {
+      "name": "Unfinished Business returns Grizzly Bears, then Rancor and Shadowspear attached to it (5/3, trample, lifelink)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unfinished Business"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Rancor",
+              "Shadowspear"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unfinished Business"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Rancor",
+            "Shadowspear"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Rancor",
+            "Shadowspear"
+          ]
+        },
+        {
+          "attached": "Rancor",
+          "to": "Grizzly Bears"
+        },
+        {
+          "attached": "Shadowspear",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "lifelink"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unfinished Business"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Unfinished Business: Animate Dead can't enchant a creature on the battlefield, so it stays in the graveyard; Shadowspear still attaches",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unfinished Business"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Animate Dead",
+              "Shadowspear"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unfinished Business"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Animate Dead",
+            "Shadowspear"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Shadowspear"
+          ],
+          "lacks": [
+            "Animate Dead"
+          ]
+        },
+        {
+          "attached": "Shadowspear",
+          "to": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Animate Dead",
+            "Unfinished Business"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Unfinished Business: only a creature card from your own graveyard (not seat 1's Hill Giant); up to two means zero Auras is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unfinished Business"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unfinished Business"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

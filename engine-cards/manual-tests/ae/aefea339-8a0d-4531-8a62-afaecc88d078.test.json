@@ -1,0 +1,336 @@
+{
+  "card": "aefea339-8a0d-4531-8a62-afaecc88d078",
+  "name": "Scavenger's Talent",
+  "tests": [
+    {
+      "name": "Scavenger's Talent level 1: sacrificing Grizzly Bears makes a Food; a second death the same turn makes none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger's Talent",
+              "Ashnod's Altar",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Scavenger's Talent level 2 ({1}{B}): sacrificing a Treasure for mana makes target player (seat 1) mill two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger's Talent",
+              "Swamp",
+              "Swamp",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenger's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 8,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Scavenger's Talent level 3 ({2}{B}): at my end step, sacrifice Trinket, Trinket and Charm Bauble to return Hill Giant with a finality counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger's Talent",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Trinket",
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenger's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Scavenger's Talent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Swamp",
+                "Scavenger's Talent"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Ornithopter"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "finality",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scavenger's Talent level 3: declining at the end step sacrifices nothing and returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger's Talent",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Trinket",
+              "Trinket",
+              "Charm Bauble"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenger's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Scavenger's Talent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

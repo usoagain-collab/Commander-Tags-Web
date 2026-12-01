@@ -1,0 +1,283 @@
+{
+  "card": "e537bd23-7368-459b-badf-b7b7c112c88a",
+  "name": "Elder Brain",
+  "tests": [
+    {
+      "name": "Elder Brain attacks seat 1: its three-card hand is exiled and it draws three",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elder Brain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elder Brain": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Forest",
+            "Quick Thought"
+          ],
+          "count": 3
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Elder Brain: you play the exiled Forest and cast the exiled Hill Giant ({3}{R}) with Swamps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elder Brain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elder Brain": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "play": "Forest@1"
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Elder Brain: the exiled Hill Giant can still be cast on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elder Brain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elder Brain": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Elder Brain has menace: a single Grizzly Bears can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Elder Brain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elder Brain": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Elder Brain"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Elder Brain",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "card": "0f5f6f3e-1b3c-43e2-b11d-bd454366845c",
+  "name": "Bronzebeak Foragers",
+  "tests": [
+    {
+      "name": "Bronzebeak Foragers enters: exiles seat 1's Hill Giant (Trinket offered; Forest and seat 0's own permanents not)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bronzebeak Foragers"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bronzebeak Foragers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears",
+                "Bronzebeak Foragers"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Forest"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Bronzebeak Foragers with two opponents: one target from each (seat 1's Hill Giant, seat 2's Trinket) is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bronzebeak Foragers"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bronzebeak Foragers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Bronzebeak Foragers leaves (Swords to Plowshares): the exiled Hill Giant returns to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bronzebeak Foragers",
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bronzebeak Foragers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Bronzebeak Foragers"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Bronzebeak Foragers"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bronzebeak Foragers {X}{W}: X=4 has no legal target when only Grizzly Bears (mana value 2) was exiled with it, and the Hill Giant exiled before isn't its (rolled back); X=2 works",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bronzebeak Foragers"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ],
+            "exile": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bronzebeak Foragers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Bronzebeak Foragers",
+          "ability": 0
+        },
+        {
+          "x": 4
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "activate": "Bronzebeak Foragers",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

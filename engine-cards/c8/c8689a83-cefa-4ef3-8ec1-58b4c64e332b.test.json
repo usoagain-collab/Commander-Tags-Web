@@ -1,0 +1,280 @@
+{
+  "card": "c8689a83-cefa-4ef3-8ec1-58b4c64e332b",
+  "name": "In the Darkness Bind Them",
+  "tests": [
+    {
+      "name": "In the Darkness Bind Them chapter I: a 3/3 black Wraith with menace, and the Ring tempts me (the Wraith becomes my legendary Ring-bearer)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "In the Darkness Bind Them"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "In the Darkness Bind Them"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "In the Darkness Bind Them",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Wraith",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "keywords": "Wraith",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "event": "ringTempts",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "In the Darkness Bind Them chapter II: another Wraith; with Grizzly Bears too I choose the Bears as Ring-bearer",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "In the Darkness Bind Them",
+                "counters": {
+                  "lore": 1
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "In the Darkness Bind Them",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wraith",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "chars": "Wraith",
+          "notSupertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "event": "ringTempts",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "In the Darkness Bind Them chapter IV: steal seat 1's Hill Giant with haste, attack with it, then the Saga is sacrificed and control returns at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "In the Darkness Bind Them",
+                "counters": {
+                  "lore": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "main1"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 0
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Hill Giant",
+              "is": false
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "In the Darkness Bind Them"
+              ]
+            },
+            {
+              "event": "ringTempts",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}
