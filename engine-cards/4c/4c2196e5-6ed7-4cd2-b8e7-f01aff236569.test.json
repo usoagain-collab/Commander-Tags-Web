@@ -1,0 +1,243 @@
+{
+  "card": "4c2196e5-6ed7-4cd2-b8e7-f01aff236569",
+  "name": "The Wanderer",
+  "tests": [
+    {
+      "name": "The Wanderer prevents the opponent's Lightning Bolt to you and Shock to your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wanderer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Shock"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "The Wanderer doesn't protect itself: Lightning Bolt at it removes 3 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wanderer"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "The Wanderer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Wanderer",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "The Wanderer doesn't prevent combat damage: Hill Giant hits you for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wanderer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Wanderer -2 exiles Big Colossus (power 7), not Hill Giant (power 3); with no such creature it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wanderer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Wanderer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "The Wanderer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "The Wanderer",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

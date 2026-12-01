@@ -1,0 +1,191 @@
+{
+  "card": "4eb8d877-ee46-4bbe-99da-fee9e238ca58",
+  "name": "Audacity",
+  "tests": [
+    {
+      "name": "Audacity on Grizzly Bears: 4/2 with trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Audacity"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Audacity"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Audacity",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Audacity: its creature dies to Lightning Bolt, the Aura goes to the graveyard and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Audacity",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Audacity",
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Audacity's trample: Grizzly Bears blocked by Elvish Scout assigns 1 to it and 3 to the player",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Audacity",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            1,
+            3
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    }
+  ]
+}

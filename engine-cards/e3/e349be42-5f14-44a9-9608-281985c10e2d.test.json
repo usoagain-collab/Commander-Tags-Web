@@ -1,0 +1,242 @@
+{
+  "card": "e349be42-5f14-44a9-9608-281985c10e2d",
+  "name": "Marauding Mako",
+  "tests": [
+    {
+      "name": "Marauding Mako: discarding two cards to Faithless Looting puts two +1/+1 counters on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Marauding Mako",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Marauding Mako",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Marauding Mako",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Marauding Mako: discarding one card (Thrill of Possibility's cost) puts one counter on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility",
+              "Forest"
+            ],
+            "battlefield": [
+              "Marauding Mako",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrill of Possibility"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Marauding Mako",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Marauding Mako",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Marauding Mako cycling {2}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marauding Mako"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marauding Mako",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Marauding Mako"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Marauding Mako cycling can't be paid with one land: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marauding Mako"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marauding Mako",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Marauding Mako"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Marauding Mako: the opponent discarding (Faithless Looting) puts no counters on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marauding Mako"
+            ]
+          },
+          {
+            "hand": [
+              "Faithless Looting"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "counters": "Marauding Mako",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

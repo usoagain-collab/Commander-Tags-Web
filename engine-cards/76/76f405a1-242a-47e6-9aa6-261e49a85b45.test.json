@@ -1,0 +1,205 @@
+{
+  "card": "76f405a1-242a-47e6-9aa6-261e49a85b45",
+  "name": "Loyal Subordinate",
+  "tests": [
+    {
+      "name": "Loyal Subordinate: controlling your commander (Ancient Dragon), each opponent loses 3 at the beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Subordinate",
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loyal Subordinate: no commander on the battlefield, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Subordinate",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loyal Subordinate: an opponent's commander doesn't count, and nothing at the opponent's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Subordinate"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Ancient Dragon",
+                "commander": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loyal Subordinate has menace: one Grizzly Bears can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Subordinate"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Loyal Subordinate": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Loyal Subordinate"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "keywords": "Loyal Subordinate",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

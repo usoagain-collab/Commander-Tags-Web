@@ -1,0 +1,285 @@
+{
+  "card": "7192ff07-9a84-49ad-a40c-ce255ce21544",
+  "name": "Putrid Imp",
+  "tests": [
+    {
+      "name": "Putrid Imp: discard Hill Giant, it gains flying until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Putrid Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Putrid Imp",
+              "lacks": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Putrid Imp",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Putrid Imp",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Putrid Imp",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Putrid Imp with an empty hand can't pay the discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Putrid Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Putrid Imp",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Putrid Imp",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Putrid Imp threshold: seven cards in your graveyard make it 2/2 and it can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Putrid Imp"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Putrid Imp",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Putrid Imp",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Putrid Imp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Putrid Imp with six cards in the graveyard is a 1/1 that can block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Putrid Imp"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Putrid Imp",
+              "power": 1,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Putrid Imp",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Putrid Imp"
+          ]
+        }
+      ]
+    }
+  ]
+}

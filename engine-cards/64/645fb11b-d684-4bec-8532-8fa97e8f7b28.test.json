@@ -1,0 +1,119 @@
+{
+  "card": "645fb11b-d684-4bec-8532-8fa97e8f7b28",
+  "name": "Oboro, Palace in the Clouds",
+  "tests": [
+    {
+      "name": "Oboro taps for {U}; a tapped Oboro can't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oboro, Palace in the Clouds"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Oboro, Palace in the Clouds"
+        },
+        {
+          "refused": {
+            "mana": "Oboro, Palace in the Clouds"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Oboro, Palace in the Clouds"
+        }
+      ]
+    },
+    {
+      "name": "Oboro: tap it for {U}, then pay that {1} to return it to your hand (no {T} in the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oboro, Palace in the Clouds",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Oboro, Palace in the Clouds"
+        },
+        {
+          "activate": "Oboro, Palace in the Clouds",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Oboro, Palace in the Clouds"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Oboro, Palace in the Clouds"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Oboro's {1} with a tapped Oboro and no other mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Oboro, Palace in the Clouds",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oboro, Palace in the Clouds",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Oboro, Palace in the Clouds"
+          ]
+        }
+      ]
+    }
+  ]
+}

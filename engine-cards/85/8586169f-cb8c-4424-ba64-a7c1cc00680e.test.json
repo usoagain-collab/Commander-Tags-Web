@@ -1,0 +1,244 @@
+{
+  "card": "8586169f-cb8c-4424-ba64-a7c1cc00680e",
+  "name": "Possibility Storm",
+  "tests": [
+    {
+      "name": "Possibility Storm: Lightning Bolt from hand is exiled; Island and Grizzly Bears are passed, the library's Lightning Bolt is cast free; the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Possibility Storm",
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Lightning Bolt",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt",
+            "Island",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Possibility Storm, declined: no damage, and both Bolts, Island and Grizzly Bears go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Possibility Storm",
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Lightning Bolt",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "top": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Possibility Storm works on the opponent too: seat 1's Grizzly Bears becomes their Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Possibility Storm"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 1,
+          "has": [
+            "Island",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

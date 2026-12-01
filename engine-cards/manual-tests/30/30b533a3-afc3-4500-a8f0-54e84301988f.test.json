@@ -1,0 +1,272 @@
+{
+  "card": "30b533a3-afc3-4500-a8f0-54e84301988f",
+  "name": "Stolen Identity",
+  "tests": [
+    {
+      "name": "Stolen Identity copies the opponent's Trinket; with no creature to encode on, it goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stolen Identity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stolen Identity"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stolen Identity"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stolen Identity copies Hill Giant as a 3/3 token you control; declining cipher puts it in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stolen Identity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stolen Identity"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Hill Giant@0",
+          "power": 3,
+          "toughness": 3,
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stolen Identity"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Stolen Identity encoded on Grizzly Bears: its combat damage to a player casts a copy that copies Trinket again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stolen Identity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stolen Identity"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Stolen Identity"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Trinket@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 9
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Stolen Identity"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "card": "27596982-f4ab-488f-a974-5b0404438504",
+  "name": "Two-Headed Hellkite",
+  "tests": [
+    {
+      "name": "Two-Headed Hellkite has haste: attacks the turn it arrives, its attack trigger draws two cards, 5 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Two-Headed Hellkite",
+                "sick": true
+              }
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Two-Headed Hellkite": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Two-Headed Hellkite has flying and menace: one Sky Drake can't block it alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Two-Headed Hellkite"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Two-Headed Hellkite": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Sky Drake",
+                "Two-Headed Hellkite"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "keywords": "Two-Headed Hellkite",
+          "has": [
+            "flying",
+            "menace",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Two-Headed Hellkite not attacking draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Two-Headed Hellkite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "card": "1e0cf860-6be6-4b4b-9a67-0c19b6018ae1",
+  "name": "Sword of Once and Future",
+  "tests": [
+    {
+      "name": "Sword of Once and Future equip {2}: Grizzly Bears becomes 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of Once and Future",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Once and Future",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Sword of Once and Future",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Sword of Once and Future equip {2} with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of Once and Future",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Once and Future",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Sword of Once and Future",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Sword of Once and Future: black Zombie Thrall can't block the equipped Grizzly Bears; 4 damage, surveil Lightning Bolt into the graveyard, cast it free, it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Sword of Once and Future",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Zombie Thrall",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Zombie Thrall",
+              "Savannah Lions"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "arrange"
+          }
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Lightning Bolt"
+            ],
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sword of Once and Future: only an instant or sorcery with mana value 2 or less (Quick Thought, not Wrath of God or Grizzly Bears) can be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Sword of Once and Future",
+                "attachedTo": "Hill Giant"
+              }
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Wrath of God",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "arrange"
+          }
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island",
+              "Island"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "choices": [
+            "Quick Thought"
+          ],
+          "notChoices": [
+            "Wrath of God",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

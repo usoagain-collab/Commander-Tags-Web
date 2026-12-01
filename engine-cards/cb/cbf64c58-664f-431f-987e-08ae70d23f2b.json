@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cbf64c58-664f-431f-987e-08ae70d23f2b",
+  "name": "Tempt with Mayhem",
+  "oracleHash": "6b7dc719a492e5b1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "spell",
+                "type": [
+                  "instant",
+                  "sorcery"
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "opp",
+                "collect": {
+                  "took": "tempted"
+                },
+                "do": [
+                  {
+                    "may": {
+                      "player": "$opp",
+                      "prompt": "Copy that spell? (You may choose new targets for the copy.)",
+                      "as": "took",
+                      "do": [
+                        {
+                          "copy": {
+                            "object": "$t",
+                            "controller": "$opp",
+                            "as": "c"
+                          }
+                        },
+                        {
+                          "chooseNewTargets": {
+                            "object": "$c",
+                            "player": "$opp"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "copy": {
+                "object": "$t",
+                "count": {
+                  "add": [
+                    1,
+                    "$tempted"
+                  ]
+                },
+                "as": "mine"
+              }
+            },
+            {
+              "chooseNewTargets": {
+                "object": "$mine"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "card": "fd50d76c-7654-47b9-a5b6-d075874e4357",
+  "name": "Damping Sphere",
+  "tests": [
+    {
+      "name": "Damping Sphere: Ancient Tomb (two mana) makes only {C}, and still deals 2 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Damping Sphere",
+              "Ancient Tomb"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ancient Tomb"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Ancient Tomb"
+        }
+      ]
+    },
+    {
+      "name": "Damping Sphere: Sol Ring isn't a land, it still makes {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Damping Sphere",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Damping Sphere: the second Quick Thought costs {1}{U}, so one Island left can't pay it (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Damping Sphere",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Damping Sphere counts spells cast before it entered: after casting Damping Sphere itself, Quick Thought costs {1}{U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Damping Sphere",
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Damping Sphere"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

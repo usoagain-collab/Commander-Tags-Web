@@ -1,0 +1,292 @@
+{
+  "card": "bc842838-1993-4480-b8fe-f9d9f2dee7a4",
+  "name": "Alrund's Epiphany",
+  "tests": [
+    {
+      "name": "Alrund's Epiphany: two 1/1 blue flying Birds, it is exiled, and you take the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Alrund's Epiphany"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Alrund's Epiphany"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Bird"
+              ],
+              "count": 9
+            },
+            {
+              "chars": "Bird",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "U"
+              ],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Bird"
+              ]
+            },
+            {
+              "keywords": "Bird",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Alrund's Epiphany"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "lacks": [
+                "Alrund's Epiphany"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alrund's Epiphany foretold for {2}, cast next turn for {4}{U}{U}: Birds and an extra turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Alrund's Epiphany"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Alrund's Epiphany"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Alrund's Epiphany",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Alrund's Epiphany"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Alrund's Epiphany",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Bird"
+              ],
+              "count": 8
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Alrund's Epiphany"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alrund's Epiphany can't be foretold with only one Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Alrund's Epiphany"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "foretell",
+            "card": "Alrund's Epiphany"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Alrund's Epiphany"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Alrund's Epiphany can't be cast from hand with six Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Alrund's Epiphany"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Alrund's Epiphany"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Alrund's Epiphany"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Bird"
+          ]
+        }
+      ]
+    }
+  ]
+}

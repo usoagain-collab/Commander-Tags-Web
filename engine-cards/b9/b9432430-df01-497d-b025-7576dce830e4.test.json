@@ -1,0 +1,162 @@
+{
+  "card": "b9432430-df01-497d-b025-7576dce830e4",
+  "name": "Far Traveler",
+  "tests": [
+    {
+      "name": "Far Traveler: your commander Grizzly Bears gets the end step ability; tapped Hill Giant (not untapped Savannah Lions) is exiled and returns untapped, losing its counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Far Traveler",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "event": "zoneChange"
+        }
+      ]
+    },
+    {
+      "name": "Far Traveler without a commander: no end step trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Far Traveler",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Far Traveler: up to one target, so no target is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Far Traveler",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

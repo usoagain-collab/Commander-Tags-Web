@@ -1,0 +1,129 @@
+{
+  "card": "8957f7c2-040c-4048-9f21-efa7c97682b7",
+  "name": "Ambush Viper",
+  "tests": [
+    {
+      "name": "Ambush Viper has flash: cast in seat 1's main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ambush Viper"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Ambush Viper"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ambush Viper"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        },
+        {
+          "keywords": "Ambush Viper",
+          "has": [
+            "flash",
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ambush Viper (deathtouch) blocks Hill Giant: both die",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ambush Viper"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Ambush Viper",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ambush Viper"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

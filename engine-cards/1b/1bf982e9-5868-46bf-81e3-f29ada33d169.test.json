@@ -1,0 +1,192 @@
+{
+  "card": "1bf982e9-5868-46bf-81e3-f29ada33d169",
+  "name": "Psychotic Fury",
+  "tests": [
+    {
+      "name": "Psychotic Fury: Bloodbraid Elf (red and green) gains double strike and you draw; it attacks for 6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Psychotic Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Bloodbraid Elf",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Psychotic Fury"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Bloodbraid Elf"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Bloodbraid Elf"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Bloodbraid Elf",
+              "has": [
+                "double strike"
+              ]
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bloodbraid Elf": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Psychotic Fury with only monocolored creatures: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Psychotic Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Psychotic Fury"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Psychotic Fury"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Psychotic Fury: the opponent's Bloodbraid Elf is a legal target too; double strike wears off at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Psychotic Fury"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Bloodbraid Elf"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Psychotic Fury"
+        },
+        {
+          "targets": [
+            "Bloodbraid Elf"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Bloodbraid Elf",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Bloodbraid Elf",
+          "lacks": [
+            "double strike"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

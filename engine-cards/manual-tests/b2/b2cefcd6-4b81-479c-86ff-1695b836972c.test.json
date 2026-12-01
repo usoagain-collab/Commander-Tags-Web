@@ -1,0 +1,180 @@
+{
+  "card": "b2cefcd6-4b81-479c-86ff-1695b836972c",
+  "name": "Kruphix, God of Horizons",
+  "tests": [
+    {
+      "name": "Kruphix with devotion 2 (its own {G}{U}) isn't a creature; it's still an indestructible enchantment",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kruphix, God of Horizons"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Kruphix, God of Horizons",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Kruphix, God of Horizons",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kruphix with devotion to green and blue of seven is a 4/7 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kruphix, God of Horizons",
+              "Llanowar Elves",
+              "Wall of Blossoms",
+              "Sky Drake",
+              "Blue Drake",
+              "Tall Spider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Kruphix, God of Horizons",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Kruphix with devotion six (one {G} short) is not a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kruphix, God of Horizons",
+              "Llanowar Elves",
+              "Wall of Blossoms",
+              "Sky Drake",
+              "Blue Drake",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Kruphix, God of Horizons",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kruphix: green mana left in the pool at the end of the main phase becomes colorless instead of being lost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kruphix, God of Horizons",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0,
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kruphix: you have no maximum hand size, nine cards stay at cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Kruphix, God of Horizons"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

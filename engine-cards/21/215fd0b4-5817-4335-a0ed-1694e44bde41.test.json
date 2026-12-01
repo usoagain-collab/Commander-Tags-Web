@@ -1,0 +1,153 @@
+{
+  "card": "215fd0b4-5817-4335-a0ed-1694e44bde41",
+  "name": "Omen Hawker",
+  "tests": [
+    {
+      "name": "Omen Hawker taps for {C}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omen Hawker"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Omen Hawker"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Omen Hawker"
+        }
+      ]
+    },
+    {
+      "name": "Omen Hawker's mana pays for an ability: Mind Stone's {1} draw ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omen Hawker",
+              "Mind Stone"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Omen Hawker"
+        },
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Omen Hawker's mana can't be spent on a spell: Quick Thought ({U}) rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Omen Hawker"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Omen Hawker"
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Omen Hawker: summoning sick, its {T} mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Omen Hawker",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Omen Hawker"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Omen Hawker",
+          "is": false
+        },
+        {
+          "pool": {
+            "C": 0,
+            "U": 0
+          }
+        }
+      ]
+    }
+  ]
+}

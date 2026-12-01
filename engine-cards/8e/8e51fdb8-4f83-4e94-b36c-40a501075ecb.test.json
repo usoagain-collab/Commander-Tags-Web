@@ -1,0 +1,228 @@
+{
+  "card": "8e51fdb8-4f83-4e94-b36c-40a501075ecb",
+  "name": "Lady Octopus, Inspired Inventor",
+  "tests": [
+    {
+      "name": "Lady Octopus: your draw step's draw (first card this turn) puts an ingenuity counter on her",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lady Octopus, Inspired Inventor"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lady Octopus, Inspired Inventor",
+          "kind": "ingenuity",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Lady Octopus: Harmonize draws three, but only the first and second give counters (two)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Lady Octopus, Inspired Inventor",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 3
+            },
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Lady Octopus, Inspired Inventor",
+          "kind": "ingenuity",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Lady Octopus {T} with 2 ingenuity counters: cast Mind Stone (mana value 2) free; Ruby Golem (3) and Grizzly Bears (not an artifact) aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mind Stone",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Lady Octopus, Inspired Inventor",
+                "counters": {
+                  "ingenuity": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lady Octopus, Inspired Inventor",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mind Stone"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Lady Octopus, Inspired Inventor"
+        }
+      ]
+    },
+    {
+      "name": "Lady Octopus: a tapped one's {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Lady Octopus, Inspired Inventor",
+                "counters": {
+                  "ingenuity": 2
+                },
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lady Octopus, Inspired Inventor",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}
