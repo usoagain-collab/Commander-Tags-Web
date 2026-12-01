@@ -518,6 +518,10 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   kicker: kw("702.33", "now", "optional additional cost the effect can check", { cost: f("cost", true) }),
   suspend: kw("702.62", "now", "a special action from your hand: pay the cost and exile it with N time counters; one comes off each upkeep; with the last, you may cast it free (702.62a)", { count: f("number", true), cost: f("cost", true) }),
   rebound: kw("702.88", "now", "cast from your hand, it's exiled as it resolves and may be cast free at your next upkeep (702.88a)"),
+  madness: kw("702.35", "now", "discarded by exiling it instead; then its owner may cast it for its madness cost, or it goes to the graveyard (702.35a)", { cost: f("cost", true) }),
+  melee: kw("702.121", "now", "whenever it attacks, it gets +1/+1 until end of turn for each opponent you attacked with a creature this combat (702.121a)"),
+  // engine 0.34.0 (702.191a)
+  paradigm: kw("702.191", "now", "exiled as it resolves; after the first one of this name resolves, you may cast a copy of it free at the beginning of each of your first main phases (702.191a)"),
   multikicker: kw("702.33c", "now", "an additional cost paid any number of times; { timesKicked: true } counts them (702.33c)", { cost: f("cost", true) }),
   convoke: kw("702.51", "now", "creatures you tap help pay"),
   improvise: kw("702.126", "now", "each artifact you tap while casting it pays for {1} (702.126a)"),

@@ -693,6 +693,30 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       // 702.189a (engine 0.18.0): "Whenever this creature attacks, add N {R}. Until end of combat, you don't lose this
       // mana as steps and phases end."
       return { ...base, when: { event: "attacks", object: "self" }, effect: [{ addMana: { mana: { oneOf: ["R"], amount: a.amount as Json }, lasts: "endOfCombat" } }], zone: "battlefield", from: "firebending" };
+    case "madness":
+      // 702.35a (engine 0.34.0): "When this card is exiled this way, its owner may cast it by paying [cost] rather than
+      // paying its mana cost. If that player doesn't, they put this card into their graveyard." The exile is in
+      // discardObject (replace.ts); only a discard puts a card into exile this way.
+      return {
+        ...base,
+        when: { event: "discard", object: "self" },
+        effect: [
+          { castSpell: { objects: "self", via: "madness", optional: true, prompt: `Cast ${def.faces[face]?.name ?? "it"} for its madness cost? (or put it into your graveyard)`, as: "__madCast" } },
+          { if: { not: "$__madCast" }, then: [{ move: { objects: "self", to: "graveyard" } }] },
+        ],
+        zone: "exile",
+        from: "madness",
+      };
+    case "melee":
+      // 702.121a (engine 0.34.0): "Whenever this creature attacks, it gets +1/+1 until end of turn for each opponent
+      // you attacked with a creature this combat."
+      return {
+        ...base,
+        when: { event: "attacks", object: "self" },
+        effect: [{ continuous: { layer: "7c", affects: "self", do: { modifyPT: [{ opponentsAttacked: true }, { opponentsAttacked: true }] }, duration: "endOfTurn" } }],
+        zone: "battlefield",
+        from: "melee",
+      };
     case "exalted":
       // 702.83a: "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn."
       // Each instance triggers separately (702.83b).

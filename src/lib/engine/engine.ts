@@ -66,7 +66,7 @@ import { faceUpActions, faceUpRefusal, foretellActions, foretellCard, foretellRe
 import { plotActions, plotCard, plotRefusal } from "./plot";
 import { applyManual, beginManualResolve, manualRefusal, resolvesByHand } from "./manual";
 import { noteKnowledge } from "./views";
-import { BadAnswer, chooseProtector, protectorChoices, destroyObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers, simultaneously } from "./replace";
+import { BadAnswer, chooseProtector, protectorChoices, destroyObject, discardObject, drawCard, putCounters, sacrificeObject, dryRun, endTurnShields, moveObject, NeedChoice, nextTurnShields, withAnswers, simultaneously } from "./replace";
 import { ceaseToExist, emptyPools, living, maybeObj, nextDecisionId, nextLiving, obj, pairedOf, setObj, setSeat, setTapped } from "./state";
 import type { Json, JsonObject } from "./lang/script-types";
 import type { Action, Characteristics, Choice, Decision, GameEvent, GameObject, GameState, MoveOptions, ObjectId, Seat, Step, StepResult } from "./types";
@@ -799,10 +799,8 @@ function answerDiscard(
   if (!picked.every((id) => d.candidates?.includes(id) && s0.zones.hand[d.seat].includes(id))) return refuse("you can only discard cards in your hand");
   let s = s0;
   for (const id of picked) {
-    let nid: ObjectId;
-    [s, nid] = moveObject(s, ev, id, "graveyard");
     // the discarded card's new object (400.7), as card-effect discards report it, so "that card" finds it
-    ev.push({ type: "discard", seat: d.seat, object: nid });
+    [s] = discardObject(s, ev, d.seat, id);
   }
   return done(finishCleanup({ ...s, pendingDecision: null }, ev));
 }

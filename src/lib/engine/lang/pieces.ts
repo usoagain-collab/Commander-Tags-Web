@@ -191,12 +191,12 @@ export const PIECES: Record<string, PieceDef> = {
   counterTargetSpell: {
     says: "Counter target <spell>.",
     params: { select: 'which spells, e.g. { kind: "spell" } or { kind: "spell", not: { type: "creature" } }' },
-    template: { kind: "spell", targets: [{ select: "@select" }], effect: [{ counter: "$t" }] },
+    template: { kind: "spell", targets: [{ id: "t", select: "@select" }], effect: [{ counter: "$t" }] },
   },
   destroyTarget: {
     says: "Destroy target <permanent>.",
     params: { select: 'what it can target, e.g. { type: "creature" }' },
-    template: { kind: "spell", targets: [{ select: "@select" }], effect: [{ destroy: "$t" }] },
+    template: { kind: "spell", targets: [{ id: "t", select: "@select" }], effect: [{ destroy: "$t" }] },
   },
   tutorToHand: {
     says: "Search your library for a card, put that card into your hand, then shuffle.",

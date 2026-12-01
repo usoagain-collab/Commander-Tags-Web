@@ -624,6 +624,8 @@ export type DelayedTrigger = {
   thisTurn?: number;
   /** engine 0.33.0: with thisTurn, triggers only the first time this turn ("when you next ... this turn"). */
   once?: boolean;
+  /** engine 0.34.0 (702.191a, paradigm): triggers every time, for as long as its source stays in exile. */
+  forever?: true;
 };
 
 /** A triggered ability waiting to be put on the stack the next time a player would receive priority (603.3). */

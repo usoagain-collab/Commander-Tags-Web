@@ -137,9 +137,10 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
   // Delayed triggered abilities (603.7): each triggers once, the first time its event happens (603.7c).
   // Engine 0.15.0: one made with `thisTurn` ("whenever a creature dies this turn") triggers each time until the
   // turn ends, and is then gone.
-  let delayed = s0.delayedTriggers.filter((d) => d.thisTurn === undefined || d.thisTurn === s0.turn.number);
+  const gone = (d: DelayedTrigger) => !!d.forever && maybeObj(s0, d.source)?.zone !== "exile"; // engine 0.34.0: paradigm
+  let delayed = s0.delayedTriggers.filter((d) => (d.thisTurn === undefined || d.thisTurn === s0.turn.number) && !gone(d));
   for (const d of s0.delayedTriggers) {
-    if (d.thisTurn !== undefined && d.thisTurn !== s0.turn.number) continue;
+    if ((d.thisTurn !== undefined && d.thisTurn !== s0.turn.number) || gone(d)) continue;
     const ctx: EvalCtx = { controller: d.controller, self: d.source, vars: d.vars, x: 0, castWith: [], moved: d.moved };
     const hits: Seen[] = [];
     for (const e of fresh) {
@@ -149,7 +150,7 @@ export function flushTriggers(sIn: GameState, ev: GameEvent[]): GameState {
     const all = group(d.when, hits);
     if (!all.length) continue;
     // engine 0.33.0: `once` with thisTurn ("when you next cast an instant or sorcery spell this turn"): the first time only
-    if (d.thisTurn !== undefined && !d.once) {
+    if ((d.thisTurn !== undefined && !d.once) || d.forever) {
       for (const hit of all) found.push(fromDelayed(s0, d, hit));
       continue;
     }

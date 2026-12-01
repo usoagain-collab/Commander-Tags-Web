@@ -880,6 +880,9 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "totalPower":
       // "the total power of creatures you control" (Ghalta): negative power counts as 0 here, as a sum of costs
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.power ?? 0), 0);
+    case "totalToughness":
+      // engine 0.34.0: "the total toughness of creatures you control"
+      return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + Math.max(0, charsOf(s, id)?.toughness ?? 0), 0);
     case "totalManaValue":
       // 202.3: "the total mana value of other permanents you control" (Summon: Bahamut)
       return objIds(objectsOf(s, ctx, arg)).reduce((n, id) => n + (charsOf(s, id)?.manaValue ?? 0), 0);
@@ -961,6 +964,12 @@ export function numberOf(s: GameState, ctx: EvalCtx, expr: Json | undefined): nu
     case "playersInGame":
       // engine 0.24.0 (102.1, 800.4a): the players still in the game
       return living(s).length;
+    case "opponentsAttacked": {
+      // engine 0.34.0 (702.121a, melee): opponents you attacked with a creature this combat
+      const seats = new Set<number>();
+      for (const a of s.combat?.attackers ?? []) if ("p" in a.target && a.target.p !== ctx.controller && maybeObj(s, a.id) && chars(s, a.id).controller === ctx.controller) seats.add(a.target.p);
+      return seats.size;
+    }
     case "castThisGame": {
       // engine 0.26.0 (601.2i): how many spells with this name you've cast this game (this one included while it's on the stack or resolving)
       const want = String(arg).toLowerCase();

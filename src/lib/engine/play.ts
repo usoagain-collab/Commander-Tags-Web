@@ -13,7 +13,7 @@ import { energyOf, payEnergy } from "./monarch";
 import { castableForetold } from "./face-down";
 import { tapForManaTriggers } from "./triggers";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
-import { activationForbidden, cantBeSacrificed, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
+import { activationForbidden, cantBeSacrificed, crewPower, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedEscape, grantedFlashback, hasRetrace, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
 import { becomeUnprepared } from "./prepare";
 import { addGeneric, anyColorCost, anyTypeCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
@@ -24,7 +24,7 @@ import { groupRefusal, protectedFrom, tapPlan } from "./lang/run";
 import type { Ability, Json, JsonObject, Step } from "./lang/script-types";
 import { castWords, freshStatus, maybeObj, nextDecisionId, obj, setObj, setSeat, setTapped } from "./state";
 import { attackedThisTurn } from "./turn-memory";
-import { moveObject, putCounters, sacrificeObject } from "./replace";
+import { discardObject, moveObject, putCounters, sacrificeObject } from "./replace";
 import { freezeSpend, mayPayFor, poolFor, spendFor, trimOrigins } from "./spend";
 import type { Action, CardDef, ManaOrigin, CastInProgress, Choice, Decision, GameEvent, GameObject, GameState, ManaPool, ManaType, NextSpell, ObjectId, PendingTrigger, Ref, RiderCounters, Seat } from "./types";
 
@@ -202,9 +202,7 @@ function payFixedParts(s0: GameState, ev: GameEvent[], seat: Seat, self: ObjectI
       // engine 0.19.0: "Discard your hand" as a cost (Lion's Eye Diamond)
       for (const id of [...(s.zones.hand[seat] ?? [])]) {
         if (id === self) continue;
-        let nid: ObjectId;
-        [s, nid] = moveObject(s, ev, id, "graveyard");
-        ev.push({ type: "discard", seat, object: nid });
+        [s] = discardObject(s, ev, seat, id);
       }
     }
     if ("energy" in p) s = payEnergy(s, ev, seat, p.energy); // 107.14 (engine 0.25.0)
@@ -302,11 +300,7 @@ export function activateManaAbility(
   if (more.triggerColor !== undefined && !["W", "U", "B", "R", "G"].includes(more.triggerColor)) return "choose one of W, U, B, R, G";
   let s = s0;
   for (const x of tapped) s = setTapped(s, ev, x, true);
-  for (const x of discarded) {
-    let nid: ObjectId;
-    [s, nid] = moveObject(s, ev, x, "graveyard");
-    ev.push({ type: "discard", seat, object: nid });
-  }
+  for (const x of discarded) [s] = discardObject(s, ev, seat, x);
   for (const p of m.parts) {
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
@@ -627,7 +621,7 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
     }
     if ("tapCreatures" in p) {
       const need = Number((p.tapCreatures as any).power ?? 0);
-      const total = crewCandidates(s, seat, id).reduce((n, c) => n + Math.max(0, chars(s, c).power ?? 0), 0);
+      const total = crewCandidates(s, seat, id).reduce((n, c) => n + crewPower(s, c), 0);
       if (total < need) return `crew needs untapped creatures with total power ${need}`;
     }
   }
@@ -650,7 +644,7 @@ const crewCandidates = (s: GameState, seat: Seat, self: ObjectId) =>
 export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: ObjectId, face: number, via?: string, preset: Partial<CastInProgress> = {}): GameState {
   const o = obj(s1, id);
   // A cast by a permission uses it up for the turn ("once each turn"; rolled back with the cast).
-  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "foretell";
+  const byPermission = via === "free" || via === "lifeInstead" ? o.zone !== "stack" : o.zone !== "hand" && !(o.zone === "exile" && o.onAdventure) && !(o.zone === "command" && o.isCommander) && via !== "flashback" && via !== "escape" && via !== "retrace" && via !== "mayhem" && via !== "harmonize" && via !== "foretell" && via !== "madness";
   const found = byPermission ? findPermission(s1, seat, id, "spell", via === "free", via === "lifeInstead" ? "payLife" : undefined) : null;
   // 107.3b (engine 0.22.0): an alternative cost without X (life equal to its mana value) makes X 0
   const pre: Partial<CastInProgress> = via === "lifeInstead" && preset.x === undefined ? { ...preset, x: 0 } : preset;
@@ -1234,7 +1228,7 @@ function costPartsOf(s: GameState, c: CastInProgress, o: GameObject): CostPart[]
   // 702.180a-b (engine 0.29.0): harmonize's cost, and "you may tap an untapped creature you control" to reduce it
   // by that creature's power
   else if (c.via === "harmonize") base = [...costParts(faceKeyword(o, f, "harmonize")?.cost as Json), { tapUntapped: { select: { type: "creature", controller: "you" }, count: 1, upTo: true, reducePower: true } }];
-  else if (c.via === "overload" || c.via === "miracle" || c.via === "mayhem" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
+  else if (c.via === "overload" || c.via === "miracle" || c.via === "madness" || c.via === "mayhem" || (ALT_KEYWORDS as readonly string[]).includes(c.via ?? "")) base = costParts(faceKeyword(o, f, c.via!)?.cost as Json);
   // 118.9 (engine 0.22.0): life equal to its mana value (202.3: X is 0 here, 107.3b), rather than its mana cost
   else if (c.via === "lifeInstead") base = manaValue(o.def.faces[f].manaCost) > 0 ? [{ payLife: manaValue(o.def.faces[f].manaCost) }] : [];
   else if (c.via) base = costParts(costAbilities(o, f).find((a) => a.name === c.via)?.alternative as Json);
@@ -1719,7 +1713,7 @@ export function answerCast(s0: GameState, ev: GameEvent[], choice: Choice): Game
         return go({ spliced: picked });
       }
       if (d.purpose === "crew") {
-        const total = picked.reduce((n, id) => n + Math.max(0, chars(s, id).power ?? 0), 0);
+        const total = picked.reduce((n, id) => n + crewPower(s, id), 0);
         if (total < (d.power ?? 0)) return `those have total power ${total}; crew needs ${d.power}`;
       }
       return go({ costPicks: [...(c.costPicks ?? []), picked] });
@@ -2021,11 +2015,10 @@ function payNonMana(s0: GameState, ev: GameEvent[], c: CastInProgress): GameStat
           const was = k === "returnToHand" ? s.combat?.attackers.find((x) => x.id === id)?.target : undefined;
           if (was) paid.paidReturnedTarget = [...(paid.paidReturnedTarget ?? []), was];
           let nid: ObjectId;
-          [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : moveObject(s, ev, id, k === "exile" ? "exile" : k === "returnToHand" ? "hand" : "graveyard");
+          [s, nid] = k === "sacrifice" ? sacrificeObject(s, ev, id) : k === "discard" ? discardObject(s, ev, c.seat, id) : moveObject(s, ev, id, k === "exile" ? "exile" : k === "returnToHand" ? "hand" : "graveyard");
           // engine 0.20.0: $paidExiled is the card in exile (a card that wasn't on the battlefield has no last
           // known object to copy, so "create a token that's a copy of it" copies the exiled card: eternalize)
           if (k === "exile") note("paidExiled", maybeObj(s, nid) ? nid : id);
-          if (k === "discard") ev.push({ type: "discard", seat: c.seat, object: nid });
           // 702.29c: discarding the card itself to pay a cycling cost is cycling it
           if (k === "discard" && id === self && o.ability && stackActivatable(o)?.from === "cycling") ev.push({ type: "cycled", seat: c.seat, object: nid, x: c.x ?? 0 });
         }

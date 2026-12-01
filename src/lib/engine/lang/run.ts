@@ -21,7 +21,7 @@ import { cantBeSacrificed, cantLose, cantWin, damageUnpreventable, landsPerTurn,
 import { nextFloat, nextInt, shuffled } from "../rng";
 import { ceaseToExist, freshStatus, makeCardCopy, maybeObj, nextDecisionId, pairedOf, obj, setObj, setSeat, setTapped, useShield } from "../state";
 import { addRestricted, noteOrigins } from "../spend";
-import { addShield, createTokens, destroyObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent, simultaneously } from "../replace";
+import { addShield, createTokens, destroyObject, discardObject, drawCard, sacrificeObject, gainLife, lifeLossAfterReplacement, millAfterReplacement, moveObject, putCounters, replaceEvent, simultaneously } from "../replace";
 import { flushTriggers, tapForManaTriggers } from "../triggers";
 import type { CardDef, ChosenValues, Choice, Decision, DelayedTrigger, GameEvent, GameObject, GameState, ManaType, NextSpell, ObjectId, PendingTrigger, PlayerControl, ProposedEvent, ReplacementInstance, Resolution, Seat, Step as TurnStep, Task, ZoneName } from "../types";
 import { BLOCK_BY_NAME } from "./blocks";
@@ -162,6 +162,7 @@ function finishResolution(s0: GameState, ev: GameEvent[]): GameState {
   // 715.4: an Adventure that resolves is exiled, and its owner may cast the creature later.
   if (o.def.layout === "adventure" && o.castInfo?.face === 1 && o.castInfo.via !== "flashback") return moveObject(s, ev, o.id, "exile", { onAdventure: true })[0];
   if (o.castInfo?.fromZone === "hand" && !o.isCopy && chars(s, o.id).keywords.some((k) => k.keyword === "rebound")) return rebound(s, ev, o);
+  if (!o.isCopy && chars(s, o.id).keywords.some((k) => k.keyword === "paradigm")) return paradigm(s, ev, o);
   // 702.27a (engine 0.33.0): a spell whose buyback cost was paid goes to its owner's hand as it resolves
   if (o.castInfo?.boughtBack) return leaveStack(s, ev, o.id, "hand");
   return leaveStack(s, ev, o.id, "graveyard");
@@ -186,6 +187,33 @@ function rebound(s0: GameState, ev: GameEvent[], o: GameObject): GameState {
     effect: [{ may: { prompt: `Cast ${card.def.faces[0].name} from exile without paying its mana cost? (rebound)`, do: [{ castSpell: { objects: "$__rebound", free: true, optional: false } }] } }],
     vars: { __rebound: [{ o: id }] },
     moved: {},
+  };
+  ev.push({ type: "delayedCreated", seat: o.controller, source: id });
+  return { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] };
+}
+
+/**
+ * 702.191a (engine 0.34.0): paradigm. "Then exile this sorcery. After you first resolve a spell with this name, you
+ * may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases."
+ */
+function paradigm(s0: GameState, ev: GameEvent[], o: GameObject): GameState {
+  const name = chars(s0, o.id).name;
+  const [s, id] = moveObject(s0, ev, o.id, "exile");
+  const card = maybeObj(s, id);
+  if (card?.zone !== "exile") return s;
+  // only the first one of this name its controller resolves sets up the trigger
+  if (s.delayedTriggers.some((d) => d.forever && d.controller === o.controller && d.def.faces[0].name === card.def.faces[0].name) || !name) return s;
+  const d: DelayedTrigger = {
+    id: s.nextTimestamp,
+    controller: o.controller,
+    source: id,
+    sourceCard: card.cardId,
+    def: card.def,
+    when: { event: "beginStep", step: "main1", player: "you", nth: 1 },
+    effect: [{ may: { prompt: `Cast a copy of ${card.def.faces[0].name} without paying its mana cost? (paradigm)`, do: [{ castSpell: { objects: "$__paradigm", free: true, copy: true, optional: false } }] } }],
+    vars: { __paradigm: [{ o: id }] },
+    moved: {},
+    forever: true,
   };
   ev.push({ type: "delayedCreated", seat: o.controller, source: id });
   return { ...s, nextTimestamp: s.nextTimestamp + 1, delayedTriggers: [...s.delayedTriggers, d] };
@@ -881,8 +909,7 @@ const HANDLERS: Record<string, Handler> = {
       const out: ObjectId[] = [];
       for (const id of ids) {
         let nid: ObjectId;
-        [s1, nid] = moveObject(s1, ev, id, "graveyard");
-        ev.push({ type: "discard", seat, object: nid });
+        [s1, nid] = discardObject(s1, ev, seat, id);
         out.push(nid);
       }
       return { s: s1, bind: bindAs(a, asRefs(out)) };

@@ -12,7 +12,7 @@ import { apnap, selectAll, test } from "./lang/eval";
 import type { Json } from "./lang/script-types";
 import { exertObject } from "./exert";
 import { dealDamage, protectedFrom } from "./lang/run";
-import { assignsAsUnblocked, attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, blockAllowed, blockersLeft, blocksAllowed, restricted } from "./restrictions";
+import { assignsAsUnblocked, attackCountRefusal, attackLimits, attackPlayerRequirements, attackRequirements, attackTargetForbidden, attackTax, attacksDespiteDefender, blockAllowed, damageByToughness, blockLimitOf, blockersLeft, blocksAllowed, restricted } from "./restrictions";
 import { phyrexianCount, withPhyrexianLife } from "./mana";
 import { payCostNow } from "./lang/run";
 import { RULES } from "./rules-refs";
@@ -52,7 +52,7 @@ export function attackCandidates(s: GameState): ObjectId[] {
     if (chars(s, id).types.includes("Battle")) return false;
     if (o.summoningSick && !hasKeyword(s, id, "haste")) return false;
     // 508.1c: restrictions ("can't attack") from rule effects
-    return !hasKeyword(s, id, "defender") && !restricted(s, "cantAttack", id);
+    return (!hasKeyword(s, id, "defender") || attacksDespiteDefender(s, id)) && !restricted(s, "cantAttack", id);
   });
 }
 
@@ -329,6 +329,13 @@ export function answerBlockers(s0: GameState, ev: GameEvent[], d: Decision, choi
     const n = blocks.filter((b) => b.attacker === a).length;
     if (n === 1) return `a creature with menace can't be blocked except by two or more creatures (${RULES.menace})`;
   }
+  // 509.1b (engine 0.34.0): block count limits on an attacker
+  for (const a of new Set(blocks.map((b) => b.attacker))) {
+    const n = blocks.filter((b) => b.attacker === a).length + combatOf(s0).blockers.filter((b) => b.attacker === a).length;
+    const lim = blockLimitOf(s0, a);
+    if (n > lim.max) return `that creature can't be blocked by more than ${lim.max} creature${lim.max === 1 ? "" : "s"} (509.1b)`;
+    if (n < lim.min) return `that creature can't be blocked except by ${lim.min} or more creatures (509.1b)`;
+  }
   // engine 0.18.0 (509.1b): "no more than one creature can block each combat" counts blockers already declared
   const already = new Set(combatOf(s0).blockers.map((b) => b.id)).size;
   const room = blockersLeft(s0, already);
@@ -369,7 +376,8 @@ function dealsNow(s: GameState, id: ObjectId): boolean {
   return c.damageStep === 1 ? first : !first || hasKeyword(s, id, "double strike");
 }
 
-const power = (s: GameState, id: ObjectId) => Math.max(0, chars(s, id).power ?? 0);
+// 510.1a; engine 0.34.0: some creatures assign combat damage equal to their toughness instead (Doran)
+const power = (s: GameState, id: ObjectId) => Math.max(0, (damageByToughness(s, id) ? chars(s, id).toughness : chars(s, id).power) ?? 0);
 
 /** 510.1b, 506.4c: the attack's target, if it can still be dealt damage (a battle still a battle, engine 0.32.0). */
 function liveTarget(s: GameState, target: Ref): Ref | null {

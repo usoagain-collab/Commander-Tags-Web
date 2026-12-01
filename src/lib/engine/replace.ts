@@ -764,6 +764,17 @@ export function chooseProtector(s: GameState, ev: GameEvent[], id: ObjectId): Ga
 }
 
 /** 701.8: destroys a permanent (after replacement effects such as regeneration, 614.8). Returns its new id, or null. */
+/**
+ * 701.9 (engine 0.34.0): a player discards a card. 702.35a: a card with madness is discarded by exiling it instead,
+ * and its own triggered ability (zone exile) then lets its owner cast it for its madness cost.
+ */
+export function discardObject(s: GameState, ev: GameEvent[], seat: Seat, id: ObjectId): [GameState, ObjectId] {
+  const mad = chars(s, id).keywords.some((k) => k.keyword === "madness");
+  const [s1, nid] = moveObject(s, ev, id, mad ? "exile" : "graveyard");
+  ev.push({ type: "discard", seat, object: nid });
+  return [s1, nid];
+}
+
 export function destroyObject(s0: GameState, ev: GameEvent[], id: ObjectId, noRegenerate = false): [GameState, ObjectId | null] {
   const [s, p] = replaceEvent(s0, ev, noRegenerate ? { kind: "destroy", object: id, noRegenerate } : { kind: "destroy", object: id });
   if (!p || !maybeObj(s, id) || obj(s, id).zone !== "battlefield") return [s, null];

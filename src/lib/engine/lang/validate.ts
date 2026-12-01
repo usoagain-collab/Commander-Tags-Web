@@ -27,7 +27,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked"];
+const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked", "attackDespiteDefender", "damageByToughness"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
 const PLAYER_REL = ["you", "opponent", "notYou", "any"];
@@ -489,6 +489,18 @@ class Checker {
     // 724.2 (engine 0.31.0): controlSearches "opponents": you control your opponents while they search their libraries
     // (Opposition Agent); exileFound "opponents": they exile each card they find, noted on the source as "found" (607.2a)
     for (const k of ["controlSearches", "exileFound"]) if (v[k] !== undefined && v[k] !== "opponents") this.err(`${path}.${k}`, `${k} is "opponents"`);
+    // engine 0.34.0 (702.122): crewBonus: { objects, amount }
+    if (v.crewBonus !== undefined) {
+      const b = v.crewBonus;
+      if (!isObj(b) || b.objects === undefined || !Number.isInteger(b.amount)) this.err(`${path}.crewBonus`, "crewBonus is { objects, amount: N }");
+      else this.objects(`${path}.crewBonus.objects`, b.objects, scope);
+    }
+    // engine 0.34.0 (509.1b): blockLimit: { objects, max?, min? }
+    if (v.blockLimit !== undefined) {
+      const b = v.blockLimit;
+      if (!isObj(b) || b.objects === undefined || (b.max === undefined && b.min === undefined) || Object.keys(b).some((k) => !["objects", "max", "min"].includes(k))) this.err(`${path}.blockLimit`, "blockLimit is { objects, max?: N, min?: N }");
+      else this.objects(`${path}.blockLimit.objects`, b.objects, scope);
+    }
     if (v.maxBlockers !== undefined && (!isObj(v.maxBlockers) || !Number.isInteger(v.maxBlockers.count) || Object.keys(v.maxBlockers).length !== 1)) this.err(`${path}.maxBlockers`, "maxBlockers is { count: N }");
     if (v.keepMana !== undefined && (!isObj(v.keepMana) || (v.keepMana.players !== undefined && !["you", "opponents", "each"].includes(v.keepMana.players as string)) || (v.keepMana.mana !== undefined && (!Array.isArray(v.keepMana.mana) || v.keepMana.mana.some((m) => !["W", "U", "B", "R", "G", "C"].includes(m as string))))))
       this.err(`${path}.keepMana`, 'keepMana is { players?: "you" | "opponents" | "each", mana?: ["R", ...] } (no mana list: every type)');
@@ -992,6 +1004,7 @@ class Checker {
         if (arg !== true) this.err(`${path}.timesKicked`, "use { timesKicked: true }");
         return;
       case "totalPower":
+      case "totalToughness": // engine 0.34.0
       case "totalManaValue":
       case "greatestPower":
       case "greatestToughness": // engine 0.15.0
@@ -1044,6 +1057,7 @@ class Checker {
       }
       case "resolvedThisTurn": // engine 0.17.0: times this ability resolved this turn, this time included
       case "playersInGame": // engine 0.24.0 (102.1): how many players are still in the game
+      case "opponentsAttacked": // engine 0.34.0 (702.121a): opponents you attacked with a creature this combat
       case "startingLife": // engine 0.17.0, 103.4: the game's starting life total
       case "chosenNumber": // engine 0.20.0, 607.2d: the number its source chose with choose { number }
         if (arg !== true) this.err(`${path}.${k}`, `${k}: true`);
@@ -1123,7 +1137,7 @@ class Checker {
       case "greatestManaValue": // 202.3
         return this.selectorOrObjects(`${path}.${k}`, arg, scope);
       default:
-        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
+        this.err(path, `"${k}" isn't a number operation (lifeGained, lifeLost, damageTaken, tokensCreated, attackersThisTurn, timesAttacked, creaturesDied, greatestManaValue, count, devotion, x, power, toughness, manaValue, add, times, minus, min, max, halfUp, halfDown, manaSpent, cardTypes, librarySize, handSize, life, counters, spellsCast, cardsDrawn, castThisTurn, stormCount, commanderColors, distinct, greatest, startingLife, playersInGame, opponentsAttacked, turnsTaken, resolvedThisTurn, castThisGame, damageDealtThisTurn)`);
     }
   }
 
