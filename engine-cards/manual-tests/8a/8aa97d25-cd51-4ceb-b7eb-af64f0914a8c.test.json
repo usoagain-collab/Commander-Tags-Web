@@ -1,0 +1,181 @@
+{
+  "card": "8aa97d25-cd51-4ceb-b7eb-af64f0914a8c",
+  "name": "Smoke",
+  "tests": [
+    {
+      "name": "Smoke: in your untap step you untap only one creature (Hill Giant); Grizzly Bears stays tapped, the Forest untaps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smoke",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smoke: one tapped creature still untaps normally",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smoke",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Smoke affects every player: the opponent untaps only one of their two creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smoke"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

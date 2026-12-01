@@ -1,0 +1,292 @@
+{
+  "card": "6bdc4996-f7d9-4dc4-b70a-aa63f6816b1d",
+  "name": "Glorious Protector",
+  "tests": [
+    {
+      "name": "Glorious Protector enters: exile your Grizzly Bears (not Savannah Lions, not seat 1's Hill Giant); Murder on the Protector brings Bears back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glorious Protector",
+              "Murder"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Glorious Protector"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Glorious Protector"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Glorious Protector"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Glorious Protector",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glorious Protector has flash: cast on the opponent's turn; a 3/4 flyer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glorious Protector"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Glorious Protector"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glorious Protector"
+          ]
+        },
+        {
+          "chars": "Glorious Protector",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "keywords": "Glorious Protector",
+          "has": [
+            "flash",
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glorious Protector foretold for {2}; not castable that turn; next turn cast for its foretell cost {2}{W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glorious Protector"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Glorious Protector"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Glorious Protector",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Glorious Protector"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Glorious Protector",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glorious Protector"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Glorious Protector's foretell cast {2}{W} with only two Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Glorious Protector"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Glorious Protector"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Glorious Protector",
+          "via": "foretell"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Glorious Protector"
+          ]
+        },
+        {
+          "faceDown": "Glorious Protector",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

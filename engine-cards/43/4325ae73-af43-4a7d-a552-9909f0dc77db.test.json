@@ -1,0 +1,193 @@
+{
+  "card": "4325ae73-af43-4a7d-a552-9909f0dc77db",
+  "name": "Turn Aside",
+  "tests": [
+    {
+      "name": "Turn Aside counters the opponent's Lightning Bolt aimed at your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Turn Aside"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Turn Aside",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Turn Aside can't target a Lightning Bolt aimed at you (a player, not a permanent): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Turn Aside"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Turn Aside",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Turn Aside"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Turn Aside can't target a Lightning Bolt aimed at the opponent's own Hill Giant: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Turn Aside"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Turn Aside",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Turn Aside"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

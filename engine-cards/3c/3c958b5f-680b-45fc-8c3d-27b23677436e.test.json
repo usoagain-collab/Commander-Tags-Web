@@ -1,0 +1,252 @@
+{
+  "card": "3c958b5f-680b-45fc-8c3d-27b23677436e",
+  "name": "Dream-Thief's Bandana",
+  "tests": [
+    {
+      "name": "Dream-Thief's Bandana: equipped Grizzly Bears hits, the opponent's top card (Hill Giant) is exiled face down, then cast with four Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Dream-Thief's Bandana",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "faceDown": "Hill Giant",
+              "is": true
+            },
+            {
+              "librarySize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Dream-Thief's Bandana: blocked by Tall Spider, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Dream-Thief's Bandana",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Dream-Thief's Bandana equip {1}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dream-Thief's Bandana",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dream-Thief's Bandana",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Dream-Thief's Bandana",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Dream-Thief's Bandana equip {1} with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dream-Thief's Bandana",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dream-Thief's Bandana",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Dream-Thief's Bandana",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "card": "04f2c320-dfcc-440a-9e24-3c2083d74e7c",
+  "name": "Jiang Yanggu, Wildcrafter",
+  "tests": [
+    {
+      "name": "Jiang Yanggu -1: +1/+1 counter on Grizzly Bears, which then taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jiang Yanggu, Wildcrafter",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jiang Yanggu, Wildcrafter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Jiang Yanggu, Wildcrafter",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Jiang Yanggu: Grizzly Bears without a +1/+1 counter has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jiang Yanggu, Wildcrafter",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jiang Yanggu: a summoning-sick Grizzly Bears with a +1/+1 counter can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jiang Yanggu, Wildcrafter",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

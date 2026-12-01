@@ -1,0 +1,203 @@
+{
+  "card": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53",
+  "name": "Dissipate",
+  "tests": [
+    {
+      "name": "Dissipate counters the opponent's Grizzly Bears and exiles it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dissipate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dissipate",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dissipate"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Dissipate counters an instant (Quick Thought) and exiles it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dissipate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dissipate",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "event": "countered"
+        }
+      ]
+    },
+    {
+      "name": "Dissipate can't be cast with only two Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dissipate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Dissipate",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dissipate"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

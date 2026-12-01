@@ -1,0 +1,320 @@
+{
+  "card": "0d6b89dc-23fb-48e9-a54b-cea2838ae7c8",
+  "name": "Grief",
+  "tests": [
+    {
+      "name": "Grief cast for {2}{B}{B}: target opponent reveals; you pick Hill Giant (Forest isn't offered) and they discard it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grief"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grief"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grief"
+          ]
+        },
+        {
+          "keywords": "Grief",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grief evoked by exiling Dusk Imp (black; Grizzly Bears isn't offered): you pick seat 1's Grizzly Bears to discard and Grief is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grief",
+              "Dusk Imp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grief",
+          "via": "evoke"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "choose": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grief"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Grief's evoke with no other black card in hand (only Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grief",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grief",
+          "via": "evoke"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grief",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grief: the opponent's hand holds only lands, nothing is discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grief"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grief"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

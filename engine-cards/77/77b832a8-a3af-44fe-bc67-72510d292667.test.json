@@ -1,0 +1,267 @@
+{
+  "card": "77b832a8-a3af-44fe-bc67-72510d292667",
+  "name": "Gev, Scaled Scorch",
+  "tests": [
+    {
+      "name": "Gev: casting Mona Lisa (a Lizard) deals 1 to seat 1; then Mona Lisa enters with a +1/+1 counter (an opponent lost life)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mona Lisa, Science Geek"
+            ],
+            "battlefield": [
+              "Gev, Scaled Scorch",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mona Lisa, Science Geek"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mona Lisa, Science Geek",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Mona Lisa, Science Geek",
+          "power": 2,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Gev: no opponent lost life this turn, Grizzly Bears (not a Lizard) enters with no counter and nothing triggers",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gev, Scaled Scorch",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gev: after Lightning Bolt hits seat 1, Grizzly Bears enters with one +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gev, Scaled Scorch",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "counters": "Gev, Scaled Scorch",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gev ward (pay 2 life): seat 1 declines, its Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gev, Scaled Scorch"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Gev, Scaled Scorch"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gev, Scaled Scorch"
+          ]
+        },
+        {
+          "damage": "Gev, Scaled Scorch",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

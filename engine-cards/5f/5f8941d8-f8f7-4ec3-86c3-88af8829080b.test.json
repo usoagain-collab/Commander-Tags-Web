@@ -1,0 +1,219 @@
+{
+  "card": "5f8941d8-f8f7-4ec3-86c3-88af8829080b",
+  "name": "Loki's Scepter",
+  "tests": [
+    {
+      "name": "Loki's Scepter enters: gain control of the opponent's tapped Hill Giant, untap it; it is a Villain with haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loki's Scepter"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loki's Scepter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0,
+          "subtypes": [
+            "Giant",
+            "Villain"
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loki's Scepter: the stolen Hill Giant attacks its owner for 3, and goes back at end of turn without haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loki's Scepter"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loki's Scepter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant@1": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "notSubtypes": [
+            "Villain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loki's Scepter {T}: add one mana of any color (B)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loki's Scepter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Loki's Scepter",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Loki's Scepter"
+        }
+      ]
+    },
+    {
+      "name": "Loki's Scepter tapped: its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Loki's Scepter",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Loki's Scepter",
+            "ability": 0,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    }
+  ]
+}

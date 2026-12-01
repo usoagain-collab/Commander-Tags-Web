@@ -1,0 +1,113 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ab74c6b1-2099-4429-94b7-a5656ac04db3",
+  "name": "Kinetic Ooze",
+  "oracleHash": "3956a01d5ca840fb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "entersWithCounters",
+          "amount": {
+            "x": true
+          },
+          "counter": "+1/+1"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "a",
+              "select": {
+                "type": [
+                  "artifact",
+                  "enchantment"
+                ],
+                "manaValue": {
+                  "<=": {
+                    "x": true
+                  }
+                }
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            },
+            {
+              "id": "c",
+              "select": {
+                "type": "creature",
+                "other": true
+              },
+              "count": {
+                "min": 0,
+                "max": 99
+              }
+            }
+          ],
+          "effect": [
+            {
+              "destroy": "$a"
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "x": true
+                  },
+                  ">=",
+                  5
+                ]
+              },
+              "then": [
+                {
+                  "draw": 1
+                }
+              ]
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "x": true
+                  },
+                  ">=",
+                  10
+                ]
+              },
+              "then": [
+                {
+                  "forEach": {
+                    "over": "$c",
+                    "as": "e",
+                    "do": [
+                      {
+                        "addCounters": {
+                          "on": "$e",
+                          "kind": "+1/+1",
+                          "amount": {
+                            "counters": {
+                              "on": "$e",
+                              "kind": "+1/+1"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Doubling the number of +1/+1 counters puts that many more +1/+1 counters on it (122.? / 701)."
+}

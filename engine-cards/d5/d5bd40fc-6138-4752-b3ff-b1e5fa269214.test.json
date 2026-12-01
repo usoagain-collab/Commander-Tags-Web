@@ -1,0 +1,279 @@
+{
+  "card": "d5bd40fc-6138-4752-b3ff-b1e5fa269214",
+  "name": "Lord Skitter's Blessing",
+  "tests": [
+    {
+      "name": "Lord Skitter's Blessing enters: a Wicked Role attached to your Grizzly Bears makes it 3/3; the opponent's Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Blessing"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Blessing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Wicked Role",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Wicked Role",
+          "types": [
+            "Enchantment"
+          ],
+          "subtypes": [
+            "Role"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lord Skitter's Blessing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lord Skitter's Blessing: in your draw step with an enchanted creature you lose 1 life and draw an additional card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Blessing"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Blessing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Lord Skitter's Blessing: no enchanted creature, so no life loss or extra card in your draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lord Skitter's Blessing",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Lord Skitter's Blessing: when the Wicked Role goes to the graveyard (Lightning Bolt kills the 3/3 Bears) each opponent loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lord Skitter's Blessing",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lord Skitter's Blessing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Wicked Role",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

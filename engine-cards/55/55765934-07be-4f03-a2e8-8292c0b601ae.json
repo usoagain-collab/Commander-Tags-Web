@@ -1,0 +1,114 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "55765934-07be-4f03-a2e8-8292c0b601ae",
+  "name": "Fatestitcher",
+  "oracleHash": "588f7960a580273a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent",
+                "other": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "if": {
+                "exists": {
+                  "is": "$t",
+                  "tapped": true
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Untap it?",
+                    "do": [
+                      {
+                        "untap": "$t"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "may": {
+                    "prompt": "Tap it?",
+                    "do": [
+                      {
+                        "tap": "$t"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "zone": "graveyard",
+          "notes": "Unearth {U} (702.84a) written out.",
+          "cost": "{U}",
+          "timing": "sorcery",
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": "self",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": "$r"
+                  }
+                ]
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "object": "$r"
+                },
+                "with": {
+                  "moveTo": "exile"
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Tap or untap: tapping a tapped permanent or untapping an untapped one does nothing, so the choice offered is the one that changes it. Unearth isn't a dg-card/1 keyword, so it is written out as the activated ability 702.84a defines."
+}

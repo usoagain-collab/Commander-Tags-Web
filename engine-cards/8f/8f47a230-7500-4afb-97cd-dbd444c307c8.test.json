@@ -1,0 +1,189 @@
+{
+  "card": "8f47a230-7500-4afb-97cd-dbd444c307c8",
+  "name": "Skyshroud Ranger",
+  "tests": [
+    {
+      "name": "Skyshroud Ranger {T}: put Forest from your hand onto the battlefield; your land drop is still unused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Skyshroud Ranger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skyshroud Ranger",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island",
+            "Skyshroud Ranger"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Skyshroud Ranger"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Skyshroud Ranger: you may put no land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Skyshroud Ranger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Skyshroud Ranger",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Skyshroud Ranger: activate only as a sorcery, refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Skyshroud Ranger"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Skyshroud Ranger",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Skyshroud Ranger",
+          "is": false
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Skyshroud Ranger: summoning sick, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Skyshroud Ranger",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Skyshroud Ranger",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

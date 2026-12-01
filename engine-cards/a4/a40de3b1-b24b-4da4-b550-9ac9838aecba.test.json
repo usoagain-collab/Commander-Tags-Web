@@ -1,0 +1,170 @@
+{
+  "card": "a40de3b1-b24b-4da4-b550-9ac9838aecba",
+  "name": "Prosperous Partnership",
+  "tests": [
+    {
+      "name": "Prosperous Partnership enters: two 1/1 green and white Citizen tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Prosperous Partnership"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Prosperous Partnership"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Prosperous Partnership",
+            "Citizen"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Citizen",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Citizen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prosperous Partnership: tap three untapped creatures (the new Citizens may be tapped though summoning sick) to create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Prosperous Partnership"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Prosperous Partnership"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Prosperous Partnership",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Citizen",
+            "Citizen",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Prosperous Partnership: with only two untapped creatures the ability can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prosperous Partnership",
+              "Grizzly Bears",
+              "Hill Giant",
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Prosperous Partnership",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

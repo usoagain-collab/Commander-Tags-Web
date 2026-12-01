@@ -1,0 +1,236 @@
+{
+  "card": "6cf8191c-acca-4145-86c2-53a138b3fe4a",
+  "name": "Loyal Unicorn",
+  "tests": [
+    {
+      "name": "Loyal Unicorn lieutenant with your commander (Lone Legend): Grizzly Bears gains vigilance and the Hill Giant's combat damage to it is prevented",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Unicorn",
+              "Grizzly Bears",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loyal Unicorn without your commander on the battlefield (it's in the command zone): no trigger; Grizzly Bears taps and dies, Unicorn's own vigilance keeps it untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Unicorn",
+              "Grizzly Bears"
+            ],
+            "command": [
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Loyal Unicorn": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Loyal Unicorn",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loyal Unicorn: combat damage to players isn't prevented (your Grizzly Bears deals 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Loyal Unicorn",
+              "Grizzly Bears",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

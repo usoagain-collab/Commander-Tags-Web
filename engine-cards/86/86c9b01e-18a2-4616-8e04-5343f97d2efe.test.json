@@ -1,0 +1,197 @@
+{
+  "card": "86c9b01e-18a2-4616-8e04-5343f97d2efe",
+  "name": "Magnus the Red",
+  "tests": [
+    {
+      "name": "Magnus the Red deals combat damage: a 3/3 red Spawn token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magnus the Red"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Magnus the Red": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Spawn",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Spawn"
+          ]
+        },
+        {
+          "keywords": "Magnus the Red",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magnus the Red with a creature token: Slow Thought costs {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magnus the Red",
+              "Swamp",
+              {
+                "card": "Elvish Scout",
+                "token": true
+              }
+            ],
+            "hand": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magnus the Red: a nontoken Elvish Scout doesn't count, Slow Thought with one Swamp is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magnus the Red",
+              "Swamp",
+              "Elvish Scout"
+            ],
+            "hand": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magnus the Red with two creature tokens: Divination costs {U}; Grizzly Bears (creature) isn't cheaper",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magnus the Red",
+              "Island",
+              "Forest",
+              {
+                "card": "Elvish Scout",
+                "token": true
+              },
+              {
+                "card": "Elvish Scout",
+                "token": true
+              }
+            ],
+            "hand": [
+              "Divination",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Divination"
+          ]
+        },
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

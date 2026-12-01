@@ -1,0 +1,174 @@
+{
+  "card": "1e4032f6-9741-4845-9325-781c9e489172",
+  "name": "Asmodeus the Archfiend",
+  "tests": [
+    {
+      "name": "Asmodeus {B}{B}{B}: draw seven, each draw replaced: seven cards exiled face down, none drawn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asmodeus the Archfiend",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Asmodeus the Archfiend",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 7
+        },
+        {
+          "faceDown": "Island",
+          "is": true
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Asmodeus {B}: the seven exiled cards return to hand and you lose 7 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asmodeus the Archfiend",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Asmodeus the Archfiend",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Asmodeus the Archfiend",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "life": [
+            33,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asmodeus: your draw step draw is exiled face down instead; seat 1 draws normally",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asmodeus the Archfiend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "zone": "exile",
+          "count": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Asmodeus {B}{B}{B} can't be paid with two Swamps and an Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Asmodeus the Archfiend",
+              "Swamp",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Asmodeus the Archfiend",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "card": "d22196b5-b111-45ce-ae51-a06ca02533b6",
+  "name": "Wildfire Awakener",
+  "tests": [
+    {
+      "name": "Wildfire Awakener cast with X=2: enters, its trigger makes two 1/1 red Elemental tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wildfire Awakener"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wildfire Awakener"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wildfire Awakener",
+            "Elemental"
+          ],
+          "count": 8
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "chars": "Elemental",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Elemental"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildfire Awakener's Elemental token becomes tapped by attacking: it deals 1 damage to target player (seat 1), plus 1 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wildfire Awakener"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wildfire Awakener"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elemental": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Elemental"
+        }
+      ]
+    },
+    {
+      "name": "Wildfire Awakener convoke with X=0: Mountain, Plains and tapping Grizzly Bears pay {1}{R}{W}; X=0 makes no Elemental",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wildfire Awakener"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wildfire Awakener"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wildfire Awakener"
+          ],
+          "lacks": [
+            "Elemental"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Wildfire Awakener with X=0: Mountain and Plains alone can't pay {1}{R}{W}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wildfire Awakener"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wildfire Awakener"
+        },
+        {
+          "x": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Wildfire Awakener"
+          ]
+        }
+      ]
+    }
+  ]
+}

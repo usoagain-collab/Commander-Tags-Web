@@ -1,0 +1,203 @@
+{
+  "card": "3dc71e16-b935-4ad7-b3f7-945ac2c179a7",
+  "name": "Chrome Dome",
+  "tests": [
+    {
+      "name": "Chrome Dome: other artifact creatures you control get +1/+0 (Ornithopter 1/2, Ruby Golem 4/3); not itself, not Grizzly Bears, not seat 1's Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chrome Dome",
+              "Ornithopter",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Ornithopter@0",
+          "power": 1,
+          "toughness": 2
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "chars": "Chrome Dome",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Ornithopter@1",
+          "power": 0,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Chrome Dome {5}: a hasty token copy of Ruby Golem attacks for 4, then is sacrificed at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chrome Dome",
+              {
+                "card": "Ruby Golem",
+                "sick": true
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chrome Dome",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Chrome Dome",
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 9
+            },
+            {
+              "event": "tokenCreated",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Chrome Dome {5} can't be paid with four Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chrome Dome",
+              "Ruby Golem",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chrome Dome",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c65c4d01-29da-47e6-993c-a265cf1f198c",
+  "name": "Long River Lurker",
+  "oracleHash": "6d80b38fc83da608",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "ward",
+          "cost": "{1}"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "subtype": "Frog",
+                  "controller": "you",
+                  "other": true
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "ward",
+                      "cost": "{1}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "ruleEffect": {
+                "cantBeBlocked": "$t",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "delayed": {
+                "thisTurn": true,
+                "when": {
+                  "event": "damage",
+                  "combat": true,
+                  "source": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "may": {
+                      "prompt": "Exile it and return it to the battlefield?",
+                      "do": [
+                        {
+                          "exile": {
+                            "object": "$t",
+                            "as": "ex"
+                          }
+                        },
+                        {
+                          "returnToBattlefield": {
+                            "object": "$ex"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

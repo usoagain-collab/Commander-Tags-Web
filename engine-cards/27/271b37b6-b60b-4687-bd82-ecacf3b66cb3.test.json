@@ -1,0 +1,258 @@
+{
+  "card": "271b37b6-b60b-4687-bd82-ecacf3b66cb3",
+  "name": "Vedalken Aethermage",
+  "tests": [
+    {
+      "name": "Vedalken Aethermage has flash (cast over Quick Thought); it enters and returns seat 1's Muscle Sliver to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Vedalken Aethermage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Muscle Sliver",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Vedalken Aethermage"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Muscle Sliver"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Vedalken Aethermage"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Muscle Sliver"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Muscle Sliver"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vedalken Aethermage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vedalken Aethermage enters with no Sliver anywhere: nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vedalken Aethermage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vedalken Aethermage"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vedalken Aethermage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vedalken Aethermage wizardcycling {3}: discard it, find Snapcaster Mage (a Wizard), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vedalken Aethermage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Snapcaster Mage",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vedalken Aethermage",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Vedalken Aethermage"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Snapcaster Mage"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Snapcaster Mage"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Snapcaster Mage"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Vedalken Aethermage wizardcycling can't be paid with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vedalken Aethermage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Snapcaster Mage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vedalken Aethermage",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Vedalken Aethermage"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

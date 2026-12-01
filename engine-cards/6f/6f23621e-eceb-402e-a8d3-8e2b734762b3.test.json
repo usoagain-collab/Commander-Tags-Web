@@ -1,0 +1,190 @@
+{
+  "card": "6f23621e-eceb-402e-a8d3-8e2b734762b3",
+  "name": "Banishing Knack",
+  "tests": [
+    {
+      "name": "Banishing Knack: Grizzly Bears gains the {T} ability and bounces seat 1's Hill Giant (lands can't be targeted)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Banishing Knack"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Banishing Knack"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Banishing Knack"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Banishing Knack on a summoning-sick Grizzly Bears: its granted {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Banishing Knack"
+            ],
+            "battlefield": [
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Banishing Knack"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Grizzly Bears",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Banishing Knack's ability lasts until end of turn: Grizzly Bears has it now and not on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Banishing Knack"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Banishing Knack"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "activations": "Grizzly Bears",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "activations": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

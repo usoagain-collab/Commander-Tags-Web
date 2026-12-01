@@ -1,0 +1,231 @@
+{
+  "card": "4686f776-2055-470c-bd99-7c4bb32902c0",
+  "name": "Chandra, Dressed to Kill",
+  "tests": [
+    {
+      "name": "Chandra, Dressed to Kill first +1: add {R} and 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Dressed to Kill",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Dressed to Kill",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "counters": "Chandra, Dressed to Kill",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Dressed to Kill first +1 with no target (up to one): still adds {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Dressed to Kill",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Dressed to Kill",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Chandra, Dressed to Kill",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Dressed to Kill second +1 exiles Lightning Bolt (red): I cast it for 3 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Dressed to Kill",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Mountain"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Dressed to Kill",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "counters": "Chandra, Dressed to Kill",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Dressed to Kill second +1 exiles Grizzly Bears (green): it can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Dressed to Kill",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Dressed to Kill",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Chandra, Dressed to Kill",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

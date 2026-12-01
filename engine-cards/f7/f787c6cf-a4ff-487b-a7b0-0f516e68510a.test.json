@@ -1,0 +1,231 @@
+{
+  "card": "f787c6cf-a4ff-487b-a7b0-0f516e68510a",
+  "name": "Mizzix of the Izmagnus",
+  "tests": [
+    {
+      "name": "Mizzix: Slow Thought (MV 2) gives an experience counter, so the second Slow Thought costs only {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mizzix of the Izmagnus",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Slow Thought",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Mizzix: Quick Thought (MV 1) gives one experience; a second Quick Thought (1 is not greater than 1) gives none, so Divination needs {1}{U}: rolled back with one Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mizzix of the Izmagnus",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Quick Thought",
+              "Divination"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Divination"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Divination"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mizzix with one experience: Divination costs {1}{U} (two Islands)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mizzix of the Izmagnus",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Divination"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Divination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Divination",
+            "Quick Thought"
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Mizzix: creature spells aren't cheaper (Grizzly Bears with one Forest after an experience counter: rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mizzix of the Izmagnus",
+              "Island",
+              "Forest"
+            ],
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}
