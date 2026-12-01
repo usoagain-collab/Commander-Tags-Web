@@ -1,0 +1,255 @@
+{
+  "card": "8e7b079d-9ede-421c-bd2b-f9a5126a8e6f",
+  "name": "Esika's Chariot",
+  "tests": [
+    {
+      "name": "Esika's Chariot enters: two 2/2 green Cat creature tokens; the Chariot itself isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Esika's Chariot"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Esika's Chariot"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Esika's Chariot",
+            "Cat"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Cat",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Cat"
+          ]
+        },
+        {
+          "chars": "Esika's Chariot",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Esika's Chariot crew 4 with two summoning-sick Grizzly Bears (power 2 + 2): a 4/4 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esika's Chariot",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Esika's Chariot",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Esika's Chariot",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Esika's Chariot attacks: copy target token you control (a Grizzly Bears token), not the nontoken Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esika's Chariot",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Esika's Chariot",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Esika's Chariot": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions",
+                "Esika's Chariot"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Esika's Chariot crew 4: Grizzly Bears alone (power 2) can't crew it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Esika's Chariot",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Esika's Chariot",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Esika's Chariot",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

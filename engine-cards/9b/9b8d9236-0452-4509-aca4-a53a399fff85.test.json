@@ -1,0 +1,227 @@
+{
+  "card": "9b8d9236-0452-4509-aca4-a53a399fff85",
+  "name": "Chivalric Alliance",
+  "tests": [
+    {
+      "name": "Chivalric Alliance: attacking with Grizzly Bears and Savannah Lions draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chivalric Alliance",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Chivalric Alliance: attacking with only Grizzly Bears draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chivalric Alliance",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chivalric Alliance: {2}, discard Forest: a 2/2 white and blue Knight token with vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Chivalric Alliance",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chivalric Alliance",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Knight"
+          ]
+        },
+        {
+          "chars": "Knight",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W",
+            "U"
+          ],
+          "subtypes": [
+            "Knight"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Knight",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Chivalric Alliance: the token ability with no card to discard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chivalric Alliance",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chivalric Alliance",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Knight"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

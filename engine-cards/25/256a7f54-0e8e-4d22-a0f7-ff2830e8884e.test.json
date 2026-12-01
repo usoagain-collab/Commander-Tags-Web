@@ -1,0 +1,204 @@
+{
+  "card": "256a7f54-0e8e-4d22-a0f7-ff2830e8884e",
+  "name": "Spawnbed Protector",
+  "tests": [
+    {
+      "name": "Spawnbed Protector at your end step: returns It That Heralds the End (Eldrazi creature card) to hand, not Grizzly Bears or All Is Dust; two 1/1 colorless Eldrazi Scions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawnbed Protector"
+            ],
+            "graveyard": [
+              "It That Heralds the End",
+              "Grizzly Bears",
+              "All Is Dust"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "It That Heralds the End"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "All Is Dust"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "It That Heralds the End"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "It That Heralds the End"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "All Is Dust"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Eldrazi Scion"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Eldrazi Scion",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Eldrazi",
+            "Scion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spawnbed Protector with no Eldrazi card in the graveyard (up to one target: none) still makes two Scions; a Scion sacrifices itself for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawnbed Protector"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Eldrazi Scion"
+              ],
+              "count": 3
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Scion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spawnbed Protector doesn't trigger at the opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spawnbed Protector"
+            ],
+            "graveyard": [
+              "It That Heralds the End"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "It That Heralds the End"
+          ]
+        }
+      ]
+    }
+  ]
+}

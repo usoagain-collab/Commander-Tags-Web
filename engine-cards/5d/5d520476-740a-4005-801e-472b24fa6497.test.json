@@ -1,0 +1,370 @@
+{
+  "card": "5d520476-740a-4005-801e-472b24fa6497",
+  "name": "Ink-Eyes, Servant of Oni",
+  "tests": [
+    {
+      "name": "Ink-Eyes hits: put the opponent's Hill Giant from their graveyard onto the battlefield under your control (not their Forest, not your Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ink-Eyes, Servant of Oni"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ink-Eyes, Servant of Oni": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ink-Eyes: the return may be declined",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ink-Eyes, Servant of Oni"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ink-Eyes, Servant of Oni": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ink-Eyes {1}{B}: regenerate, then it survives Murder (tapped)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ink-Eyes, Servant of Oni",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ink-Eyes, Servant of Oni",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Ink-Eyes, Servant of Oni"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ink-Eyes, Servant of Oni"
+          ]
+        },
+        {
+          "tapped": "Ink-Eyes, Servant of Oni"
+        },
+        {
+          "event": "regenerated"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ink-Eyes ninjutsu {3}{B}{B}: return unblocked Grizzly Bears; Ink-Eyes enters tapped and attacking and deals 5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ink-Eyes, Servant of Oni"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Ink-Eyes, Servant of Oni",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ink-Eyes, Servant of Oni"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ink-Eyes ninjutsu with four lands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ink-Eyes, Servant of Oni"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Ink-Eyes, Servant of Oni",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ink-Eyes, Servant of Oni"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

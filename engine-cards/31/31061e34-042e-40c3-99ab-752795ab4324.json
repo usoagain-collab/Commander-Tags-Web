@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "31061e34-042e-40c3-99ab-752795ab4324",
+  "name": "Hollowmurk Siege",
+  "oracleHash": "07b147cfa8d669bb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "option": [
+                  "Sultai",
+                  "Abzan"
+                ],
+                "prompt": "Choose Sultai or Abzan",
+                "as": "mode"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "putCounters",
+            "on": {
+              "type": "creature",
+              "controller": "you"
+            }
+          },
+          "if": {
+            "chosenOption": "Sultai"
+          },
+          "limit": "oncePerTurn",
+          "effect": [
+            {
+              "draw": 1
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "if": {
+            "chosenOption": "Abzan"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "attacking": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$t"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "menace"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

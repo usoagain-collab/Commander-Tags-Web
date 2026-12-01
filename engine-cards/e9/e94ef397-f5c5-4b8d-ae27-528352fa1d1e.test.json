@@ -1,0 +1,263 @@
+{
+  "card": "e94ef397-f5c5-4b8d-ae27-528352fa1d1e",
+  "name": "Trostani, Selesnya's Voice",
+  "tests": [
+    {
+      "name": "Trostani: your Tall Spider enters, you gain 3 (its toughness)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tall Spider"
+            ],
+            "battlefield": [
+              "Trostani, Selesnya's Voice",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tall Spider"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trostani entering doesn't trigger itself; the opponent's Tall Spider entering doesn't either",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trostani, Selesnya's Voice"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Tall Spider"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trostani, Selesnya's Voice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Tall Spider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trostani populate: copies your Warrior token; each Warrior entering gains 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Secure the Wastes"
+            ],
+            "battlefield": [
+              "Trostani, Selesnya's Voice",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Secure the Wastes"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Trostani, Selesnya's Voice",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Warrior",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "tapped": "Trostani, Selesnya's Voice"
+        }
+      ]
+    },
+    {
+      "name": "Trostani populate with no creature token (only Grizzly Bears) creates nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Trostani, Selesnya's Voice",
+              "Grizzly Bears",
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Trostani, Selesnya's Voice",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "card": "3909ff79-2103-407c-a812-a5a5a996fce2",
+  "name": "Fandaniel, Telophoroi Ascian",
+  "tests": [
+    {
+      "name": "Fandaniel: casting Lightning Bolt (an instant) triggers surveil 1; Forest goes to the graveyard, then Bolt resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Fandaniel, Telophoroi Ascian",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fandaniel: casting a creature spell (Grizzly Bears) doesn't trigger surveil",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Fandaniel, Telophoroi Ascian",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fandaniel end step: the opponent declines to sacrifice; loses 2 for each instant and sorcery card in your graveyard (Lightning Bolt, Slow Thought; Hill Giant doesn't count) = 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fandaniel, Telophoroi Ascian"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Slow Thought",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Fandaniel end step: the opponent sacrifices its nontoken Grizzly Bears (the Hill Giant token can't be chosen) and loses no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fandaniel, Telophoroi Ascian"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Slow Thought"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

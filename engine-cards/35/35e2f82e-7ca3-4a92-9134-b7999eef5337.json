@@ -1,0 +1,71 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "35e2f82e-7ca3-4a92-9134-b7999eef5337",
+  "name": "Mana Sculpt",
+  "oracleHash": "11d36c7ca3bf2285",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "spell"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "let": {
+                "n": {
+                  "manaSpent": "$t"
+                }
+              }
+            },
+            {
+              "counter": "$t"
+            },
+            {
+              "if": {
+                "exists": {
+                  "subtype": "Wizard",
+                  "controller": "you",
+                  "zone": "battlefield"
+                }
+              },
+              "then": [
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": [
+                        "main1",
+                        "main2"
+                      ],
+                      "player": "you"
+                    },
+                    "effect": [
+                      {
+                        "addMana": {
+                          "mana": {
+                            "oneOf": [
+                              "C"
+                            ],
+                            "amount": "$n"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Whether you control a Wizard is checked as it resolves; the delayed trigger is made only then (603.7)."
+}

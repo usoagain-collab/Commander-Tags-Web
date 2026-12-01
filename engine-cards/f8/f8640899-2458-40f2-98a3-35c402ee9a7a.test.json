@@ -1,0 +1,306 @@
+{
+  "card": "f8640899-2458-40f2-98a3-35c402ee9a7a",
+  "name": "Jolrael, Mwonvuli Recluse",
+  "tests": [
+    {
+      "name": "Jolrael: Night's Whisper draws two on turn 1; the second card makes a 2/2 green Cat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Jolrael, Mwonvuli Recluse",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cat"
+          ]
+        },
+        {
+          "chars": "Cat",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Jolrael: the draw-step card is the first; Mind Stone's draw is the second and makes a Cat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jolrael, Mwonvuli Recluse",
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "handSize": 1
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Cat"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cat"
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Jolrael: one card drawn (Mind Stone on turn 1) makes no Cat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jolrael, Mwonvuli Recluse",
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Cat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jolrael {4}{G}{G} with 3 cards in hand: your creatures have base 3/3 (counters still add), X stays 3 after a land is played, the opponent's Big Colossus is unchanged",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Jolrael, Mwonvuli Recluse",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jolrael, Mwonvuli Recluse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Jolrael, Mwonvuli Recluse",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Jolrael, Mwonvuli Recluse",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Jolrael's base P/T change ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Jolrael, Mwonvuli Recluse",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jolrael, Mwonvuli Recluse",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Jolrael, Mwonvuli Recluse",
+          "power": 1,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

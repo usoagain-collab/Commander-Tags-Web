@@ -1,0 +1,341 @@
+{
+  "card": "626a979f-bed7-4cb1-9ab7-c3f2bbe37781",
+  "name": "Lost Monarch of Ifnir",
+  "tests": [
+    {
+      "name": "Lost Monarch of Ifnir becomes blocked: afflict 3, the defending player loses 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lost Monarch of Ifnir"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lost Monarch of Ifnir": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Lost Monarch of Ifnir@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Lost Monarch of Ifnir gives your Zombie Thrall afflict; not Grizzly Bears, not the opponent's Zombie Thrall",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lost Monarch of Ifnir",
+              "Zombie Thrall",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Lost Monarch of Ifnir",
+              "has": [
+                "afflict"
+              ]
+            },
+            {
+              "keywords": "Zombie Thrall@0",
+              "has": [
+                "afflict"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "afflict"
+              ]
+            },
+            {
+              "keywords": "Zombie Thrall@1",
+              "lacks": [
+                "afflict"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Zombie Thrall@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lost Monarch of Ifnir: Zombie Thrall hits, so in your second main phase you mill three and may return Hill Giant to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lost Monarch of Ifnir",
+              "Zombie Thrall"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Lost Monarch of Ifnir: only Grizzly Bears (not a Zombie) dealt combat damage, so nothing happens in the second main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lost Monarch of Ifnir",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

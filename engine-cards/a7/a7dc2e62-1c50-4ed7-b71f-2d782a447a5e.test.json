@@ -1,0 +1,233 @@
+{
+  "card": "a7dc2e62-1c50-4ed7-b71f-2d782a447a5e",
+  "name": "Cauldron Familiar",
+  "tests": [
+    {
+      "name": "Cauldron Familiar enters: each opponent loses 1 life and you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cauldron Familiar"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cauldron Familiar"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cauldron Familiar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron Familiar: sacrifice a Food (from Gilded Goose) to return it from the graveyard; its enters trigger drains again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gilded Goose",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Cauldron Familiar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gilded Goose",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Cauldron Familiar",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cauldron Familiar"
+          ],
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Cauldron Familiar"
+          ]
+        },
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron Familiar: with no Food to sacrifice, the return is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forest",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Cauldron Familiar"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cauldron Familiar",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cauldron Familiar"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cauldron Familiar on the battlefield: the graveyard ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cauldron Familiar",
+              "Gilded Goose",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gilded Goose",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Cauldron Familiar",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cauldron Familiar",
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "card": "c51ed6e3-813b-49c4-b1de-7f92a77f8f6e",
+  "name": "Galvanic Iteration",
+  "tests": [
+    {
+      "name": "Galvanic Iteration copies the next Lightning Bolt: 6 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Galvanic Iteration",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Galvanic Iteration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Galvanic Iteration",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Galvanic Iteration copies only the next one: the second Lightning Bolt isn't copied (9 in all)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Galvanic Iteration",
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Galvanic Iteration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Galvanic Iteration flashback {1}{U}{R} from the graveyard, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Galvanic Iteration"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Galvanic Iteration",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Galvanic Iteration"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Galvanic Iteration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Galvanic Iteration flashback can't be paid with Island and Mountain only: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Galvanic Iteration"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Galvanic Iteration",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Galvanic Iteration"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

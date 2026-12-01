@@ -1,0 +1,267 @@
+{
+  "card": "f451b8f0-1ff5-4e8d-9f30-9352d83ed687",
+  "name": "Den of the Bugbear",
+  "tests": [
+    {
+      "name": "Den of the Bugbear with only one other land enters untapped and taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Den of the Bugbear"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Den of the Bugbear"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Den of the Bugbear",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Den of the Bugbear",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Den of the Bugbear with two other lands enters tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Den of the Bugbear"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Den of the Bugbear"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Den of the Bugbear"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Den of the Bugbear",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Den of the Bugbear {3}{R}: a 3/2 red Goblin land; attacking makes a 1/1 Goblin token tapped and attacking (4 damage); it's a plain land again next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Den of the Bugbear",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "activate": "Den of the Bugbear",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Den of the Bugbear",
+              "power": 3,
+              "toughness": 2,
+              "types": [
+                "Creature",
+                "Land"
+              ],
+              "subtypes": [
+                "Goblin"
+              ],
+              "colors": [
+                "R"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Den of the Bugbear": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin"
+              ]
+            },
+            {
+              "tapped": "Goblin"
+            },
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Den of the Bugbear",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Den of the Bugbear {3}{R} can't be paid with Den and two Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Den of the Bugbear",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Den of the Bugbear",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Den of the Bugbear",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

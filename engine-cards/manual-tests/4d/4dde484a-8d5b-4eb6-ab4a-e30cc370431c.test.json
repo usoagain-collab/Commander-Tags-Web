@@ -1,0 +1,255 @@
+{
+  "card": "4dde484a-8d5b-4eb6-ab4a-e30cc370431c",
+  "name": "Zellix, Sanity Flayer",
+  "tests": [
+    {
+      "name": "Zellix {1},{T}: seat 1 mills three (Grizzly Bears, Hill Giant, Forest); two creature cards make one Horror token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zellix, Sanity Flayer",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zellix, Sanity Flayer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "count": 3
+            },
+            {
+              "librarySize": 1,
+              "seat": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Horror"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Horror",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Horror"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "tapped": "Zellix, Sanity Flayer"
+        }
+      ]
+    },
+    {
+      "name": "Zellix: milling only lands makes no Horror",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zellix, Sanity Flayer",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Plains",
+              "Mountain",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zellix, Sanity Flayer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Horror"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Zellix's Hive Mind: the opponent mills themselves with their own Altar of Dementia (a creature card among them); Zellix's controller creates the Horror",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zellix, Sanity Flayer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Altar of Dementia",
+              "Hill Giant"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Altar of Dementia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Horror"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Horror"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zellix's {T} ability is refused while Zellix is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zellix, Sanity Flayer",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Zellix, Sanity Flayer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

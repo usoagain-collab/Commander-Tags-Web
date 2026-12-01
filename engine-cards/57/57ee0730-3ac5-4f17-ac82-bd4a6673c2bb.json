@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "57ee0730-3ac5-4f17-ac82-bd4a6673c2bb",
+  "name": "The Endstone",
+  "oracleHash": "feb3bcbcc2907fad",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "playsLand",
+                "player": "you"
+              },
+              {
+                "event": "cast",
+                "by": "you"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "draw": 1
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "life": "you"
+                  },
+                  ">",
+                  {
+                    "halfUp": {
+                      "startingLife": true
+                    }
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "loseLife": {
+                    "amount": {
+                      "minus": [
+                        {
+                          "life": "you"
+                        },
+                        {
+                          "halfUp": {
+                            "startingLife": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "if": {
+                    "compare": [
+                      {
+                        "life": "you"
+                      },
+                      "<",
+                      {
+                        "halfUp": {
+                          "startingLife": true
+                        }
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "gainLife": {
+                        "amount": {
+                          "minus": [
+                            {
+                              "halfUp": {
+                                "startingLife": true
+                              }
+                            },
+                            {
+                              "life": "you"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "119.5: a life total that becomes a number is a gain or loss of the difference, so the end step trigger loses or gains exactly that much."
+}
