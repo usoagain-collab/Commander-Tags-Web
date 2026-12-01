@@ -1,0 +1,145 @@
+{
+  "card": "1232c461-643c-40a3-901e-09b665f817da",
+  "name": "Noxious Newt",
+  "tests": [
+    {
+      "name": "Noxious Newt taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noxious Newt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Noxious Newt"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Noxious Newt"
+        }
+      ]
+    },
+    {
+      "name": "Noxious Newt has deathtouch: blocking Hill Giant kills it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noxious Newt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Noxious Newt",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Noxious Newt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "keywords": "Noxious Newt",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a summoning-sick Noxious Newt can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Noxious Newt",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Noxious Newt"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

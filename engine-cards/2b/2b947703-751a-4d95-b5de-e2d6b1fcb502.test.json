@@ -1,0 +1,266 @@
+{
+  "card": "2b947703-751a-4d95-b5de-e2d6b1fcb502",
+  "name": "Isengard Unleashed",
+  "tests": [
+    {
+      "name": "Isengard Unleashed: then Lightning Bolt to seat 1 deals 9",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Isengard Unleashed",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Isengard Unleashed"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Isengard Unleashed",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Isengard Unleashed triples damage to seat 1's Big Colossus (Bolt kills it) but not to yourself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Isengard Unleashed",
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Isengard Unleashed"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Isengard Unleashed flashback {4}{R}{R}{R} from the graveyard, then exiled; Bolt deals 9",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Isengard Unleashed"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Isengard Unleashed",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Isengard Unleashed"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Isengard Unleashed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Isengard Unleashed flashback can't be paid with six Mountains: rolled back; without it Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "graveyard": [
+              "Isengard Unleashed"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Isengard Unleashed",
+          "via": "flashback"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Isengard Unleashed"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

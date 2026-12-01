@@ -1,0 +1,228 @@
+{
+  "card": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+  "name": "Needle Spires",
+  "tests": [
+    {
+      "name": "Needle Spires enters tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Needle Spires"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Needle Spires"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Needle Spires"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Needle Spires",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Needle Spires entered tapped; next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Needle Spires"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Needle Spires"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Needle Spires",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Needle Spires {2}{R}{W}: a 2/1 red and white Elemental with double strike attacks for 4; a land again next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Needle Spires",
+              "Mountain",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Needle Spires",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Needle Spires",
+              "power": 2,
+              "toughness": 1,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental"
+              ],
+              "colors": [
+                "R",
+                "W"
+              ]
+            },
+            {
+              "keywords": "Needle Spires",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Needle Spires": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Needle Spires",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Needle Spires' {2}{R}{W} can't be paid with a Mountain and an Island (Spires itself makes only one more): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Needle Spires",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Needle Spires",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Needle Spires",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

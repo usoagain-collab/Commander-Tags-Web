@@ -1,0 +1,162 @@
+{
+  "card": "9e9cde32-0568-44bc-a00a-9709f15c1350",
+  "name": "Aether Refinery",
+  "tests": [
+    {
+      "name": "Aether Refinery {T}: one energy doubled to two; pay both for a 2/2 black Aetherborn token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Refinery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Refinery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "number": 2
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aetherborn"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Aetherborn",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Aetherborn"
+          ]
+        },
+        {
+          "tapped": "Aether Refinery"
+        }
+      ]
+    },
+    {
+      "name": "Aether Refinery: paying nothing makes no token and keeps the energy; next turn two more (four) pay for a 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Refinery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Refinery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "noEvent": "tokenCreated"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Aether Refinery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "number": 4
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Aetherborn",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Aether Refinery: a tapped Refinery can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Aether Refinery",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Aether Refinery",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

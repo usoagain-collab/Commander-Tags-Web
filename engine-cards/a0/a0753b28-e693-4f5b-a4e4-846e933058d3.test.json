@@ -1,0 +1,270 @@
+{
+  "card": "a0753b28-e693-4f5b-a4e4-846e933058d3",
+  "name": "Roar of Resistance",
+  "tests": [
+    {
+      "name": "Roar of Resistance: your summoning-sick creature token (Grizzly Bears) has haste and can attack; nontoken Savannah Lions doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roar of Resistance",
+              {
+                "card": "Grizzly Bears",
+                "token": true,
+                "sick": true
+              },
+              {
+                "card": "Savannah Lions",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Savannah Lions",
+              "lacks": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Roar of Resistance: pay {1}{R} as Savannah Lions attacks seat 1, it gets +2/+0 and deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roar of Resistance",
+              "Savannah Lions",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "chars": "Savannah Lions",
+              "power": 4,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Roar of Resistance: declining to pay leaves Savannah Lions at 2 power",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roar of Resistance",
+              "Savannah Lions",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Roar of Resistance: seat 1's Hill Giant attacks you; you pay, but it isn't attacking your opponent, so no bonus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roar of Resistance",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

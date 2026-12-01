@@ -1,0 +1,230 @@
+{
+  "card": "9651d197-a408-4665-a292-58d5471f4ffc",
+  "name": "Ashling's Command",
+  "tests": [
+    {
+      "name": "Ashling's Command modes 2 and 4: seat 0 draws two, seat 1 creates two Treasures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ashling's Command"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ashling's Command"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1,
+            3
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ashling's Command"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ashling's Command modes 1 and 3: token copy of your Elemental (Soul of the Harvest, not Savannah Lions or seat 1's Hill Giant); 2 damage to each creature seat 1 controls only",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ashling's Command"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Soul of the Harvest",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ashling's Command"
+        },
+        {
+          "modes": [
+            0,
+            2
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Soul of the Harvest"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Soul of the Harvest"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soul of the Harvest",
+            "Savannah Lions"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "damage": "Savannah Lions",
+          "is": 0
+        },
+        {
+          "damage": "Soul of the Harvest",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ashling's Command needs exactly two modes",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ashling's Command"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ashling's Command"
+        },
+        {
+          "refused": {
+            "modes": [
+              1
+            ]
+          }
+        },
+        {
+          "refused": {
+            "modes": [
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

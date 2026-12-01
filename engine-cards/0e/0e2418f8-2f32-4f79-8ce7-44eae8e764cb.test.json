@@ -1,0 +1,216 @@
+{
+  "card": "0e2418f8-2f32-4f79-8ce7-44eae8e764cb",
+  "name": "Hollowhenge Overlord",
+  "tests": [
+    {
+      "name": "Hollowhenge Overlord has flash: cast during the opponent's main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hollowhenge Overlord"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Hollowhenge Overlord"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hollowhenge Overlord"
+          ]
+        },
+        {
+          "chars": "Hollowhenge Overlord",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hollowhenge Overlord upkeep: it is the only Wolf, one 2/2 green Wolf token (Grizzly Bears doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hollowhenge Overlord",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wolf",
+            "Hollowhenge Overlord",
+            "Grizzly Bears"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Wolf",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Wolf"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hollowhenge Overlord: the second upkeep counts the Overlord and the first Wolf token, two more Wolves (three in all)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hollowhenge Overlord",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "event": "tokenCreated",
+          "times": 3
+        }
+      ]
+    },
+    {
+      "name": "Hollowhenge Overlord: the opponent's upkeep makes no Wolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hollowhenge Overlord"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

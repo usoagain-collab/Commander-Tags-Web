@@ -1,0 +1,238 @@
+{
+  "card": "70b9497f-0dd6-4b66-9675-57c7041fe3c0",
+  "name": "Dream Harvest",
+  "tests": [
+    {
+      "name": "Dream Harvest: seat 1 exiles Grizzly Bears, Forest, Hill Giant (total 6); seat 0 casts Hill Giant free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dream Harvest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dream Harvest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ],
+              "count": 3
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant@1",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Dream Harvest stops at 5: Big Colossus alone (7) is enough; Grizzly Bears stays on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dream Harvest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Big Colossus",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dream Harvest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Big Colossus@1",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "top": [
+            "Grizzly Bears"
+          ],
+          "seat": 1
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Dream Harvest's permission ends at end of turn: on seat 0's next turn the exiled Hill Giant can't be cast free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dream Harvest"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dream Harvest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Hill Giant",
+                "via": "free"
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Hill Giant",
+            "via": "free"
+          },
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

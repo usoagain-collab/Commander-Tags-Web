@@ -1,0 +1,203 @@
+{
+  "card": "ab44c6fe-6a66-42f0-9e75-8b25641e1f13",
+  "name": "Font of Agonies",
+  "tests": [
+    {
+      "name": "Font of Agonies: paying 3 life for Toxic Deluge (X=3) puts three blood counters on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toxic Deluge"
+            ],
+            "battlefield": [
+              "Font of Agonies",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toxic Deluge"
+        },
+        {
+          "x": 3
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Font of Agonies",
+          "kind": "blood",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Font of Agonies {1}{B}, remove four blood counters: destroy seat 1's Hill Giant (5 counters leave 1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Font of Agonies",
+                "counters": {
+                  "blood": 5
+                }
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Font of Agonies",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Font of Agonies",
+          "kind": "blood",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Font of Agonies with only three blood counters: the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Font of Agonies",
+                "counters": {
+                  "blood": 3
+                }
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Font of Agonies",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Font of Agonies",
+          "kind": "blood",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Font of Agonies: seat 1 paying 2 life (Doom Whisperer) adds no counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Font of Agonies"
+            ]
+          },
+          {
+            "battlefield": [
+              "Doom Whisperer"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0,
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Font of Agonies",
+          "kind": "blood",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

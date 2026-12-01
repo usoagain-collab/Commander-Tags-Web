@@ -1,0 +1,214 @@
+{
+  "card": "fd541139-de13-4b32-93ba-070ecf711d33",
+  "name": "Slimefoot, the Stowaway",
+  "tests": [
+    {
+      "name": "Slimefoot {4}: create a 1/1 green Saproling",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slimefoot, the Stowaway",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slimefoot, the Stowaway",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Saproling",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Saproling"
+          ],
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Slimefoot: your Saproling dies, 1 damage to each opponent and you gain 1 (three players)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Slimefoot, the Stowaway",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Slimefoot, the Stowaway",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Saproling"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Saproling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slimefoot: Grizzly Bears (not a Saproling) dying doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Slimefoot, the Stowaway",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slimefoot's {4} can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slimefoot, the Stowaway",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slimefoot, the Stowaway",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Saproling"
+          ]
+        }
+      ]
+    }
+  ]
+}

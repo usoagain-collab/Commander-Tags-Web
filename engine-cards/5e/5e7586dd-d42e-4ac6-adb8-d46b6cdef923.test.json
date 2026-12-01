@@ -1,0 +1,212 @@
+{
+  "card": "5e7586dd-d42e-4ac6-adb8-d46b6cdef923",
+  "name": "Disorder in the Court",
+  "tests": [
+    {
+      "name": "Disorder in the Court X=2: exiles Hill Giant and your Grizzly Bears, two Clues; at the next end step both return tapped to their owners",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorder in the Court"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorder in the Court"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "count": 2
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Clue"
+              ],
+              "count": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Disorder in the Court X=0: no targets, no Clues",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorder in the Court"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorder in the Court"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Disorder in the Court"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Disorder in the Court X=2 with only one creature on the table: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorder in the Court"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorder in the Court"
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Disorder in the Court"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

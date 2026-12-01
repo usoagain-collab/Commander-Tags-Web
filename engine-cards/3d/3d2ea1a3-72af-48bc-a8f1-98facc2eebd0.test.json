@@ -1,0 +1,115 @@
+{
+  "card": "3d2ea1a3-72af-48bc-a8f1-98facc2eebd0",
+  "name": "Copperhorn Scout",
+  "tests": [
+    {
+      "name": "Copperhorn Scout attacks: untaps your other creatures (attacking Grizzly Bears and tapped Hill Giant), not itself, your Forest or the opponent's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Copperhorn Scout",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Copperhorn Scout": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Copperhorn Scout"
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Savannah Lions"
+        }
+      ]
+    },
+    {
+      "name": "Copperhorn Scout: Grizzly Bears attacking without the Scout triggers nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Copperhorn Scout",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    }
+  ]
+}

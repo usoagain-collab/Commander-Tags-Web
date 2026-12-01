@@ -1,0 +1,267 @@
+{
+  "card": "d64687e4-ec37-4db2-9e60-4626c7a3b011",
+  "name": "Winternight Stories",
+  "tests": [
+    {
+      "name": "Winternight Stories: draw three, then discard just the creature Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winternight Stories"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winternight Stories"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Winternight Stories"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 0
+        }
+      ]
+    },
+    {
+      "name": "Winternight Stories: declining the creature discards two cards (Forest, Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winternight Stories"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winternight Stories"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Winternight Stories"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Winternight Stories with no creature card: two cards must be discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winternight Stories"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winternight Stories"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Winternight Stories harmonize {4}{U}: Hill Giant (power 3) tapped pays {3}, two Islands pay the rest; then exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Winternight Stories"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winternight Stories",
+          "via": "harmonize"
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Winternight Stories"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Winternight Stories"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    }
+  ]
+}

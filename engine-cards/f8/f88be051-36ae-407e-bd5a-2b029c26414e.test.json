@@ -1,0 +1,258 @@
+{
+  "card": "f88be051-36ae-407e-bd5a-2b029c26414e",
+  "name": "Tamiyo, the Moon Sage",
+  "tests": [
+    {
+      "name": "Tamiyo +1: taps seat 1's Hill Giant; it stays tapped through seat 1's next untap step, untaps the one after",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo, the Moon Sage"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tamiyo, the Moon Sage",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "counters": "Tamiyo, the Moon Sage",
+              "kind": "loyalty",
+              "is": 5
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo -2: seat 1 has two tapped creatures (a tapped Forest and untapped Savannah Lions don't count): draw two; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo, the Moon Sage"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tamiyo, the Moon Sage",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "counters": "Tamiyo, the Moon Sage",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo -8 is refused with 4 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tamiyo, the Moon Sage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tamiyo, the Moon Sage",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tamiyo, the Moon Sage",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Tamiyo -8 with 9 loyalty (stays at 1): emblem; a resolved Lightning Bolt going to the graveyard triggers it and returns to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Tamiyo, the Moon Sage",
+                "counters": {
+                  "loyalty": 9
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tamiyo, the Moon Sage",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Tamiyo, the Moon Sage",
+              "kind": "loyalty",
+              "is": 1
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tamiyo, the Moon Sage"
+          ]
+        }
+      ]
+    }
+  ]
+}

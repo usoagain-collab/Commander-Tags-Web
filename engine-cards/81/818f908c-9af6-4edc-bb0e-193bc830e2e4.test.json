@@ -1,0 +1,331 @@
+{
+  "card": "818f908c-9af6-4edc-bb0e-193bc830e2e4",
+  "name": "Chandra, Flameshaper",
+  "tests": [
+    {
+      "name": "Chandra, Flameshaper +2: add {R}{R}{R}, exile the top three, choose Hill Giant and cast it with that mana plus a Mountain; loyalty 8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Flameshaper",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Flameshaper",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 3
+              }
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "counters": "Chandra, Flameshaper",
+          "kind": "loyalty",
+          "is": 8
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Flameshaper +2: choose Forest and play it; the unchosen Grizzly Bears can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Flameshaper"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Flameshaper",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              },
+              "is": false
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Flameshaper +1: hasty token copy of your summoning-sick Grizzly Bears attacks; it's sacrificed at the end step; loyalty 7",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Flameshaper",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Flameshaper",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "counters": "Chandra, Flameshaper",
+          "kind": "loyalty",
+          "is": 7
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Flameshaper -4: 8 damage divided, 3 to Hill Giant and 5 to Big Colossus; players can't be targeted; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Flameshaper"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Flameshaper",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Big Colossus"
+          ]
+        },
+        {
+          "divide": [
+            3,
+            5
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 5
+        },
+        {
+          "counters": "Chandra, Flameshaper",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "card": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e",
+  "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
+  "tests": [
+    {
+      "name": "Invasion of Segovia enters and creates two 1/1 blue Kraken tokens with trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Segovia"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Segovia"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Invasion of Segovia"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kraken",
+            "Invasion of Segovia"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Kraken",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Kraken",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caetus gives noncreature spells convoke: Quick Thought paid by tapping blue Caetus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Invasion of Segovia",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Caetus, Sea Tyrant of Segovia"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caetus: creature spells don't get convoke; Grizzly Bears can't be paid with creatures, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Invasion of Segovia",
+                "face": 1
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Caetus, Sea Tyrant of Segovia",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Caetus: at your end step, untap up to four target creatures (Hill Giant, seat 1's Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Segovia",
+                "face": 1
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "card": "bc2c02f6-2b6b-4016-b006-12ce0a1a2450",
+  "name": "Pact Weapon",
+  "tests": [
+    {
+      "name": "Pact Weapon equip: discard Forest to attach it to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Pact Weapon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pact Weapon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Pact Weapon",
+          "to": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Pact Weapon equip with an empty hand can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Pact Weapon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Pact Weapon",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Pact Weapon",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Pact Weapon: equipped Grizzly Bears attacks, draws Hill Giant (mana value 4): +4/+4 and you lose 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Pact Weapon",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            34
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Pact Weapon: at 2 life, drawing Big Colossus (mana value 7) puts you at -5, but you don't lose while it is attached",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Pact Weapon",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Big Colossus",
+              "Island"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            -5,
+            31
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    }
+  ]
+}

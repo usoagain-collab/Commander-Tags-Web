@@ -1,0 +1,221 @@
+{
+  "card": "087c8c0e-a91c-4e3c-8387-9312db01f343",
+  "name": "Hall of Storm Giants",
+  "tests": [
+    {
+      "name": "Hall of Storm Giants enters tapped with two other lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hall of Storm Giants"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Hall of Storm Giants"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hall of Storm Giants"
+        }
+      ]
+    },
+    {
+      "name": "Hall of Storm Giants enters untapped with one other land and taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hall of Storm Giants"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Hall of Storm Giants"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hall of Storm Giants",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Hall of Storm Giants"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hall of Storm Giants {5}{U}: a 7/7 blue Giant land creature with ward until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Storm Giants",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hall of Storm Giants",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hall of Storm Giants",
+              "power": 7,
+              "toughness": 7,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Giant"
+              ],
+              "colors": [
+                "U"
+              ]
+            },
+            {
+              "keywords": "Hall of Storm Giants",
+              "has": [
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hall of Storm Giants",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hall of Storm Giants animated has ward {3}: the opponent's Lightning Bolt is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Storm Giants",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hall of Storm Giants",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hall of Storm Giants"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hall of Storm Giants",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

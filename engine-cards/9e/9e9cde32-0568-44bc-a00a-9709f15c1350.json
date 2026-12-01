@@ -1,0 +1,124 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9e9cde32-0568-44bc-a00a-9709f15c1350",
+  "name": "Aether Refinery",
+  "oracleHash": "57ca676cca63eb27",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "putCounters",
+            "kind": "energy",
+            "on": {
+              "kind": "player",
+              "player": "you"
+            }
+          },
+          "with": {
+            "multiplyCount": 2
+          }
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "effect": [
+            {
+              "addCounters": {
+                "on": {
+                  "select": {
+                    "kind": "player",
+                    "player": "you"
+                  }
+                },
+                "kind": "energy",
+                "amount": 1
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "counters": {
+                      "on": {
+                        "select": {
+                          "kind": "player",
+                          "player": "you"
+                        }
+                      },
+                      "kind": "energy"
+                    }
+                  },
+                  ">=",
+                  1
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Pay one or more energy?",
+                    "do": [
+                      {
+                        "choose": {
+                          "number": {
+                            "min": 1,
+                            "max": {
+                              "counters": {
+                                "on": {
+                                  "select": {
+                                    "kind": "player",
+                                    "player": "you"
+                                  }
+                                },
+                                "kind": "energy"
+                              }
+                            }
+                          },
+                          "prompt": "How much energy to pay",
+                          "as": "n"
+                        }
+                      },
+                      {
+                        "removeCounters": {
+                          "kind": "energy",
+                          "amount": "$n",
+                          "on": {
+                            "select": {
+                              "kind": "player",
+                              "player": "you"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "createToken": {
+                          "token": {
+                            "name": "Aetherborn",
+                            "types": [
+                              "creature"
+                            ],
+                            "subtypes": [
+                              "Aetherborn"
+                            ],
+                            "colors": [
+                              "black"
+                            ],
+                            "pt": [
+                              "$n",
+                              "$n"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
