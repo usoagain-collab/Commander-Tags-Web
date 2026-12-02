@@ -1,5 +1,5 @@
 // Card search helpers. The browser sends full Scryfall syntax straight to Scryfall's search API
-// (CLAUDE.md: Phase 2 decisions); these pure functions build that query and power tag autocomplete.
+// (docs/features/editor.md: Phase 2 decisions); these pure functions build that query and power tag autocomplete.
 
 export type SearchFilters = {
   /** The deck's color identity (commander colors), or null when there's no commander yet. */

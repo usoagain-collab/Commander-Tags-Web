@@ -1,6 +1,6 @@
 // Roles, ported from the prototype's STANDARD_ROLES / resolveRoles / rolesOf.
 // Each role is a set of tag slugs plus all their descendants; Lands come from the type line.
-// The seven slugs that don't exist in Scryfall's data were dropped (CLAUDE.md, Phase 3 plan).
+// The seven slugs that don't exist in Scryfall's data were dropped (docs/features/editor.md, Phase 3 plan).
 import { BRACKET_RULES } from "@/core/brackets/rules";
 import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
 import type { TagTree } from "./tree";

@@ -2,7 +2,7 @@
 //   fit        = the deck theme-tag weight a card shares / the total theme weight, normalized to the best
 //                candidate, + 0.12 per under-target role it fills (capped at 1)
 //   popularity = 1 - min(EDHREC rank, 20000) / 20000 (unranked = 0)
-//   styles     = Best fit, Hidden gems, Budget, Custom (CLAUDE.md, Phase 4 plan)
+//   styles     = Best fit, Hidden gems, Budget, Custom (docs/features/suggest-and-search.md, Phase 4 plan)
 // Role mode (the 💡 on a role row; David, Nov 7, 2026): the question is "the best card for this job", so staples like
 // Sol Ring can't sink for sharing no themes. Fit = 5/9 theme fit + 4/9 cheap to cast, popularity on a log scale
 // (rank 1 and rank 1,000 are far apart, not 0.05 apart), and Best fit = 0.45 fit + 0.55 popularity.
