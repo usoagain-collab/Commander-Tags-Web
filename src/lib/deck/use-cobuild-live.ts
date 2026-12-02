@@ -19,15 +19,22 @@ export function useCobuildLive(deckId: string, enabled: boolean, onChanged: () =
 
   useEffect(() => {
     if (!enabled) return;
-    const ch = api.realtime.channel(cobuildChannel(deckId), { config: { broadcast: { self: false } } });
-    channel.current = ch;
-    ch.on("broadcast", { event: "changed" }, () => handler.current()).subscribe((s) => {
-      ready.current = s === "SUBSCRIBED";
+    // The channel arrives once the data API has loaded; a page left before then never joins.
+    let gone = false;
+    let ch: RealtimeChannel | null = null;
+    void api.realtime.channel(cobuildChannel(deckId), { config: { broadcast: { self: false } } }).then((made) => {
+      if (gone) return void api.realtime.remove(made);
+      ch = made;
+      channel.current = made;
+      made.on("broadcast", { event: "changed" }, () => handler.current()).subscribe((s) => {
+        ready.current = s === "SUBSCRIBED";
+      });
     });
     return () => {
+      gone = true;
       ready.current = false;
       channel.current = null;
-      void api.realtime.remove(ch);
+      if (ch) void api.realtime.remove(ch);
     };
   }, [enabled, deckId, api]);
 

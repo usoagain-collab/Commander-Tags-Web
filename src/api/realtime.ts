@@ -3,7 +3,7 @@ import type { Db, RealtimeChannel } from "./db";
 
 type ChannelOptions = Parameters<Db["channel"]>[1];
 
-export function channel(db: Db, name: string, options?: ChannelOptions): RealtimeChannel {
+export async function channel(db: Db, name: string, options?: ChannelOptions): Promise<RealtimeChannel> {
   return db.channel(name, options);
 }
 

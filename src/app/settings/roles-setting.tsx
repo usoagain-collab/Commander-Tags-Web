@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AddRole } from "@/app/decks/[id]/role-profile";
+import { AddRole } from "@/app/decks/[id]/role-parts";
 import { browserApi } from "@/api/browser";
 import type { Json } from "@/api/db";
 import { DEFAULT_ROLE_TARGETS } from "@/core/roles";

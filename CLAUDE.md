@@ -550,6 +550,12 @@ Legal notices (Nov 11, 2026): the footer in src/app/layout.tsx and the Terms pag
 - ESLint (`coreRules` in `eslint.config.mjs`) blocks wrong imports and `window` / `document` / `localStorage` there; `npm run typecheck` also runs `tsc -p tsconfig.core.json` (no DOM types). A module with a hook and logic is split by name: `src/core/deck/card-notes.ts` + `src/lib/deck/card-notes.ts`.
 - The engine stays in `src/lib/engine/` (the card compiler's paths) under its own rules; moving it waits for a gap in compiler PRs.
 
+## Deck editor split (refactor M5a, Dec 2, 2026)
+- `deck-editor.tsx` is a short shell. The editor lives in `src/app/decks/[id]/editor/`: `store.ts` (cards, undo, autosave, co-build refresh, `run` / `commit` / `prepare`), `ui.ts` (open panel, sheet, selection, highlight), `settings.ts` (per-deck settings hooks), `data.ts` (lines, roles, sections, warnings), `themes.ts` (top tags, Suggest themes, archetype and Plays), `actions.ts`, `selection.ts`; `context.tsx` joins them into one object read with `useEditor()`. Panels (`side-panels`, `deck-panel`, `summary-panel`, `hero`, `preview-panel`) each read it themselves.
+- **Lazy panels:** Find cards, the card sheet, Bracket, the Build / Review / Friends panel groups (`overlays.tsx`), the bulk bar, the tour and comments load with `next/dynamic` only when shown. A new panel goes in one of those groups, not straight into the shell. Archetype detection loads after the page (`themes.ts`), and `browserApi()` loads Supabase on its first call. Deck editor JavaScript went 381 to 193 KB gzipped (`perf/2026-12-02-m5a.json`); keep `/decks/[id]` at or under 200.
+- **No screen file over 500 lines** (`npm run perf:check` counts them): big screens are split into `*-parts`, `*-sections` and similar siblings, and the scanners' state lives in hooks in `src/lib/scan/` (`use-card-scanner.ts`, `use-model-scanner.ts`, `use-scan-lab.ts`).
+- The design check matches a finding moved to another file as the same finding, so splits don't fail it.
+
 ## Stack (decided)
 
 - **Next.js + TypeScript**, hosted on **Vercel** (free tier).

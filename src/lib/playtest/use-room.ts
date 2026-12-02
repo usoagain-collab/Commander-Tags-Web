@@ -56,39 +56,46 @@ export function useRoom(game: GameState | null, me: { name: string; deck: string
     if (!code) return;
     setStatus("joining");
     joinedAt.current = Date.now();
-    const ch = api.realtime.channel(`playtest-room:${code}`, { config: { broadcast: { self: false }, presence: { key: id } } });
-    channel.current = ch;
-    ch.on("presence", { event: "sync" }, () => {
-      const state = ch.presenceState<{ name: string; joinedAt: number }>();
-      const list = Object.entries(state).map(([key, metas]) => ({ id: key, name: metas[0]?.name ?? "Player", joinedAt: metas[0]?.joinedAt ?? 0 }));
-      setSeats(list);
-      // Too many at the table: the latest arrivals step back out.
-      const order = turnOrder(list);
-      if (order.length > MAX_PLAYERS && order.findIndex((s) => s.id === id) >= MAX_PLAYERS) {
-        setStatus("full");
-        void ch.untrack();
-      }
-    })
-      .on("presence", { event: "join" }, () => send(latest.current))
-      .on("presence", { event: "leave" }, ({ key }) => setViews((v) => {
-        const next = { ...v };
-        delete next[key];
-        return next;
-      }))
-      .on("broadcast", { event: "state" }, ({ payload }) => {
-        const view = payload as PlayerView;
-        if (view?.id && view.id !== id) setViews((v) => ({ ...v, [view.id]: view }));
+    // The channel arrives once the data API has loaded; leaving before then never joins.
+    let gone = false;
+    let made: RealtimeChannel | null = null;
+    void api.realtime.channel(`playtest-room:${code}`, { config: { broadcast: { self: false }, presence: { key: id } } }).then((ch) => {
+      if (gone) return void api.realtime.remove(ch);
+      made = ch;
+      channel.current = ch;
+      ch.on("presence", { event: "sync" }, () => {
+        const state = ch.presenceState<{ name: string; joinedAt: number }>();
+        const list = Object.entries(state).map(([key, metas]) => ({ id: key, name: metas[0]?.name ?? "Player", joinedAt: metas[0]?.joinedAt ?? 0 }));
+        setSeats(list);
+        // Too many at the table: the latest arrivals step back out.
+        const order = turnOrder(list);
+        if (order.length > MAX_PLAYERS && order.findIndex((s) => s.id === id) >= MAX_PLAYERS) {
+          setStatus("full");
+          void ch.untrack();
+        }
       })
-      .on("broadcast", { event: "turn" }, ({ payload }) => setAnnounced((payload as { active: string }).active))
-      .subscribe(async (s) => {
-        if (s === "SUBSCRIBED") {
-          await ch.track({ name: me.name, joinedAt: joinedAt.current });
-          setStatus("joined");
-          send(latest.current);
-        } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
-      });
+        .on("presence", { event: "join" }, () => send(latest.current))
+        .on("presence", { event: "leave" }, ({ key }) => setViews((v) => {
+          const next = { ...v };
+          delete next[key];
+          return next;
+        }))
+        .on("broadcast", { event: "state" }, ({ payload }) => {
+          const view = payload as PlayerView;
+          if (view?.id && view.id !== id) setViews((v) => ({ ...v, [view.id]: view }));
+        })
+        .on("broadcast", { event: "turn" }, ({ payload }) => setAnnounced((payload as { active: string }).active))
+        .subscribe(async (s) => {
+          if (s === "SUBSCRIBED") {
+            await ch.track({ name: me.name, joinedAt: joinedAt.current });
+            setStatus("joined");
+            send(latest.current);
+          } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
+        });
+    });
     return () => {
-      void api.realtime.remove(ch);
+      gone = true;
+      if (made) void api.realtime.remove(made);
       channel.current = null;
       setSeats([]);
       setViews({});

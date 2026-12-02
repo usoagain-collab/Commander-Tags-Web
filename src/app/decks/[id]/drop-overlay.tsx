@@ -5,7 +5,6 @@ import { browserApi } from "@/api/browser";
 import { BOARD_LABELS, type Board, type CardSummary } from "@/core/deck/model";
 import type { ChosenPrinting } from "@/core/deck/printing";
 import { looksDroppable, readDrop } from "@/lib/drop/scryfall-drop";
-import { resolveDrop } from "@/lib/drop/resolve";
 
 type Props = {
   onCard: (card: CardSummary, board: Board, printing?: ChosenPrinting) => void;
@@ -36,6 +35,7 @@ export function DropOverlay({ onCard, onMessage }: Props) {
       return;
     }
     setBusy(true);
+    const { resolveDrop } = await import("@/lib/drop/resolve");
     const result = await resolveDrop(ref, api);
     setBusy(false);
     if (result.ok) onCard(result.card, board, result.printing);

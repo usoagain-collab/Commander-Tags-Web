@@ -5,13 +5,10 @@
 // Archidekt, ManaBox or a plain list, keeping each line's printing; export it again as CSV. Decks then mark the
 // cards you own (green = that printing, orange = another one) and price only what you don't.
 import { priceCard, priceCards, readPriceSource } from "@/core/deck/store-prices";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTagViewPrefs } from "@/app/decks/[id]/deck-toolbar";
 import { exportCollectionCsv, parseCollection, rowUnitPrice } from "@/core/deck/collection";
 import {
-  COLLECTION_FILTER_LABELS,
-  COLLECTION_GROUP_LABELS,
-  COLLECTION_SORT_LABELS,
   collectionItems,
   collectionSections,
   matchesQuery,
@@ -19,7 +16,6 @@ import {
   type CollectionFilter,
   type CollectionItem,
   type CollectionPrefs,
-  type CollectionSection,
 } from "@/core/deck/collection-view";
 import { VIEW_LABELS } from "@/core/deck/grouping";
 import type { CardSummary } from "@/core/deck/model";
@@ -32,26 +28,27 @@ import { browserApi } from "@/api/browser";
 import { AddCardBox } from "@/components/add-card-box";
 import { CardDropTarget } from "@/components/card-drop-target";
 import { finishFor, infoOf } from "@/core/deck/collection-targets";
-import { LAYOUT_LABELS, copiesByLocation, locationForAdds, locationName, movableCopies, planMoveCounts, rowsIn, takeCopies, type LocationLayout, type LocationView } from "@/core/deck/locations";
+import {
+  LAYOUT_LABELS,
+  copiesByLocation,
+  locationForAdds,
+  locationName,
+  movableCopies,
+  rowsIn,
+  type LocationLayout,
+  type LocationView,
+} from "@/core/deck/locations";
 import { useLocations } from "@/lib/deck/use-locations";
 import { CollectionSheet } from "./collection-sheet";
 import { BinderPages, CustomizeLocation, LocationBar, LocationHeader, NewLocation, SIZE_COLUMNS, SIZE_STACK } from "./locations-ui";
 import { resolveImport } from "./import-collection";
 import { ScanCards } from "./scan-cards";
-import { DropTray, HowMany, MOVE_TYPE, MoveMenu, SelectBar } from "./move-ui";
+import { DropTray, HowMany, MoveMenu, SelectBar } from "./move-ui";
+import { Toolbar, Heading, Tile, Pocket, Stack, TextRow, ImportPanel } from "./collection-parts";
+import { money } from "./collection-parts";
+import { useCollectionMoves } from "./collection-moves";
 
 const PAGE = 200;
-const money = (n: number) => `$${n.toFixed(n >= 100 ? 0 : 2)}`;
-
-/** What every card button on the page carries: tap/click, right-click menu, drag, selected state. */
-type CardBind = {
-  onClick: (e: MouseEvent) => void;
-  onContextMenu: (e: MouseEvent) => void;
-  draggable: boolean;
-  onDragStart: (e: DragEvent) => void;
-  onDragEnd: () => void;
-  "aria-pressed"?: boolean;
-};
 
 /** The one location every row is in (null = Unsorted), or undefined when they're spread out. */
 const placeOf = (items: CollectionItem[]) => {
@@ -94,19 +91,6 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const [message, setMessage] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
-  // Moving cards between binders: select mode, the right-click menu and drags.
-  const [selecting, setSelecting] = useState(false);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [menu, setMenu] = useState<{ x: number; y: number; keys: string[] } | null>(null);
-  const [dragging, setDragging] = useState(0);
-  const dragKeys = useRef<string[]>([]);
-  const [moveAfterNew, setMoveAfterNew] = useState<string[] | null>(null);
-  const [asking, setAsking] = useState<{ keys: string[]; to: string | null } | null>(null);
-  const endSelect = useCallback(() => {
-    setSelecting(false);
-    setSelected(new Set());
-  }, []);
-  const closeMenu = useCallback(() => setMenu(null), []);
 
   // Card details for every card you own (names, types, default images), fetched once per new card.
   const ids = useMemo(() => [...new Set(collection.rows.map((r) => r.oracle_id))], [collection.rows]);
@@ -137,66 +121,9 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const ordered = sections.flatMap((s) => s.items);
   const byKey = new Map(ordered.map((it) => [it.key, it]));
   const itemsOf = (keys: string[]) => keys.flatMap((k) => byKey.get(k) ?? []);
-  const selectedItems = itemsOf([...selected]);
-
-  /** Moves the cards; any card with more than one copy to move asks how many first (all by default). */
-  const moveKeys = async (keys: string[], to: string | null) => {
-    const list = itemsOf(keys);
-    setMenu(null);
-    if (!list.some((it) => movableCopies(it.rows, to) > 0)) return setMessage(`${list.length === 1 ? "It's" : "They're"} already in ${locationName(locations.list, to)}.`);
-    if (list.some((it) => movableCopies(it.rows, to) > 1)) return setAsking({ keys, to });
-    await commitMove(keys, to, {});
-  };
-  const commitMove = async (keys: string[], to: string | null, counts: Record<string, number>) => {
-    const list = itemsOf(keys);
-    const moves = list.flatMap((it) => takeCopies(it.rows, to, counts[it.key] ?? movableCopies(it.rows, to)));
-    const moved = moves.reduce((n, m) => n + m.n, 0);
-    const cardsMoved = new Set(moves.map((m) => m.from.oracle_id + m.from.printing_id + m.from.finish)).size;
-    const plan = planMoveCounts(collection.rows, moves, to);
-    if (!plan.length) return;
-    const failed = await collection.setMany(plan);
-    if (failed) return setMessage(failed);
-    setSelected(new Set());
-    setMessage(`Moved ${list.length === 1 ? list[0].card.name : `${cardsMoved} ${cardsMoved === 1 ? "card" : "cards"}`} (${moved} ${moved === 1 ? "copy" : "copies"}) to ${locationName(locations.list, to)}.`);
-  };
-  const keysFor = (it: CollectionItem) => (selected.has(it.key) ? [...selected] : [it.key]);
-  const toggle = (key: string) =>
-    setSelected((s) => {
-      const next = new Set(s);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  const bind = (it: CollectionItem): CardBind => ({
-    onClick: (e) => {
-      if (selecting || e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        setSelecting(true);
-        toggle(it.key);
-        return;
-      }
-      setOpen(it.card);
-    },
-    onContextMenu: (e) => {
-      if (!locations.ready) return;
-      e.preventDefault();
-      setMenu({ x: e.clientX, y: e.clientY, keys: keysFor(it) });
-    },
-    draggable: locations.ready && locations.list.length > 0,
-    onDragStart: (e) => {
-      const keys = keysFor(it);
-      dragKeys.current = keys;
-      e.dataTransfer.setData(MOVE_TYPE, String(keys.length));
-      e.dataTransfer.effectAllowed = "move";
-      setDragging(keys.length);
-    },
-    onDragEnd: () => setDragging(0),
-    ...(selecting ? { "aria-pressed": selected.has(it.key) } : {}),
-  });
-  const dropOn = (to: string | null) => {
-    setDragging(0);
-    void moveKeys(dragKeys.current, to);
-  };
+  const mv = useCollectionMoves({ collection, locations, itemsOf, setMessage, setOpen });
+  const { selecting, setSelecting, selected, setSelected, menu, setMenu, dragging, moveAfterNew, setMoveAfterNew, asking, setAsking, endSelect, closeMenu, selectedItems } = mv;
+  const { moveKeys, commitMove, bind, dropOn } = mv;
   const known = collection.rows.filter((r) => cards[r.oracle_id]);
   const copies = known.reduce((s, r) => s + r.quantity, 0);
   const value = known.reduce((s, r) => s + r.quantity * rowUnitPrice(r, priceCard(cards[r.oracle_id], priceSource).price_usd, priceSource), 0);
@@ -534,266 +461,5 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
         />
       )}
     </main>
-  );
-}
-
-function Toolbar({
-  prefs,
-  setPrefs,
-  layout,
-  layouts,
-  setLayout,
-  filter,
-  setFilter,
-  query,
-  setQuery,
-  selecting,
-  onSelect,
-}: {
-  selecting: boolean;
-  onSelect: () => void;
-  prefs: CollectionPrefs;
-  setPrefs: (p: Partial<CollectionPrefs>) => void;
-  layout: LocationLayout;
-  /** The collection's three views, or inside a binder also Binder pages. */
-  layouts: Partial<Record<LocationLayout, string>>;
-  setLayout: (l: LocationLayout) => void;
-  filter: CollectionFilter;
-  setFilter: (f: CollectionFilter) => void;
-  query: string;
-  setQuery: (q: string) => void;
-}) {
-  const select = "min-h-11 rounded-md border border-foreground/20 bg-background px-2 text-sm";
-  return (
-    <div className="mt-6 flex flex-wrap items-center gap-2">
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Find a card or set…"
-        aria-label="Find a card or set in your collection"
-        className="min-h-11 w-full rounded-md border border-foreground/20 bg-transparent px-3 sm:w-64"
-      />
-      <div role="group" aria-label="View" className="flex overflow-hidden rounded-md border border-foreground/20">
-        {(Object.keys(layouts) as LocationLayout[]).map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={layout === v}
-            onClick={() => setLayout(v)}
-            className={`min-h-11 px-3 text-sm ${layout === v ? "bg-gold/20 font-medium text-gold" : "hover:bg-foreground/10"}`}
-          >
-            {layouts[v]}
-          </button>
-        ))}
-      </div>
-      {layout !== "pages" && (
-        <label className="flex items-center gap-1 text-sm">
-          Group
-          <select value={prefs.group} onChange={(e) => setPrefs({ group: e.target.value as CollectionPrefs["group"] })} className={select}>
-            {Object.entries(COLLECTION_GROUP_LABELS).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <label className="flex items-center gap-1 text-sm">
-        Sort
-        <select value={prefs.sort} onChange={(e) => setPrefs({ sort: e.target.value as CollectionPrefs["sort"] })} className={select}>
-          {Object.entries(COLLECTION_SORT_LABELS).map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex items-center gap-1 text-sm">
-        Show
-        <select value={filter} onChange={(e) => setFilter(e.target.value as CollectionFilter)} className={select}>
-          {Object.entries(COLLECTION_FILTER_LABELS).map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        type="button"
-        aria-pressed={prefs.perCard}
-        onClick={() => setPrefs({ perCard: !prefs.perCard })}
-        title="Show each printing on its own, or one tile per card"
-        className={`min-h-11 rounded-md border px-3 text-sm ${prefs.perCard ? "border-gold text-gold" : "border-foreground/20"}`}
-      >
-        {prefs.perCard ? "One per card" : "Each printing"}
-      </button>
-      <button
-        type="button"
-        aria-pressed={selecting}
-        onClick={onSelect}
-        title="Pick several cards, then move them to a binder or box. Ctrl or Cmd-click a card does the same."
-        className={`min-h-11 rounded-md border px-3 text-sm ${selecting ? "border-sky-400 bg-sky-400/15 text-sky-700 dark:text-sky-300" : "border-foreground/20 hover:bg-foreground/10"}`}
-      >
-        {selecting ? "✓ Selecting" : "☑ Select"}
-      </button>
-    </div>
-  );
-}
-
-function Heading({ section, show }: { section: CollectionSection; show: boolean }) {
-  if (!show) return null;
-  return (
-    <h2 className="mb-2 flex items-baseline gap-2 font-medium">
-      {section.title}
-      <span className="text-sm opacity-60">{section.count}</span>
-    </h2>
-  );
-}
-
-/** Quantity and printing as labels on the card; the whole card is the tap target. */
-function Badges({ item, selected }: { item: CollectionItem; selected?: boolean }) {
-  return (
-    <>
-      {selected && (
-        <>
-          <span className="pointer-events-none absolute inset-0 rounded-[4.75%/3.5%] ring-4 ring-inset ring-sky-400" />
-          <span aria-hidden className="pointer-events-none absolute bottom-[8%] right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-sky-500 text-sm font-bold text-white shadow">
-            ✓
-          </span>
-        </>
-      )}
-      {item.quantity > 1 && <span className="pointer-events-none absolute right-1.5 top-[7%] rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white">×{item.quantity}</span>}
-      {!item.rows.some((r) => r.printing_id) && (
-        <span title="Printing unknown" className="pointer-events-none absolute left-1.5 top-[7%] rounded bg-orange-600 px-1.5 py-0.5 text-xs font-semibold text-white">
-          ?
-        </span>
-      )}
-    </>
-  );
-}
-
-function Tile({ item, bind, selected }: { item: CollectionItem; bind: CardBind; selected: boolean }) {
-  return (
-    <button type="button" {...bind} title={`${item.card.name} · ${item.label}`} className="block w-full rounded-lg text-left hover:brightness-110">
-      <span className={`relative block ${item.foil ? "foil-sheen" : ""}`}>
-        <img src={item.image ?? undefined} alt={item.card.name} loading="lazy" draggable={false} width={244} height={340} className="block w-full rounded-[4.75%/3.5%]" />
-        <Badges item={item} selected={selected} />
-      </span>
-      <span className="mt-1 flex items-baseline justify-between gap-1 text-xs">
-        <span className="truncate opacity-80">{item.label}</span>
-        <span className="shrink-0 tabular-nums opacity-80">{money(item.unitPrice)}</span>
-      </span>
-    </button>
-  );
-}
-
-/** One card in a binder pocket: the whole pocket opens it. */
-function Pocket({ item, bind, selected }: { item: CollectionItem; bind: CardBind; selected: boolean }) {
-  return (
-    <button type="button" {...bind} title={`${item.card.name} · ${item.label}`} className={`relative block h-full w-full rounded-[5%/3.6%] hover:brightness-110 ${item.foil ? "foil-sheen" : ""}`}>
-      <img src={item.image ?? undefined} alt={item.card.name} loading="lazy" draggable={false} width={244} height={340} className="block h-full w-full rounded-[4.75%/3.5%] object-cover" />
-      <Badges item={item} selected={selected} />
-    </button>
-  );
-}
-
-function Stack({ items, bind, selected }: { items: CollectionItem[]; bind: (it: CollectionItem) => CardBind; selected: Set<string> }) {
-  return (
-    <ul className="flex flex-col pb-2">
-      {items.map((it, i) => (
-        <li key={it.key} style={{ marginTop: i === 0 ? 0 : "-124%" }} className="relative">
-          <button type="button" {...bind(it)} title={`${it.card.name} · ${it.label}`} className={`relative block w-full rounded-[5%/3.6%] hover:brightness-125 ${it.foil ? "foil-sheen" : ""}`}>
-            <img src={it.image ?? undefined} alt={it.card.name} loading="lazy" draggable={false} width={244} height={340} className="block w-full rounded-[4.75%/3.5%]" />
-            <Badges item={it} selected={selected.has(it.key)} />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function TextRow({ item, bind, selected, onQuantity }: { item: CollectionItem; bind: CardBind; selected: boolean; onQuantity: (q: number) => void }) {
-  const single = item.rows.length === 1;
-  return (
-    <li className={`flex min-h-12 items-center gap-2 px-3 py-1 text-sm ${selected ? "bg-sky-400/15 shadow-[inset_4px_0_0_#38bdf8]" : ""}`}>
-      <button type="button" {...bind} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left hover:text-gold">
-        {selected && (
-          <span aria-hidden className="text-sky-500">
-            ✓
-          </span>
-        )}
-        <span className="min-w-0 truncate font-medium">{item.card.name}</span>
-        <span className={`shrink-0 text-xs ${item.rows.some((r) => r.printing_id) ? "opacity-70" : "text-orange-700 dark:text-orange-300"}`}>{item.label}</span>
-      </button>
-      {single && item.rows[0].finish !== "nonfoil" && <span className="hidden text-xs text-gold sm:inline">✦</span>}
-      <span className="hidden w-16 text-right tabular-nums opacity-80 sm:inline">{money(item.unitPrice)}</span>
-      {single ? (
-        <span className="flex items-center gap-1">
-          <button type="button" aria-label={`One fewer ${item.card.name}`} onClick={() => onQuantity(item.quantity - 1)} className="min-h-10 min-w-10 rounded-md border border-foreground/20">
-            −
-          </button>
-          <span className="w-8 text-center tabular-nums">{item.quantity}</span>
-          <button type="button" aria-label={`One more ${item.card.name}`} onClick={() => onQuantity(item.quantity + 1)} className="min-h-10 min-w-10 rounded-md border border-foreground/20">
-            +
-          </button>
-        </span>
-      ) : (
-        <span className="w-24 text-right tabular-nums">×{item.quantity}</span>
-      )}
-    </li>
-  );
-}
-
-function ImportPanel({ open, onClose, onImport }: { open: boolean; onClose?: () => void; onImport: (text: string, mode: "add" | "replace") => Promise<string | null> }) {
-  const [text, setText] = useState("");
-  const [mode, setMode] = useState<"add" | "replace">("add");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
-  if (!open) return result ? <p className="mt-2 text-sm opacity-85">{result}</p> : null;
-  return (
-    <section aria-label="Import a collection" className="panel mt-5 p-4">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="display text-xl">Import cards</h2>
-        {onClose && (
-          <button type="button" onClick={onClose} aria-label="Close import" className="btn min-h-10 min-w-10">
-            ✕
-          </button>
-        )}
-      </div>
-      <p className="mt-1 text-sm opacity-80">
-        Paste or open a collection export from Moxfield, Archidekt or ManaBox (CSV), or a list like “4 Lightning Bolt” or “1 Sol Ring (CMR) 472 *F*”. Set codes, collector numbers and Scryfall IDs keep each printing.
-      </p>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} aria-label="Collection export" className="mt-2 w-full rounded-md border border-foreground/20 bg-transparent p-2 font-mono text-xs" />
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <label className="btn min-h-10 cursor-pointer">
-          Open a file…
-          <input type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={async (e) => setText(await (e.target.files?.[0]?.text() ?? Promise.resolve("")))} />
-        </label>
-        <label className="flex min-h-10 items-center gap-1">
-          <input type="radio" name="mode" checked={mode === "add"} onChange={() => setMode("add")} className="accent-gold" /> Add to my collection
-        </label>
-        <label className="flex min-h-10 items-center gap-1">
-          <input type="radio" name="mode" checked={mode === "replace"} onChange={() => setMode("replace")} className="accent-gold" /> Replace it
-        </label>
-        <button
-          type="button"
-          disabled={busy || !text.trim()}
-          onClick={async () => {
-            setBusy(true);
-            const r = await onImport(text, mode);
-            setBusy(false);
-            if (r) setResult(r);
-            if (r?.startsWith("Imported")) {
-              setText("");
-              onClose?.();
-            }
-          }}
-          className="btn btn-gold min-h-10 px-4 disabled:opacity-50"
-        >
-          {busy ? "Importing…" : "Import"}
-        </button>
-      </div>
-      {result && <p className="mt-2 text-sm opacity-85">{result}</p>}
-    </section>
   );
 }

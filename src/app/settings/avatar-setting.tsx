@@ -91,7 +91,7 @@ export function AvatarSetting({ userId, name, initial }: { userId: string; name:
       setMessage(`Couldn't upload that: ${error.message}`);
       return;
     }
-    const saved = await save(api.storage.avatarUrl(path), fileName);
+    const saved = await save(await api.storage.avatarUrl(path), fileName);
     if (!saved) await api.storage.removeAvatars([path]);
   }
 

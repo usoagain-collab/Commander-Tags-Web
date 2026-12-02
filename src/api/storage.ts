@@ -17,7 +17,7 @@ export async function uploadAvatar(db: Db, path: string, file: Blob, contentType
   return db.storage.from(AVATARS).upload(path, file, { contentType });
 }
 
-export function avatarUrl(db: Db, path: string): string {
+export async function avatarUrl(db: Db, path: string): Promise<string> {
   return db.storage.from(AVATARS).getPublicUrl(path).data.publicUrl;
 }
 

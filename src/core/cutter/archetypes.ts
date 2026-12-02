@@ -1,6 +1,7 @@
 // Starter archetypes for the Smart Cutter (data only; detection is in archetype.ts). Tag slugs were checked
 // against the live tag data on Nov 7, 2026 (the second batch on Nov 10, 2026); scripts/cutter-check.mts reports any that disappear from the tree.
 // The curves are starting guesses to tune with real decks (docs/spec.md, Smart Cutter).
+import { GENERAL_KEY } from "./archetype-key";
 
 /**
  * One detection signal. Its strength rises from 0 at `from` (default 0) to 1 at `full`: with full 0.2, a signal
@@ -32,7 +33,7 @@ export type Archetype = {
 };
 
 export const DEFAULT_FULL = 0.2;
-export const GENERAL_KEY = "general";
+export { GENERAL_KEY } from "./archetype-key";
 
 export const ARCHETYPES: Archetype[] = [
   { key: GENERAL_KEY, name: "General (midrange)", signals: [], curve: [12, 22, 24, 18, 12, 7, 5] },

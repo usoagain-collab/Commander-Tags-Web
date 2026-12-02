@@ -6,16 +6,11 @@
 import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { useEffect, useMemo, useState } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
-import { BASIC_NAMES, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/core/deck/land-base";
+import { BASIC_NAMES, landBaseAbout, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/core/deck/land-base";
 import type { CardSummary } from "@/core/deck/model";
 import type { Color } from "@/core/deck/stats";
 import { browserApi } from "@/api/browser";
 import { GlassOverlay } from "./glass-overlay";
-
-/** The same words on the button's hover and at the top of the panel (phones read it here). */
-export function landBaseAbout(target: number) {
-  return `Fills your lands up to your Lands target (${target}). First the most-played lands that make two or more of your colors (duals, fetches, tri-lands, Command Tower and so on), then basics split by how many mana symbols of each color your spells have. Utility lands are left for you to add. One undo takes it all back.`;
-}
 
 const PRICE_CAPS: [string, number | null][] = [
   ["Any price", null],
