@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { browserApi } from "@/api/browser";
 import { ManaCost } from "@/components/mana-cost";
 import type { Board, CardSummary } from "@/core/deck/model";
-import { StatusBadge } from "./result-card";
+import { StatusBadge } from "./status-badge";
 import { atSize } from "@/core/art-credit";
 
 export type QuickAddHandle = { focus: () => void };

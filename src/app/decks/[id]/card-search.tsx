@@ -1,89 +1,28 @@
 "use client";
 
-import { priceCard, type PriceSource } from "@/core/deck/store-prices";
+import { priceCard } from "@/core/deck/store-prices";
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { entryKey, type Board, type CardSummary, type Entries } from "@/core/deck/model";
-import { importCard } from "@/lib/scryfall/import-card";
-import {
-  buildQuery,
-  isPlainWords,
-  widenPlainWords,
-  insertTag,
-  rankTags,
-  scryfallSearchUrl,
-  tagTokenAt,
-  type TagToken,
-} from "@/core/search/query";
+import { entryKey, type CardSummary } from "@/core/deck/model";
+import { buildQuery, isPlainWords, widenPlainWords, scryfallSearchUrl } from "@/core/search/query";
 import {
   appendSyntax,
   CHEAT_SHEET,
   EMPTY_FILTERS,
   EXAMPLES,
   filterSyntax,
-  quote,
   SORTS,
   sortNote,
   type FilterForm,
   type SearchOrder,
   type SortDir,
 } from "@/core/search/filters";
-import { loadCatalog, matchCatalog } from "@/core/scryfall/catalog";
 import { wordingQuery } from "@/core/search/wording";
 import { WordingChips } from "./wording-ui";
 import { FiltersBox } from "./filters-box";
 import { HiddenNote, RESULT_GRID, ResultCard, ShowingChip, type HiddenReason } from "./result-card";
-
-/** The few fields we use from a Scryfall card object. */
-type ScryfallCard = {
-  id: string;
-  oracle_id?: string;
-  name: string;
-  image_uris?: { normal?: string };
-  card_faces?: { oracle_id?: string; image_uris?: { normal?: string } }[];
-};
-type ScryfallList = {
-  data: ScryfallCard[];
-  has_more: boolean;
-  next_page?: string;
-  total_cards: number;
-  warnings?: string[]; // e.g. "Invalid expression “foo:bar” was ignored."
-};
-/** An autocomplete choice: a tag from our data, or (size 0) a type, keyword or set from Scryfall's catalogs. */
-type Tag = { slug: string; label: string; size: number; description: string | null };
-
-const oracleIdOf = (c: ScryfallCard) => c.oracle_id ?? c.card_faces?.[0]?.oracle_id;
-const imageOf = (c: ScryfallCard) => c.image_uris?.normal ?? c.card_faces?.[0]?.image_uris?.normal;
-
-type Props = {
-  /** Where prices come from (Settings → Prices). */
-  priceSource?: PriceSource;
-  entries: Entries;
-  identity: Set<string> | null;
-  commanderName: string | null;
-  onAdd: (card: CardSummary, board: Board) => void;
-  /** Wish list (v2): mark and toggle cards on your list. */
-  wish?: { has: (oracleId: string) => boolean; toggle: (oracleId: string) => void };
-  /** Not for this deck: hidden from search results too, unless shown; the same list Suggested uses. */
-  dismissed?: { has: (oracleId: string) => boolean; toggle: (card: CardSummary) => void };
-  /** Collection tracking (v2): copies you own of a card, when you track a collection. */
-  ownedOf?: (oracleId: string) => number;
-  onPreview: (card: CardSummary | null) => void;
-  /** Opens the card sheet on one result; Prev / Next step through `list`. */
-  onOpen: (list: CardSummary[], index: number) => void;
-  /** "Hide cards in deck" (remembered with the other view settings). */
-  hideInDeck: boolean;
-  onHideInDeck: (hide: boolean) => void;
-  /** "Include banned and preview cards" (remembered; the commander picker shares it). */
-  withBanned: boolean;
-  onWithBanned: (on: boolean) => void;
-  /** Text handed over from quick add's "See all results", a phrase chip or an angle: filled in and searched on opening. */
-  initialText?: string;
-  /** What that search is, in words ("Cards that say …"), for the Showing line. */
-  initialLabel?: string;
-  /** Search by wording (v2): phrases from the commander's rules text, shown as tap-to-search chips. */
-  wording?: string[];
-};
+import { useTagAutocomplete } from "./tag-autocomplete";
+import { type ScryfallCard, type ScryfallList, oracleIdOf, imageOf, type Props, FetchNewCard } from "./card-search-parts";
 
 export function CardSearch({ entries, identity, commanderName, onAdd, onPreview, onOpen, hideInDeck, onHideInDeck, withBanned, onWithBanned, initialText, initialLabel, wording = [], wish, dismissed, ownedOf, priceSource = "tcgplayer" }: Props) {
   const api = browserApi();
@@ -111,11 +50,7 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
   const [sentOrder, setSentOrder] = useState<{ order: SearchOrder; dir: SortDir }>({ order: "edhrec", dir: "auto" });
   const [filters, setFilters] = useState<FilterForm>(EMPTY_FILTERS);
 
-  // Tag autocomplete state
-  const [token, setToken] = useState<TagToken | null>(null);
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [activeTag, setActiveTag] = useState(0);
-  const tagRequest = useRef(0);
+  const { token, setToken, tags, activeTag, setActiveTag, updateToken, pickTag, onKeyDown } = useTagAutocomplete({ inputRef, text, setText, onEnter: () => search() });
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -223,68 +158,6 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
     setWarnings([]);
     setError(null);
     inputRef.current?.focus();
-  }
-
-  // ---------- tag autocomplete ----------
-
-  function updateToken() {
-    const el = inputRef.current;
-    if (!el) return;
-    setToken(tagTokenAt(el.value, el.selectionStart ?? el.value.length));
-  }
-
-  useEffect(() => {
-    if (!token) {
-      setTags([]);
-      return;
-    }
-    const id = ++tagRequest.current;
-    const timer = setTimeout(async () => {
-      if (token.kind === "type" || token.kind === "keyword" || token.kind === "set") {
-        const items = await loadCatalog(token.kind).catch(() => []);
-        if (id !== tagRequest.current) return;
-        setTags(matchCatalog(items, token.partial).map((it) => ({ slug: it.value, label: it.value, size: 0, description: it.hint ?? null })));
-        setActiveTag(0);
-        return;
-      }
-      const { data } = await api.tags.search(token.kind, token.partial || null);
-      if (id !== tagRequest.current) return;
-      setTags(rankTags((data ?? []) as Tag[], token.partial).slice(0, 8));
-      setActiveTag(0);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [token, api]);
-
-  function pickTag(tag: Tag) {
-    if (!token) return;
-    // Types and keywords with spaces need quotes (t:"time lord"); set codes and tag slugs go in as they are.
-    const value = token.kind === "type" || token.kind === "keyword" ? quote(tag.slug) : tag.slug;
-    const { text: next, caret } = insertTag(text, token, value);
-    setText(next);
-    setToken(null);
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.setSelectionRange(caret, caret);
-    });
-  }
-
-  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    const open = token && tags.length > 0;
-    if (open && e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveTag((i) => Math.min(i + 1, tags.length - 1));
-    } else if (open && e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveTag((i) => Math.max(i - 1, 0));
-    } else if (open && (e.key === "Enter" || e.key === "Tab")) {
-      e.preventDefault();
-      pickTag(tags[activeTag]);
-    } else if (e.key === "Escape") {
-      setToken(null);
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      search();
-    }
   }
 
   // ---------- render ----------
@@ -581,35 +454,6 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
         </button>
       )}
       {loading && !nextPage && <p className="mt-3 text-sm opacity-60">Searching Scryfall…</p>}
-    </div>
-  );
-}
-
-/**
- * A card that's on Scryfall but not in our nightly data yet (new spoilers): fetch it now and add it (Phase 7b).
- * Its tags come with the next nightly import.
- */
-function FetchNewCard({ scryfallId, onFetched }: { scryfallId: string; onFetched: (card: CardSummary) => void }) {
-  const [state, setState] = useState<"idle" | "busy" | string>("idle");
-  return (
-    <div className="text-xs">
-      <button
-        type="button"
-        disabled={state === "busy"}
-        onClick={async () => {
-          setState("busy");
-          const r = await importCard(scryfallId);
-          if (r.ok) {
-            setState("idle");
-            onFetched(r.card);
-          } else setState(r.reason);
-        }}
-        title="This card is newer than our nightly card data. Fetch it from Scryfall and add it to the mainboard."
-        className="min-h-10 w-full rounded-lg border border-foreground/20 px-2 hover:bg-foreground/10 disabled:opacity-50"
-      >
-        {state === "busy" ? "Fetching…" : "New card: fetch + add"}
-      </button>
-      {state !== "idle" && state !== "busy" && <p className="mt-1 text-red-400">{state}</p>}
     </div>
   );
 }

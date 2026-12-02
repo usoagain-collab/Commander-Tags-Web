@@ -135,3 +135,5 @@ export function landBaseChange(entries: Entries, plan: LandBasePlan, basicCards:
   const added = rows.reduce((s, r) => s + r.to - r.from, 0);
   return { label: `Auto build land base: added ${added} land${added === 1 ? "" : "s"}`, rows };
 }
+
+export { landBaseAbout } from "./land-base-about";

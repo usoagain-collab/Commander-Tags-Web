@@ -4,8 +4,9 @@
 // One result tile (the image and name open the card sheet; the buttons sit under the image, never on it),
 // one grid, and the "Showing" line that says in words what the list below is.
 import type { ReactNode } from "react";
-import type { Board, CardSummary } from "@/core/deck/model";
 import { statusLabel } from "@/core/deck/model";
+import { StatusBadge } from "./status-badge";
+import type { Board, CardSummary } from "@/core/deck/model";
 
 /** The grid every result list uses: two columns on phones, as many 170 px columns as fit above that. */
 export const RESULT_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4";
@@ -179,16 +180,4 @@ export function ShowingChip({ label, detail, onClear, clearLabel }: { label: Rea
   );
 }
 
-/** "Banned" or "Preview" on a card that isn't Commander-legal (yet). */
-export function StatusBadge({ card, className = "" }: { card: CardSummary; className?: string }) {
-  const label = statusLabel(card);
-  if (!label) return null;
-  return (
-    <span
-      title={label === "Banned" ? "Banned in Commander" : "Not released yet: legal in Commander from its release day"}
-      className={`rounded px-1.5 py-0.5 text-xs font-semibold ${label === "Banned" ? "bg-red-700 text-white" : "bg-sky-600 text-white"} ${className}`}
-    >
-      {label}
-    </span>
-  );
-}
+export { StatusBadge };

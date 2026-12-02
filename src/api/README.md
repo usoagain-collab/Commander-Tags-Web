@@ -7,7 +7,7 @@ blocks Supabase imports, `.rpc(...)` and `.from("table")` everywhere else in `sr
 
 | Where you are | Call |
 | --- | --- |
-| Client component or browser hook | `const api = browserApi()` from `@/api/browser` (one shared instance) |
+| Client component or browser hook | `const api = browserApi()` from `@/api/browser` (one shared instance; Supabase itself loads on the first call, so every browser call returns a promise, `realtime.channel` and `storage.avatarUrl` included) |
 | Server component, route handler, server action (as the signed-in visitor) | `const api = await serverApi()` from `@/api/server` |
 | Public cached page (static or ISR, no cookies) | `anonApi()` from `@/api/anon` |
 | Service role (server only, after an auth or admin check) | `adminApi()` from `@/api/admin` |

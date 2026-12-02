@@ -38,20 +38,39 @@ function scan(dir) {
 }
 
 // A finding is the same finding when its rule, file and line text match, so moving
-// code up or down a file doesn't make it new.
+// code up or down a file doesn't make it new. A second pass ignores the file, so code
+// moved to another file (a split) doesn't make it new either, as long as the old copy is gone.
 const key = (f) => `${f.rule}|${f.file}|${f.snippet.trim().replace(/\s+/g, " ")}`;
+const looseKey = (f) => `${f.rule}|${f.snippet.trim().replace(/\s+/g, " ")}`;
+
+function take(pool, keyOf) {
+  const left = new Map();
+  for (const f of pool) left.set(keyOf(f), (left.get(keyOf(f)) ?? 0) + 1);
+  return {
+    left,
+    has(f) {
+      const n = left.get(keyOf(f)) ?? 0;
+      if (n === 0) return false;
+      left.set(keyOf(f), n - 1);
+      return true;
+    },
+  };
+}
 
 function newSince(base, head) {
-  const left = new Map();
-  for (const f of base) left.set(key(f), (left.get(key(f)) ?? 0) + 1);
-  return head.filter((f) => {
-    const n = left.get(key(f)) ?? 0;
+  const exact = take(base, key);
+  const unmatched = head.filter((f) => !exact.has(f));
+  // Base findings no exact match used up, available for moved code.
+  const rest = base.filter((f) => {
+    const n = exact.left.get(key(f)) ?? 0;
     if (n > 0) {
-      left.set(key(f), n - 1);
-      return false;
+      exact.left.set(key(f), n - 1);
+      return true;
     }
-    return true;
+    return false;
   });
+  const moved = take(rest, looseKey);
+  return unmatched.filter((f) => !moved.has(f));
 }
 
 const esc = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");

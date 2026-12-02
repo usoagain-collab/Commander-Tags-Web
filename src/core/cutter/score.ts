@@ -11,6 +11,9 @@ import { cheatTargets, curveBucket, effectiveCurve, type CutterCard } from "./ar
 import type { Archetype } from "./archetypes";
 import { CUTTER, FLEX_POINTS, REPEATABLE_PREFIX, type CutterWeights } from "./config";
 import { DEFAULT_PREFS, DEFAULT_STATE, type CutterPrefs, type CutterState } from "./state";
+import { roleCountsOf } from "./below-target";
+
+export { belowTargetText, belowTargetWarning, roleCountsOf, type BelowTarget } from "./below-target";
 
 export type CutterContext = {
   /** The 100-card deck: commander(s) and mainboard. */
@@ -64,7 +67,6 @@ export type CardScore = {
 
 const front = (typeLine: string) => typeLine.split(" // ")[0];
 const hasType = (typeLine: string, type: string) => new RegExp(`\\b${type}\\b`).test(front(typeLine));
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Share of the others that `v` beats, ties counting half (0 = worst, 1 = best). Needs 2+ values. */
 function standing(values: number[], index: number, higherIsBetter: boolean) {
@@ -82,13 +84,6 @@ function standing(values: number[], index: number, higherIsBetter: boolean) {
 /** Position from the bottom (1 = weakest) among values, ties sharing the better position. */
 function positionFromBottom(values: number[], index: number) {
   return 1 + values.filter((w, i) => i !== index && w < values[index]).length;
-}
-
-/** How many copies fill each role. */
-export function roleCountsOf(cards: CutterCard[]): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const c of cards) for (const k of c.roles) counts[k] = (counts[k] ?? 0) + c.quantity;
-  return counts;
 }
 
 /** Every card's keep score, flags and protection. Cards are in the order given. */
@@ -364,27 +359,3 @@ export function suggestCuts(ctx: CutterContext, deckSize = 100): CutterPlan {
     .map((r) => ({ key: r.key, name: r.name, count: counts[r.key] ?? 0, target: r.target }));
   return { mode: "under", size, need: deckSize - size, under };
 }
-
-export type BelowTarget = { key: string; name: string; from: number; to: number; target: number };
-
-/**
- * Roles a manual removal would put below target (Lands left out), for the editor's warning.
- * `removing`: oracle_id -> copies removed from the deck.
- */
-export function belowTargetWarning(cards: CutterCard[], roles: ResolvedRole[], removing: Record<string, number>): BelowTarget[] {
-  const counts = roleCountsOf(cards);
-  const lost: Record<string, number> = {};
-  for (const c of cards) {
-    const n = Math.min(c.quantity, removing[c.card.oracle_id] ?? 0);
-    if (!n || c.commander) continue;
-    for (const k of c.roles) lost[k] = (lost[k] ?? 0) + n;
-  }
-  return roles
-    .filter((r) => !r.land && lost[r.key])
-    .map((r) => ({ key: r.key, name: r.name, from: counts[r.key] ?? 0, to: (counts[r.key] ?? 0) - lost[r.key], target: r.target }))
-    .filter((r) => r.to < r.target);
-}
-
-/** "Board wipes would drop to 2 / 3" lines for the warning. */
-export const belowTargetText = (rows: BelowTarget[]) =>
-  rows.map((r) => `${r.name} would drop to ${r.to} / ${r.target}${r.from < r.target ? ` (already under, ${plural(r.from, "card")} now)` : ""}`);
