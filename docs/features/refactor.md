@@ -19,3 +19,31 @@ Decisions and build notes for this area, moved here from CLAUDE.md on Dec 2, 202
 - **Pure logic lives in `src/core/`** (deck model, tags, Suggest scoring, brackets, Cutter, playtest, bot table, scanner math, search, Scryfall reads): no React, Next, Supabase, Node modules or browser globals; it imports only `src/core/` and the rules engine. `src/lib/` keeps React hooks and server- or browser-only helpers. Details and the layer table: `src/core/README.md`.
 - ESLint (`coreRules` in `eslint.config.mjs`) blocks wrong imports and `window` / `document` / `localStorage` there; `npm run typecheck` also runs `tsc -p tsconfig.core.json` (no DOM types). A module with a hook and logic is split by name: `src/core/deck/card-notes.ts` + `src/lib/deck/card-notes.ts`.
 - The engine stays in `src/lib/engine/` (the card compiler's paths) under its own rules; moving it waits for a gap in compiler PRs.
+## Results (refactor M7, Dec 2, 2026)
+
+Every M0 baseline measured again (`perf/2026-12-02-m7.json` against `perf/2026-11-30-baseline.json`). Pages from David's laptop in Hawaii both times; the network floor from Hawaii to the Vercel edge is about 70 ms, so a cached page cannot read much under that.
+
+| Measure | Before (Nov 30) | After (Dec 2) | Change |
+| --- | --- | --- | --- |
+| Home (median, warm) | 468 ms | 88 ms | 5.3x |
+| Guide / Terms / Login / Try | 215 to 227 ms | 84 to 97 ms | 2.3 to 2.6x (at the floor) |
+| Precons page | 387 ms | 95 ms | 4.1x |
+| Browse | 235 ms | 79 ms | 3.0x (at the floor) |
+| Tag tree (API) | 131 ms | 87 ms | 1.5x (at the floor; the browser now keeps it a year) |
+| Deck page (precon, signed out) | 523 ms | 465 ms | 1.1x, not improved |
+| Playtest page (precon) | 297 ms | 324 ms | same |
+| Suggest (`suggestion_pool`) | 2,155 ms | 17 ms | about 125x |
+| `precon_list` | 1,414 ms | 2.5 ms | about 560x |
+| `wording_pool` | 1,582 ms | 38 ms | about 40x |
+| `cards_with_wording` | 1,121 ms | 4 ms (40 cold) | about 28x or more |
+| Tag tree (`oracle_tag_tree`) | 359 ms | 5 ms | about 70x |
+| `deck_bundle` (deck open) | 293 ms | 26 ms warm, 390 cold | about 11x warm |
+| Quick add (`search_cards`) | 127 ms | 2 ms | about 60x |
+| `card_tags_for` (100 cards) | 46 ms | 11 ms warm, 270 cold | about 4x warm |
+| Deck editor JavaScript | 375 KB | 199 KB | 47% smaller (budget 200) |
+| Supabase calls in screen files | 158 in 62 files | 0 | all in `src/api/` |
+| Screen files over 500 lines | 14 (biggest 2,662) | 0 (biggest 492) | |
+
+- **Targets:** 20x on Suggest, precons, wording and the tag tree: met (28x to 560x). 3 to 5x on page loads: met on the cached pages (Home 5.3x, Precons 4.1x, Browse 3x); Guide, Terms, Login and Try are 2.3 to 2.6x only because they now sit at the ~70 ms floor from Hawaii, which is as fast as they can be from there.
+- **Not improved: the deck page (about 465 ms) and playtest page (about 325 ms).** They are per-visitor (dynamic), so they run a Vercel function in Virginia that checks sign-in and calls `deck_bundle` (26 ms warm in the database). The rest is round trips: Hawaii to Virginia, middleware, the sign-in check and the function start. M1 to M5 made the data and JavaScript fast but did not touch this path. Next lever if wanted: stream the editor shell first, or cache public decks at the edge.
+- **How the database was measured:** pg_stat_statements was never reset (stats since Oct 18, 2026), so its averages still mostly hold pre-M1 calls. M7 timed each function in the database with `EXPLAIN ANALYZE`, three runs with the same arguments: "after" is the warm median, cold first runs noted. The before numbers are the old averages, which include cold calls too, so the warm figures flatter a little; the cold ones still beat every old average.
