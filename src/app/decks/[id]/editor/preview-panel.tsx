@@ -1,6 +1,6 @@
 "use client";
 
-// Card preview (refactor M5a): the docked panel on the right, or the floating preview that follows the mouse
+// Card preview (refactor M5a): the docked panel (a movable panel since M5b), or the floating preview that follows the mouse
 // (far side, or right beside the hovered card). Either reads the editor on its own.
 import { useEffect } from "react";
 import { myTagHighlight } from "@/core/tags/my-tags";
@@ -83,27 +83,23 @@ export function HoverPreview() {
   );
 }
 
-/** The docked preview column: the hovered card, resting on the commander. */
-export function DockedPreview() {
+/** The docked preview: the hovered card, resting on the commander. Its frame and place come from the layout shell. */
+export function PreviewBody() {
   const ed = useEditor();
   const { shown, shownLine, highlight, toggleHighlight } = ed;
   return (
-    <aside className="hidden lg:block">
-      <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto pb-6">
-        <CardPanel
-          card={shown}
-          roleKeys={shownLine ? ed.lineRoleKeys(shownLine) : shown ? ed.roleKeysOf(shown) : []}
-          extra={shown && <PanelMyTags tags={ed.myTagsOfCard(shown.oracle_id)} highlight={highlight} onHighlight={(t) => toggleHighlight(myTagHighlight(t.id))} />}
-          roles={ed.roles}
-          tags={ed.tags}
-          highlight={highlight}
-          onTag={toggleHighlight}
-          onOpen={() => {
-            const line = shown && ed.order.find((l) => l.card.oracle_id === shown.oracle_id);
-            if (line) ed.openLine(line);
-          }}
-        />
-      </div>
-    </aside>
+    <CardPanel
+      card={shown}
+      roleKeys={shownLine ? ed.lineRoleKeys(shownLine) : shown ? ed.roleKeysOf(shown) : []}
+      extra={shown && <PanelMyTags tags={ed.myTagsOfCard(shown.oracle_id)} highlight={highlight} onHighlight={(t) => toggleHighlight(myTagHighlight(t.id))} />}
+      roles={ed.roles}
+      tags={ed.tags}
+      highlight={highlight}
+      onTag={toggleHighlight}
+      onOpen={() => {
+        const line = shown && ed.order.find((l) => l.card.oracle_id === shown.oracle_id);
+        if (line) ed.openLine(line);
+      }}
+    />
   );
 }

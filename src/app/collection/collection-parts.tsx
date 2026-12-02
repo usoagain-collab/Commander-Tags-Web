@@ -26,7 +26,10 @@ export function Toolbar({
   setQuery,
   selecting,
   onSelect,
+  extra,
 }: {
+  /** More controls at the end of the row (the card size slider). */
+  extra?: React.ReactNode;
   selecting: boolean;
   onSelect: () => void;
   prefs: CollectionPrefs;
@@ -42,7 +45,7 @@ export function Toolbar({
 }) {
   const select = "min-h-11 rounded-md border border-foreground/20 bg-background px-2 text-sm";
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -113,6 +116,7 @@ export function Toolbar({
       >
         {selecting ? "✓ Selecting" : "☑ Select"}
       </button>
+      {extra}
     </div>
   );
 }
@@ -284,5 +288,7 @@ export type CardBind = {
   draggable: boolean;
   onDragStart: (e: DragEvent) => void;
   onDragEnd: () => void;
+  /** The card preview panel (M5b) shows the card under the mouse. */
+  onMouseEnter?: () => void;
   "aria-pressed"?: boolean;
 };

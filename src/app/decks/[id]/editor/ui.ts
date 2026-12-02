@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Board, CardSummary } from "@/core/deck/model";
 import { readViewSettings, type ViewSettings } from "@/core/deck/grouping";
 import { readThemeSettings } from "@/core/tags/themes";
-import { railStage, railWidthOf, readPreviewMode, type RailStage } from "@/lib/tags/layout-prefs";
+import { readPreviewMode } from "@/lib/tags/layout-prefs";
+import { useDeckLayout } from "./panel-layout";
 import type { SuggestSource } from "../suggest-panel";
 import type { FindTab } from "../find-cards";
 import { useHiddenTags, useTagViewPrefs } from "../deck-toolbar";
@@ -41,6 +42,19 @@ export type UiInput = {
   visibility: Visibility;
 };
 
+/** True from 1280 px wide, where the side panels and the docked preview show. */
+function useWideScreen() {
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 1280px)");
+    const on = () => setWide(q.matches);
+    on();
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 export function useEditorUi(p: UiInput) {
   const [preview, setPreview] = useState<CardSummary | null>(null);
   const [previewSide, setPreviewSide] = useState<"left" | "right">("right");
@@ -70,23 +84,15 @@ export function useEditorUi(p: UiInput) {
   }, [updatePrefs]);
   const view = readViewSettings(prefs);
   const setView = (v: ViewSettings) => updatePrefs(v);
-  // The left column: dragging changes the width directly (no re-render of the deck); the stage only when it crosses a size.
-  const editorGrid = useRef<HTMLDivElement>(null);
-  const railWidth = railWidthOf(prefs);
-  const [dragStage, setDragStage] = useState<RailStage | null>(null);
-  const stage = dragStage ?? railStage(railWidth);
-  const dragRail = (px: number) => {
-    editorGrid.current?.style.setProperty("--rail", `${px}px`);
-    setDragStage(railStage(px));
-  };
-  const setRail = (px: number) => {
-    editorGrid.current?.style.setProperty("--rail", `${px}px`);
-    setDragStage(null);
-    updatePrefs({ railWidth: px });
-  };
   const previewMode = readPreviewMode(prefs);
   // The floating preview sits on the side away from the mouse (or, beside, right next to the hovered card).
-  const floating = previewMode === "float" || previewMode === "beside";
+  // Docked needs the wide layout; below it the preview floats instead (it used to show from 1024 px).
+  const wideScreen = useWideScreen();
+  const floating = previewMode === "float" || previewMode === "beside" || (previewMode === "docked" && !wideScreen);
+  // The card size slider changes the cards while it moves, and saves when let go.
+  const [liveSize, setLiveSize] = useState<number | null>(null);
+  // Movable panels (M5b): where Roles, Top tags, My tags and the docked preview sit, and the card size.
+  const deckLayout = useDeckLayout(prefs, updatePrefs, previewMode);
   const themeSettings = readThemeSettings(prefs);
   const [hidden, toggleHidden] = useHiddenTags(p.hiddenTags, p.userId);
   const quickAdd = useRef<QuickAddHandle>(null);
@@ -157,11 +163,9 @@ export function useEditorUi(p: UiInput) {
     endTour,
     view,
     setView,
-    editorGrid,
-    railWidth,
-    stage,
-    dragRail,
-    setRail,
+    ...deckLayout,
+    liveSize,
+    setLiveSize,
     previewMode,
     floating,
     themeSettings,

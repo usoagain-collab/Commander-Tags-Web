@@ -9,9 +9,11 @@ import { deckAccentVars } from "@/lib/ui/deck-colors";
 import { DropOverlay } from "./drop-overlay";
 import { EditorProvider, useEditor, useEditorModel } from "./editor/context";
 import { EditorHero } from "./editor/hero";
-import { LeftRail, NarrowPanels } from "./editor/side-panels";
+import { NarrowPanels, useDeckPanels } from "./editor/side-panels";
+import { PanelShell } from "@/components/panel-layout/panel-shell";
+import { DECK_DEFAULTS } from "./editor/panel-layout";
 import { CommanderPicker, DeckPanel } from "./editor/deck-panel";
-import { DockedPreview, HoverPreview } from "./editor/preview-panel";
+import { HoverPreview } from "./editor/preview-panel";
 import { SelectionBar, SummaryPanel } from "./editor/summary-panel";
 import { EditorOverlays } from "./editor/overlays";
 import type { EditorProps } from "./editor/types";
@@ -20,12 +22,6 @@ export type { Visibility } from "./editor/types";
 
 const EditorSheets = dynamic(() => import("./editor/sheets"), { ssr: false });
 const DeckSocialSection = dynamic(() => import("./deck-social").then((m) => m.DeckSocialSection), { ssr: false });
-
-/** Written out whole so Tailwind sees each class. --rail is the width the user dragged; the cards always keep some room. */
-const EDITOR_COLUMNS = {
-  none: "xl:grid-cols-[min(var(--rail),calc(100vw_-_500px))_minmax(0,1fr)]",
-  docked: "lg:grid-cols-[minmax(0,1fr)_240px] xl:grid-cols-[min(var(--rail),calc(100vw_-_740px))_minmax(0,1fr)_240px]",
-};
 
 export function DeckEditor(props: EditorProps) {
   const editor = useEditorModel(props);
@@ -39,6 +35,7 @@ export function DeckEditor(props: EditorProps) {
 function EditorPage() {
   const ed = useEditor();
   const { readOnly, commanders, identity, previewMode, guest, deck } = ed;
+  const panels = useDeckPanels();
   // The card sheet's code loads once the page is idle, so the first card you open doesn't wait for it.
   useEffect(() => {
     const warm = () => void import("./editor/sheets");
@@ -53,26 +50,18 @@ function EditorPage() {
       <EditorHero />
       <div className={`mx-auto ${previewMode === "docked" ? "max-w-[1500px]" : ""} px-4 sm:px-6`}>
         <EditorOverlays />
-        <div
-          ref={ed.editorGrid}
-          style={{ "--rail": `${ed.railWidth}px` } as React.CSSProperties}
-          className={`mt-6 grid gap-6 ${EDITOR_COLUMNS[previewMode === "docked" ? "docked" : "none"]}`}
-        >
-          {/* Wide screens: the role profile gets its own column on the left, as wide as the user drags it. */}
-          <LeftRail />
-          <div className="min-w-0">
-            {commanders.length === 0 && !readOnly && <CommanderPicker />}
-            <NarrowPanels />
-            <DeckPanel />
+        {/* Movable panels (M5b): Roles, Top tags and My tags on the left and the docked preview on the right, by default. */}
+        <PanelShell breakpoint="xl" panels={panels} layout={ed.layout} onLayout={ed.setLayout} standardWidths={DECK_DEFAULTS.widths} className="mt-6">
+          {commanders.length === 0 && !readOnly && <CommanderPicker />}
+          <NarrowPanels />
+          <DeckPanel />
+        </PanelShell>
+        {/* Full width under the editor. */}
+        {!guest && (
+          <div id="about" className="mt-6 scroll-mt-6">
+            <DeckSocialSection deckId={deck.id} owner={!ed.ownerOnly} signedIn={!!ed.userId} visibility={ed.visibility} />
           </div>
-          {previewMode === "docked" && <DockedPreview />}
-          {/* Full width under the editor (it used to fall into the narrow left column on wide screens). */}
-          {!guest && (
-            <div id="about" className="col-span-full scroll-mt-6">
-              <DeckSocialSection deckId={deck.id} owner={!ed.ownerOnly} signedIn={!!ed.userId} visibility={ed.visibility} />
-            </div>
-          )}
-        </div>
+        )}
         <HoverPreview />
         <SummaryPanel />
         <SelectionBar />

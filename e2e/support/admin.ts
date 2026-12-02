@@ -114,3 +114,30 @@ export async function cleanUpAccount(userId: string) {
   await db.from("collection_cards").delete().eq("owner_id", userId);
   await db.from("wishlist").delete().eq("owner_id", userId);
 }
+
+/** Puts cards straight into the e2e account's collection (printing unknown, Unsorted). Returns their oracle ids. */
+export async function seedCollection(names: string[]): Promise<string[]> {
+  const ids = await oracleIds(names);
+  const rows = names.map((n) => ({ owner_id: e2eUserId(), oracle_id: ids.get(n.toLowerCase())!, quantity: 1, finish: "nonfoil" }));
+  const { error } = await admin().from("collection_cards").upsert(rows, { onConflict: "owner_id,oracle_id,printing_id,finish,location_id", ignoreDuplicates: true });
+  if (error) throw new Error(`Couldn't seed the collection: ${error.message}`);
+  return [...ids.values()];
+}
+
+export async function removeFromCollection(oracleIds: string[]) {
+  await admin().from("collection_cards").delete().eq("owner_id", e2eUserId()).in("oracle_id", oracleIds);
+}
+
+/** The e2e account's saved view settings (profiles.tag_view). */
+export async function tagView(): Promise<Record<string, unknown>> {
+  const { data, error } = await admin().from("profiles").select("tag_view").eq("id", e2eUserId()).single();
+  if (error) throw new Error(`Couldn't read tag_view: ${error.message}`);
+  return (data.tag_view ?? {}) as Record<string, unknown>;
+}
+
+/** Forgets the panel layouts and card sizes (refactor M5b), keeping every other view setting. */
+export async function resetLayouts() {
+  const tv = await tagView();
+  for (const k of Object.keys(tv)) if (k.startsWith("layout:") || k.startsWith("cardSize:")) delete tv[k];
+  await admin().from("profiles").update({ tag_view: tv }).eq("id", e2eUserId());
+}

@@ -21,22 +21,26 @@ import { PREVIEW_LABELS, type PreviewMode } from "@/lib/tags/layout-prefs";
 export function useTagViewPrefs(savedTagView: Record<string, unknown>, userId: string | null) {
   const api = browserApi();
   const [prefs, setPrefs] = useState<Record<string, unknown>>(savedTagView);
-  const first = useRef(true);
+  // Only the keys changed here are saved, on top of the latest copy in the database, so two open pages (a deck and
+  // the collection, say) don't overwrite each other's choices.
+  const dirty = useRef(new Set<string>());
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (!userId) return;
+    if (!userId || dirty.current.size === 0) return;
     // Supabase only sends a query once something awaits it, so the await here is what makes the save happen.
     const timer = setTimeout(async () => {
-      await api.profiles.update(userId, { tag_view: prefs as NonNullable<Json> });
+      const keys = [...dirty.current];
+      dirty.current.clear();
+      const patch = Object.fromEntries(keys.map((k) => [k, (prefs[k] ?? null) as Json]));
+      await api.profiles.setTagView(userId, patch);
     }, 400);
     return () => clearTimeout(timer);
   }, [prefs, api, userId]);
 
-  const update = useCallback((patch: Record<string, unknown>) => setPrefs((p) => ({ ...p, ...patch })), []);
+  const update = useCallback((patch: Record<string, unknown>) => {
+    for (const k of Object.keys(patch)) dirty.current.add(k);
+    setPrefs((p) => ({ ...p, ...patch }));
+  }, []);
   return [prefs, update] as const;
 }
 
