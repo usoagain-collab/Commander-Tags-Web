@@ -1,5 +1,5 @@
 // Movable panels on a phone (refactor M5b): one column, and Layout chooses which panels show and in what order.
-import { removeFromCollection, resetLayouts, seedCollection } from "../support/admin";
+import { removeFromCollection, resetLayouts, seedCollection, tagView } from "../support/admin";
 import { expect, needsSignIn, test } from "../support/fixtures";
 
 needsSignIn();
@@ -17,6 +17,8 @@ test("deck page on a phone: Layout reorders the panel tabs", async ({ page, deck
   await page.getByRole("button", { name: "Move Top tags up" }).click();
   await page.keyboard.press("Escape");
   await expect(tabs.first()).toHaveText("Top tags");
+  // Settings save a moment after a change.
+  await expect.poll(async () => ((await tagView())["layout:deck"] as { order?: string[] } | undefined)?.order?.[0]).toBe("tags");
   await page.reload();
   await expect(page.getByRole("button", { name: /^(Roles|Top tags|My tags)$/ }).first()).toHaveText("Top tags");
 });

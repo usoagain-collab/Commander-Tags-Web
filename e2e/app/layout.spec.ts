@@ -72,6 +72,8 @@ test.describe("collection", () => {
     await expect(inPlace(page, "top", "filters")).toBeVisible();
     await moveWithMenu(page, "Filters and sort", "Left");
     await expect(inPlace(page, "left", "filters")).toBeVisible();
+    // Settings save a moment after a change.
+    await expect.poll(async () => ((await tagView())["layout:collection"] as { place?: Record<string, string> } | undefined)?.place?.filters).toBe("left");
     await page.reload();
     await expect(inPlace(page, "left", "filters")).toBeVisible();
 
