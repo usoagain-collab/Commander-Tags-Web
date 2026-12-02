@@ -89,6 +89,9 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.23.0, 701.54a: "the Ring tempts you": choose your Ring-bearer, and the Ring emblem gains its next ability
   block("ringTempts", "game", "701.54", "now", { player: f("player") }, { core: false }),
   block("becomeMonarch", "game", "726.3", "now", { player: f("player") }, { core: false }),
+  // engine 0.37.0 (107.1b, 601.2f): "you may pay any amount of mana" / "you may pay {X}" while resolving: the player
+  // picks a number (0 to max), pays that much generic mana, and `as` binds the amount paid
+  block("payAny", "choices", "107.1b", "now", { player: f("player"), max: f("number"), ...AS }, { core: false }),
   // engine 0.36.0: "venture into the dungeon" (701.49; into: "Undercity" for 701.49d) and "take the initiative" (727)
   block("venture", "game", "701.49", "now", { player: f("player"), into: f("string", false, ["Undercity"]) }, { core: false }),
   block("takeInitiative", "game", "727.3", "now", { player: f("player") }, { core: false }),
@@ -110,6 +113,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.36.0, 701.62a: "manifest dread": look at the top two, manifest one, the rest into the graveyard
   block("manifestDread", "moving", "701.62", "now", { player: f("player"), ...AS }, { core: false }),
   // engine 0.20.0, 701.47a: "amass Orcs N"
+  // engine 0.37.0, 701.39a: "bolster N" (the creature you control with the least toughness gets N +1/+1 counters)
+  block("bolster", "numbers", "701.39", "now", { amount: f("number", true), ...AS }, { shorthand: "amount", core: false }),
   block("amass", "making", "701.47", "now", { subtype: f("string", true), amount: f("number", true), ...AS }, { core: false }),
   // engine 0.25.0: "[it] explores" (Map tokens)
   block("explore", "cards", "701.44", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
@@ -156,7 +161,8 @@ export const BLOCKS: BlockDef[] = [
   block("gainLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players") }, { shorthand: "amount" }),
   block("loseLife", "numbers", "119.3", "now", { amount: f("number", true), player: f("player"), players: f("players"), ...AS }, { shorthand: "amount" }),
   // engine 0.19.0: excessTo: "excess damage is dealt to that creature's controller instead" (120.4a)
-  block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), ...AS }),
+  // excess (engine 0.37.0): binds the damage dealt to permanents beyond lethal (120.10)
+  block("dealDamage", "numbers", "120", "now", { amount: f("number"), divided: f("bool"), to: f("objects", true), source: f("objects"), excessTo: f("player"), excess: f("bind"), ...AS }),
   // engine 0.27.0: divided: the amounts chosen for each target while casting (601.2d, "distribute two +1/+1 counters")
   // engine 0.34.0: by: the player who puts them (122.6; "they put two +1/+1 counters on a creature they control"), default you
   block("addCounters", "numbers", "122.1", "now", { kind: f("string", true), amount: f("number"), on: f("objects", true), divided: f("bool"), by: f("player") }),
@@ -170,7 +176,8 @@ export const BLOCKS: BlockDef[] = [
   // engine 0.19.0 (122.8): "put those counters on ...": as many of each kind as that object had (last known)
   block("putCountersOf", "numbers", "122.8", "now", { from: f("objects", true), on: f("objects", true) }, { core: false }),
   // engine 0.19.0 (122.1, 701.10f-ish): "double the number of each kind of counter on ..."
-  block("doubleCounters", "numbers", "122.1", "now", { objects: f("objects", true) }, { shorthand: "objects", core: false }),
+  // engine 0.37.0: `kind` doubles only that kind ("double the number of +1/+1 counters on it": Kinetic Ooze, Byrke)
+  block("doubleCounters", "numbers", "122.1", "now", { objects: f("objects", true), kind: f("string") }, { shorthand: "objects", core: false }),
   // engine 0.18.0: lasts: the mana isn't lost as steps and phases end, until end of turn or end of combat (106.4)
   block("addMana", "numbers", "106.4", "now", { mana: f("mana", true), player: f("player"), lasts: f("string", false, ["endOfTurn", "endOfCombat"]) }, { shorthand: "mana" }),
   block("payLife", "numbers", "119.4", "now", { amount: f("number", true), player: f("player"), ...AS }, { shorthand: "amount" }),
@@ -185,6 +192,11 @@ export const BLOCKS: BlockDef[] = [
   block("untap", "state", "701.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"] }),
   block("attach", "state", "701.3", "now", { object: f("objects", true), to: f("objects", true) }),
   block("transform", "state", "701.28", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"] }),
+  // engine 0.37.0, 702.62: "exile it with N time counters on it. If it doesn't have suspend, it gains suspend" (Delay,
+  // Jhoira of the Ghitu, Suspend): the cards end up in exile with the counters, suspended; `as` binds them in exile
+  block("suspend", "moving", "702.62", "now", { ...OBJ, counters: f("number", true), ...AS }, { oneOf: ["object", "objects"], core: false }),
+  // engine 0.37.0, 708.8: "turn it face up" by an effect (no cost paid; it doesn't enter, so it keeps its id)
+  block("turnFaceUp", "state", "708.8", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects"], core: false }),
   // 702.26b: "phases out" (with whatever is attached to it, 702.26g); it phases in on its controller's next untap step
   block("removeFromCombat", "state", "506.4", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
   block("phaseOut", "state", "702.26", "now", { ...OBJ }, { shorthand: "object", oneOf: ["object", "objects", "select"], core: false }),
@@ -198,7 +210,6 @@ export const BLOCKS: BlockDef[] = [
   block("increaseSpeed", "game", "702.179c", "now", { amount: f("number"), player: f("player") }, { core: false }),
   block("exchangeControl", "state", "701.12", "now", { objects: f("objects", true), ...AS }),
   block("gainControl", "state", "613.1b", "now", { ...OBJ, player: f("player"), duration: f("string") }),
-  block("turnFaceUp", "state", "708.8", "later", { ...OBJ }, { shorthand: "object" }),
 
   // ---- game
   block("winGame", "game", "104.2a", "now", { player: f("player") }, { shorthand: "player" }),
@@ -360,7 +371,7 @@ export const BLOCKS: BlockDef[] = [
   block("delayed", "delayed", "603.7", "now", { when: f("any", true), effect: f("steps", true), thisTurn: f("bool"), once: f("bool") }, { core: false }),
   // 603.12: "When you do, ...": `if` is the "if you do" condition, checked now
   block("reflexive", "delayed", "603.12", "now", { if: f("condition"), targets: f("any"), effect: f("steps", true) }, { core: false }),
-  block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true) }, { core: false }),
+  block("link", "delayed", "607", "now", { name: f("string", true), objects: f("objects", true), replace: f("bool") }, { core: false }),
 
   // ---- structure (not effects; never counted in the core set)
   block("let", "structure", "608.2", "now", {}, { core: false }),
@@ -471,6 +482,9 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   landwalk: kw("702.14", "now", "can't be blocked as long as the defending player controls a land matching `of` (702.14c)", { of: f("selector", true) }),
   // engine 0.15.0
   changeling: kw("702.73", "now", "a characteristic-defining ability: this object is every creature type, in every zone (702.73a)"),
+  // engine 0.37.0
+  renown: kw("702.112", "now", "a triggered ability: combat damage to a player, if it isn't renowned, puts N +1/+1 counters on it and it becomes renowned (702.112a); selector marked: \"renowned\"", { amount: f("number", true) }),
+  devoid: kw("702.114", "now", "a characteristic-defining ability: this object is colorless, in every zone (702.114a)"),
   fear: kw("702.36", "now", "can't be blocked except by artifact creatures and/or black creatures (702.36b)"),
   intimidate: kw("702.13", "now", "can't be blocked except by artifact creatures and/or creatures that share a color with it (702.13b)"),
   shadow: kw("702.28", "now", "can be blocked only by creatures with shadow, and can block only creatures with shadow (702.28b)"),
@@ -598,6 +612,7 @@ export const KEYWORDS: Record<string, KeywordDef> = {
   // engine 0.23.0: 701.43d "You may exert this creature as it attacks. When you do, [effect]"; `if` limits when it may be exerted
   exert: kw("701.43d", "now", "it may be exerted as it attacks (chosen while declaring attackers); when it is, `effect` triggers (a reflexive trigger, 603.12)", { if: f("condition"), effect: f("steps", true), targets: f("any") }),
   // engine 0.23.0: face-down cards (708)
+  disguise: kw("702.168", "now", "cast it face down as a 2/2 creature with ward {2} for {3} (cast with via \"morph\"); turn it face up any time you have priority by paying its disguise cost (116.2b)", { cost: f("cost", true) }),
   morph: kw("702.37", "now", "cast it face down as a 2/2 creature for {3}; turn it face up any time you have priority by paying its morph cost (a special action, 116.2b); `mega: true` for megamorph, which adds a +1/+1 counter as it turns up (702.37a-b)", { cost: f("cost", true), mega: f("bool") }),
   foretell: kw("702.143", "now", "during your turn, pay {2} and exile it from your hand face down (a special action, 116.2h); cast it after this turn for its foretell cost (702.143a)", { cost: f("cost", true) }),
   // engine 0.28.0

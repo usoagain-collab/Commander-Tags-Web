@@ -263,7 +263,8 @@ function taxCovers(s: GameState, controller: Seat, t: JsonObject, target: Ref): 
 export function activationForbidden(s: GameState, id: ObjectId, manaAbility: boolean): string | null {
   if (!manaAbility && splitSecondOnStack(s)) return "a spell with split second is on the stack (702.61a)";
   if (!anyRule(s, "cantActivate")) return null;
-  for (const r of rulesInForce(s)) if (r.rule.cantActivate !== undefined && ruleObjects(s, r, r.rule.cantActivate).includes(id)) return "its activated abilities can't be activated (602.5)";
+  // engine 0.37.0: `exceptMana: true` spares mana abilities ("unless they're mana abilities", Pithing Needle)
+  for (const r of rulesInForce(s)) if (r.rule.cantActivate !== undefined && !(manaAbility && r.rule.exceptMana === true) && ruleObjects(s, r, r.rule.cantActivate).includes(id)) return "its activated abilities can't be activated (602.5)";
   return null;
 }
 

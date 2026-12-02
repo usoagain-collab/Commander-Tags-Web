@@ -711,6 +711,10 @@ function toTrigger(a: Ability, def: CardDef, face: number, index: number): Trigg
       // 702.105a (engine 0.24.0): "Whenever this creature attacks the player with the most life or tied for most
       // life, put a +1/+1 counter on this creature."
       return { ...base, when: { event: "attacks", object: "self", as: { target: "__dtp" } }, if: { exists: { is: "$__dtp", kind: "player", mostLife: true } }, effect: [{ addCounters: { kind: "+1/+1", amount: 1, on: "self" } }], zone: "battlefield", from: "dethrone" };
+    case "renown":
+      // 702.112a (engine 0.37.0): "When this creature deals combat damage to a player, if it isn't renowned, put N +1/+1
+      // counters on it and it becomes renowned." (selector marked: "renowned")
+      return { ...base, when: { combat: true, event: "damage", source: "self", to: { kind: "player" } }, if: { exists: { is: "self", marked: { not: "renowned" } } }, effect: [{ __monstrosity: { amount: a.amount as Json, mark: "renowned" } }], zone: "battlefield", from: "renown" };
     case "afflict":
       // 702.130a (engine 0.24.0): "Whenever this creature becomes blocked, defending player loses N life."
       return { ...base, when: { event: "becomesBlocked", object: "self", as: { defender: "__afd" } }, effect: [{ loseLife: { amount: a.amount as Json, player: "$__afd" } }], zone: "battlefield", from: "afflict" };

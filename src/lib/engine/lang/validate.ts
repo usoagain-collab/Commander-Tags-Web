@@ -27,10 +27,10 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 // 107.4f: Phyrexian {W/P} and hybrid Phyrexian {W/U/P} are mana symbols too
 const MANA_STRING = /^(\{([WUBRGCSX]|\d+|[WUBRG]\/[WUBRGP]|[WUBRG]\/[WUBRG]\/P|T|Q)\})+$/;
 /** Rule-change fields that name objects (restrictions.ts). */
-const RULE_OBJECT_KEYS = ["cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked", "attackDespiteDefender", "damageByToughness"];
+const RULE_OBJECT_KEYS = ["extraLoyalty", "loyaltyInstant", "cantBeSacrificed", "cantAttack", "cantBlock", "cantAttackOrBlock", "cantBeBlocked", "doesntUntap", "blocking", "mustAttack", "goaded", "cantActivate", "untapDuringOthers", "blockAdditional", "cantBeAttacked", "assignAsUnblocked", "attackDespiteDefender", "damageByToughness"];
 const COLORS_WORDS = ["white", "blue", "black", "red", "green", "W", "U", "B", "R", "G", "colorless", "multicolored", "monocolored"];
 /** engine 0.35.0: designations a selector's `marked` reads. */
-const MARKS = ["monstrous", "suspected", "saddled"];
+const MARKS = ["monstrous", "suspected", "saddled", "renowned"];
 /** engine 0.35.0: step names (500.1); "main" is either main phase, "combat" any step of the combat phase. */
 const STEP_WORDS = ["untap", "upkeep", "draw", "main1", "beginCombat", "declareAttackers", "declareBlockers", "combatDamage", "endCombat", "main2", "end", "cleanup"];
 const KIND_WORDS = ["permanent", "card", "spell", "ability", "token", "player", "nontoken"];
@@ -83,7 +83,10 @@ const EVENTS = [
   "takesInitiative", // 727 (engine 0.36.0): "whenever [a player] takes the initiative" (player)
   "completesDungeon", // 309.7 (engine 0.36.0): "whenever [a player] completes a dungeon" (player)
   "entersRoom", // 309.4c (engine 0.36.0): a dungeon's room ability (built-in dungeons only)
-  "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index)
+  "unlocksDoor", // 709.5h (engine 0.31.0): "When you unlock this door" (object: the Room, door: the half's index; fully: 709.5i)
+  "turnedFaceUp", // 708.8 (engine 0.37.0): "when this creature is turned face up" (object, player)
+  "transformsInto", // 701.28 (engine 0.37.0): "when this permanent transforms into [face]" (object, face 0 or 1)
+  "losesGame", // 104.3 (engine 0.37.0): "whenever [a player] loses the game" (player)
   "state", // 603.8 (engine 0.26.0): a state trigger, { event: "state", if: <condition> } ("when this has no ice counters on it")
   // engine 0.34.0: keyword actions (player; mills: cards = a selector for the milled cards; flipsCoin: won)
   "scries",
@@ -601,7 +604,7 @@ class Checker {
    */
   private costReduction(path: string, v: Json, scope: Scope, key = "costReduction") {
     if (!isObj(v)) return this.err(path, "should be { select, amount }");
-    const allowed = key === "costIncrease" ? ["select", "amount", "player", "notOnCastersTurn", "targets", "life"] : ["select", "amount", "player", "abilities", "minOne", "colored"];
+    const allowed = key === "costIncrease" ? ["select", "amount", "player", "notOnCastersTurn", "targets", "life"] : ["select", "amount", "player", "abilities", "minOne", "colored", "equip"];
     for (const k of Object.keys(v)) if (!allowed.includes(k)) this.err(`${path}.${k}`, `unknown field "${k}" in ${key} (allowed: ${allowed.join(", ")})`);
     if (v.select !== undefined) this.selector(`${path}.select`, v.select, scope);
     if (v.abilities !== undefined) this.selector(`${path}.abilities`, v.abilities, scope);
@@ -682,7 +685,7 @@ class Checker {
   }
 
   private selectorOrObjects(path: string, v: Json, scope: Scope) {
-    if (isObj(v) && Object.keys(v).some((k) => ["minus", "union", "select", "topOf", "follow", "attachedTo", "linked"].includes(k))) return this.objects(path, v, scope);
+    if (isObj(v) && Object.keys(v).some((k) => ["minus", "union", "select", "topOf", "follow", "attachedTo", "linked", "sourceOf"].includes(k))) return this.objects(path, v, scope);
     if (isObj(v)) return this.selector(path, v, scope);
     return this.objects(path, v, scope);
   }
@@ -783,6 +786,8 @@ class Checker {
       else this.selector(`${path}.cards`, v.cards, scope);
     }
     if (v.won !== undefined && (v.event !== "flipsCoin" || typeof v.won !== "boolean")) this.err(`${path}.won`, "won: true or false goes on a flipsCoin pattern");
+    if (v.fully !== undefined && (v.event !== "unlocksDoor" || v.fully !== true)) this.err(`${path}.fully`, "fully: true goes on an unlocksDoor pattern (\"whenever you fully unlock a Room\", 709.5i)");
+    if (v.face !== undefined && (v.event !== "transformsInto" || (v.face !== 0 && v.face !== 1))) this.err(`${path}.face`, "face is 0 (front) or 1 (back), on a transformsInto pattern");
     // engine 0.26.0 (603.4): onlyIf: a condition of the trigger event itself, checked only as it triggers
     if (v.onlyIf !== undefined) this.condition(`${path}.onlyIf`, v.onlyIf, scope);
   }
@@ -978,6 +983,8 @@ class Checker {
         return;
       case "first":
         return this.objects(`${path}.first`, v.first, scope);
+      case "sourceOf": // engine 0.37.0: the source of an ability on the stack
+        return this.objects(`${path}.sourceOf`, v.sourceOf, scope);
       default:
         this.err(path, `"${k}" isn't an object reference (select, minus, union, topOf, follow, attachedTo, linked, first)`);
     }
@@ -985,7 +992,7 @@ class Checker {
 
   private player(path: string, v: Json, scope: Scope) {
     if (typeof v === "string") {
-      if (["you", "active", "defending"].includes(v)) return;
+      if (["you", "active", "defending", "enchanted"].includes(v)) return;
       if (this.ref(path, v, scope)) return;
       return this.err(path, `"${v}" is not one player (use you, active, $name, { controllerOf }, { ownerOf }; for "each opponent" use forEach)`);
     }
@@ -1345,7 +1352,8 @@ class Checker {
           break;
         case "named":
           // engine 0.26.0 (201.3): a card name, or the $name a choose { cardName } bound
-          if (typeof x !== "string" || (x.startsWith("$") && !this.ref(p, x, scope))) this.err(p, "named is a card name or a $name");
+          if (isObj(x) && x.chosen === true && Object.keys(x).length === 1) break; // engine 0.37.0: the source's chosen name
+          if (typeof x !== "string" || (x.startsWith("$") && !this.ref(p, x, scope))) this.err(p, "named is a card name, a $name, or { chosen: true }");
           break;
         case "color":
           if (!words(x) || !(Array.isArray(x) ? x : [x]).every((c) => COLORS_WORDS.includes(c as string))) this.err(p, `color takes ${COLORS_WORDS.join(", ")}`);
@@ -1357,10 +1365,10 @@ class Checker {
             break;
           }
           // engine 0.36.0: "defending" and "active" (eval.ts relation() reads them since 0.35.0)
-          if (typeof x !== "string" || !([...PLAYER_REL, "defending", "active"].includes(x) || this.ref(p, x, scope))) this.err(p, `${k} is you, opponent, notYou, any, defending, active, or a $player`);
+          if (typeof x !== "string" || !([...PLAYER_REL, "defending", "active", "enchanted"].includes(x) || this.ref(p, x, scope))) this.err(p, `${k} is you, opponent, notYou, any, defending, active, enchanted, or a $player`);
           break;
         case "player":
-          if (typeof x !== "string" || !(["any", "you", "opponent", "each", "active", "defending"].includes(x) || this.ref(p, x, scope))) this.err(p, "player is any, you, opponent, active, defending, or a $player");
+          if (typeof x !== "string" || !(["any", "you", "opponent", "each", "active", "defending", "enchanted"].includes(x) || this.ref(p, x, scope))) this.err(p, "player is any, you, opponent, active, defending, enchanted, or a $player");
           break;
         case "castFrom":
         case "wasCastFrom": // engine 0.28.0: a permanent that was cast from that zone
@@ -1419,6 +1427,7 @@ class Checker {
           } else this.number(p, x, new Set([...scope, "it"]));
           break;
         case "tapped":
+        case "faceDown": // 708.2 (engine 0.37.0): is face down
         case "other":
         case "self":
         case "chosenType": // 607.2d: has the creature type chosen for this ability's source
@@ -1455,6 +1464,9 @@ class Checker {
           break;
         case "withCounter": // 122.1 (engine 0.24.0): has at least one counter of this kind ("for as long as it has a vow counter on it")
           if (typeof x !== "string" || !x) this.err(p, 'withCounter is a counter kind, like "vow"');
+          break;
+        case "source": // engine 0.37.0 (113.7): an ability on the stack whose source matches this selector
+          this.selector(p, x, scope);
           break;
         case "abilityKind": // engine 0.19.0 (113.3): an ability on the stack that is triggered or activated
           if (x !== "triggered" && x !== "activated") this.err(p, 'abilityKind is "triggered" or "activated"');
@@ -1498,7 +1510,7 @@ class Checker {
         default:
           this.err(
             p,
-            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, drawnThisTurn, movedThisTurn, milledThisTurn, dealtDamageThisTurn, countersPutThisTurn, named, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, goaded, marked, not, anyOf, allOf, with, attachedTo, is)`,
+            `unknown selector field "${k}" (type, subtype, supertype, color, controller, owner, player, zone, kind, name, manaValue, power, toughness, tapped, faceDown, other, self, chosenType, chosenColor, chosenCardType, attackedThisTurn, enteredThisTurn, drawnThisTurn, movedThisTurn, milledThisTurn, dealtDamageThisTurn, countersPutThisTurn, named, ringBearer, commander, attacking, blocking, blocked, unblocked, targetCount, targets, source, abilityKind, sharesCreatureType, sharesCardType, sameName, lki, modified, withCounter, inCombatWith, controllerCombatDamagedBy, mostLife, goaded, marked, not, anyOf, allOf, with, attachedTo, is)`,
           );
       }
     }

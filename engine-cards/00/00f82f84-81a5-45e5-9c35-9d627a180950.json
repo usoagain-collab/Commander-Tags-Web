@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "00f82f84-81a5-45e5-9c35-9d627a180950",
+  "name": "Collective Voyage",
+  "oracleHash": "6d444f96f794d3b5",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "payAny": {
+                "player": "you",
+                "as": "mine"
+              }
+            },
+            {
+              "let": {
+                "total": "$mine"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "payAny": {
+                      "player": "$p",
+                      "as": "n"
+                    }
+                  },
+                  {
+                    "let": {
+                      "total": {
+                        "add": [
+                          "$total",
+                          "$n"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "q",
+                "do": [
+                  {
+                    "search": {
+                      "player": "$q",
+                      "select": {
+                        "type": "land",
+                        "supertype": "basic"
+                      },
+                      "min": 0,
+                      "max": "$total",
+                      "as": "found"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$found",
+                      "to": "battlefield",
+                      "tapped": true,
+                      "underControlOf": "$q"
+                    }
+                  },
+                  {
+                    "shuffle": "$q"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Join forces asks each player in turn order starting with you; cast at sorcery speed that is you, then the opponents in APNAP order."
+}
