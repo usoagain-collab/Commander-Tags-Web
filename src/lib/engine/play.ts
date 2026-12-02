@@ -13,7 +13,7 @@ import { energyOf, payEnergy } from "./monarch";
 import { castableForetold } from "./face-down";
 import { tapForManaTriggers } from "./triggers";
 import { chars, controllerOf, hasKeyword, playerAbilities, rulesInForce } from "./chars";
-import { activationForbidden, cantBeSacrificed, crewPower, lifeLocked, ruleCovers, splitSecondOnStack } from "./restrictions";
+import { activationForbidden, cantBeSacrificed, crewPower, lifeLocked, ruleCovers, ruleObjects, splitSecondOnStack } from "./restrictions";
 import { findPermission, grantedEscape, grantedFlashback, hasRetrace, hasFlashPermission, noteUse, permissionFor, permittedCandidates, spendsAnyColor } from "./permissions";
 import { becomeUnprepared } from "./prepare";
 import { addGeneric, anyColorCost, anyTypeCost, costWithX, isFreeCost, manaValue, parseCost, payFromPool, phyrexianCount, planAutoPay, poolTotal, withPhyrexianLife, type ManaSource } from "./mana";
@@ -176,6 +176,14 @@ function manaDiscardCandidates(s: GameState, seat: Seat, self: ObjectId, spec: a
   return (s.zones.hand[seat] ?? []).filter((id) => id !== self && (spec.select === undefined || matches(s, ctx, { o: id }, spec.select)));
 }
 
+/** engine 0.37.0: what a mana ability's "Exile a card from your graveyard" can exile (the selector's zone, else your graveyard). */
+function manaExileCandidates(s: GameState, seat: Seat, self: ObjectId, spec: any): ObjectId[] {
+  const ctx: EvalCtx = { controller: seat, self, vars: {}, x: 0, castWith: [] };
+  const zone = spec.select?.zone ?? "graveyard";
+  const pool = zone === "hand" ? s.zones.hand[seat] ?? [] : zone === "battlefield" ? s.zones.battlefield.filter((id) => controllerOf(s, id) === seat) : zone === "exile" ? [] : s.zones.graveyard[seat] ?? [];
+  return pool.filter((id) => id !== self && matches(s, ctx, { o: id }, { ...(spec.select ?? {}), zone }));
+}
+
 /** 701.26a: what a mana ability's "Tap an untapped creature you control" can tap (Springleaf Drum). */
 function manaTapCandidates(s: GameState, seat: Seat, self: ObjectId, parts: CostPart[]): ObjectId[] {
   const p = parts.find((q) => "tapUntapped" in q) as { tapUntapped: any } | undefined;
@@ -265,30 +273,34 @@ export function activateManaAbility(
   // 605.3a, 601.2h: "Sacrifice a creature" in a mana ability's cost: the player picks what to sacrifice.
   // 701.26a: "Tap an untapped creature you control" is chosen the same way (the answer's objects are tapped).
   // engine 0.33.0: "Discard a card" (Skirge Familiar) is chosen the same way; the answer's cards are discarded.
-  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p || ("discard" in p && (p.discard as any)?.all !== true));
+  // engine 0.37.0: "Exile a card from your graveyard" (Molt Tender) is chosen the same way; the answer's cards are exiled.
+  const sacParts = m.parts.filter((p) => ("sacrifice" in p && (p.sacrifice as any).object !== "self") || "tapUntapped" in p || ("discard" in p && (p.discard as any)?.all !== true) || ("exile" in p && (p.exile as any)?.object !== "self" && (p.exile as any)?.select !== undefined));
   const tapping = sacParts.length > 0 && "tapUntapped" in sacParts[0];
   const discarding = sacParts.length > 0 && "discard" in sacParts[0];
+  const exiling = sacParts.length > 0 && "exile" in sacParts[0];
   let sacrificed: ObjectId[] = [];
   let tapped: ObjectId[] = [];
   let discarded: ObjectId[] = [];
+  let exiled: ObjectId[] = [];
   if (sacParts.length) {
-    const spec = tapping ? (sacParts[0] as any).tapUntapped : discarding ? (sacParts[0] as any).discard : (sacParts[0] as any).sacrifice;
+    const spec = tapping ? (sacParts[0] as any).tapUntapped : discarding ? (sacParts[0] as any).discard : exiling ? (sacParts[0] as any).exile : (sacParts[0] as any).sacrifice;
     const n = typeof spec.count === "number" ? spec.count : 1;
-    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : discarding ? manaDiscardCandidates(s0, seat, id, spec) : sacrificeCandidates(s0, seat, id, spec);
-    if ((tapping || discarding) && candidates.length < n) {
+    const candidates = tapping ? manaTapCandidates(s0, seat, id, m.parts) : discarding ? manaDiscardCandidates(s0, seat, id, spec) : exiling ? manaExileCandidates(s0, seat, id, spec) : sacrificeCandidates(s0, seat, id, spec);
+    if ((tapping || discarding || exiling) && candidates.length < n) {
       // 601.2h, 734: the activation began and its cost can't be paid, so it is undone (nothing was tapped)
-      ev.push({ type: "castRolledBack", seat, reason: discarding ? `not enough cards to discard (${n} needed)` : `nothing untapped to tap for it (${n} needed)` });
+      ev.push({ type: "castRolledBack", seat, reason: discarding ? `not enough cards to discard (${n} needed)` : exiling ? `not enough cards to exile (${n} needed)` : `nothing untapped to tap for it (${n} needed)` });
       return s0;
     }
-    const verb = tapping ? "untapped to tap" : discarding ? "to discard" : "to sacrifice";
+    const verb = tapping ? "untapped to tap" : discarding ? "to discard" : exiling ? "to exile" : "to sacrifice";
     if (!more.sacrifice) {
       const [s1, did] = nextDecisionId(s0);
-      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping || discarding ? "cost" : "sacrifice", prompt: `Choose ${n} ${verb}`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: discarding };
+      const decision: Decision = { id: did, seat, kind: "chooseObjects", purpose: tapping || discarding || exiling ? "cost" : "sacrifice", prompt: `Choose ${n} ${verb}`, options: [], candidates, min: n, max: n, default: { objects: candidates.slice(0, n) }, hiddenFromOthers: discarding };
       return { ...s1, pendingDecision: decision, manaPaying: { seat, object: id, ability, ...(color ? { color } : {}), mana: bundle, resume: s0.pendingDecision } };
     }
     if (more.sacrifice.length !== n || new Set(more.sacrifice).size !== n || !more.sacrifice.every((x) => candidates.includes(x))) return `choose ${n} ${verb}`;
     if (tapping) tapped = more.sacrifice;
     else if (discarding) discarded = more.sacrifice;
+    else if (exiling) exiled = more.sacrifice;
     else sacrificed = more.sacrifice;
   }
   // 605.4a (engine 0.28.0): a triggered mana ability this sets off that adds "one mana of any color" (Fertile
@@ -302,6 +314,7 @@ export function activateManaAbility(
   let s = s0;
   for (const x of tapped) s = setTapped(s, ev, x, true);
   for (const x of discarded) [s] = discardObject(s, ev, seat, x);
+  for (const x of exiled) [s] = moveObject(s, ev, x, "exile");
   for (const p of m.parts) {
     if ("tap" in p) s = setTapped(s, ev, id, true);
     if ("untap" in p) s = setTapped(s, ev, id, false);
@@ -381,7 +394,7 @@ export function castActions(s: GameState, seat: Seat): Action[] {
       for (const c of costAbilities(o, face)) if (c.alternative !== undefined && typeof c.name === "string") tryCast(id, face, c.name);
     }
     // 702.37c (engine 0.23.0): cast face down for {3}
-    if (faceKeyword(o, 0, "morph")) tryCast(id, 0, "morph");
+    if (faceKeyword(o, 0, "morph") || faceKeyword(o, 0, "disguise")) tryCast(id, 0, "morph");
     // 702.102a (engine 0.29.0): fuse: both halves of a split card from your hand
     if (canFuse(o)) tryCast(id, 0, "fuse");
   }
@@ -476,7 +489,7 @@ function castRefusalRest(s: GameState, seat: Seat, id: ObjectId, face?: number, 
     // 702.37c (engine 0.23.0): "You may cast this card as a 2/2 face-down creature with no text, no name, no
     // subtypes, and no mana cost by paying {3} rather than paying its mana cost." From your hand only here.
     if (o.zone !== "hand" || o.owner !== seat) return "a card is cast face down from your hand";
-    if (!faceKeyword(o, 0, "morph")) return "that card has no morph";
+    if (!faceKeyword(o, 0, "morph") && !faceKeyword(o, 0, "disguise")) return "that card has no morph or disguise";
   } else if (via === "disturb") {
     // 702.146a (engine 0.35.0): checked in castRefusal (from your graveyard, transformed)
   } else if (via === "foretell") {
@@ -596,6 +609,15 @@ export function activateActions(s: GameState, seat: Seat): Action[] {
 }
 
 /** engine 0.28.0 (602.5d): "During your turn, you may activate equip abilities any time you could cast an instant" (Forge Anew). */
+/**
+ * engine 0.37.0 (606.3): how many rules in force name this permanent under a loyalty key: `extraLoyalty` (one more
+ * loyalty activation each turn per rule: Oath of Teferi, The Chain Veil) or `loyaltyInstant` (its loyalty abilities
+ * any time you could cast an instant: Teferi, Master of Time; The Wandering Emperor).
+ */
+function loyaltyRule(s: GameState, id: ObjectId, key: "extraLoyalty" | "loyaltyInstant"): number {
+  return rulesInForce(s).filter((r) => r.rule[key] !== undefined && ruleObjects(s, r, r.rule[key] as Json).includes(id)).length;
+}
+
 function equipAnyTime(s: GameState, seat: Seat): boolean {
   return s.turn.activeSeat === seat && rulesInForce(s).some((r) => r.rule.equipInstant === true && r.controller === seat);
 }
@@ -619,9 +641,10 @@ export function activateRefusal(s: GameState, seat: Seat, id: ObjectId, ability:
   if (controllerOf(s, id) !== seat) return "you don't control that";
   const forbidden = activationForbidden(s, id, false);
   if (forbidden) return forbidden;
-  if (a.sorcery && !sorceryTime(s, seat) && !(a.from === "equip" && equipAnyTime(s, seat))) return "that can only be activated in your main phase with an empty stack";
+  if (a.sorcery && !sorceryTime(s, seat) && !(a.from === "equip" && equipAnyTime(s, seat)) && !(a.kind === "loyalty" && loyaltyRule(s, id, "loyaltyInstant") > 0)) return "that can only be activated in your main phase with an empty stack";
   if (a.kind === "loyalty") {
-    if (s.turnMemory.loyaltyUsed.includes(id)) return "this planeswalker already used a loyalty ability this turn (606.3)";
+    // engine 0.37.0 (606.3): "activate the loyalty abilities of planeswalkers you control twice each turn" (extraLoyalty)
+    if (s.turnMemory.loyaltyUsed.filter((x) => x === id).length >= 1 + loyaltyRule(s, id, "extraLoyalty")) return "this planeswalker already used a loyalty ability this turn (606.3)";
     if ((a.loyalty ?? 0) < 0 && (o.counters.loyalty ?? 0) < -(a.loyalty ?? 0)) return "not enough loyalty";
   }
   if (a.oncePerTurn && s.turnMemory.activated.includes(`${o.cardId}:${a.face}:${a.index}`)) return "only once each turn";
@@ -689,7 +712,7 @@ export function beginCast(s1: GameState, ev: GameEvent[], seat: Seat, id: Object
   // 601.2a: the card moves to the stack. Its upFace says which face is being cast (712.8f).
   const [s, spell] = moveObject({ ...s0, pendingDecision: null }, ev, id, "stack", {
     controller: seat,
-    ...(via === "morph" ? { faceDown: "morph" as const } : {}), // 708.4: cast face down
+    ...(via === "morph" ? { faceDown: faceKeyword(o, 0, "morph") ? ("morph" as const) : ("disguise" as const) } : {}), // 708.4: cast face down (702.168a: disguise)
     // 712.8a (engine 0.32.0): a transforming card cast "transformed" goes on the stack back face up (712.6b)
     upFace: o.def.layout === "modal_dfc" || o.def.layout === "transform" ? face : 0,
     castInfo: { face, fromZone: o.zone, turn: s0.turn.number, ...(via ? { via } : {}), ...(found?.p.exileAfter || preset.exileAfter ? { exileAfter: true } : {}), ...(s0.turn.activeSeat === seat && (s0.turn.step === "main1" || s0.turn.step === "main2") ? { mainPhase: true } : {}), ...(sorceryTime(s0, seat) ? { sorceryTime: true } : {}) },
@@ -1227,6 +1250,12 @@ function costOptionPayable(s: GameState, c: CastInProgress, cost: Json, i: numbe
       const n = typeof spec?.count === "number" ? spec.count : spec?.count === "any" ? 0 : 1;
       if (s.zones.battlefield.filter((id) => chars(s, id).controller === c.seat && !cantBeSacrificed(s, id) && (!spec?.select || matches(s, ctx, { o: id }, spec.select))).length < n) return false;
     }
+    // engine 0.37.0: "tap an untapped artifact you control" as one choice of additional cost (Disruption Protocol)
+    if ("tapUntapped" in p) {
+      const spec = p.tapUntapped as any;
+      const n = typeof spec?.count === "number" ? spec.count : 1;
+      if (!spec?.upTo && untappedFor(s, c.seat, ctx, spec?.select).length < n) return false;
+    }
   }
   return true;
 }
@@ -1459,6 +1488,14 @@ function abilityReduction(s: GameState, c: CastInProgress, o: GameObject, cost: 
   for (const { controller, r, ctx } of staticCostEffects(s, "costReduction")) {
     if (r.abilities === undefined || !coversCaster(r.player, c.seat, controller)) continue;
     if (!maybeObj(s, source) || !matches(s, ctx, { o: source }, r.abilities)) continue;
+    // engine 0.37.0: `equip: true` reduces only equip abilities ("Equip abilities you activate cost {1} less"),
+    // `equip: { target }` only those targeting a matching creature ("equip abilities that target it", Cloud)
+    if (r.equip !== undefined) {
+      if (stackActivatable(o)?.from !== "equip") continue;
+      const want0 = r.equip && typeof r.equip === "object" && !Array.isArray(r.equip) ? (r.equip as { target?: Json }).target : undefined;
+      const want = want0 === "self" ? { self: true } : want0;
+      if (want !== undefined && !Object.values({ ...(o.targets ?? {}), ...c.targets }).some((refs) => refs.some((t) => matches(s, ctx, t, want)))) continue;
+    }
     n += Math.max(0, numberOf(s, ctx, r.amount));
     if (r.minOne) floor = true;
   }

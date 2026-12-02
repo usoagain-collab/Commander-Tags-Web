@@ -1,0 +1,106 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "cd2720c2-522c-4fdc-9cef-9c5ce250fe7b",
+  "name": "Zara, Renegade Recruiter",
+  "oracleHash": "0a162f8795ff629c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "objects": {
+                  "select": {
+                    "zone": "hand",
+                    "controller": "defending"
+                  }
+                },
+                "as": "h"
+              }
+            },
+            {
+              "choose": {
+                "from": "$h",
+                "select": {
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "as": "c",
+                "prompt": "You may put a creature card from it onto the battlefield tapped and attacking"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$c"
+                }
+              },
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "type": "planeswalker",
+                      "controller": "defending"
+                    },
+                    "count": {
+                      "min": 0,
+                      "max": 1
+                    },
+                    "as": "pw",
+                    "prompt": "Choose a planeswalker that player controls for it to attack, or none to attack the player"
+                  }
+                },
+                {
+                  "move": {
+                    "to": "battlefield",
+                    "object": "$c",
+                    "underControlOf": "you",
+                    "tapped": true,
+                    "as": "put",
+                    "attacking": {
+                      "union": [
+                        "$pw",
+                        {
+                          "select": {
+                            "kind": "player",
+                            "player": "defending"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": "end"
+                    },
+                    "effect": [
+                      {
+                        "bounce": "$put"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

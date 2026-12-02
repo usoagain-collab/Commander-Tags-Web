@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8d571129-9030-47e0-9624-a49fb63e5a1b",
+  "name": "Ilharg, the Raze-Boar",
+  "oracleHash": "46e0c4d8c4fddf5b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "type": "creature",
+                  "kind": "card"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a creature card from your hand onto the battlefield tapped and attacking",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "tapped": true,
+                "attacking": true,
+                "as": "put"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "move": {
+                      "objects": "$put",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "zoneChange",
+                "from": "battlefield",
+                "to": "graveyard",
+                "object": "self"
+              },
+              {
+                "event": "zoneChange",
+                "from": "battlefield",
+                "to": "exile",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Put Ilharg into its owner's library third from the top?",
+                "do": [
+                  {
+                    "move": {
+                      "object": "self",
+                      "to": "library",
+                      "position": 3
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

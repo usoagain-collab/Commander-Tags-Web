@@ -1,0 +1,268 @@
+{
+  "card": "e802fb53-7cf5-46bc-8a0b-f99cf5c20f74",
+  "name": "Teferi, Master of Time",
+  "tests": [
+    {
+      "name": "Teferi +1: draw a card, then discard Forest; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Teferi, Master of Time"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Master of Time",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Teferi, Master of Time",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Teferi's loyalty abilities work on seat 1's turn: +1 on turn 1 and again on seat 1's turn 2, but not twice in one turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Master of Time"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Master of Time",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Teferi, Master of Time",
+            "ability": 0
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "activate": "Teferi, Master of Time",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teferi, Master of Time",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Teferi \u22123: seat 1's Hill Giant phases out (seat 0's own Grizzly Bears isn't a choice) and phases back in on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Teferi, Master of Time",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Master of Time",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "phasedOut": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Hill Giant",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Teferi, Master of Time",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi \u221210: seat 0 takes two extra turns (turns 2 and 3), then seat 1 takes turn 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Teferi, Master of Time",
+                "counters": {
+                  "loyalty": 10
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Master of Time",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "number": 4
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Teferi, Master of Time"
+          ]
+        }
+      ]
+    }
+  ]
+}

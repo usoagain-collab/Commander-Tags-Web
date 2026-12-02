@@ -345,6 +345,8 @@ export function ceaseToExist(s: GameState, ev: GameEvent[], id: ObjectId): GameS
   let s1 = withZoneList(s, o.zone, seat, zoneList(s, o.zone, seat).filter((x) => x !== id));
   if (o.status.phasedOut) s1 = { ...s1, zones: { ...s1.zones, phased: (s1.zones.phased ?? []).filter((x) => x !== id) } };
   ev.push({ type: "ceased", object: id });
+  // engine 0.37.0 (113.7a): an ability that left the stack is remembered, so "that ability's source" still reads
+  if (o.ability) s1 = { ...s1, lastKnownSpells: pmapSet(s1.lastKnownSpells ?? pmapEmpty(), id, o) };
   return { ...s1, objects: pmapDelete(s1.objects, id) };
 }
 
