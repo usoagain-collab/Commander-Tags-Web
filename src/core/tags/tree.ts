@@ -1,5 +1,5 @@
 // The oracle tag tree, ported from the prototype (linkTree / descendants / ancestors / depthOf / tagPath).
-// Cards are tagged at ONE level only; parents are implied by the tree (CLAUDE.md, Scryfall data facts).
+// Cards are tagged at ONE level only; parents are implied by the tree (CLAUDE.md, Scryfall facts).
 
 /** As served by /api/tag-tree (SQL: oracle_tag_tree). */
 export type TagTreePayload = {

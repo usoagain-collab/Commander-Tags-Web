@@ -1,6 +1,6 @@
 // Bracket estimate (Phase 5a): the lowest bracket the deck's CARDS allow, with every finding that set it.
 // Cards can't show intent (1 vs 2, 4 vs 5, "early" combos), so the result is a floor: the deck plays at this
-// bracket or higher, and it never claims 5 (CLAUDE.md, Phase 5 plan).
+// bracket or higher, and it never claims 5 (docs/features/brackets.md, Phase 5 plan).
 import type { DeckLine } from "@/core/deck/model";
 import { BRACKET_RULES, COMBO_TAG_NAMES, type BracketNumber } from "./rules";
 

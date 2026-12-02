@@ -1,5 +1,5 @@
 // A card's printings, fetched live from Scryfall when the picker opens: storing every printing would not fit the
-// free database (CLAUDE.md, Data layer). Remembered for the rest of the visit.
+// free database (docs/features/data-and-hosting.md, Data layer). Remembered for the rest of the visit.
 import { foilFor, type ChosenPrinting } from "@/core/deck/printing";
 
 export type ScryfallPrint = {
