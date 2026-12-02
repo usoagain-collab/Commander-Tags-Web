@@ -28,8 +28,8 @@ safety net for the refactor: if one breaks, a change broke something a person wo
 | Folder | Project | What |
 | --- | --- | --- |
 | `public/` | public (signed out, desktop) | home, guide, terms, privacy, login, 404, precons, browse, try the builder, private deck stays private |
-| `app/` | signed-in (desktop) | My decks, new deck, quick add, undo / redo, import, export, card sheet, rename, Suggest, Search, Stats, Bracket, History, Share, playtest, collection import, wish list, settings, scanner screen |
-| `phone/` | phone (Pixel 7) | deck page and the touch playtester |
+| `app/` | signed-in (desktop) | My decks, new deck, quick add, undo / redo, import, export, card sheet, rename, Suggest, Search, Stats, Bracket, History, Share, playtest, collection import, wish list, settings, scanner screen, movable panels and card size |
+| `phone/` | phone (Pixel 7) | deck page, the touch playtester, panel order on the deck page and collection |
 
 Helpers in `support/`: `fixtures.ts` (the `deck` fixture, `openDeck`, `fromMore`, `quickAdd`, `exportedText`,
 `waitForSaved`), `admin.ts` (seeding and reading the database).

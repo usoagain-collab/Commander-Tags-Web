@@ -1,18 +1,19 @@
 "use client";
 
-// The panels beside the deck (refactor M5a): Roles, Top tags and My tags. Each reads the editor on its own, so the
-// layout can put it anywhere: the left column, the narrow screens' fold, and later any place you move it (M5b).
+// The panels beside the deck (refactor M5a, movable since M5b): Roles, Top tags and My tags. Each reads the editor
+// on its own, so the shared layout shell can put it left, right, above or below the cards, or the phones' fold.
 import { customKey, roleNameFromLabel, withoutBracketTargets, withRoleHidden } from "@/core/tags/role-settings";
 import { landBaseAbout } from "@/core/deck/land-base-about";
 import { myTagHighlight } from "@/core/tags/my-tags";
 import { mergeOrder } from "@/core/tags/order";
 import { splitKey, themeSettingsToSaved, treeCard } from "@/core/tags/themes";
 import { prettyTag, roleColor } from "@/core/tags/pretty";
-import { RAIL_COLLAPSED, RAIL_DEFAULT } from "@/lib/tags/layout-prefs";
+import { shownPanels } from "@/core/layout/panels";
+import type { ShellPanel } from "@/components/panel-layout/types";
 import { RoleProfile, RoleRail } from "../role-profile";
 import { highlightValue, TopTags } from "../top-tags";
 import { MyTagsPanel } from "../my-tags-ui";
-import { RailHandle } from "../rail-handle";
+import { PreviewBody } from "./preview-panel";
 import { useEditor } from "./context";
 import { FoldTab } from "./bits";
 
@@ -121,56 +122,108 @@ export function MyTagsSection({ hideTitle = false }: { hideTitle?: boolean }) {
   );
 }
 
-/** Wide screens: the left column, as wide as you drag it. Narrow widths show only the roles and a few tags. */
-export function LeftRail() {
-  const ed = useEditor();
-  const { stage, highlight, toggleHighlight, setRail } = ed;
+/** A short list of names and counts: the slim version of Top tags and My tags in a narrow side column. */
+function SlimList({ items, highlight, onPick, empty }: { items: { key: string; label: string; count: number; value: string }[]; highlight: string | null; onPick: (value: string) => void; empty: string }) {
+  if (!items.length) return <p className="text-[13px] opacity-60">{empty}</p>;
   return (
-    <aside className="relative hidden min-w-0 xl:block">
-      <RailHandle onDrag={ed.dragRail} onDone={setRail} />
-      <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto pb-6 pr-1">
-        {stage !== "full" ? (
+    <ul className="text-[13px]">
+      {items.map((t) => (
+        <li key={t.key}>
+          <button
+            type="button"
+            onClick={() => onPick(t.value)}
+            aria-pressed={highlight === t.value}
+            title={`Highlight the cards tagged ${t.label}`}
+            className={`flex min-h-8 w-full items-center justify-between gap-1 rounded px-1 text-left hover:bg-foreground/5 ${highlight === t.value ? "bg-amber-400/20" : ""}`}
+          >
+            <span className="truncate">{t.label}</span>
+            <span className="shrink-0 tabular-nums opacity-60">{t.count}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The deck page's movable panels (M5b), for the shared layout shell. Roles, Top tags and My tags have slim versions
+ * for a narrow side column (the left column's standard width); My tags is only for the deck's owner, and the card
+ * preview only while Preview is Docked.
+ */
+export function useDeckPanels(): ShellPanel[] {
+  const ed = useEditor();
+  const { highlight, toggleHighlight, ownerOnly, previewMode } = ed;
+  const panels: ShellPanel[] = [
+    {
+      id: "roles",
+      title: "Roles",
+      slim: true,
+      render: ({ stage, expand }) =>
+        stage === "full" ? (
+          <RolesPanel hideTitle />
+        ) : (
           <RoleRail
             compact={stage === "compact"}
             roles={ed.shownRoles}
             counts={ed.counts}
             highlight={highlight}
-            tags={ed.shownThemes.slice(0, 6).map((t) => ({ key: t.key, label: prettyTag(t.label), count: t.count, value: highlightValue(t) }))}
+            tags={[]}
             onHighlightRole={(key) => toggleHighlight(`role:${key}`)}
             onHighlightTag={toggleHighlight}
-            onExpand={() => setRail(RAIL_DEFAULT)}
+            onExpand={expand}
           />
+        ),
+    },
+    {
+      id: "tags",
+      title: "Top tags",
+      slim: true,
+      render: ({ stage }) =>
+        stage === "full" ? (
+          <TopTagsPanel hideTitle />
         ) : (
-          <>
-            <button type="button" onClick={() => setRail(RAIL_COLLAPSED)} className="mb-2 min-h-8 text-[13px] underline opacity-80 hover:opacity-100" title="Shrink this column so the cards get the room">
-              ‹ Collapse
-            </button>
-            {/* Dragged wider, the panel flows into more columns, so more of it shows at once. */}
-            <div className="gap-x-6 [column-width:250px] [&_h2]:break-after-avoid [&_li]:break-inside-avoid">
-              <RolesPanel />
-              <div className="mt-6 border-t border-foreground/10 pt-4">
-                <TopTagsPanel />
-              </div>
-              {!ed.ownerOnly && (
-                <div className="mt-6 border-t border-foreground/10 pt-4">
-                  <MyTagsSection />
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-    </aside>
-  );
+          <SlimList
+            items={ed.shownThemes.slice(0, 6).map((t) => ({ key: t.key, label: prettyTag(t.label), count: t.count, value: highlightValue(t) }))}
+            highlight={highlight}
+            onPick={toggleHighlight}
+            empty="Tags show once the deck has cards."
+          />
+        ),
+    },
+  ];
+  if (!ownerOnly)
+    panels.push({
+      id: "mine",
+      title: "My tags",
+      slim: true,
+      render: ({ stage }) =>
+        stage === "full" ? (
+          <MyTagsSection hideTitle />
+        ) : (
+          <SlimList
+            items={ed.myTags.tags.map((t) => ({ key: t.id, label: t.name, count: ed.myTagCounts[t.id] ?? 0, value: myTagHighlight(t.id) }))}
+            highlight={highlight}
+            onPick={toggleHighlight}
+            empty="None yet. Add one from a card."
+          />
+        ),
+    });
+  if (previewMode === "docked") panels.push({ id: "preview", title: "Card preview", render: () => <PreviewBody /> });
+  return panels;
 }
 
 /** Narrower screens: roles stay in view as a strip; targets and tags sit behind one row of tabs. */
+const TAB_NAMES = { roles: "Roles", tags: "Top tags", mine: "My tags" } as const;
+
 export function NarrowPanels() {
   const ed = useEditor();
-  const { roles, counts, highlight, toggleHighlight, fold, setFold, ownerOnly } = ed;
+  const { roles, counts, highlight, toggleHighlight, fold, setFold, ownerOnly, layout } = ed;
+  // In the order you chose (Layout), leaving out hidden panels; the card preview is for mice, not phones.
+  const tabs = shownPanels(layout).filter((id): id is keyof typeof TAB_NAMES => id in TAB_NAMES && (id !== "mine" || !ownerOnly));
+  const showRoles = layout.place.roles !== "hidden";
   return (
     <>
-      {roles.length > 0 && (
+      {showRoles && roles.length > 0 && (
         <div className="mb-1.5 flex items-baseline justify-between gap-2 xl:hidden">
           <h2 className="display text-lg">What this deck needs</h2>
           <span className="text-[13px] opacity-75">
@@ -178,7 +231,7 @@ export function NarrowPanels() {
           </span>
         </div>
       )}
-      {roles.length > 0 && (
+      {showRoles && roles.length > 0 && (
         <ul aria-label="Roles" className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 xl:hidden">
           {/* Design refresh (option E): roles that are short come first, since they're the ones you'd tap. */}
           {[...roles]
@@ -210,19 +263,13 @@ export function NarrowPanels() {
         </ul>
       )}
       <div className="mb-3 flex gap-2 xl:hidden">
-        <FoldTab active={fold === "roles"} onClick={() => setFold(fold === "roles" ? null : "roles")}>
-          Roles
-        </FoldTab>
-        <FoldTab active={fold === "tags"} onClick={() => setFold(fold === "tags" ? null : "tags")}>
-          Top tags
-        </FoldTab>
-        {!ownerOnly && (
-          <FoldTab active={fold === "mine"} onClick={() => setFold(fold === "mine" ? null : "mine")}>
-            My tags
+        {tabs.map((id) => (
+          <FoldTab key={id} active={fold === id} onClick={() => setFold(fold === id ? null : id)}>
+            {TAB_NAMES[id]}
           </FoldTab>
-        )}
+        ))}
       </div>
-      {fold && (
+      {fold && tabs.includes(fold) && (
         <div className="panel mb-4 p-3 xl:hidden">
           {fold === "roles" && <RolesPanel hideTitle />}
           {fold === "tags" && <TopTagsPanel hideTitle />}

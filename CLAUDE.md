@@ -557,6 +557,15 @@ Legal notices (Nov 11, 2026): the footer in src/app/layout.tsx and the Terms pag
 - **No screen file over 500 lines** (`npm run perf:check` counts them): big screens are split into `*-parts`, `*-sections` and similar siblings, and the scanners' state lives in hooks in `src/lib/scan/` (`use-card-scanner.ts`, `use-model-scanner.ts`, `use-scan-lab.ts`).
 - The design check matches a finding moved to another file as the same finding, so splits don't fail it.
 
+## Movable panels and card size (refactor M5b, Dec 2, 2026)
+- **One shared shell** in `src/components/panel-layout/` (`PanelShell`, `NarrowStack`, `PanelFrame`, `LayoutMenu`, `CardSizeSlider`, `SideHandle`), used by the deck page and the collection: the cards always in the middle, each panel left, right, top, bottom or hidden. Layout logic is pure in `src/core/layout/panels.ts` (tested), card size in `card-size.ts`.
+- **Saved per account and per page** in `profiles.tag_view["layout:deck"]` / `["layout:collection"]` and `["cardSize:deck"]` / `["cardSize:collection"]` ({grid, stacks}; none = automatic). A key of its own per page on purpose: `useTagViewPrefs` now saves only the keys a page changed (`setTagView`), so two open pages never overwrite each other. No migration.
+- **Moving:** each panel's ⋯ menu (Move to Left / Right / Top / Bottom, up, down, Hide), dragging its header on desktop (mouse only; five drop places appear), or the toolbar's **▦ Layout** button (every panel with its place, so hidden ones come back; Reset layout). Below the breakpoint (deck `xl`, collection `lg`) the page is one column: Layout shows Show and up / down, and the deck's fold tabs follow that order.
+- **Deck page panels** (`editor/side-panels.tsx` `useDeckPanels`, `editor/panel-layout.ts`): Roles, Top tags, My tags (owner only) left, Card preview right. Side columns keep drag-to-resize; under 250 px they show slim versions (Edit › widens to 280, ‹ Collapse shrinks to 160). The old `railWidth` is still the starting left width. **The card preview shows only while Preview is Docked**: hiding it sets Preview to Far side, placing it docks it; below 1280 px a docked preview floats instead. The cards grow (`roomy`) while no side column shows a full panel.
+- **Collection panels** (`collection-layout.tsx`): Summary, Binders and boxes, Filters and sort on top, Card preview hidden at first. A binder's own look stays in the middle. The size slider sits in Filters and sort; inside a binder the binder's own card size wins and the slider hides.
+- **Gotcha:** never name a file `layout.ts(x)` (or page, loading, error, template) anywhere under `src/app/`: Next treats it as a route file and the build fails. Hence `editor/panel-layout.ts`.
+- Browser tests: `e2e/app/layout.spec.ts`, `e2e/phone/layout.spec.ts` (serial; they reset the layout keys before and after).
+
 ## Stack (decided)
 
 - **Next.js + TypeScript**, hosted on **Vercel** (free tier).

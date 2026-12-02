@@ -27,6 +27,7 @@ build. Cross-platform globals that browsers, Node and React Native all have (`fe
 | `cutter/` | Smart Cutter engine and archetypes |
 | `playtest/` | Goldfish game state and multiplayer room views |
 | `engine-table/` | Bot table on the rules engine: bots, driver, coverage, labels |
+| `layout/` | Movable panels: where each panel sits, order, folds, side widths; card size per page |
 | `scan/` | Scanner math: card finding, collector line, names, catalog, decide, printing check |
 | `search/` | Scryfall query building, filters, wording phrases |
 | `scryfall/` | Live Scryfall reads (card details, printings, catalogs, oracle ids, fetch with retry) |

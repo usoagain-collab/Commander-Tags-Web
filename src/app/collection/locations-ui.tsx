@@ -65,7 +65,10 @@ export function LocationBar({
   onView,
   onNew,
   onDropCards,
+  column = false,
 }: {
+  /** In a side column (M5b): one chip per row instead of a sideways-scrolling bar. */
+  column?: boolean;
   locations: CollectionLocation[];
   counts: Map<string, number>;
   total: number;
@@ -99,7 +102,7 @@ export function LocationBar({
         }
       : {};
   return (
-    <nav aria-label="Binders and boxes" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+    <nav aria-label="Binders and boxes" className={column ? "flex flex-col items-stretch gap-2" : "flex gap-2 overflow-x-auto pb-1"}>
       <button type="button" aria-pressed={view === "all"} onClick={() => onView("all")} className={chip(view === "all")}>
         All cards <span className="opacity-60">{total}</span>
       </button>

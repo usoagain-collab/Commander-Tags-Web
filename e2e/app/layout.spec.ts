@@ -1,0 +1,95 @@
+// Movable panels and card size (refactor M5b) on the deck page and the collection, on a desktop screen.
+import { removeFromCollection, resetLayouts, seedCollection, tagView } from "../support/admin";
+import { expect, needsSignIn, openDeck, test } from "../support/fixtures";
+import type { Page } from "@playwright/test";
+
+needsSignIn();
+// One account holds the layouts, so these run one at a time and put everything back afterwards.
+test.describe.configure({ mode: "serial" });
+test.beforeEach(resetLayouts);
+test.afterEach(resetLayouts);
+
+const inPlace = (page: Page, place: string, panel: string) => page.locator(`[data-place="${place}"] [data-panel="${panel}"]`);
+
+async function moveWithMenu(page: Page, title: string, to: string) {
+  await page.getByRole("button", { name: `Move or hide ${title}` }).first().click();
+  await page.getByRole("menuitemradio", { name: to }).click();
+}
+
+test("deck page: a panel moves with its menu, stays moved after a reload, and Reset layout puts it back", async ({ page, deck }) => {
+  await openDeck(page, deck);
+  await expect(inPlace(page, "left", "roles")).toBeVisible();
+  await moveWithMenu(page, "Roles", "Right");
+  await expect(inPlace(page, "right", "roles")).toBeVisible();
+  await expect.poll(async () => ((await tagView())["layout:deck"] as { place?: Record<string, string> } | undefined)?.place?.roles).toBe("right");
+
+  await page.reload();
+  await expect(inPlace(page, "right", "roles")).toBeVisible();
+
+  await page.getByRole("button", { name: /Layout/ }).click();
+  await page.getByRole("button", { name: "Reset layout" }).click();
+  await expect(inPlace(page, "left", "roles")).toBeVisible();
+});
+
+test("deck page: drag a panel below the cards, hide one from Layout, and change the card size", async ({ page, deck }) => {
+  await openDeck(page, deck);
+  const header = page.locator('[data-panel="tags"] h2').first();
+  const box = (await header.boundingBox())!;
+  await page.mouse.move(box.x + 8, box.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y + 40, { steps: 4 });
+  const zone = (await page.locator('[data-drop-place="bottom"]').boundingBox())!;
+  await page.mouse.move(zone.x + zone.width / 2, zone.y + zone.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(inPlace(page, "bottom", "tags")).toBeVisible();
+
+  await page.getByRole("button", { name: /Layout/ }).click();
+  await page.getByLabel("Where My tags sits").selectOption("hidden");
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-panel="mine"]')).toHaveCount(0);
+
+  // Visual grid is the first view for new accounts; the slider saves when it's let go.
+  await page.getByLabel("View").first().selectOption("grid");
+  const slider = page.getByRole("slider", { name: "Card size" });
+  await slider.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => ((await tagView())["cardSize:deck"] as { grid?: number } | undefined)?.grid).toBe(200);
+  await page.reload();
+  await expect(page.getByRole("slider", { name: "Card size" })).toHaveValue("200");
+});
+
+test.describe("collection", () => {
+  let seeded: string[] = [];
+  test.beforeEach(async () => {
+    seeded = await seedCollection(["Counterspell", "Brainstorm", "Ponder"]);
+  });
+  test.afterEach(async () => {
+    await removeFromCollection(seeded);
+  });
+
+  test("collection: Filters moves left and survives a reload; the card preview shows the hovered card", async ({ page }) => {
+    await page.goto("/collection");
+    await expect(inPlace(page, "top", "filters")).toBeVisible();
+    await moveWithMenu(page, "Filters and sort", "Left");
+    await expect(inPlace(page, "left", "filters")).toBeVisible();
+    await page.reload();
+    await expect(inPlace(page, "left", "filters")).toBeVisible();
+
+    await page.getByRole("button", { name: /Layout/ }).click();
+    await page.getByLabel("Where Card preview sits").selectOption("right");
+    await page.keyboard.press("Escape");
+    await page.getByRole("img", { name: "Brainstorm" }).first().hover();
+    await expect(inPlace(page, "right", "preview").getByText("Brainstorm")).toBeVisible();
+  });
+
+  test("collection: the card size slider changes Visual grid and is remembered", async ({ page }) => {
+    await page.goto("/collection");
+    await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Visual grid" }).click();
+    const slider = page.getByRole("slider", { name: "Card size" });
+    await slider.focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+    await expect.poll(async () => ((await tagView())["cardSize:collection"] as { grid?: number } | undefined)?.grid).toBe(120);
+    await page.reload();
+    await expect(page.getByRole("slider", { name: "Card size" })).toHaveValue("120");
+  });
+});

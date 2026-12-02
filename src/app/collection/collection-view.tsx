@@ -40,13 +40,17 @@ import {
 } from "@/core/deck/locations";
 import { useLocations } from "@/lib/deck/use-locations";
 import { CollectionSheet } from "./collection-sheet";
-import { BinderPages, CustomizeLocation, LocationBar, LocationHeader, NewLocation, SIZE_COLUMNS, SIZE_STACK } from "./locations-ui";
+import { BinderPages, CustomizeLocation, LocationHeader, NewLocation, SIZE_COLUMNS, SIZE_STACK } from "./locations-ui";
 import { resolveImport } from "./import-collection";
 import { ScanCards } from "./scan-cards";
 import { DropTray, HowMany, MoveMenu, SelectBar } from "./move-ui";
-import { Toolbar, Heading, Tile, Pocket, Stack, TextRow, ImportPanel } from "./collection-parts";
+import { Heading, Tile, Pocket, Stack, TextRow, ImportPanel } from "./collection-parts";
 import { money } from "./collection-parts";
 import { useCollectionMoves } from "./collection-moves";
+import { COLLECTION_DEFAULTS, collectionPanels, useCollectionLayout } from "./collection-layout";
+import { NarrowStack, PanelShell, useFrameOps } from "@/components/panel-layout/panel-shell";
+import { LayoutMenu } from "@/components/panel-layout/layout-menu";
+import { gridStyle, stackStyle } from "@/core/layout/card-size";
 
 const PAGE = 200;
 
@@ -91,6 +95,10 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const [message, setMessage] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
+  // Movable panels and card size (M5b).
+  const panelLayout = useCollectionLayout(tagView, updateTagView);
+  const [hovered, setHovered] = useState<CollectionItem | null>(null);
+  const [liveSize, setLiveSize] = useState<number | null>(null);
 
   // Card details for every card you own (names, types, default images), fetched once per new card.
   const ids = useMemo(() => [...new Set(collection.rows.map((r) => r.oracle_id))], [collection.rows]);
@@ -123,7 +131,8 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const itemsOf = (keys: string[]) => keys.flatMap((k) => byKey.get(k) ?? []);
   const mv = useCollectionMoves({ collection, locations, itemsOf, setMessage, setOpen });
   const { selecting, setSelecting, selected, setSelected, menu, setMenu, dragging, moveAfterNew, setMoveAfterNew, asking, setAsking, endSelect, closeMenu, selectedItems } = mv;
-  const { moveKeys, commitMove, bind, dropOn } = mv;
+  const { moveKeys, commitMove, dropOn } = mv;
+  const bind = (it: CollectionItem) => ({ ...mv.bind(it), onMouseEnter: () => setHovered(it) });
   const known = collection.rows.filter((r) => cards[r.oracle_id]);
   const copies = known.reduce((s, r) => s + r.quantity, 0);
   const value = known.reduce((s, r) => s + r.quantity * rowUnitPrice(r, priceCard(cards[r.oracle_id], priceSource).price_usd, priceSource), 0);
@@ -133,6 +142,9 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const knownHere = inView.filter((r) => cards[r.oracle_id]);
   const valueHere = knownHere.reduce((s, r) => s + r.quantity * rowUnitPrice(r, priceCard(cards[r.oracle_id], priceSource).price_usd, priceSource), 0);
   const size = loc?.style.size ?? "medium";
+  // Outside a binder the size slider decides; inside one, the binder's own card size wins.
+  const sized = !loc && (shownPrefs.view === "grid" || shownPrefs.view === "stacks") ? shownPrefs.view : null;
+  const cardWidth = sized ? (liveSize ?? panelLayout.cardSize(sized)) : null;
   const shownCount = sections.reduce((n, s) => n + s.items.length, 0);
 
   const exportCsv = () => {
@@ -143,6 +155,36 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  // The movable panels (M5b). The preview is for a mouse, so phones never get it.
+  const panels = collectionPanels({
+    summary: { distinct, copies, value, unknownCopies, onUnknown: () => setFilter("unknown") },
+    binders: locations.ready ? { locations: locations.list, counts, total: copies, view, onView: setWhere, onNew: () => setNewLocation(true), onDropCards: dropOn } : null,
+    toolbar: {
+      prefs: shownPrefs,
+      setPrefs,
+      layout,
+      layouts: loc ? LAYOUT_LABELS : VIEW_LABELS,
+      setLayout,
+      filter,
+      setFilter,
+      query,
+      setQuery,
+      selecting,
+      onSelect: () => (selecting ? endSelect() : setSelecting(true)),
+    },
+    size: sized && {
+      value: panelLayout.cardSize(sized),
+      auto: sized === "grid" ? 150 : 190,
+      onLive: setLiveSize,
+      onChange: (px) => {
+        setLiveSize(null);
+        panelLayout.setCardSize(sized, px);
+      },
+    },
+    preview: { item: hovered, onOpen: (it) => setOpen(it.card) },
+  });
+  const layoutOps = useFrameOps(panelLayout.layout, new Set(panels.map((p) => p.id)), panelLayout.setLayout);
 
   // Draw at most `limit` items, section by section.
   let left = limit;
@@ -166,13 +208,10 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
                 : "Loading…"
               : known.length === 0
                 ? "Track the cards you own. Your decks then mark which ones you have, and price only what you still need."
-                : `${distinct} different cards · ${copies} copies · about ${money(value)}`}
+                : panelLayout.layout.place.summary === "hidden"
+                  ? `${distinct} different cards`
+                  : "Every card you own, by printing."}
           </p>
-          {unknownCopies > 0 && (
-            <button type="button" onClick={() => setFilter("unknown")} className="mt-1 min-h-9 text-left text-sm text-gold hover:underline">
-              {unknownCopies} {unknownCopies === 1 ? "copy has" : "copies have"} no printing yet. Show them ›
-            </button>
-          )}
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <AddCardBox
@@ -192,6 +231,9 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
             <button type="button" onClick={exportCsv} className="btn min-h-11 px-4">
               ⤒ Export CSV
             </button>
+          )}
+          {known.length > 0 && (
+            <LayoutMenu breakpoint="lg" panels={panels} ops={layoutOps} isDefault={panelLayout.isDefault} onReset={panelLayout.resetLayout} className="min-h-11 px-4" />
           )}
         </div>
       </div>
@@ -261,26 +303,10 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
         </p>
       )}
 
-      {known.length > 0 && locations.ready && (
-        <LocationBar locations={locations.list} counts={counts} total={copies} view={view} onView={setWhere} onNew={() => setNewLocation(true)} onDropCards={dropOn} />
-      )}
-      {loc && <LocationHeader loc={loc} cards={cards} copies={knownHere.reduce((n, r) => n + r.quantity, 0)} value={money(valueHere)} onCustomize={() => setCustomizing(true)} />}
-
       {known.length > 0 && (
-        <>
-          <Toolbar
-            prefs={shownPrefs}
-            setPrefs={setPrefs}
-            layout={layout}
-            layouts={loc ? LAYOUT_LABELS : VIEW_LABELS}
-            setLayout={setLayout}
-            filter={filter}
-            setFilter={setFilter}
-            query={query}
-            setQuery={setQuery}
-            selecting={selecting}
-            onSelect={() => (selecting ? endSelect() : setSelecting(true))}
-          />
+        <PanelShell breakpoint="lg" panels={panels} layout={panelLayout.layout} onLayout={panelLayout.setLayout} standardWidths={COLLECTION_DEFAULTS.widths} className="mt-5">
+          <NarrowStack breakpoint="lg" panels={panels.filter((p) => p.id !== "preview")} layout={panelLayout.layout} onLayout={panelLayout.setLayout} />
+          {loc && <LocationHeader loc={loc} cards={cards} copies={knownHere.reduce((n, r) => n + r.quantity, 0)} value={money(valueHere)} onCustomize={() => setCustomizing(true)} />}
           <p className="mt-2 text-sm opacity-70">
             {shownCount === 0 ? "Nothing matches." : `${shownCount} ${prefs.perCard ? "cards" : "printings"}${shownCount > limit ? `, showing ${limit}` : ""}`}
             {locations.list.length > 0 && !selecting && (
@@ -296,7 +322,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
                 renderPocket={(it) => <Pocket item={it} bind={bind(it)} selected={selected.has(it.key)} />}
               />
             ) : shownPrefs.view === "stacks" ? (
-              <div className={`gap-x-4 ${SIZE_STACK[size]}`}>
+              <div style={stackStyle(cardWidth)} className={`gap-x-4 ${cardWidth ? "" : SIZE_STACK[size]}`}>
                 {drawn.map((s) => (
                   <div key={s.key} className="mb-6 break-inside-avoid">
                     <Heading section={s} show={shownPrefs.group !== "none"} />
@@ -309,7 +335,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
                 <section key={s.key}>
                   <Heading section={s} show={shownPrefs.group !== "none"} />
                   {shownPrefs.view === "grid" ? (
-                    <ul className={`grid gap-2.5 ${SIZE_COLUMNS[size]}`}>
+                    <ul style={gridStyle(cardWidth)} className={`grid gap-2.5 ${cardWidth ? "" : SIZE_COLUMNS[size]}`}>
                       {s.items.map((it) => (
                         <li key={it.key}>
                           <Tile item={it} bind={bind(it)} selected={selected.has(it.key)} />
@@ -332,7 +358,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
               Show {Math.min(PAGE, shownCount - limit)} more
             </button>
           )}
-        </>
+        </PanelShell>
       )}
 
       {open && (

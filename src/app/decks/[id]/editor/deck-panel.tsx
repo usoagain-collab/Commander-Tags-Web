@@ -8,8 +8,51 @@ import { QuickAdd } from "../quick-add";
 import { DeckToolbar } from "../deck-toolbar";
 import { DeckView } from "../deck-views";
 import { Toast } from "../deck-hero";
+import { panelsIn, stageOf } from "@/core/layout/panels";
+import { LayoutMenu } from "@/components/panel-layout/layout-menu";
+import { useFrameOps } from "@/components/panel-layout/panel-shell";
+import { CardSizeSlider } from "@/components/panel-layout/card-size-slider";
 import { useEditor } from "./context";
+import { useDeckPanels } from "./side-panels";
 import { HeaderButton, SaveIndicator } from "./bits";
+
+/** What Visual grid and Stacks look like on automatic, so the size slider starts there. */
+const AUTO_SIZE = { grid: 150, stacks: 190 } as const;
+
+/** The deck toolbar's Layout button and card size slider (M5b). */
+function LayoutTools() {
+  const ed = useEditor();
+  const panels = useDeckPanels();
+  const available = new Set(panels.map((p) => p.id));
+  const ops = useFrameOps(ed.layout, available, ed.setLayout);
+  const sized = ed.view.view === "grid" || ed.view.view === "stacks" ? ed.view.view : null;
+  // Panels that can be placed even while they aren't shown: the docked preview comes back from here too.
+  const listed = [...panels.map((p) => ({ id: p.id, title: p.title })), ...(available.has("preview") || !ed.userId ? [] : [{ id: "preview", title: "Card preview" }])];
+  return (
+    <>
+      {sized && (
+        <CardSizeSlider
+          className="hidden sm:flex"
+          value={ed.cardSize(sized)}
+          auto={AUTO_SIZE[sized]}
+          onLive={ed.setLiveSize}
+          onChange={(px) => {
+            ed.setLiveSize(null);
+            ed.setCardSize(sized, px);
+          }}
+        />
+      )}
+      <LayoutMenu
+        breakpoint="xl"
+        panels={listed}
+        ops={{ ...ops, available: new Set(listed.map((p) => p.id)) }}
+        isDefault={ed.layoutIsDefault}
+        onReset={ed.resetLayout}
+        className="px-2.5 text-sm"
+      />
+    </>
+  );
+}
 
 /** "Who leads this deck?": the first thing a new deck asks. */
 export function CommanderPicker() {
@@ -52,6 +95,9 @@ export function DeckPanel() {
   const ed = useEditor();
   const { readOnly, commanders, prefs, updatePrefs, run, say, flash, view, selecting, highlight, roles, counts, state, sections } = ed;
   const { entries } = state;
+  // The cards grow while no side column shows a full panel (the left column collapsed, as before M5b).
+  const available = new Set(useDeckPanels().map((p) => p.id));
+  const roomy = !(["left", "right"] as const).some((side) => panelsIn(ed.layout, side, available).length > 0 && stageOf(ed.layout.widths[side]) === "full");
   return (
     <>
       {!readOnly && commanders.length > 0 && (
@@ -76,6 +122,9 @@ export function DeckPanel() {
       <div className="sticky top-0 z-20 -mx-4 mt-2 flex flex-wrap items-center gap-2 border-b border-foreground/10 bg-background/90 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0">
         <div className="min-w-0 basis-full sm:basis-auto">
           <DeckToolbar settings={view} onChange={ed.setView} preview={ed.userId ? { value: ed.previewMode, onChange: (v) => updatePrefs({ previewMode: v }) } : undefined} />
+        </div>
+        <div className="flex items-center gap-2">
+          <LayoutTools />
         </div>
         {!readOnly && (
           <div className="flex items-center gap-2 sm:ml-auto">
@@ -117,7 +166,8 @@ export function DeckPanel() {
           <DeckView
             sections={sections}
             view={view.view}
-            roomy={ed.stage !== "full"}
+            roomy={roomy}
+            cardWidth={view.view === "grid" || view.view === "stacks" ? (ed.liveSize ?? ed.cardSize(view.view)) : null}
             collapsed={ed.collapsed}
             readOnly={readOnly}
             onToggle={(k) =>

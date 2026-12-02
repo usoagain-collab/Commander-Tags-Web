@@ -7,6 +7,7 @@ import type { MyTag } from "@/core/tags/my-tags";
 import { CardLine } from "./card-line";
 import { GapTile, DropZone, ParentHeading, Heading, StackHeading, Tile, TileRemove, Stack } from "./deck-tiles";
 import { dragProps } from "./deck-tiles";
+import { gridStyle, stackStyle } from "@/core/layout/card-size";
 
 /** A deck line plus what the views show about it. */
 export type DeckItem = {
@@ -63,6 +64,8 @@ export type Props = {
   onCardDrop?: (card: { oracle_id: string; board: string }, sectionKey: string) => void;
   /** The left column is collapsed, so the cards take the room and grow. */
   roomy?: boolean;
+  /** The card size slider's width for Visual grid and Stacks (M5b); null = the automatic sizes. */
+  cardWidth?: number | null;
   /**
    * Design refresh (option E): Group by Role ends a role that is under its target with one tile that opens suggestions
    * for it. Returns how many cards the role is short, or 0.
@@ -103,7 +106,10 @@ export function DeckView(props: Props) {
     // Archidekt's Stacks: big cards in columns of uneven height, groups flowing to fill each column.
     // Each subgroup is its own stack titled "Role › Subgroup".
     return (
-      <div className={`gap-x-4 ${props.roomy ? "[column-width:150px] sm:[column-width:190px] xl:[column-width:230px]" : "[column-width:150px] sm:[column-width:190px]"}`}>
+      <div
+        style={stackStyle(props.cardWidth ?? null)}
+        className={`gap-x-4 ${props.cardWidth ? "" : props.roomy ? "[column-width:150px] sm:[column-width:190px] xl:[column-width:230px]" : "[column-width:150px] sm:[column-width:190px]"}`}
+      >
         {sections.map((s) => (
           <DropZone key={s.key} sectionKey={s.key} onCardDrop={props.onCardDrop} className="mb-6 min-w-0 break-inside-avoid">
             <StackHeading section={s} {...props} />
@@ -129,7 +135,10 @@ export function DeckView(props: Props) {
             <DropZone key={b.section.key} sectionKey={b.section.key} onCardDrop={props.onCardDrop} className={b.section.parent ? "pl-3" : ""}>
               <Heading section={b.section} {...props} sub={!!b.section.parent} />
               {!props.collapsed.has(b.section.key) && (
-                <ul className={`grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 ${props.roomy ? "xl:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]" : ""}`}>
+                <ul
+                  style={gridStyle(props.cardWidth ?? null)}
+                  className={`grid gap-2.5 ${props.cardWidth ? "" : `grid-cols-[repeat(auto-fill,minmax(150px,1fr))] ${props.roomy ? "xl:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]" : ""}`}`}
+                >
                   {b.section.items.map((it) => (
                     <li key={it.line.card.oracle_id} className="group relative">
                       <Tile
