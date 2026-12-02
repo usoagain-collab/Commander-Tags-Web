@@ -18,7 +18,7 @@ file for the area you're about to change before you change it. The code map is i
 | [sharing-and-social.md](sharing-and-social.md) | Built by, copies, compare, folders, notes, packages, game log, comments and likes, suggest changes, playgroups, co-building, browse, precons |
 | [site-and-accounts.md](site-and-accounts.md) | Friend test and autonomy rules, stress test fixes, admin stats, check-in email, legal notices |
 | [data-and-hosting.md](data-and-hosting.md) | Stack, Scryfall data facts, imports, prepared tables, prototype logic, Vercel and Supabase setup |
-| [refactor.md](refactor.md) | Refactor milestones M0, M2, M3, M4 (M1 is in data-and-hosting, M5a and M5b in editor) |
+| [refactor.md](refactor.md) | Refactor milestones M0, M2, M3, M4, M7 results (M1 is in data-and-hosting, M5a and M5b in editor) |
 
 Other design docs: `docs/spec.md` (feature spec, v2 backlog, Not intended), `docs/engine-design.md` and the other
 `docs/engine-*.md`, `docs/card-language.md`, `docs/compiler/`, `docs/scanner-model-spec.md`.
@@ -41,5 +41,5 @@ Other design docs: `docs/spec.md` (feature spec, v2 backlog, Not intended), `doc
 | Rules engine (Deck Genome Table) | Gate 0 design signed off Nov 27, 2026 (PR 170). **Phase 1 PR 1, engine skeleton, PR 2, card language, PR 3, combat and Commander, PR 4a, triggered abilities, and PR 4b, replacement effects: built Nov 28, 2026; PR 4c, layer system: built Nov 29, 2026; PR 5, manual cards and hidden views: built Nov 29, 2026; PR 6, card compiler and first 500 cards: built Nov 29, 2026.** See [rules-engine.md](rules-engine.md) |
 | Playtester alpha | **Built Dec 1, 2026**: play vs bots on the rules engine, admins only. See [playtester.md](playtester.md) |
 | v2 | **In progress** (started Nov 8, 2026, after Smart Cutter passed a quality check). Backlog lives in `docs/spec.md` → "v2 backlog". See "v2 autonomy" in [site-and-accounts.md](site-and-accounts.md) |
-| Refactor (speed, readability, phone-ready) | **In progress** (plan approved Nov 30, 2026): M0 tests (PR 238), M1 fast data (PR 271), M2 edge-cached pages (PR 290), M3 data API (PR 291), M4 core walls (PR 293), M5a editor split (PR 295), M5b movable panels (PR 296), M6 docs (this trim). Left: M7 verify |
+| Refactor (speed, readability, phone-ready) | **Done Dec 2, 2026** (plan approved Nov 30, 2026): M0 tests (PR 238), M1 fast data (PR 271), M2 edge-cached pages (PR 290), M3 data API (PR 291), M4 core walls (PR 293), M5a editor split (PR 295), M5b movable panels (PR 296), M6 docs (PR 297), M7 before/after numbers in refactor.md |
 | Card compiler | Paused at the top 7,000 cards after engine 0.37.0 (David, Dec 1, 2026); resume only when David says |
