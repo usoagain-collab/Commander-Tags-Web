@@ -3,7 +3,7 @@
 The deck editor and every panel it opens. The editor's state and layout live in `editor/` (README there); the files
 here are the panels and pieces it renders. Sub-pages: `playtest/` (goldfish) and `table/` (play vs bots).
 
-- **Loading:** `page.tsx` + `load-deck.ts` (one `deck_bundle` call, cached, shared with metadata) → `deck-editor.tsx` (the shell).
+- **Loading:** `page.tsx` + `load-deck.ts` (one `deck_bundle` call, cached, shared with metadata) → `deck-editor.tsx` (the shell). The page streams (M8): `deck-skeleton.tsx` shows while the deck loads, so the code downloads meanwhile.
 - **Deck views:** `deck-views.tsx`, `deck-tiles.tsx`, `card-line.tsx`, `deck-toolbar.tsx`, `summary-bar.tsx`, `deck-hero.tsx`, `plays-line.tsx`, `plays-editor.tsx`.
 - **Left panels:** `role-profile.tsx` + `role-parts.tsx`, `top-tags.tsx`, `my-tags-ui.tsx`.
 - **Card sheet and preview:** `card-sheet.tsx` + `card-sheet-parts.tsx`, `card-details.tsx`, `card-tags.tsx`, `card-panel.tsx`, `printing-picker.tsx`, `card-note-field.tsx`, `owned-badge.tsx`, `tutor-label.tsx`, `status-badge.tsx`.

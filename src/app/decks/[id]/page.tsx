@@ -1,5 +1,6 @@
 import { isAdmin } from "@/lib/admin/access";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { preload } from "react-dom";
 import { tagTreeUrl } from "@/core/tags/tree";
 import { DeckUnavailable } from "@/components/deck-unavailable";
@@ -14,6 +15,7 @@ import { readCutterPrefs, readCutterState } from "@/core/cutter/state";
 import { readSuggestSettings } from "@/core/suggest/score";
 import type { BracketNumber } from "@/core/brackets/rules";
 import { DeckEditor } from "./deck-editor";
+import { DeckSkeleton } from "./deck-skeleton";
 import { loadDeck, UUID } from "./load-deck";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -42,6 +44,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
+  // Stream the page (refactor M8): the header, styles and the editor's JavaScript leave right away, and the deck
+  // follows when the database answers, so the browser fetches code while the server waits instead of after.
+  return (
+    <Suspense fallback={<DeckSkeleton />}>
+      <DeckContent id={id} />
+    </Suspense>
+  );
+}
+
+async function DeckContent({ id }: { id: string }) {
   // One call brings the deck, card details, the deck's tags and your view settings, so the editor opens with
   // its role profile and top tags ready.
   const loaded = await loadDeck(id, "editor");
