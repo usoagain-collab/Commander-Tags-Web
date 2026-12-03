@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DeckUnavailable } from "@/components/deck-unavailable";
 import { backImageOf, type DeckCard } from "@/core/playtest/game";
@@ -19,6 +20,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function PlaytestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
+  // Streamed like the deck page (refactor M8): the table's code downloads while the deck loads. The placeholder is
+  // the empty dark table, so nothing jumps when the cards arrive.
+  return (
+    <Suspense fallback={<div data-theme="dark" role="status" aria-label="Loading the table" className="h-full min-h-screen bg-background" />}>
+      <PlaytestContent id={id} />
+    </Suspense>
+  );
+}
+
+async function PlaytestContent({ id }: { id: string }) {
   // One call brings the deck, its card details and the tokens it can make (6c).
   const [loaded, look] = await Promise.all([loadDeck(id, "playtest"), getProfileLook()]);
   const { user, deck } = loaded;
