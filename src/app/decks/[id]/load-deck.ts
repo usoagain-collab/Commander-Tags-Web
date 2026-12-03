@@ -56,21 +56,26 @@ type Bundle = {
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") => {
+  const T0 = Date.now();
+  const tm = <T,>(name: string, p: PromiseLike<T>) => Promise.resolve(p).then((v) => { TIMES[name] = Date.now() - T0; return v; });
+  const TIMES: Record<string, number> = {};
   const api = await serverApi();
+  TIMES.api = Date.now() - T0;
   const [user, res, builderRes, cobuildRes, treeRes] = await Promise.all([
-    getCurrentUser(),
-    api.decks.bundle(id, { tags: kind === "editor", tokens: kind === "playtest" }),
+    tm("user", getCurrentUser()),
+    tm("bundle", api.decks.bundle(id, { tags: kind === "editor", tokens: kind === "playtest" })),
     // Who built it (migration 0035), asked alongside so it costs no extra wait. A failure only hides the name.
-    api.decks.builder(id),
+    tm("builder", api.decks.builder(id)),
     // Co-build (V3, migration 0064): are you building this deck with its owner? Signed out, or before the
     // migration runs, this fails and the answer is no.
-    api.cobuild.isCobuilder(id),
+    tm("cobuild", api.cobuild.isCobuilder(id)),
     // The tag tree's build time (refactor M1, migration 0069), so the editor fetches it under a versioned address
     // the browser keeps. Before the migration this fails and the tree loads unversioned, as before.
     kind === "editor"
       ? api.tags.treeBuiltAt()
       : Promise.resolve({ data: null, error: null }),
   ]);
+  console.log("M8TIMING loadDeck", kind, JSON.stringify({ ...TIMES, total: Date.now() - T0, user: !!user }));
   if (res.error) throw new Error(`Couldn't load the deck: ${res.error.message}`);
   const b = res.data as Bundle | null;
   if (!b) return { user, deck: null } as const;
