@@ -53,3 +53,15 @@ Every M0 baseline measured again (`perf/2026-12-02-m7.json` against `perf/2026-1
 - **Fix:** `page.tsx` (deck and playtest) returns a `<Suspense>` with a placeholder (`deck-skeleton.tsx`; the playtester's is the empty dark table), and the deck loads inside it. The site header, styles and editor code now leave at once, and the browser downloads code while the server waits for the database. Metadata streams for browsers (Next 15.2+); link-preview bots (Discord and others) still get it in `<head>`.
 - **Side effect:** a signed-in visitor opening a deck they can't see still gets the not-found page, but with status 200 instead of 404 (the status is sent before the deck is known). Next adds `noindex` to it. Signed-out visitors see "This deck isn't shared" as before.
 - No migration. Not changed: the full download still waits for the database, so `perf:check`'s whole-page time moves less than what you feel in the browser; M8 measures both.
+- **Results (live, Dec 3, 2026, David's laptop in Hawaii, precon deck signed out, medians of 7 to 9 loads):**
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Deck page: `<head>` with the code links arrives | about 450 ms (with the whole page) | 249 ms |
+| Deck page: placeholder on screen-ready HTML | none | 249 ms |
+| Deck page: whole page downloaded | 465 ms (M7), 507 ms (Dec 3) | 418 ms |
+| Playtester: `<head>` arrives | about 300 ms (with the whole page) | 235 ms |
+| Playtester: whole page downloaded | 324 ms (M7), 306 ms (Dec 3) | 282 ms |
+
+  So the editor code now starts downloading about 200 ms sooner. The remaining ~250 ms to first byte is the trip Hawaii to Portland (Vercel's edge) to Virginia; only moving the data closer (edge caching public decks) would cut it.
+
