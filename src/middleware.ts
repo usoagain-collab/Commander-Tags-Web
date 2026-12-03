@@ -2,10 +2,7 @@ import { type NextRequest } from "next/server";
 import { updateSession } from "@/api/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  const t0 = Date.now();
-  const res = await updateSession(request);
-  console.log("M8TIMING middleware", request.nextUrl.pathname, Date.now() - t0);
-  return res;
+  return updateSession(request);
 }
 
 export const config = {

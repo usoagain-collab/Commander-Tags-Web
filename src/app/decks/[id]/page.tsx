@@ -1,6 +1,5 @@
 import { isAdmin } from "@/lib/admin/access";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 import { Suspense } from "react";
 import { preload } from "react-dom";
 import { tagTreeUrl } from "@/core/tags/tree";
@@ -55,8 +54,6 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
 }
 
 async function DeckContent({ id }: { id: string }) {
-  const P0 = Date.now();
-  after(() => console.log("M8TIMING page done", Date.now() - P0));
   // One call brings the deck, card details, the deck's tags and your view settings, so the editor opens with
   // its role profile and top tags ready.
   const loaded = await loadDeck(id, "editor");
@@ -65,7 +62,6 @@ async function DeckContent({ id }: { id: string }) {
     if (!user) return <DeckUnavailable next={`/decks/${id}`} />;
     notFound();
   }
-  console.log("M8TIMING page data", Date.now() - P0);
   const { rows, cards: summaries, tags: initialTags, combos: initialCombos, profile } = loaded;
   // Start the tag tree download with the page itself instead of after the editor's code runs (refactor M1).
   if (initialTags?.treeVersion) preload(tagTreeUrl(initialTags.treeVersion), { as: "fetch", crossOrigin: "anonymous" });
