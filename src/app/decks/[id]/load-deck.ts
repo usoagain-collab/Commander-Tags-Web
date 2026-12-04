@@ -4,6 +4,7 @@
 // what you can read; an unlisted deck opened from a share link comes through shared_deck (Phase 7a).
 import { cache } from "react";
 import { serverApi, getCurrentUser } from "@/api/server";
+import { anonApi } from "@/api/anon";
 import type { CardSummary } from "@/core/deck/model";
 import type { ChosenPrinting } from "@/core/deck/printing";
 import type { DeckToken } from "@/core/deck/token-merge";
@@ -55,22 +56,15 @@ type Bundle = {
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") => {
-  const api = await serverApi();
-  const [user, res, builderRes, cobuildRes, treeRes] = await Promise.all([
-    getCurrentUser(),
-    api.decks.bundle(id, { tags: kind === "editor", tokens: kind === "playtest" }),
-    // Who built it (migration 0035), asked alongside so it costs no extra wait. A failure only hides the name.
-    api.decks.builder(id),
-    // Co-build (V3, migration 0064): are you building this deck with its owner? Signed out, or before the
-    // migration runs, this fails and the answer is no.
-    api.cobuild.isCobuilder(id),
-    // The tag tree's build time (refactor M1, migration 0069), so the editor fetches it under a versioned address
-    // the browser keeps. Before the migration this fails and the tree loads unversioned, as before.
-    kind === "editor"
-      ? api.tags.treeBuiltAt()
-      : Promise.resolve({ data: null, error: null }),
-  ]);
+type Results = [
+  { data: unknown; error: { message: string } | null },
+  { data: unknown; error: unknown },
+  { data: unknown; error: unknown },
+  { data: unknown; error: unknown },
+];
+
+/** Turns the four answers (bundle, builder, co-builder, tag tree time) into what the page renders. */
+function shape(user: Awaited<ReturnType<typeof getCurrentUser>>, [res, builderRes, cobuildRes, treeRes]: Results) {
   if (res.error) throw new Error(`Couldn't load the deck: ${res.error.message}`);
   const b = res.data as Bundle | null;
   if (!b) return { user, deck: null } as const;
@@ -81,4 +75,39 @@ export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") =>
   const builder: Builder | null = raw ? { name: raw.name, avatarUrl: raw.avatar_url, precon: raw.precon ?? null } : null;
   const cobuilder = !cobuildRes.error && cobuildRes.data === true;
   return { user, deck: b.deck, builder, cobuilder, rows: b.rows, cards: b.cards, tags, combos: b.combos ?? undefined, tokens: b.tokens ?? [], profile: b.profile, preferred: b.preferred ?? {} } as const;
+}
+
+export type LoadedDeck = ReturnType<typeof shape>;
+
+export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") => {
+  const api = await serverApi();
+  const [user, ...results] = await Promise.all([
+    getCurrentUser(),
+    api.decks.bundle(id, { tags: kind === "editor", tokens: kind === "playtest" }),
+    // Who built it (migration 0035), asked alongside so it costs no extra wait. A failure only hides the name.
+    api.decks.builder(id),
+    // Co-build (V3, migration 0064): are you building this deck with its owner? Signed out, or before the
+    // migration runs, this fails and the answer is no.
+    api.cobuild.isCobuilder(id),
+    // The tag tree's build time (refactor M1, migration 0069), so the editor fetches it under a versioned address
+    // the browser keeps. Before the migration this fails and the tree loads unversioned, as before.
+    kind === "editor" ? api.tags.treeBuiltAt() : Promise.resolve({ data: null, error: null }),
+  ]);
+  return shape(user, results as unknown as Results);
+});
+
+/**
+ * The deck as a signed-out visitor sees it, read with no cookies so the page can be cached at the edge for everyone
+ * (public deck cache, Dec 4, 2026). Only signed-out visitors are sent here (src/lib/deck/public-view.ts), so this is
+ * exactly what they got before: no user, no profile, no co-builder.
+ */
+export const loadPublicDeck = cache(async (id: string) => {
+  const api = anonApi();
+  const results = await Promise.all([
+    api.decks.bundle(id, { tags: true, tokens: false }),
+    api.decks.builder(id),
+    Promise.resolve({ data: null, error: null }),
+    api.tags.treeBuiltAt(),
+  ]);
+  return shape(null, results as unknown as Results);
 });

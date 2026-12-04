@@ -64,5 +64,5 @@ Every M0 baseline measured again (`perf/2026-12-02-m7.json` against `perf/2026-1
 | Playtester: `<head>` arrives | about 300 ms (with the whole page) | 235 ms |
 | Playtester: whole page downloaded | 324 ms (M7), 306 ms (Dec 3) | 282 ms |
 
-  So the editor code now starts downloading about 200 ms sooner. The remaining ~250 ms to first byte is the trip Hawaii to Portland (Vercel's edge) to Virginia; only moving the data closer (edge caching public decks) would cut it.
+  So the editor code now starts downloading about 200 ms sooner. The remaining ~250 ms to first byte is the trip Hawaii to Portland (Vercel's edge) to Virginia; only moving the data closer (edge caching public decks) would cut it. Done for signed-out visitors on Dec 4, 2026: see "Public deck cache" in [sharing-and-social.md](sharing-and-social.md).
 

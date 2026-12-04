@@ -3,6 +3,7 @@
 // Server actions for the "My decks" page. They run on the server as the signed-in user,
 // so row-level security still decides what each one may touch.
 import { revalidatePath, revalidateTag } from "next/cache";
+import { refreshPublicDeck } from "@/lib/deck/public-cache";
 import { redirect } from "next/navigation";
 import type { Json } from "@/api/db";
 import { serverApi } from "@/api/server";
@@ -70,6 +71,7 @@ export async function renameDeck(formData: FormData) {
   if (error) throw new Error(`Couldn't rename the deck: ${error.message}`);
   revalidatePath("/decks");
   revalidatePath(`/decks/${id}`);
+  refreshPublicDeck(id);
 }
 
 /** Rename from the deck page: returns a sentence to show instead of throwing, and notices a deck it couldn't change. */
@@ -84,6 +86,7 @@ export async function renameDeckFromPage(id: string, raw: string): Promise<strin
   if (!data?.length) return "Only the deck's owner can rename it.";
   revalidatePath("/decks");
   revalidatePath(`/decks/${id}`);
+  refreshPublicDeck(id);
   return null;
 }
 
@@ -93,6 +96,7 @@ export async function deleteDeck(formData: FormData) {
   const { error } = await api.decks.remove(id);
   if (error) throw new Error(`Couldn't delete the deck: ${error.message}`);
   revalidatePath("/decks");
+  if (UUID.test(id)) refreshPublicDeck(id);
 }
 
 type SharedRow = {
@@ -184,8 +188,10 @@ export async function setDeckVisibility(id: string, visibility: "private" | "unl
   const { data, error } = await api.decks.updateChecked(id, { visibility }, user.id);
   if (error) return { error: `Couldn't save: ${error.message}` };
   if (!data?.length) return { error: "That deck wasn't found." };
-  // The deck page itself is never cached, so it isn't refreshed here (that would re-render an open editor).
+  // The signed-in deck page is never cached, so it isn't refreshed here (that would re-render an open editor). Its
+  // edge-cached public copy is: made private, it must stop showing at once.
   revalidatePath("/decks");
+  refreshPublicDeck(id);
   // Browse and the home page cache public decks for five minutes; a deck made public shows there straight away.
   revalidateTag("browse");
   return { ok: true };
