@@ -26,18 +26,28 @@ export function readTheme(value: string | null | undefined): Theme {
   return value === "light" ? "light" : "dark";
 }
 
+/** The dg-look value before cookie encoding. Next's res.cookies.set() URL-encodes it itself, so the server sets this. */
+export function lookJson(look: Pick<Look, "name" | "avatarUrl">) {
+  return JSON.stringify({ n: look.name ?? null, a: look.avatarUrl ?? null });
+}
+
+/** The dg-look value as it sits in document.cookie (URL-encoded once). */
 export function encodeLook(look: Pick<Look, "name" | "avatarUrl">) {
-  return encodeURIComponent(JSON.stringify({ n: look.name ?? null, a: look.avatarUrl ?? null }));
+  return encodeURIComponent(lookJson(look));
 }
 
 export function decodeLook(value: string | null | undefined): Pick<Look, "name" | "avatarUrl"> | null {
   if (!value) return null;
   try {
-    const raw = JSON.parse(decodeURIComponent(value)) as { n?: unknown; a?: unknown };
-    const text = (v: unknown, max: number) => (typeof v === "string" && v.length <= max ? v : null);
+    let text = decodeURIComponent(value);
+    // Cookies written Dec 1-4, 2026 were encoded twice (encodeURIComponent, then Next again), so the header showed a
+    // blank circle. Undo the second layer until LookSync rewrites them.
+    if (text.startsWith("%")) text = decodeURIComponent(text);
+    const raw = JSON.parse(text) as { n?: unknown; a?: unknown };
+    const str = (v: unknown, max: number) => (typeof v === "string" && v.length <= max ? v : null);
     // Only http(s) pictures: the value comes from a cookie, so never trust it as any other kind of address.
-    const a = text(raw.a, 2000);
-    return { name: text(raw.n, 80), avatarUrl: a && /^https:\/\//.test(a) ? a : null };
+    const a = str(raw.a, 2000);
+    return { name: str(raw.n, 80), avatarUrl: a && /^https:\/\//.test(a) ? a : null };
   } catch {
     return null;
   }
