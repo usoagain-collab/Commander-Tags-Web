@@ -2,6 +2,7 @@
 
 import { groupByType, type DeckLine } from "@/core/deck/model";
 import { isLand } from "@/core/tags/roles";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 /**
  * Sticky bar at the bottom: deck size, counts by card type, and today's total price.
@@ -20,7 +21,7 @@ export function SummaryBar({ deckLines, size, price, unowned }: { deckLines: Dec
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className={size === 100 ? "font-semibold text-green-400" : size > 100 ? "font-semibold text-red-400" : "font-semibold"}>
-          {size} / 100{size > 100 && " ⚠"}
+          {size} / 100{size > 100 && <TriangleAlert size={14} aria-label="Over 100" className="ml-1 inline-block align-[-2px]" />}
         </span>
         {types.map((g) => (
           <span key={g.section} className="hidden opacity-70 sm:inline">

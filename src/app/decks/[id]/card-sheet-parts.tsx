@@ -10,6 +10,7 @@ import { type CardSummary, type DeckLine } from "@/core/deck/model";
 import { printingImage, type ChosenPrinting } from "@/core/deck/printing";
 import { PrintingPicker } from "./printing-picker";
 import { type Props } from "./card-sheet";
+import { Check } from "@/components/icons/check";
 
 /** "Add to another deck…": lists the user's other decks; picking one adds the card to its mainboard. */
 export function OtherDecks({ deckId, line, onDone }: { deckId: string; line: DeckLine; onDone: () => void }) {
@@ -184,7 +185,7 @@ export function MixedPrintings({
   const used = parts.reduce((s, p) => s + p.quantity, 0);
   const rest = Math.max(0, quantity - used);
   const set = (i: number, q: number) => onChange(q <= 0 ? parts.filter((_, j) => j !== i) : parts.map((p, j) => (j === i ? { ...p, quantity: q } : p)));
-  const label = (p: ChosenPrinting | null) => (p ? `${p.set_name} (${p.set.toUpperCase()}) #${p.number}${p.foil ? " · ✦ Foil" : ""}` : "Default printing");
+  const label = (p: ChosenPrinting | null) => (p ? `${p.set_name} (${p.set.toUpperCase()}) #${p.number}${p.foil ? " · Foil" : ""}` : "Default printing");
   return (
     <div className="space-y-2 rounded-lg border border-foreground/15 p-3 text-sm">
       <div className="flex items-center justify-between gap-2">
@@ -249,7 +250,7 @@ export function CollectionControl({ card, exact, total, shownLabel, others, onAd
   const tone = exact > 0 ? "text-green-700 dark:text-green-300" : "text-orange-700 dark:text-orange-300";
   return (
     <div className="mt-1 rounded-md border border-foreground/15 p-2 text-sm">
-      <p className={`font-medium ${tone}`}>✓ In your collection{exact > 0 ? "" : ", in another printing"}</p>
+      <p className={`font-medium ${tone}`}><Check size={14} aria-hidden className="mr-1 inline-block align-[-2px]" />In your collection{exact > 0 ? "" : ", in another printing"}</p>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <span className="min-w-0 opacity-85">{shownLabel}</span>
         <button type="button" aria-label="One fewer of this printing" disabled={exact <= 0} onClick={() => onAdd(-1)} className="min-h-10 min-w-10 rounded-md border border-foreground/20 disabled:opacity-40">

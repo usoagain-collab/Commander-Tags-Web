@@ -11,6 +11,7 @@ import type { Board, CardSummary } from "@/core/deck/model";
 import { type ScoreContext } from "@/core/suggest/score";
 import { type EvaluateInput } from "@/core/brackets/evaluate";
 import { type WordingPlan } from "@/core/search/wording-pairs";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 /** The cards marked Not for this deck, each with Bring back (opened from the hidden-cards note). */
 export function DismissedList({ ids, pool, onRestore }: { ids: string[]; pool: PoolCard[]; onRestore: (id: string) => void }) {
@@ -83,7 +84,8 @@ export function WhyLines({
       )}
       {above.map((a) => (
         <p key={a} className="mt-1 rounded bg-amber-400/20 px-1.5 py-0.5 text-[11px] text-amber-800 dark:text-amber-300">
-          ⚠ Above bracket {target}: {a}
+          <TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />
+          Above bracket {target}: {a}
         </p>
       ))}
       <div className="mt-1 flex flex-wrap gap-1">

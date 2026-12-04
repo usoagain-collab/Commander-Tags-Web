@@ -10,6 +10,10 @@ import { type Pair, type SwapPick } from "@/core/cutter/swaps";
 import { roleColor } from "@/core/tags/pretty";
 import { isLand, type ResolvedRole } from "@/core/tags/roles";
 import { pctText, plural, protectLabel } from "./cutter-parts";
+import { ArrowLeftRight } from "@/components/icons/arrow-left-right";
+import { Lock } from "@/components/icons/lock";
+import { LockOpen } from "@/components/icons/lock-open";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 // ---------- why ----------
 
@@ -77,7 +81,7 @@ export function WhySheet(props: {
             {e.flags.length > 0 && (
               <ul className="text-amber-800 dark:text-amber-300">
                 {e.flags.map((f) => (
-                  <li key={f}>⚠ {f}</li>
+                  <li key={f}><TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />{f}</li>
                 ))}
               </ul>
             )}
@@ -110,7 +114,8 @@ export function WhySheet(props: {
             )
           )}
           <button type="button" className="btn min-h-11" onClick={() => props.onLock(!props.locked)}>
-            {props.locked ? "🔓 Unlock" : "🔒 Never suggest"}
+            {props.locked ? <LockOpen size={16} aria-hidden /> : <Lock size={16} aria-hidden />}
+            {props.locked ? "Unlock" : "Never suggest"}
           </button>
           {props.dismissed ? (
             <button type="button" className="btn min-h-11" onClick={props.onUndismiss}>
@@ -218,7 +223,8 @@ export function PowerTools(props: {
                       <strong>{pick!.card.name}</strong>
                     </span>
                     <button type="button" className="btn min-h-11" onClick={() => props.onSwap(pick!, [pair.a, pair.b])}>
-                      ⇄ Swap
+                      <ArrowLeftRight size={16} aria-hidden />
+                      Swap
                     </button>
                   </li>
                 ))}

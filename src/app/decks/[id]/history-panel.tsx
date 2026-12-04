@@ -21,6 +21,7 @@ import {
 } from "@/core/deck/versions";
 import { ChangeTimeline } from "./change-timeline";
 import { Panel } from "./deck-text-panel";
+import { Star } from "@/components/icons/star";
 
 type Version = VersionMeta & { state: DeckState };
 
@@ -188,7 +189,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                     }`}
                   >
                     <span className="block font-medium">
-                      {v.kind === "manual" && <span aria-label="Named version">★ </span>}
+                      {v.kind === "manual" && <Star size={13} aria-label="Named version" fill="currentColor" className="mr-1 inline-block align-[-2px] text-gold" />}
                       {versionTitle(v)}
                     </span>
                     <span className="block text-xs opacity-60">
@@ -353,7 +354,7 @@ function DiffView({ diff, cards }: { diff: DeckDiff; cards: Record<string, CardS
 function DiffList({ title, tone, children }: { title: string; tone: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className={`mb-1 text-xs font-semibold uppercase tracking-wide ${tone}`}>{title}</h4>
+      <h4 className={`mb-1 text-xs font-semibold ${tone}`}>{title}</h4>
       <ul className="max-h-60 space-y-0.5 overflow-y-auto">{children}</ul>
     </div>
   );

@@ -9,6 +9,8 @@ import { browserApi } from "@/api/browser";
 import { prettyTag } from "@/core/tags/pretty";
 import type { TagTree } from "@/core/tags/tree";
 import { GlassOverlay } from "./glass-overlay";
+import { Dices } from "@/components/icons/dices";
+import { RefreshCw } from "@/components/icons/refresh-cw";
 
 export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; onChoose: (card: CardSummary) => void; onClose: () => void }) {
   const api = browserApi();
@@ -54,7 +56,8 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => void spin()} disabled={cards === null && !error} className="btn btn-gold min-h-11 px-4">
-              ↻ Spin again
+              <RefreshCw size={16} aria-hidden />
+              Spin again
             </button>
             <button type="button" autoFocus onClick={onClose} className="btn min-h-11">
               Close
@@ -65,8 +68,8 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
         {error && <p className="text-red-400">{error}</p>}
         {cards === null && !error && (
           <p className="text-center text-lg" aria-live="polite">
-            <span className="dice-roll" aria-hidden>
-              🎲
+            <span className="dice-roll inline-block" aria-hidden>
+              <Dices size={28} />
             </span>{" "}
             Rolling…
           </p>

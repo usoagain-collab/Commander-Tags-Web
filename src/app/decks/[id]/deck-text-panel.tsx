@@ -17,6 +17,7 @@ import {
   type ImportReport,
   type ParsedLine,
 } from "@/core/deck/text-format";
+import { X } from "@/components/icons/x";
 
 type ImportProps = {
   entries: Entries;
@@ -181,7 +182,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
             </Problem>
           )}
           {preview.report.offColor.length > 0 && (
-            <Problem title={`Outside your commander's colors (${preview.report.offColor.length}), will be added with a ⚠`}>
+            <Problem title={`Outside your commander's colors (${preview.report.offColor.length}), will be added with a warning`}>
               {preview.report.offColor.map((name) => (
                 <li key={name}>{name}</li>
               ))}
@@ -313,8 +314,8 @@ export function Panel({ title, onClose, children }: { title: string; onClose: ()
     <section className="mt-6 rounded-lg border border-foreground/15 p-4">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
-        <button onClick={onClose} aria-label="Close" className="opacity-60 hover:opacity-100">
-          ✕
+        <button onClick={onClose} aria-label="Close" className="min-h-11 min-w-11 opacity-60 hover:opacity-100">
+          <X size={18} className="mx-auto" />
         </button>
       </div>
       {children}

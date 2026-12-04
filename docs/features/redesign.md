@@ -16,7 +16,7 @@
   - Custom roles keep the old gold #e8b54d (`roleColor` fallback), so it stays a role color, not the accent.
   - `.btn` radius 10 px (was a full pill). `.eyebrow` is sentence case in the body face (no tracked capitals).
   - Fonts: Bricolage Grotesque (titles, `opsz` 96, bold), Atkinson Hyperlegible Next (text; slashed zero).
-  - Icons: lucide shapes copied into `src/components/icons.tsx` (the lucide-react package cost 4 KB on the deck page). Suggest uses `DnaIcon`, never Sparkles.
+  - Icons: lucide shapes copied into `src/components/icons/` (the lucide-react package cost 4 KB on the deck page), one file per icon since milestone 2 so lazy panels keep theirs out of the first load. Suggest uses `DnaIcon`, never Sparkles.
   - Home: hero built around a big example genome stripe (draws in once, off for reduced motion), role counts under
     it, "Decks people are building", "How a deck comes together" with icons.
   - Deck header: icons on Copy, Build your own, Suggest, Search, Scan, Playtest, Cut, Share, More; "100 of 100".

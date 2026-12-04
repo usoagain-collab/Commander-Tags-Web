@@ -8,6 +8,13 @@ import { MyTagChips } from "./my-tags-ui";
 import { roleColor } from "@/core/tags/pretty";
 import { TutorChip } from "./tutor-label";
 import { shortNote } from "@/core/deck/card-notes";
+import { Check } from "@/components/icons/check";
+import { Flag } from "@/components/icons/flag";
+import { Gem } from "@/components/icons/gem";
+import { Lock } from "@/components/icons/lock";
+import { Pencil } from "@/components/icons/pencil";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
+import { X } from "@/components/icons/x";
 
 type Props = {
   item: DeckItem;
@@ -44,7 +51,7 @@ export function CardLine({ item, readOnly, onOpen, onHover, onQuantity, drag }: 
             selected ? "border-blue-500 bg-blue-500 text-white" : "border-foreground/40"
           }`}
         >
-          {selected ? "✓" : ""}
+          {selected && <Check size={12} strokeWidth={3} />}
         </span>
       )}
       <span className="w-6 shrink-0 text-right tabular-nums opacity-70">{quantity}</span>
@@ -74,7 +81,7 @@ export function CardLine({ item, readOnly, onOpen, onHover, onQuantity, drag }: 
             </>
           )}
           <QuickButton label={`Remove ${card.name}`} onClick={() => onQuantity(0)} danger>
-            ✕
+            <X size={14} />
           </QuickButton>
         </span>
       )}
@@ -89,7 +96,7 @@ export function CardLine({ item, readOnly, onOpen, onHover, onQuantity, drag }: 
       >
         {line.printing?.foil && (
           <span title="Foil" className="shrink-0 rounded bg-gold/15 px-1.5 py-0.5 text-xs text-gold">
-            ✦<span className="hidden sm:inline"> Foil</span>
+            <Gem size={12} aria-hidden className="inline-block shrink-0 align-[-2px]" /><span className="hidden sm:inline"> Foil</span>
           </span>
         )}
         {warnings.length > 0 && (
@@ -97,24 +104,24 @@ export function CardLine({ item, readOnly, onOpen, onHover, onQuantity, drag }: 
             title={warnings.join(" · ")}
             className="min-w-0 truncate rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-700 dark:text-amber-400"
           >
-            ⚠<span className="hidden sm:inline"> {shortWarning(warnings[0])}</span>
+            <TriangleAlert size={12} aria-hidden className="inline-block shrink-0 align-[-2px]" /><span className="hidden sm:inline"> {shortWarning(warnings[0])}</span>
           </span>
         )}
         {flags > 0 && (
           <span title={`Flagged as an underperformer ${flags}× in playtests`} className="shrink-0 rounded bg-rose-600/15 px-1.5 py-0.5 text-xs text-rose-700 dark:text-rose-300">
-            ⚑{flags}
+            <Flag size={12} aria-hidden className="inline-block shrink-0 align-[-2px]" /> {flags}
           </span>
         )}
         {tutor && <TutorChip />}
         {item.owned && <OwnedBadge owned={item.owned} chip />}
         {item.note && (
           <span title={`Note: ${item.note}`} className="max-w-40 shrink truncate rounded bg-foreground/10 px-1.5 py-0.5 text-xs opacity-80">
-            ✎<span className="hidden lg:inline"> {shortNote(item.note, 30)}</span>
+            <Pencil size={12} aria-hidden className="inline-block shrink-0 align-[-2px]" /><span className="hidden lg:inline"> {shortNote(item.note, 30)}</span>
           </span>
         )}
         {item.locked && (
           <span title="Locked: the Smart Cutter never suggests cutting it" className="shrink-0 text-xs">
-            🔒
+            <Lock size={13} aria-label="Locked" className="inline-block align-[-2px]" />
           </span>
         )}
         {untagged && (
@@ -134,7 +141,7 @@ export function CardLine({ item, readOnly, onOpen, onHover, onQuantity, drag }: 
         )}
         {manual && (
           <span title="Category set by you (open the card to change it)" className="shrink-0 text-xs opacity-60">
-            ✎
+            <Pencil size={12} aria-hidden className="inline-block shrink-0 align-[-2px]" />
           </span>
         )}
         <MyTagChips tags={myTags} className="hidden sm:flex" />

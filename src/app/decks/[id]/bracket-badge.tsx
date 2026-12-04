@@ -4,6 +4,7 @@
 // so the deck page shows the badge without loading the whole panel (refactor M5a).
 import { estimateLabel, overTarget, type BracketEstimate, type Finding } from "@/core/brackets/evaluate";
 import type { BracketNumber } from "@/core/brackets/rules";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 /** Below this many cards, "on target" says more than the cards can prove (stress test, Nov 2026). */
 export const BRACKET_VERDICT_MIN = 60;
@@ -43,7 +44,7 @@ export function BracketBadge({
     >
       Bracket {target}
       <span className="opacity-80">{verdict && ` · ${verdict}`}</span>
-      {over && <span aria-label="above target"> ⚠</span>}
+      {over && <TriangleAlert size={13} aria-label="above target" className="ml-1 inline-block align-[-2px]" />}
     </button>
   );
 }

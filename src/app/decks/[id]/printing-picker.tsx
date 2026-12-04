@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import type { CardSummary } from "@/core/deck/model";
 import { foilFor, hasFoil, printingIdFromImage, printingImage, type ChosenPrinting } from "@/core/deck/printing";
 import { fetchPrinting, fetchPrintings } from "@/core/scryfall/printings";
+import { Gem } from "@/components/icons/gem";
+import { Star } from "@/components/icons/star";
 
 const money = (n: number | null) => (n == null ? null : `$${n.toFixed(2)}`);
 
@@ -99,7 +101,8 @@ export function PrintingPicker({
           onClick={() => shown && onPick({ ...shown, foil: !foil })}
           className={`min-h-11 rounded-lg border px-3 text-sm font-medium disabled:opacity-50 ${foil ? "border-gold text-gold" : "border-foreground/20 hover:bg-foreground/10"}`}
         >
-          ✦ Foil: {foil ? "on" : "off"}
+          <Gem size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
+          Foil: {foil ? "on" : "off"}
         </button>
         <button
           type="button"
@@ -115,7 +118,8 @@ export function PrintingPicker({
             onClick={() => onSetDefault(null)}
             className="col-span-2 min-h-11 rounded-lg border border-gold px-3 text-sm font-medium text-gold"
           >
-            ★ My default in all decks: clear it
+            <Star size={14} aria-hidden fill="currentColor" className="mr-1.5 inline-block align-[-2px]" />
+            My default in all decks: clear it
           </button>
         ) : (
           <button
@@ -124,7 +128,8 @@ export function PrintingPicker({
             onClick={() => shown && onSetDefault(shown)}
             className="col-span-2 min-h-11 rounded-lg border border-foreground/20 px-3 text-sm font-medium hover:bg-foreground/10 disabled:opacity-50"
           >
-            ★ Make this my default in all decks
+            <Star size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
+            Make this my default in all decks
           </button>
         )}
       </div>
@@ -159,12 +164,12 @@ export function PrintingPicker({
                     className="block w-full rounded-[4.75%/3.5%]"
                   />
                   <span className="mt-1 block truncate">{p.set_name}</span>
-                  {p.id === myDefault?.id && <span className="block text-gold">★ Your default</span>}
+                  {p.id === myDefault?.id && <span className="block text-gold"><Star size={12} aria-hidden fill="currentColor" className="mr-1 inline-block align-[-1px]" />Your default</span>}
                   <span className="block opacity-70">
                     {p.set.toUpperCase()} #{p.number}
                   </span>
                   <span className="block tabular-nums opacity-90">
-                    {[money(p.usd), (p.usd_foil ?? p.usd_etched) != null ? `✦ ${money(p.usd_foil ?? p.usd_etched)}` : hasFoil(p.finishes) ? "✦" : null]
+                    {[money(p.usd), (p.usd_foil ?? p.usd_etched) != null ? `foil ${money(p.usd_foil ?? p.usd_etched)}` : hasFoil(p.finishes) ? "foil" : null]
                       .filter(Boolean)
                       .join(" · ") || "No price"}
                   </span>

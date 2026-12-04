@@ -16,6 +16,10 @@ import { type CutterPrefs } from "@/core/cutter/state";
 import { type ResolvedRole } from "@/core/tags/roles";
 import type { TagKey, ThemeTag } from "@/core/tags/themes";
 import type { TagTree } from "@/core/tags/tree";
+import { ArrowLeftRight } from "@/components/icons/arrow-left-right";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { ChevronRight } from "@/components/icons/chevron-right";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 export type CutItem = { card: CardSummary; quantity: number; reason: string };
 
@@ -56,7 +60,7 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n ==
 
 export function protectLabel(s: CardScore) {
   const p = s.protect!;
-  return p.kind === "lock" ? "🔒 locked" : p.kind === "combo" ? "combo piece" : p.kind === "below-target" ? "holds a role" : p.kind === "no-tags" ? "no tags yet" : p.kind === "dismissed" ? "not a cut" : "";
+  return p.kind === "lock" ? "locked" : p.kind === "combo" ? "combo piece" : p.kind === "below-target" ? "holds a role" : p.kind === "no-tags" ? "no tags yet" : p.kind === "dismissed" ? "not a cut" : "";
 }
 
 // ---------- archetype ----------
@@ -162,7 +166,7 @@ export function CutTile({ score, onWhy, children }: { score: CardScore; onWhy: (
           keep {pctText(score.keep)}
         </span>
         {score.flags.bracket.length > 0 && (
-          <span className="pointer-events-none absolute left-1.5 top-[7%] rounded bg-amber-500 px-1.5 py-0.5 text-xs font-semibold text-black">⚠</span>
+          <span className="pointer-events-none absolute left-1.5 top-[7%] rounded bg-amber-500 px-1.5 py-0.5 text-xs font-semibold text-black"><TriangleAlert size={13} aria-label="Bracket flag" /></span>
         )}
       </button>
       <p className="text-[13px] leading-snug">
@@ -184,7 +188,8 @@ export function SwapLine({ pick, error, onSwap }: { pick: SwapPick | null | unde
   if (!pick) return <p className="text-xs opacity-60">No better card found for its roles.</p>;
   return (
     <button type="button" className="btn min-h-11 w-full px-2 text-xs" onClick={() => onSwap(pick)} title={`Cut it and add ${pick.card.name}`}>
-      ⇄ Swap for {pick.card.name}
+      <ArrowLeftRight size={14} aria-hidden />
+      Swap for {pick.card.name}
     </button>
   );
 }
@@ -211,7 +216,7 @@ export function FloorBar(props: {
       <div className="mx-auto max-w-5xl space-y-1 text-sm">
         <div className="flex items-center gap-2">
           <button type="button" className="min-h-11 min-w-0 flex-1 truncate text-left font-semibold" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            {open ? "▾" : "▸"} Floor: {plural(n, "cut")}
+            {open ? <ChevronDown size={16} aria-hidden className="mr-1 inline-block align-[-3px]" /> : <ChevronRight size={16} aria-hidden className="mr-1 inline-block align-[-3px]" />}Floor: {plural(n, "cut")}
             {floor.adds.length > 0 && `, ${plural(floor.adds.length, "swap")}`}
           </button>
           <label className="hidden min-h-11 items-center gap-2 sm:flex">

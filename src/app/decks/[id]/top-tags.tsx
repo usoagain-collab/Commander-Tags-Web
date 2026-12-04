@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { AnchoredPopover, useAnchoredPopover } from "@/components/anchored-popover";
 import type { ThemeSettings, ThemeTag, TreeCard } from "@/core/tags/themes";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
+import { DnaIcon } from "@/components/icons/dna";
+import { Star } from "@/components/icons/star";
 
 type Props = {
   themes: ThemeTag[];
@@ -42,7 +44,7 @@ export function TopTags(props: Props) {
 
   return (
     <div className="space-y-3">
-      {!props.hideTitle && <h2 className="text-xs font-semibold uppercase tracking-wide opacity-60">Top tags</h2>}
+      {!props.hideTitle && <h2 className="text-xs font-semibold opacity-60">Top tags</h2>}
 
       <div className="space-y-1.5">
         <Switch
@@ -85,11 +87,11 @@ export function TopTags(props: Props) {
         </p>
       ) : (
         <>
-          {/* A visible key, since phones can't hover the ★ to see its tooltip. */}
+          {/* A visible key, since phones can't hover the star to see its tooltip. */}
           {themes.some((t) => t.pinned) && (
             <p className="text-xs opacity-60">
               <span className="text-amber-600" aria-hidden>
-                ★
+                <Star size={12} fill="currentColor" className="inline-block align-[-1px]" />
               </span>{" "}
               = your commander&apos;s tags, listed first and counted double
             </p>
@@ -158,7 +160,7 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
       >
         {tag.pinned && (
           <span title="Your commander has this tag" aria-label="Commander tag" className="text-amber-600">
-            ★
+            <Star size={12} aria-hidden fill="currentColor" className="inline-block align-[-1px]" />
           </span>
         )}
         <span className="truncate">{prettyTag(tag.label)}</span>
@@ -184,7 +186,7 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
           title="Suggest cards with this tag"
           className={`${ROW_ICON} text-sm text-gold`}
         >
-          ✦
+          <DnaIcon size={16} />
         </button>
       )}
       {!props.readOnly && tag.kind === "o" && !isRole && (

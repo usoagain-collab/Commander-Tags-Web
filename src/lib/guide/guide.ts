@@ -34,7 +34,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     title: "3. Read What this deck needs",
     points: [
       "Each bar is a job a Commander deck has to do. Cards count toward a bar from their Scryfall tags, so you never sort them by hand.",
-      "A bar shows how many cards you have against its target, then says how many are missing, ✓ on target, or how many over.",
+      "A bar shows how many cards you have against its target, then says how many are missing, on target, or how many over.",
       "Click a role's name to light up the cards that fill it. The ⓘ next to it explains what counts.",
     ],
   },
@@ -52,9 +52,9 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "fill",
     title: "5. Fill the deck",
     points: [
-      "✦ Suggest cards finds what this deck is short of, in your commander's colors. The ✦ Suggest beside a bar looks only for that role.",
+      "Suggest cards finds what this deck is short of, in your commander's colors. The Suggest button beside a bar looks only for that role.",
       "In Suggest, Price cap keeps cards under a price, Scryfall filter narrows the pool, and Wording matches finds cards that say what your commander says.",
-      "⌕ Search looks through every Commander card by name, rules text or Scryfall syntax. Add a card by name is the quick way when you know what you want.",
+      "Search looks through every Commander card by name, rules text or Scryfall syntax. Add a card by name is the quick way when you know what you want.",
       "Not sure about a card? Open it and press Move to maybeboard. It stays with the deck without counting toward the 100.",
     ],
   },
@@ -73,7 +73,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "lands",
     title: "7. Sort out the mana",
     points: [
-      "⛰ Auto build on the Lands bar (or More › Auto build land base) fills the lands for your colors, with basics making up the rest.",
+      "Auto build on the Lands bar (or More › Auto build land base) fills the lands for your colors, with basics making up the rest.",
       "More › Stats has the mana base checkup: a land count suggested from your curve and cheap ramp, lands that enter tapped, and ramp an artifact wipe would hit.",
       "Stats also gives a Deck health score out of 100 from your targets, land count, curve, colors and tapped lands. It's a rough guide, not a power rating.",
     ],
@@ -82,7 +82,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "cut",
     title: "8. Cut down to 100",
     points: [
-      "Most decks end up too big. When yours is over 100, a ✂ Cut button shows how many to go.",
+      "Most decks end up too big. When yours is over 100, a Cut button shows how many to go.",
       "The Smart Cutter lists what to cut and why, keeping each role near its target. Lock any card you never want suggested.",
     ],
   },
@@ -99,7 +99,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "playtest",
     title: "10. Playtest it",
     points: [
-      "▶ Playtest shuffles the deck, deals a hand and lets you mulligan, then play a few turns alone.",
+      "Playtest shuffles the deck, deals a hand and lets you mulligan, then play a few turns alone.",
       "Notice a card that keeps sitting in your hand? Flag it as an underperformer (F on a keyboard, or the card's menu) so you remember to look at it later.",
       "Play with friends starts a room with a code to send them, so you can play together online.",
     ],

@@ -1,10 +1,12 @@
 "use client";
 
 // Find cards (David, Nov 11, 2026): Suggest and Search were two drawers that looked and worked differently, and the
-// phrase chips, angles and 💡 buttons each opened one or the other in its own way. Now there is one drawer with two
+// phrase chips, angles and lightbulb buttons each opened one or the other in its own way. Now there is one drawer with two
 // tabs; every way in lands on one of them with a "Showing …" line that says what the list is.
 import type { ReactNode } from "react";
-import { DnaIcon, Search } from "@/components/icons";
+import { DnaIcon } from "@/components/icons/dna";
+import { Search } from "@/components/icons/search";
+import { X } from "@/components/icons/x";
 
 export type FindTab = "suggest" | "search";
 
@@ -19,7 +21,7 @@ export function FindCards({ tab, onTab, onClose, children }: { tab: FindTab; onT
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="display text-xl">Find cards</h2>
         <button type="button" onClick={onClose} aria-label="Close Find cards (Esc)" title="Close (Esc)" className="min-h-11 min-w-11 rounded-lg opacity-70 hover:bg-foreground/10 hover:opacity-100">
-          ✕
+          <X size={18} className="mx-auto" />
         </button>
       </div>
       <div role="tablist" aria-label="How to find cards" className="grid grid-cols-2 gap-1 rounded-xl bg-foreground/5 p-1">

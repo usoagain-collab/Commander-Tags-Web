@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { browserApi } from "@/api/browser";
 import { readTimeline, timeAgo, type LogRow, type TimelineEdit, type TimelineItem } from "@/core/deck/change-log";
 import { BOARD_LABELS, type Board } from "@/core/deck/model";
+import { ArrowLeftRight } from "@/components/icons/arrow-left-right";
 
 const PAGE = 20; // edits shown at first; the database keeps the newest 150 card changes
 const ITEMS = 8; // cards shown per edit before "Show all"
@@ -128,7 +129,7 @@ function ItemText({ item }: { item: TimelineItem }) {
     case "moved":
       return (
         <span>
-          <span className="opacity-70">⇄ Moved</span> {item.qty > 1 && `${item.qty} `}
+          <span className="opacity-70"><ArrowLeftRight size={13} aria-hidden className="mr-1 inline-block align-[-2px]" />Moved</span> {item.qty > 1 && `${item.qty} `}
           {item.name}{" "}
           <span className="opacity-60">
             {boardName(item.fromBoard)} → {boardName(item.board)}
