@@ -143,7 +143,7 @@ export function AvatarSetting({ userId, name, initial }: { userId: string; name:
               disabled={busy}
               onClick={() => run(() => save(c.image_art_crop))}
               aria-pressed={url === c.image_art_crop}
-              className={`panel card-lift overflow-hidden text-left ${url === c.image_art_crop ? "border-gold" : ""}`}
+              className={`panel card-lift overflow-hidden text-left ${url === c.image_art_crop ? "border-accent" : ""}`}
             >
               <img src={c.image_art_crop!} alt="" loading="lazy" className="aspect-square w-full object-cover" />
               <span className="block truncate px-2 py-1.5 text-xs">{c.name}</span>

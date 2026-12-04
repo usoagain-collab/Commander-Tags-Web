@@ -50,7 +50,7 @@ export function ResultCard({
   const rank = card ? (card.edhrec_rank ? `EDHREC #${card.edhrec_rank.toLocaleString()}` : "unranked") : null;
   return (
     <li data-preview-card className="relative flex flex-col gap-2" onMouseEnter={onPreview}>
-      {best && <span className="pointer-events-none absolute -left-1 top-3 z-10 rounded-r-md bg-gold px-2 py-0.5 text-xs font-bold text-gold-ink shadow-lg">Best match</span>}
+      {best && <span className="pointer-events-none absolute -left-1 top-3 z-10 rounded-r-md bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink shadow-lg">Best match</span>}
       <button
         type="button"
         onClick={card ? onOpen : undefined}
@@ -86,7 +86,7 @@ export function ResultCard({
       {children && <div className="min-w-0 text-sm">{children}</div>}
       {card ? (
         <div className="mt-auto grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => onAdd("main")} title={`Add ${name} to the mainboard`} className="btn btn-gold min-h-11 whitespace-nowrap px-1">
+          <button type="button" onClick={() => onAdd("main")} title={`Add ${name} to the mainboard`} className="btn btn-accent min-h-11 whitespace-nowrap px-1">
             + Main
           </button>
           <button
@@ -106,7 +106,7 @@ export function ResultCard({
                   aria-pressed={wish.on}
                   aria-label={wish.on ? `Take ${name} off your wish list` : `Add ${name} to your wish list`}
                   title={wish.on ? "On your wish list" : "Add to your wish list"}
-                  className={`min-h-10 rounded-lg border px-3 text-sm hover:bg-foreground/10 ${wish.on ? "border-gold text-gold" : "border-foreground/20"}`}
+                  className={`min-h-10 rounded-lg border px-3 text-sm hover:bg-foreground/10 ${wish.on ? "border-accent text-accent" : "border-foreground/20"}`}
                 >
                   <Heart size={16} aria-hidden fill={wish.on ? "currentColor" : "none"} className="inline-block align-[-3px]" />
                   {!dismiss && <span className="ml-1.5">{wish.on ? "On your wish list" : "Wish list"}</span>}

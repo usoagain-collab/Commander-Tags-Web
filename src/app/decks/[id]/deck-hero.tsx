@@ -123,7 +123,7 @@ export function DeckHero({
           <DeckName name={name} onRename={onRename} />
           {note}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            {complete && <span className={`${celebrate ? "complete " : ""}inline-flex min-h-9 items-center rounded-full bg-gold px-3 font-bold text-gold-ink gap-1.5`}><Check size={16} strokeWidth={2.5} aria-hidden />Complete</span>}
+            {complete && <span className={`${celebrate ? "complete " : ""}inline-flex min-h-9 items-center rounded-full bg-accent px-3 font-bold text-accent-ink gap-1.5`}><Check size={16} strokeWidth={2.5} aria-hidden />Complete</span>}
             <Stat good={size === 100}>
               <span key={size} className="pop inline-block">
                 {size}
@@ -223,9 +223,9 @@ function DeckName({ name, onRename }: { name: string; onRename?: (name: string) 
         maxLength={120}
         aria-label="Deck name"
         disabled={busy}
-        className="display min-h-11 w-full max-w-xl rounded-lg border border-gold bg-background/80 px-3 text-2xl lg:text-3xl"
+        className="display min-h-11 w-full max-w-xl rounded-lg border border-accent bg-background/80 px-3 text-2xl lg:text-3xl"
       />
-      <button type="submit" disabled={busy} className="btn btn-gold min-h-11 px-4">
+      <button type="submit" disabled={busy} className="btn btn-accent min-h-11 px-4">
         {busy ? "Saving…" : "Save"}
       </button>
       <button type="button" onClick={() => setEditing(false)} disabled={busy} className="btn min-h-11 px-4">
@@ -312,7 +312,7 @@ export function MoreMenu({ groups }: { groups: MoreGroup[] }) {
                     setPlace(null);
                     i.onPick();
                   }}
-                  className={`block min-h-11 w-full rounded-md px-3 text-left text-sm hover:bg-foreground/10 ${i.active ? "text-gold" : ""}`}
+                  className={`block min-h-11 w-full rounded-md px-3 text-left text-sm hover:bg-foreground/10 ${i.active ? "text-accent" : ""}`}
                 >
                   {i.label}
                 </button>
@@ -330,10 +330,10 @@ export function Toast({ message, onUndo }: { message: string | null; onUndo?: ()
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-16 left-1/2 z-50 w-[min(92vw,34rem)] -translate-x-1/2">
       {message && (
-        <div key={message} className="toast panel pointer-events-auto flex items-center gap-3 border-gold/50 bg-panel-raised px-4 py-2.5 text-sm shadow-2xl">
+        <div key={message} className="toast panel pointer-events-auto flex items-center gap-3 border-accent/50 bg-panel-raised px-4 py-2.5 text-sm shadow-2xl">
           <span className="min-w-0 flex-1">{message}</span>
           {onUndo && (
-            <button type="button" onClick={onUndo} className="min-h-9 shrink-0 px-2 font-semibold text-gold hover:underline">
+            <button type="button" onClick={onUndo} className="min-h-9 shrink-0 px-2 font-semibold text-accent hover:underline">
               Undo
             </button>
           )}

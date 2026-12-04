@@ -102,7 +102,7 @@ export function BracketPanel({
                 onClick={() => onTarget(b.n)}
                 title={b.blurb}
                 className={`min-h-11 rounded-lg border px-3 py-1.5 text-left ${
-                  target === b.n ? "border-gold bg-gold text-gold-ink" : "border-foreground/20 hover:bg-foreground/10"
+                  target === b.n ? "border-accent bg-accent text-accent-ink" : "border-foreground/20 hover:bg-foreground/10"
                 }`}
               >
                 <span className="font-semibold">{b.n}</span> {b.name}
@@ -394,7 +394,7 @@ function HowItPlays({
                 onClick={() => setOpen(open === p.key ? null : p.key)}
                 disabled={p.cards.length === 0}
                 aria-expanded={open === p.key}
-                className={`block w-full rounded-lg border px-3 py-2 text-left ${open === p.key ? "border-gold" : "border-foreground/15"} ${p.cards.length ? "hover:bg-foreground/5" : "cursor-default"}`}
+                className={`block w-full rounded-lg border px-3 py-2 text-left ${open === p.key ? "border-accent" : "border-foreground/15"} ${p.cards.length ? "hover:bg-foreground/5" : "cursor-default"}`}
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="font-medium">{p.label}</span>
@@ -403,7 +403,7 @@ function HowItPlays({
                   </span>
                 </span>
                 <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-foreground/10">
-                  <span className="block h-full rounded-full bg-gold" style={{ width: `${(p.points / p.max) * 100}%` }} />
+                  <span className="block h-full rounded-full bg-accent" style={{ width: `${(p.points / p.max) * 100}%` }} />
                 </span>
                 <span className="mt-1 block text-[13px] opacity-75">{p.detail}</span>
               </button>

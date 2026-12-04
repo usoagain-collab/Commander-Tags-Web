@@ -61,8 +61,8 @@ export function RoleProfile(props: Props) {
   const reorder = useDragReorder("role", roles.map((r) => r.key), props.onReorder, adjust);
 
   return (
-    // While editing, a gold frame and a gold Done (top and bottom) say so, so nobody forgets the mode is on.
-    <div className={`space-y-3 ${adjust ? "-m-2 rounded-lg p-2 ring-1 ring-gold/70" : ""}`} data-tour="roles">
+    // While editing, an accent frame and an accent Done (top and bottom) say so, so nobody forgets the mode is on.
+    <div className={`space-y-3 ${adjust ? "-m-2 rounded-lg p-2 ring-1 ring-accent/70" : ""}`} data-tour="roles">
       {(!props.hideTitle || !readOnly) && (
         <div className="flex items-baseline justify-between gap-2">
           {!props.hideTitle ? <h2 className="display text-lg">What this deck needs</h2> : <span />}
@@ -72,14 +72,14 @@ export function RoleProfile(props: Props) {
               onClick={() => props.onEditing(!adjust)}
               aria-expanded={adjust}
               title="Change targets, hide roles, and drag roles and top tags into your own order"
-              className={adjust ? "btn-gold min-h-8 shrink-0 rounded-md px-3 text-[13px]" : "min-h-8 shrink-0 text-[13px] underline opacity-80 hover:opacity-100"}
+              className={adjust ? "btn-accent min-h-8 shrink-0 rounded-md px-3 text-[13px]" : "min-h-8 shrink-0 text-[13px] underline opacity-80 hover:opacity-100"}
             >
               {adjust ? "Done editing" : "Edit targets"}
             </button>
           )}
         </div>
       )}
-      {adjust && <p className="text-xs text-gold">Editing targets. Drag a role or a top tag to move it; your order is used in all your decks.</p>}
+      {adjust && <p className="text-xs text-accent">Editing targets. Drag a role or a top tag to move it; your order is used in all your decks.</p>}
       {roles.length === 0 && <p className="text-sm opacity-60">Loading roles…</p>}
       <ul className="space-y-3">
         {roles.map((r) => {
@@ -88,7 +88,7 @@ export function RoleProfile(props: Props) {
           const max = r.land ? 50 : 30; // David, Oct 19, 2026
           const active = props.highlight === `role:${r.key}`;
           return (
-            <li key={r.key} {...reorder.rowProps(r.key)} className={`relative rounded ${reorder.dragging === r.key ? "bg-foreground/10 ring-1 ring-gold" : ""}`}>
+            <li key={r.key} {...reorder.rowProps(r.key)} className={`relative rounded ${reorder.dragging === r.key ? "bg-foreground/10 ring-1 ring-accent" : ""}`}>
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="flex min-w-0 items-center gap-0.5">
                   <span aria-hidden className="mr-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: roleColor(r.name) }} />
@@ -109,7 +109,7 @@ export function RoleProfile(props: Props) {
                       type="button"
                       onClick={props.onBuildLands}
                       title={props.buildLandsAbout}
-                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-gold hover:opacity-100"
+                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-accent hover:opacity-100"
                     >
                       <Mountain size={14} aria-hidden className="mr-1" />
                       Auto build
@@ -121,7 +121,7 @@ export function RoleProfile(props: Props) {
                       onClick={() => props.onSuggest!(r.key)}
                       aria-label={`Suggest cards for ${r.name}`}
                       title={`Suggest cards for ${r.name}`}
-                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-gold hover:opacity-100"
+                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-accent hover:opacity-100"
                     >
                       <DnaIcon size={14} className="mr-1" />
                       Suggest
@@ -156,7 +156,7 @@ export function RoleProfile(props: Props) {
                     value={r.target}
                     onChange={(e) => props.onTarget(r.key, Number(e.target.value))}
                     aria-label={`${r.name} target`}
-                    className="h-8 min-w-0 flex-1 accent-gold"
+                    className="h-8 min-w-0 flex-1 accent-accent"
                   />
                   {r.custom && (
                     <button
@@ -240,7 +240,7 @@ export function RoleProfile(props: Props) {
               {message}
             </p>
           )}
-          <button type="button" onClick={() => props.onEditing(false)} className="btn-gold min-h-9 w-full rounded-md text-sm">
+          <button type="button" onClick={() => props.onEditing(false)} className="btn-accent min-h-9 w-full rounded-md text-sm">
             Done editing
           </button>
         </div>

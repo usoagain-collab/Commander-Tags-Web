@@ -118,7 +118,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
                   aria-label="Package name"
                   className="min-h-11 min-w-0 flex-1 rounded-md border border-foreground/20 bg-transparent px-2"
                 />
-                <button className="btn btn-gold min-h-11" disabled={busy === "new" || !toSave.length}>
+                <button className="btn btn-accent min-h-11" disabled={busy === "new" || !toSave.length}>
                   {busy === "new" ? "Saving…" : "Save package"}
                 </button>
               </form>
@@ -166,7 +166,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
                           }}
                         >
                           <input name="name" defaultValue={p.name} maxLength={PACKAGE_NAME_MAX} required autoFocus aria-label="Package name" className="min-h-11 min-w-0 flex-1 rounded-md border border-foreground/20 bg-transparent px-2" />
-                          <button className="btn btn-gold min-h-11">Save</button>
+                          <button className="btn btn-accent min-h-11">Save</button>
                           <button type="button" className="min-h-11 px-2 opacity-75" onClick={() => setEditing(null)}>
                             Cancel
                           </button>

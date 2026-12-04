@@ -80,7 +80,7 @@ export function ScanCards({
     }
   };
 
-  const choice = (on: boolean) => `btn min-h-12 justify-start text-left ${on ? "border-gold" : ""}`;
+  const choice = (on: boolean) => `btn min-h-12 justify-start text-left ${on ? "border-accent" : ""}`;
 
   return (
     <GlassOverlay label="Scan cards" paused={false} onClose={() => onClose()}>
@@ -140,7 +140,7 @@ export function ScanCards({
             />
             <p className="mt-2 text-sm opacity-75">The deck opens with the scanner on. Scanned cards go into the deck and, unless you turn it off there, into your collection too.</p>
             <div className="mt-4 flex gap-2">
-              <button type="submit" disabled={busy} className="btn btn-gold min-h-12 flex-1 text-base">
+              <button type="submit" disabled={busy} className="btn btn-accent min-h-12 flex-1 text-base">
                 {busy ? "Making the deck…" : "Make the deck and scan"}
               </button>
               <button type="button" className="btn min-h-12" onClick={() => onClose()}>
@@ -150,7 +150,7 @@ export function ScanCards({
           </form>
         ) : (
           <div className="mt-4 flex gap-2">
-            <button type="button" disabled={busy} className="btn btn-gold min-h-12 flex-1 text-base" onClick={() => void go()}>
+            <button type="button" disabled={busy} className="btn btn-accent min-h-12 flex-1 text-base" onClick={() => void go()}>
               {!busy && <Camera size={18} aria-hidden />}
               {busy ? "Saving…" : "Start scanning"}
             </button>

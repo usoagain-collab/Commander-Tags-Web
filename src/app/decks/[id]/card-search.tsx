@@ -230,7 +230,7 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
           spellCheck={false}
           className="min-h-11 min-w-0 flex-1 rounded-lg border border-foreground/20 bg-transparent px-3"
         />
-        <button type="button" onClick={() => search()} disabled={loading || !text.trim()} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+        <button type="button" onClick={() => search()} disabled={loading || !text.trim()} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
           Search
         </button>
 

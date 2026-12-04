@@ -31,7 +31,7 @@ export default async function PlaygroupsPage({ searchParams }: { searchParams: P
                 className="mt-1 min-h-11 rounded-md border border-foreground/20 bg-background px-3"
               />
             </label>
-            <button className="btn btn-gold min-h-11 px-4">Make it</button>
+            <button className="btn btn-accent min-h-11 px-4">Make it</button>
           </form>
           {params.error && (
             <p role="alert" className="mt-2 text-sm text-red-400">

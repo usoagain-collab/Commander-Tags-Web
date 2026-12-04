@@ -89,11 +89,11 @@ export default async function CommanderPage({ params }: { params: Promise<{ id: 
             <form action={createDeck} className="auth-in">
               <input type="hidden" name="name" value={`${card.name} deck`} />
               <input type="hidden" name="commander" value={card.oracle_id} />
-              <button className="btn btn-gold min-h-11"><Plus size={16} aria-hidden />Build a deck with {card.name}</button>
+              <button className="btn btn-accent min-h-11"><Plus size={16} aria-hidden />Build a deck with {card.name}</button>
             </form>
             <Link
               href={`/login?next=${encodeURIComponent(`/commanders/${card.oracle_id}`)}`}
-              className="auth-out btn btn-gold min-h-11"
+              className="auth-out btn btn-accent min-h-11"
             >
               <Plus size={16} aria-hidden />
               Sign in to build with {card.name}
@@ -145,7 +145,7 @@ function DeckSection({ title, empty, decks, commanderId }: { title: string; empt
         <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {decks.map((d) => (
             <li key={d.id}>
-              <Link href={`/decks/${d.id}`} className="panel flex min-h-14 items-center justify-between gap-2 p-3 hover:border-gold">
+              <Link href={`/decks/${d.id}`} className="panel flex min-h-14 items-center justify-between gap-2 p-3 hover:border-accent">
                 <span className="font-medium">{d.name}</span>
                 <span className="shrink-0 text-xs opacity-70">
                   {partners(d, commanderId)}

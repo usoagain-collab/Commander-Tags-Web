@@ -68,7 +68,7 @@ export default function GuidePage() {
       <div className="panel mt-10 p-5 text-center">
         <p className="display text-xl">Ready to build?</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          <Link href="/decks" className="btn btn-gold min-h-11">
+          <Link href="/decks" className="btn btn-accent min-h-11">
             Go to My decks
           </Link>
           <Link href="/try" className="btn min-h-11">

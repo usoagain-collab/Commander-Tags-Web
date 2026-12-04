@@ -194,7 +194,7 @@ function FoundSheet() {
         status: shownStatus,
         actions: (
           <>
-            <ActionButton gold onClick={() => ed.addWithNotice(card, "main")}>
+            <ActionButton primary onClick={() => ed.addWithNotice(card, "main")}>
               + Add to mainboard
             </ActionButton>
             <ActionButton onClick={() => ed.addWithNotice(card, "maybe")}>+ Add to maybeboard</ActionButton>

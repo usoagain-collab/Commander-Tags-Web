@@ -36,7 +36,7 @@ export default async function CobuildInvitePage({ params, searchParams }: { para
           </p>
           <form action={joinCobuild} className="mt-6">
             <input type="hidden" name="code" value={code} />
-            <button className="btn btn-gold min-h-11 px-5">Start building</button>
+            <button className="btn btn-accent min-h-11 px-5">Start building</button>
           </form>
           {problem && (
             <p role="alert" className="mt-3 text-sm text-red-400">

@@ -251,7 +251,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
           Setup
         </Link>
         <span className="font-display text-base tabular-nums">
-          Turn {v.turn.number} <span className="text-white/50">·</span> <span className={myTurn ? "text-gold" : ""}>{myTurn ? "Your turn" : `${shortName(names[v.turn.activeSeat])}'s turn`}</span>
+          Turn {v.turn.number} <span className="text-white/50">·</span> <span className={myTurn ? "text-accent" : ""}>{myTurn ? "Your turn" : `${shortName(names[v.turn.activeSeat])}'s turn`}</span>
         </span>
         <div className="hidden sm:block">
           <PhaseTrack step={v.turn.step} mine={myTurn} />
@@ -275,7 +275,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
             Bug
           </TopBtn>
           <TopBtn onClick={newGame} title="Shuffle up a new game">New game</TopBtn>
-          <span className="hidden rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-gold/90 sm:inline">Alpha · {ENGINE_VERSION}</span>
+          <span className="hidden rounded-full border border-accent/40 px-2 py-0.5 text-[10px] text-accent/90 sm:inline">Alpha · {ENGINE_VERSION}</span>
         </div>
       </header>
 
@@ -296,7 +296,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
                       <p className="flex flex-wrap gap-x-2 text-xs text-white/60">
                         <span title="Cards in hand" className="inline-flex items-center gap-1"><HandIcon size={12} aria-label="Cards in hand" />{x.handCount}</span>
                         <SeatNotes seat={x} casts={v.commanderCasts} />
-                        {choosing && <span className="text-gold">thinking…</span>}
+                        {choosing && <span className="text-accent">thinking…</span>}
                         {x.lost && <span className="text-red-300">Out: {x.lossReason}</span>}
                       </p>
                     </div>
@@ -316,7 +316,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
           <div className="flex shrink-0 justify-center">
             {v.stack.length > 0 ? (
               <div className={`${css.glass} flex max-w-full items-end gap-3 overflow-x-auto rounded-2xl px-3 py-2`}>
-                <span className="eyebrow self-center text-gold">On the stack</span>
+                <span className="eyebrow self-center text-accent">On the stack</span>
                 <div className="flex items-end">
                   {v.stack.map((o, i) => (
                     <div key={o.id} className={i === v.stack.length - 1 ? css.stackTop : "-mr-8 opacity-70"} style={{ zIndex: i }}>
@@ -365,7 +365,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
         {showLog && (
           <aside className={`${css.glass} flex w-72 shrink-0 flex-col rounded-xl p-2 text-xs leading-relaxed max-md:fixed max-md:inset-x-2 max-md:bottom-2 max-md:top-14 max-md:z-50 max-md:w-auto`}>
             <div className="mb-1 flex items-center justify-between">
-              <h3 className="eyebrow text-gold">Log</h3>
+              <h3 className="eyebrow text-accent">Log</h3>
               <button type="button" className="text-white/60 hover:text-white" onClick={() => setShowLog(false)} aria-label="Close log">
                 <X size={16} />
               </button>
@@ -377,7 +377,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
                 </p>
               ))}
               {[...game.log].reverse().map((l, i) => (
-                <p key={i} className={l.startsWith("—") ? "mt-1.5 font-semibold text-gold/90" : "text-white/80"}>
+                <p key={i} className={l.startsWith("—") ? "mt-1.5 font-semibold text-accent/90" : "text-white/80"}>
                   {l}
                 </p>
               ))}
@@ -391,7 +391,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
         <div data-decision className={`${css.glass} order-1 max-h-[38vh] min-w-[13rem] flex-1 basis-0 overflow-y-auto rounded-xl p-3 md:order-none md:max-w-[26rem] md:basis-auto`}>
           {message && <p className="mb-1 text-red-300">{message}</p>}
           {v.over ? (
-            <p className="font-display text-base text-gold">{v.winner === null ? "Game over: a draw." : v.winner === HUMAN ? "You won!" : `${shortName(names[v.winner])} won.`}</p>
+            <p className="font-display text-base text-accent">{v.winner === null ? "Game over: a draw." : v.winner === HUMAN ? "You won!" : `${shortName(names[v.winner])} won.`}</p>
           ) : d ? (
             <DecisionPanel key={d.id} d={d} s={s} names={names} send={send} answer={answer} affordable={affordable} pickRef={pickRef} onPicked={setPicked} />
           ) : (
@@ -436,7 +436,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
               {focusObj.manual && <p className="text-xs text-amber-300">By hand: {focusObj.manual}</p>}
               <div className="mt-auto flex flex-wrap gap-2">
                 {actionsFor(focusObj.id).map((a, i) => (
-                  <button key={i} type="button" className={`btn ${affordable(a) ? "btn-gold" : "opacity-60"}`} onClick={() => send(a)}>
+                  <button key={i} type="button" className={`btn ${affordable(a) ? "btn-accent" : "opacity-60"}`} onClick={() => send(a)}>
                     {actionLabel(s, a)}
                     {!affordable(a) && " (can't pay now)"}
                   </button>
@@ -456,7 +456,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
       {v.over && (
         <div className="pointer-events-none fixed inset-x-0 top-1/3 z-[50] flex justify-center">
           <div className={`${css.glass} ${css.enter} rounded-2xl px-8 py-5 text-center`}>
-            <p className="font-display text-3xl text-gold">{v.winner === HUMAN ? "Victory" : v.winner === null ? "Draw" : "Defeat"}</p>
+            <p className="font-display text-3xl text-accent">{v.winner === HUMAN ? "Victory" : v.winner === null ? "Draw" : "Defeat"}</p>
             <p className="mt-1 text-sm text-white/70">{v.winner === null ? "Nobody won this one." : v.winner === HUMAN ? "Every bot is out." : `${shortName(names[v.winner])} took the table.`}</p>
           </div>
         </div>

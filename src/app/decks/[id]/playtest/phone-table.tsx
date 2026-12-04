@@ -174,7 +174,7 @@ export function PhoneTable({
 
   const { press, dragging, over, ghost } = useCardPress(onDrop, size);
   const pressCard = (e: React.PointerEvent, opts: PressOptions) => press(e, { canDrag: playing, ...opts });
-  const ring = (name: DropName) => (over === name ? "ring-2 ring-inset ring-gold" : "");
+  const ring = (name: DropName) => (over === name ? "ring-2 ring-inset ring-accent" : "");
   const dragged = dragging ? game.cards[dragging] : null;
 
   const tidy = useCallback(
@@ -231,7 +231,7 @@ export function PhoneTable({
           <span aria-hidden className="text-xs opacity-70">
             Life
           </span>
-          <span className="display text-2xl leading-none tabular-nums text-gold">{game.life}</span>
+          <span className="display text-2xl leading-none tabular-nums text-accent">{game.life}</span>
         </button>
         <button type="button" onClick={() => setSheet("menu")} className="btn min-h-11 shrink-0">
           Menu
@@ -316,7 +316,7 @@ export function PhoneTable({
         <ZoneChip label="Library" count={game.zones.library.length} drop="library-top" ring={ring("library-top")} onClick={() => setSheet("library")} />
         <ZoneChip label="Yard" count={game.zones.graveyard.length} drop="graveyard" ring={ring("graveyard")} onClick={() => onView("graveyard")} />
         <ZoneChip label="Exile" count={game.zones.exile.length} drop="exile" ring={ring("exile")} onClick={() => onView("exile")} />
-        <button type="button" disabled={!playing} onClick={() => update(nextTurn)} className={`btn btn-gold shrink-0 whitespace-nowrap px-3 text-sm ${landscape ? "min-h-11 w-full" : "min-h-12"}`}>
+        <button type="button" disabled={!playing} onClick={() => update(nextTurn)} className={`btn btn-accent shrink-0 whitespace-nowrap px-3 text-sm ${landscape ? "min-h-11 w-full" : "min-h-12"}`}>
           Next turn
         </button>
       </div>

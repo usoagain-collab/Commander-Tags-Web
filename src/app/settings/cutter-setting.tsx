@@ -48,7 +48,7 @@ export function CutterSetting({ userId, initial }: { userId: string; initial: un
           <div className="panel mt-4 space-y-3 p-4 text-sm">
             <div className="flex items-center justify-between">
               <h3 className="font-medium">Keep score weights</h3>
-              <button type="button" className="min-h-9 text-gold underline" onClick={() => setPrefs((p) => ({ ...p, weights: DEFAULT_WEIGHTS }))}>
+              <button type="button" className="min-h-9 text-accent underline" onClick={() => setPrefs((p) => ({ ...p, weights: DEFAULT_WEIGHTS }))}>
                 Reset
               </button>
             </div>
@@ -64,7 +64,7 @@ export function CutterSetting({ userId, initial }: { userId: string; initial: un
                   max={100}
                   value={Math.round(prefs.weights[w.key] * 100)}
                   onChange={(e) => setPrefs((p) => ({ ...p, weights: { ...p.weights, [w.key]: Number(e.target.value) / 100 } }))}
-                  className="h-11 w-full accent-gold"
+                  className="h-11 w-full accent-accent"
                   aria-describedby={`w-${w.key}`}
                 />
                 <span id={`w-${w.key}`} className="block text-xs opacity-70">
@@ -86,8 +86,8 @@ export function CutterSetting({ userId, initial }: { userId: string; initial: un
 
 function Toggle({ on, onChange, name, about }: { on: boolean; onChange: (on: boolean) => void; name: string; about: string }) {
   return (
-    <label className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${on ? "border-gold" : ""}`}>
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4 accent-gold" />
+    <label className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${on ? "border-accent" : ""}`}>
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4 accent-accent" />
       <span>
         <span className="block font-medium">{name}</span>
         <span className="block opacity-80">{about}</span>

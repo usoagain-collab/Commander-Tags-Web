@@ -23,10 +23,10 @@ export function SendPanel({ ready, waiting, batch }: { ready: boolean; waiting: 
       </form>
       <form action={sendAction} className="mt-3 space-y-2">
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="confirm" value="yes" className="h-4 w-4 accent-gold" />
+          <input type="checkbox" name="confirm" value="yes" className="h-4 w-4 accent-accent" />
           Email the next {Math.min(waiting, batch)} {Math.min(waiting, batch) === 1 ? "person" : "people"} now
         </label>
-        <button type="submit" disabled={!ready || sending || waiting === 0} className="btn btn-gold min-h-11 px-4">
+        <button type="submit" disabled={!ready || sending || waiting === 0} className="btn btn-accent min-h-11 px-4">
           {sending ? "Sending…" : "Send"}
         </button>
         <p aria-live="polite" className="min-h-5 text-sm opacity-80">{send.error ?? send.message}</p>

@@ -86,7 +86,7 @@ export function MenuItem({ onClick, disabled, checked, children }: { onClick: ()
       aria-checked={checked}
       disabled={disabled}
       onClick={onClick}
-      className={`flex min-h-10 w-full items-center gap-2 rounded px-2.5 text-left hover:bg-foreground/5 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${checked ? "text-gold" : ""}`}
+      className={`flex min-h-10 w-full items-center gap-2 rounded px-2.5 text-left hover:bg-foreground/5 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${checked ? "text-accent" : ""}`}
     >
       {checked !== undefined && (
         <span aria-hidden className="flex w-3.5 justify-center">

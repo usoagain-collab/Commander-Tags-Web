@@ -59,7 +59,7 @@ export function CommanderPicker() {
   const ed = useEditor();
   const { prefs, updatePrefs, run, say, setPanel } = ed;
   return (
-    <div className="panel mb-5 border-gold/40 p-5 text-center sm:p-8">
+    <div className="panel mb-5 border-accent/40 p-5 text-center sm:p-8">
       <h2 className="display text-2xl sm:text-3xl">Who leads this deck?</h2>
       <p className="mx-auto mt-2 max-w-md opacity-85">Pick a commander. Everything else, colors, suggestions and tags, follows from it.</p>
       <div className="mx-auto mt-4 max-w-md">

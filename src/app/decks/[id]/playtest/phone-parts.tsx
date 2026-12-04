@@ -191,7 +191,7 @@ export const PILE_CARD = 50;
 
 export function DropTile({ name, label, over }: { name: DropName; label: string; over: DropName | null }) {
   return (
-    <div data-drop={name} className={`flex items-center justify-center rounded-md border border-dashed px-0.5 text-center text-xs font-semibold leading-tight ${over === name ? "border-gold bg-gold text-gold-ink" : "border-foreground/40 bg-panel-raised"}`}>
+    <div data-drop={name} className={`flex items-center justify-center rounded-md border border-dashed px-0.5 text-center text-xs font-semibold leading-tight ${over === name ? "border-accent bg-accent text-accent-ink" : "border-foreground/40 bg-panel-raised"}`}>
       {label}
     </div>
   );
@@ -343,7 +343,7 @@ export function PhoneHand({
   // The row only claims sideways swipes when it has something to scroll, so a drag can otherwise go any direction.
   const scrolls = !landscape && width + (ids.length - 1) * minStep > room - 12;
   return (
-    <section data-drop="hand" aria-label={`Hand: ${ids.length}`} className={`border-t ${landscape ? "min-h-0 flex-1 overflow-y-auto" : "shrink-0"} border-foreground/10 pb-[env(safe-area-inset-bottom)] ${ring} ${choosing ? "bg-gold/10" : ""}`}>
+    <section data-drop="hand" aria-label={`Hand: ${ids.length}`} className={`border-t ${landscape ? "min-h-0 flex-1 overflow-y-auto" : "shrink-0"} border-foreground/10 pb-[env(safe-area-inset-bottom)] ${ring} ${choosing ? "bg-accent/10" : ""}`}>
       <p className="flex justify-between px-2 pt-1 text-[13px] font-semibold text-foreground/80">
         <span>{choosing ? `Tap ${game.toBottom} ${game.toBottom === 1 ? "card" : "cards"} to put on the bottom. Hold to read.` : "Hand"}</span>
         <span className="tabular-nums">{ids.length}</span>

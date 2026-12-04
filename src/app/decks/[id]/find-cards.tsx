@@ -47,7 +47,7 @@ function TabButton({ on, onClick, children }: { on: boolean; onClick: () => void
       role="tab"
       aria-selected={on}
       onClick={onClick}
-      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium ${on ? "bg-gold text-gold-ink shadow" : "opacity-80 hover:bg-foreground/10 hover:opacity-100"}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium ${on ? "bg-accent text-accent-ink shadow" : "opacity-80 hover:bg-foreground/10 hover:opacity-100"}`}
     >
       {children}
     </button>

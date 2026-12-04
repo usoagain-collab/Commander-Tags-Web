@@ -43,7 +43,7 @@ export function CardScanner(props: {
           <p className="eyebrow">Card scanner · beta</p>
           <h2 className="display truncate text-lg">{title}</h2>
         </div>
-        <button type="button" className="btn btn-gold min-h-11 shrink-0 px-4" disabled={closing} onClick={() => void close()}>
+        <button type="button" className="btn btn-accent min-h-11 shrink-0 px-4" disabled={closing} onClick={() => void close()}>
           {closing ? `Checking ${pending} printing${pending === 1 ? "" : "s"}…` : `Done${count ? ` · ${count} added` : ""}`}
         </button>
       </div>
@@ -62,7 +62,7 @@ export function CardScanner(props: {
               Lay a card on a plain table, or hold it up, with the whole card in view. The scanner beeps when it knows the card and adds it, then you show the next one.
               The first start downloads about 47 MB once; this device keeps it.
             </p>
-            <button type="button" className="btn btn-gold mt-3 min-h-12 w-full text-base" onClick={start}>
+            <button type="button" className="btn btn-accent mt-3 min-h-12 w-full text-base" onClick={start}>
               <Camera size={18} aria-hidden />
               Start scanning
             </button>
@@ -99,7 +99,7 @@ export function CardScanner(props: {
               )}
             </span>
             {phase !== "pick" && (
-              <button type="button" className={`btn min-h-11 ${paused ? "btn-gold" : ""}`} onClick={paused ? resume : pause}>
+              <button type="button" className={`btn min-h-11 ${paused ? "btn-accent" : ""}`} onClick={paused ? resume : pause}>
                 {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
                 {paused ? "Resume" : "Pause"}
               </button>
@@ -318,7 +318,7 @@ function Tiles({ rows, onPick, current }: { rows: ScannedPrinting[]; onPick: (p:
         <button
           key={`${p.id}-${p.face}`}
           type="button"
-          className={`rounded-md p-1 text-left text-xs hover:bg-white/5 ${current && current.id === p.id && current.face === p.face ? "ring-2 ring-gold" : ""}`}
+          className={`rounded-md p-1 text-left text-xs hover:bg-white/5 ${current && current.id === p.id && current.face === p.face ? "ring-2 ring-accent" : ""}`}
           onClick={() => onPick(p)}
         >
           <img src={printingImage(p.id, p.face, "small")} alt={p.name} className="w-full rounded" loading="lazy" />

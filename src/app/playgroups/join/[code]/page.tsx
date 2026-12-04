@@ -33,7 +33,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
           </p>
           <form action={joinPlaygroup} className="mt-6">
             <input type="hidden" name="code" value={code} />
-            <button className="btn btn-gold min-h-11 px-5">Join {invite.name}</button>
+            <button className="btn btn-accent min-h-11 px-5">Join {invite.name}</button>
           </form>
           {problem && (
             <p role="alert" className="mt-3 text-sm text-red-400">

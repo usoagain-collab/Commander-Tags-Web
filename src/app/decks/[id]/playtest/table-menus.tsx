@@ -58,7 +58,7 @@ export function TopBar({
         <BarButton onClick={() => update((g) => setLife(g, g.life - 1))} label="Lose 1 life">
           −
         </BarButton>
-        <span className="display min-w-14 text-center text-3xl leading-none tabular-nums text-gold">{game.life}</span>
+        <span className="display min-w-14 text-center text-3xl leading-none tabular-nums text-accent">{game.life}</span>
         <BarButton onClick={() => update((g) => setLife(g, g.life + 1))} label="Gain 1 life">
           +
         </BarButton>
@@ -170,7 +170,7 @@ export function BarButton({
       aria-label={name}
       aria-keyshortcuts={hint}
       title={hint ? `${name ?? ""} (${hint})`.trim() : name}
-      className={`btn ${primary ? "btn-gold" : ""}`}
+      className={`btn ${primary ? "btn-accent" : ""}`}
     >
       {children}
       {hint && <kbd aria-hidden className="rounded border border-current/30 px-1 text-[11px] font-normal opacity-75">{hint}</kbd>}

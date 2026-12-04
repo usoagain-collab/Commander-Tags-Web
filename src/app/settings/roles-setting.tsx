@@ -59,7 +59,7 @@ export function RolesSetting({ userId, initialTargets, initialCustom }: { userId
             value={target}
             onChange={(e) => onTarget(Number(e.target.value))}
             aria-label={`${name} target`}
-            className="mt-1 h-8 w-full accent-gold"
+            className="mt-1 h-8 w-full accent-accent"
           />
         )}
       </li>
@@ -129,7 +129,7 @@ export function RolesSetting({ userId, initialTargets, initialCustom }: { userId
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={save} disabled={busy || !dirty} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+        <button type="button" onClick={save} disabled={busy || !dirty} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
           Save defaults
         </button>
         <button

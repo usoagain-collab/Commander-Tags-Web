@@ -67,7 +67,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
 
   if (sent) {
     return (
-      <div role="status" className="rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-sm">
+      <div role="status" className="rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
         <p>{sent}</p>
         <button type="button" className="mt-2 underline" onClick={() => { setSent(null); setMode("signin"); }}>
           Back to sign in
@@ -104,7 +104,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
         </label>
       )}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <button type="submit" disabled={pending} className="btn btn-gold min-h-11 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="btn btn-accent min-h-11 disabled:opacity-60">
         {pending ? "One moment…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
       </button>
       <p className="flex flex-wrap justify-between gap-2 text-sm">

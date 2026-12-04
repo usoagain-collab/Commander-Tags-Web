@@ -171,7 +171,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
                       <>
                         {" "}
                         · Did you mean{" "}
-                        <button type="button" onClick={() => accept(l.name.toLowerCase())} className="min-h-8 font-medium text-gold underline">
+                        <button type="button" onClick={() => accept(l.name.toLowerCase())} className="min-h-8 font-medium text-accent underline">
                           {guess.name}
                         </button>
                         ?
@@ -220,7 +220,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
           <button
             onClick={check}
             disabled={busy || !text.trim()}
-            className="rounded-md bg-gold px-4 py-2 text-sm font-medium text-gold-ink disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50"
           >
             {busy ? "Looking up cards…" : "Check list"}
           </button>
@@ -228,7 +228,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
           <button
             onClick={() => onApply(preview.change, preview.cards)}
             disabled={preview.change.rows.length === 0 && !preview.change.printings?.length}
-            className="rounded-md bg-gold px-4 py-2 text-sm font-medium text-gold-ink disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50"
           >
             {preview.change.rows.length === 0 && !preview.change.printings?.length ? "Nothing to change" : mode === "replace" ? "Replace deck" : "Add cards"}
           </button>
@@ -280,7 +280,7 @@ export function ExportPanel({ deckName, entries, printings, cards, splits, onClo
             aria-selected={f === format}
             onClick={() => setFormat(f)}
             className={`rounded-md border px-3 py-1 text-sm ${
-              f === format ? "border-gold bg-gold text-gold-ink" : "border-foreground/20"
+              f === format ? "border-accent bg-accent text-accent-ink" : "border-foreground/20"
             }`}
           >
             {EXPORT_FORMATS[f]}
@@ -296,7 +296,7 @@ export function ExportPanel({ deckName, entries, printings, cards, splits, onClo
         className="mt-3 w-full rounded-md border border-foreground/20 bg-transparent p-3 font-mono text-sm"
       />
       <div className="mt-3 flex gap-3">
-        <button onClick={copy} className="rounded-md bg-gold px-4 py-2 text-sm font-medium text-gold-ink">
+        <button onClick={copy} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink">
           {copied ? "Copied" : "Copy"}
         </button>
         <button onClick={download} className="rounded-md border border-foreground/20 px-4 py-2 text-sm">

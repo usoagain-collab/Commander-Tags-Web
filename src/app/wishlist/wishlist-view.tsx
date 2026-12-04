@@ -100,11 +100,11 @@ export function WishlistView({
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="opacity-80">Sort</span>
             {(["added", "price", "name"] as Sort[]).map((s) => (
-              <button key={s} type="button" aria-pressed={sort === s} onClick={() => setSort(s)} className={`btn min-h-10 ${sort === s ? "border-gold" : ""}`}>
+              <button key={s} type="button" aria-pressed={sort === s} onClick={() => setSort(s)} className={`btn min-h-10 ${sort === s ? "border-accent" : ""}`}>
                 {s === "added" ? "Newest" : s === "price" ? "Price" : "Name"}
               </button>
             ))}
-            <button type="button" onClick={copyList} className="btn btn-gold min-h-10">
+            <button type="button" onClick={copyList} className="btn btn-accent min-h-10">
               Copy as a list
             </button>
           </div>
@@ -144,7 +144,7 @@ export function WishlistView({
                   +
                 </button>
                 <label className="ml-1 flex min-h-10 items-center gap-1">
-                  <input type="checkbox" checked={r.foil} onChange={(e) => change(r.oracle_id, { foil: e.target.checked })} className="h-4 w-4 accent-gold" />
+                  <input type="checkbox" checked={r.foil} onChange={(e) => change(r.oracle_id, { foil: e.target.checked })} className="h-4 w-4 accent-accent" />
                   Foil
                 </label>
                 <button type="button" onClick={() => remove(r.oracle_id)} className="ml-auto min-h-10 px-2 text-red-400">

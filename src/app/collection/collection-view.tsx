@@ -222,11 +222,11 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
               setOpen(card);
             }}
           />
-          <button type="button" onClick={() => setScanning(true)} className="btn btn-gold min-h-11 px-4" title="Add cards by holding them up to your camera">
+          <button type="button" onClick={() => setScanning(true)} className="btn btn-accent min-h-11 px-4" title="Add cards by holding them up to your camera">
             <Camera size={16} aria-hidden />
             Scan cards
           </button>
-          <button type="button" aria-expanded={importOpen} onClick={() => setImportOpen((o) => !o)} className={`btn min-h-11 px-4 ${importOpen ? "border-gold" : ""}`}>
+          <button type="button" aria-expanded={importOpen} onClick={() => setImportOpen((o) => !o)} className={`btn min-h-11 px-4 ${importOpen ? "border-accent" : ""}`}>
             ⤓ Import
           </button>
           {known.length > 0 && (

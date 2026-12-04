@@ -83,7 +83,7 @@ export function LayoutMenu({
                       type="checkbox"
                       checked={here !== "hidden"}
                       onChange={(e) => ops.move(id, e.target.checked ? "top" : "hidden")}
-                      className="h-4 w-4 accent-gold"
+                      className="h-4 w-4 accent-accent"
                     />
                     Show
                   </label>

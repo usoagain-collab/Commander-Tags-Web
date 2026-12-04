@@ -95,7 +95,7 @@ export function CardLine({ item, readOnly, onOpen, onHover, onQuantity, drag }: 
         title={`Open ${card.name}`}
       >
         {line.printing?.foil && (
-          <span title="Foil" className="shrink-0 rounded bg-gold/15 px-1.5 py-0.5 text-xs text-gold">
+          <span title="Foil" className="shrink-0 rounded bg-accent/15 px-1.5 py-0.5 text-xs text-accent">
             <Gem size={12} aria-hidden className="inline-block shrink-0 align-[-2px]" /><span className="hidden sm:inline"> Foil</span>
           </span>
         )}

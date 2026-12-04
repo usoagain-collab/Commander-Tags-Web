@@ -86,7 +86,7 @@ export function CardDropTarget({ label, hint, onCard, onMessage }: Props) {
 
   if (busy) {
     return (
-      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gold px-4 py-2 text-sm text-gold-ink shadow-lg">
+      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-accent px-4 py-2 text-sm text-accent-ink shadow-lg">
         Adding card…
       </div>
     );
@@ -94,7 +94,7 @@ export function CardDropTarget({ label, hint, onCard, onMessage }: Props) {
   if (!visible) return null;
   return (
     <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm">
-      <div className="flex h-48 w-full max-w-xl flex-col items-center justify-center rounded-xl border-2 border-dashed border-gold p-4 text-center">
+      <div className="flex h-48 w-full max-w-xl flex-col items-center justify-center rounded-xl border-2 border-dashed border-accent p-4 text-center">
         <span className="text-lg font-semibold">{label}</span>
         <span className="mt-1 text-xs opacity-70">{hint ?? "Drop the card anywhere on the page"}</span>
       </div>

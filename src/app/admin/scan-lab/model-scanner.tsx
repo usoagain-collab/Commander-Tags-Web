@@ -31,7 +31,7 @@ export function ModelScanner() {
       </div>
 
       {phase === "idle" && (
-        <button className="btn btn-gold mt-3 min-h-12 w-full text-base" onClick={start}>
+        <button className="btn btn-accent mt-3 min-h-12 w-full text-base" onClick={start}>
           Start scanner
         </button>
       )}
@@ -101,7 +101,7 @@ export function ModelScanner() {
             <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
               {found.length === 0 && <p className="col-span-3 text-sm opacity-75">Nothing found.</p>}
               {found.map((p) => (
-                <button key={p.id} className={`rounded-md p-1 text-left text-xs ${chosen?.id === p.id ? "ring-2 ring-[var(--color-gold,#d4a64a)]" : ""}`} onClick={() => setChosen(fromSearch(p))}>
+                <button key={p.id} className={`rounded-md p-1 text-left text-xs ${chosen?.id === p.id ? "ring-2 ring-[var(--color-accent,#d4a64a)]" : ""}`} onClick={() => setChosen(fromSearch(p))}>
                   <img src={p.image} alt={p.name} className="w-full rounded" />
                   {p.set.toUpperCase()} {p.number}
                 </button>
@@ -132,7 +132,7 @@ export function ModelScanner() {
           <input className="mt-1 min-h-11 w-full rounded-md border border-white/20 bg-transparent px-3 text-sm" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
           {saving && <p className="mt-2 text-sm opacity-80">{saving}</p>}
           <div className="mt-3 flex gap-2">
-            <button className="btn btn-gold min-h-12 flex-1 text-base" disabled={!chosen} onClick={record}>
+            <button className="btn btn-accent min-h-12 flex-1 text-base" disabled={!chosen} onClick={record}>
               {save ? "Save and scan next" : "Score and scan next"}
             </button>
             {torch !== null && (

@@ -35,8 +35,8 @@ export function PriceSetting({ userId, initial }: { userId: string; initial: Pri
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {PRICE_SOURCES.map((s) => (
-          <label key={s.key} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${source === s.key ? "border-gold" : ""}`}>
-            <input type="radio" name="price-source" checked={source === s.key} onChange={() => choose(s.key)} className="mt-1 h-4 w-4 accent-gold" />
+          <label key={s.key} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${source === s.key ? "border-accent" : ""}`}>
+            <input type="radio" name="price-source" checked={source === s.key} onChange={() => choose(s.key)} className="mt-1 h-4 w-4 accent-accent" />
             <span>
               <span className="block font-medium">{s.label}</span>
               <span className="block text-sm opacity-75">{s.about}</span>

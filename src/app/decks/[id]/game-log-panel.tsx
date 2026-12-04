@@ -94,7 +94,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
           </p>
 
           {!adding ? (
-            <button type="button" className="btn btn-gold min-h-11" onClick={() => setAdding(true)}>
+            <button type="button" className="btn btn-accent min-h-11" onClick={() => setAdding(true)}>
               + Log a game
             </button>
           ) : (
@@ -125,7 +125,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
                         type="button"
                         aria-pressed={form.result === r.key}
                         onClick={() => setForm({ ...form, result: r.key })}
-                        className={`min-h-11 rounded-md border px-3 ${form.result === r.key ? "border-gold bg-gold/15 font-medium" : "border-foreground/20"}`}
+                        className={`min-h-11 rounded-md border px-3 ${form.result === r.key ? "border-accent bg-accent/15 font-medium" : "border-foreground/20"}`}
                       >
                         {r.label}
                       </button>
@@ -171,7 +171,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
                 />
               </label>
               <div className="flex gap-2">
-                <button className="btn btn-gold min-h-11" disabled={busy}>
+                <button className="btn btn-accent min-h-11" disabled={busy}>
                   {busy ? "Saving…" : "Save game"}
                 </button>
                 <button type="button" className="min-h-11 px-2 text-sm opacity-75" onClick={() => setAdding(false)}>

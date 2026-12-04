@@ -77,7 +77,7 @@ export function SiteHeader() {
               <Link href="/login" className="flex min-h-11 items-center px-3 font-medium">
                 Sign in
               </Link>
-              <Link href="/try" className="btn btn-gold">
+              <Link href="/try" className="btn btn-accent">
                 Start building
               </Link>
             </div>

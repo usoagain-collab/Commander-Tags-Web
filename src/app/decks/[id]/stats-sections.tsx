@@ -106,7 +106,7 @@ export function Curve({ lines, selected, onSelect }: Shared) {
         {buckets.map((b) => {
           const here = commanderMvs.includes(b.mv);
           return (
-            <span key={b.mv} className={`flex-1 text-center text-xs ${here ? "font-semibold text-gold" : "opacity-70"}`} title={here ? "Your commander's mana value" : undefined}>
+            <span key={b.mv} className={`flex-1 text-center text-xs ${here ? "font-semibold text-accent" : "opacity-70"}`} title={here ? "Your commander's mana value" : undefined}>
               {here && <Crown size={12} aria-label="Commander" className="mr-0.5 inline-block align-[-1px]" />}
               {b.label}
             </span>
@@ -266,7 +266,7 @@ export function Prices({ lines, selected, onSelect }: Shared) {
           label={b.label}
           share={b.count / max}
           value={`${b.count} · ${usd(b.value)}`}
-          barClass="bg-gold"
+          barClass="bg-accent"
           on={selected === `price:${b.key}`}
           disabled={!b.count}
           onClick={() => onSelect(matching(`price:${b.key}`, b.label, (l) => priceBandOf(l) === b.key, { sort: byPrice, detail: priceOf }))}

@@ -139,7 +139,7 @@ export default async function AdminStatsPage({ searchParams }: { searchParams: P
             <tr key={d.day} className="border-t border-foreground/10">
               <td className="py-1.5 pr-3 whitespace-nowrap">{shortDay(d.day)}</td>
               <td className="w-2/5 py-1.5 pr-3">
-                <Bar value={d.signUps} peak={peak} className="bg-gold" />
+                <Bar value={d.signUps} peak={peak} className="bg-accent" />
               </td>
               <td className="w-2/5 py-1.5">
                 <Bar
@@ -206,7 +206,7 @@ function Bar({
         <Link
           href={link}
           title="Who made them"
-          className={`-my-1 w-8 rounded py-1 text-right tabular-nums underline decoration-dotted underline-offset-2 hover:text-gold ${current ? "text-gold" : ""}`}
+          className={`-my-1 w-8 rounded py-1 text-right tabular-nums underline decoration-dotted underline-offset-2 hover:text-accent ${current ? "text-accent" : ""}`}
         >
           {value}
         </Link>
@@ -226,7 +226,7 @@ function DecksLink({ pick, count, current, children }: { pick: string; count: nu
     <Link
       href={`?decks=${pick}#new-decks`}
       title="Who made them"
-      className={`underline decoration-dotted underline-offset-2 hover:text-gold ${current ? "text-gold" : ""}`}
+      className={`underline decoration-dotted underline-offset-2 hover:text-accent ${current ? "text-accent" : ""}`}
     >
       {children}
     </Link>
@@ -270,7 +270,7 @@ function NewDeckList({ pick, makers, names, meId }: { pick: string; makers: Deck
                     {d.visibility === "private" ? (
                       <span className="truncate">{d.name || "Untitled deck"}</span>
                     ) : (
-                      <Link href={`/decks/${d.id}`} className="truncate underline decoration-dotted underline-offset-2 hover:text-gold">
+                      <Link href={`/decks/${d.id}`} className="truncate underline decoration-dotted underline-offset-2 hover:text-accent">
                         {d.name || "Untitled deck"}
                       </Link>
                     )}

@@ -65,13 +65,13 @@ export function WhyLines({
   return (
     <>
       {row.shared.length > 0 && (
-        <p className="text-[13px] font-medium text-gold" title={`Fit ${Math.round(row.fit * 100)} of 100. Played ${Math.round(row.pop * 100)} of 100.`}>
+        <p className="text-[13px] font-medium text-accent" title={`Fit ${Math.round(row.fit * 100)} of 100. Played ${Math.round(row.pop * 100)} of 100.`}>
           Shares {row.shared.length} of your themes
         </p>
       )}
       {!!row.says?.length && (
         <p className="mt-1 text-[13px]">
-          <span className="font-medium text-gold">{sayWhy[row.says[0]] ?? "Says your commander's wording"}</span>
+          <span className="font-medium text-accent">{sayWhy[row.says[0]] ?? "Says your commander's wording"}</span>
           <span className="block opacity-80">
             Says {row.says.slice(0, 2).map((s, i) => (
               <span key={s}>
@@ -151,7 +151,7 @@ export function StyleControls({ settings, onChange }: { settings: SuggestSetting
             title={STYLE_HELP[st]}
             onClick={() => onChange({ ...settings, style: st })}
             className={`min-h-11 rounded-lg border px-3 ${
-              settings.style === st ? "border-gold bg-gold font-medium text-gold-ink" : "border-foreground/20 hover:bg-foreground/10"
+              settings.style === st ? "border-accent bg-accent font-medium text-accent-ink" : "border-foreground/20 hover:bg-foreground/10"
             }`}
           >
             {STYLE_LABELS[st]}
@@ -169,7 +169,7 @@ export function StyleControls({ settings, onChange }: { settings: SuggestSetting
             value={capIndex}
             onChange={(e) => onChange({ ...settings, priceCap: PRICE_STEPS[Number(e.target.value)] })}
             aria-label="Price cap"
-            className="h-8 min-w-0 flex-1 accent-gold"
+            className="h-8 min-w-0 flex-1 accent-accent"
           />
           <span className="w-14 shrink-0 tabular-nums">${settings.priceCap < 1 ? settings.priceCap.toFixed(2) : settings.priceCap}</span>
         </label>
@@ -197,7 +197,7 @@ export function Slider(props: { label: string; left: string; right: string; min:
         value={props.value}
         onChange={(e) => props.onChange(Number(e.target.value))}
         aria-label={`${props.label} weight`}
-        className="h-8 accent-gold"
+        className="h-8 accent-accent"
       />
       <span />
       <span className="-mt-1 flex justify-between text-[11px] opacity-60">

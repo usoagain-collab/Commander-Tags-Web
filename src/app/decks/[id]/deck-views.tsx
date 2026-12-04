@@ -198,11 +198,11 @@ export function DeckView(props: Props) {
                     <button
                       type="button"
                       onClick={() => props.onSuggestRole?.(roleKeyOf(b.section))}
-                      className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-gold/60 px-3 text-left text-sm hover:bg-gold/10"
+                      className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-accent/60 px-3 text-left text-sm hover:bg-accent/10"
                     >
                       <span className="font-semibold text-amber-400">{gapOf(b.section)} more</span>
                       <span className="opacity-80">for {gapTitle(b.section)}</span>
-                      <span className="ml-auto font-semibold text-gold">See suggestions</span>
+                      <span className="ml-auto font-semibold text-accent">See suggestions</span>
                     </button>
                   </li>
                 )}

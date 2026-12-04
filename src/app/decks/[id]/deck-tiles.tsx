@@ -13,13 +13,13 @@ export function GapTile({ missing, title, onPick }: { missing: number; title: st
     <button
       type="button"
       onClick={onPick}
-      className="flex aspect-[63/88] w-full flex-col items-center justify-center gap-2 rounded-[4.75%/3.5%] border border-dashed border-gold/70 bg-gold/5 p-3 text-center hover:bg-gold/10"
+      className="flex aspect-[63/88] w-full flex-col items-center justify-center gap-2 rounded-[4.75%/3.5%] border border-dashed border-accent/70 bg-accent/5 p-3 text-center hover:bg-accent/10"
     >
       <span className="display text-4xl leading-none text-amber-400">{missing}</span>
       <span className="text-sm leading-snug opacity-85">
         more for {title}
       </span>
-      <span className="text-sm font-semibold text-gold">See suggestions</span>
+      <span className="text-sm font-semibold text-accent">See suggestions</span>
     </button>
   );
 }
@@ -77,7 +77,7 @@ export function matchCount(items: DeckItem[]) {
 export function MatchBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-semibold normal-case tabular-nums tracking-normal text-gold-ink">
+    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold normal-case tabular-nums tracking-normal text-accent-ink">
       {n} match
     </span>
   );
@@ -132,7 +132,7 @@ export function Heading({
       type="button"
       onClick={() => onToggle(section.key)}
       aria-expanded={isOpen}
-      className={`mb-2 flex min-h-10 w-full items-center gap-2 border-b border-foreground/15 px-1.5 text-left text-sm font-semibold hover:text-gold ${
+      className={`mb-2 flex min-h-10 w-full items-center gap-2 border-b border-foreground/15 px-1.5 text-left text-sm font-semibold hover:text-accent ${
         sub ? "opacity-90" : "eyebrow !text-[13px] !text-foreground"
       }`}
     >
@@ -152,7 +152,7 @@ export function StackHeading({ section, collapsed, onToggle }: { section: ViewSe
   const isOpen = !collapsed.has(section.key);
   const price = section.items.reduce((sum, it) => sum + Number(it.line.card.price_usd ?? 0) * it.line.quantity, 0);
   return (
-    <button type="button" onClick={() => onToggle(section.key)} aria-expanded={isOpen} className="mb-1.5 block min-h-11 w-full px-0.5 text-left hover:text-gold">
+    <button type="button" onClick={() => onToggle(section.key)} aria-expanded={isOpen} className="mb-1.5 block min-h-11 w-full px-0.5 text-left hover:text-accent">
       <span className="block truncate text-sm font-semibold">
         <span aria-hidden className={`mr-1.5 inline-block transition-transform ${isOpen ? "rotate-90" : ""}`}>
           ›
@@ -195,7 +195,7 @@ export function Tile({
       title={`Open ${card.name}`}
       aria-pressed={item.selected}
       className={`card-lift relative block w-full rounded-[5%/3.6%] text-left ${item.fresh ? "fresh" : ""} ${
-        item.selected ? "ring-4 ring-blue-500" : item.highlighted ? "ring-4 ring-gold" : ""
+        item.selected ? "ring-4 ring-blue-500" : item.highlighted ? "ring-4 ring-accent" : ""
       }`}
     >
       <CardImage name={card.name} src={card.image_normal} foil={item.line.printing?.foil} />
@@ -243,7 +243,7 @@ export function Stack({ section, onOpen, onHover, onCardDrop }: { section: ViewS
             {...dragProps(it.line, !!onCardDrop)}
             title={`Open ${it.line.card.name}`}
             aria-pressed={it.selected}
-            className={`relative block w-full rounded-[5%/3.6%] hover:brightness-125 ${it.fresh ? "fresh" : ""} ${it.selected ? "ring-4 ring-blue-500" : it.highlighted ? "ring-4 ring-gold" : ""}`}
+            className={`relative block w-full rounded-[5%/3.6%] hover:brightness-125 ${it.fresh ? "fresh" : ""} ${it.selected ? "ring-4 ring-blue-500" : it.highlighted ? "ring-4 ring-accent" : ""}`}
           >
             <CardImage name={it.line.card.name} src={it.line.card.image_normal} foil={it.line.printing?.foil} />
             <TileBadges item={it} quantity={it.line.quantity} />

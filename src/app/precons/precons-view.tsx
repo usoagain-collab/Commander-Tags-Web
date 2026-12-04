@@ -72,7 +72,7 @@ export function PreconsView({ precons, failed }: { precons: PreconTile[]; failed
           className="min-h-11 w-full rounded-full border border-line bg-panel px-4 sm:w-96"
         />
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" checked={collector} onChange={(e) => setCollector(e.target.checked)} className="h-5 w-5 accent-gold" />
+          <input type="checkbox" checked={collector} onChange={(e) => setCollector(e.target.checked)} className="h-5 w-5 accent-accent" />
           Show Collector&apos;s Editions
         </label>
         <span className="text-sm opacity-70">{shown.length} decks</span>
@@ -80,7 +80,7 @@ export function PreconsView({ precons, failed }: { precons: PreconTile[]; failed
       {failed && (
         <div role="alert" className="panel mt-5 flex flex-wrap items-center gap-3 p-4">
           <p className="flex-1">The precon list is taking longer than usual to load. It usually works on a second try.</p>
-          <button type="button" className="btn btn-gold min-h-11" disabled={retrying} onClick={() => startRetry(() => router.refresh())}>
+          <button type="button" className="btn btn-accent min-h-11" disabled={retrying} onClick={() => startRetry(() => router.refresh())}>
             {retrying ? "Loading…" : "Try again"}
           </button>
         </div>
@@ -124,10 +124,10 @@ function Tile({ precon: p }: { precon: PreconTile }) {
   const art = lead?.printing_id ? printingImage(lead.printing_id, "art_crop") : lead?.art;
   const colors = [...p.identity].sort((a, b) => COLOR_ORDER.indexOf(a) - COLOR_ORDER.indexOf(b));
   return (
-    <Link href={`/decks/${p.id}`} className="panel group block overflow-hidden transition hover:border-gold/60">
+    <Link href={`/decks/${p.id}`} className="panel group block overflow-hidden transition hover:border-accent/60">
       <span className="relative block aspect-[626/457] overflow-hidden rounded-t-[inherit] bg-foreground/10">
         {art && <img src={art} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />}
-        {p.precon.collector && <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-gold"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />Collector&apos;s Edition</span>}
+        {p.precon.collector && <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-accent"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />Collector&apos;s Edition</span>}
         {p.precon.type === "MTGO Commander Deck" && (
           <span className="absolute right-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" title="Sold on Magic Online only, never in paper">
             Magic Online only

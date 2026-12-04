@@ -64,7 +64,7 @@ export function Toolbar({
             type="button"
             aria-pressed={layout === v}
             onClick={() => setLayout(v)}
-            className={`min-h-11 px-3 text-sm ${layout === v ? "bg-gold/20 font-medium text-gold" : "hover:bg-foreground/10"}`}
+            className={`min-h-11 px-3 text-sm ${layout === v ? "bg-accent/20 font-medium text-accent" : "hover:bg-foreground/10"}`}
           >
             {layouts[v]}
           </button>
@@ -107,7 +107,7 @@ export function Toolbar({
         aria-pressed={prefs.perCard}
         onClick={() => setPrefs({ perCard: !prefs.perCard })}
         title="Show each printing on its own, or one tile per card"
-        className={`min-h-11 rounded-md border px-3 text-sm ${prefs.perCard ? "border-gold text-gold" : "border-foreground/20"}`}
+        className={`min-h-11 rounded-md border px-3 text-sm ${prefs.perCard ? "border-accent text-accent" : "border-foreground/20"}`}
       >
         {prefs.perCard ? "One per card" : "Each printing"}
       </button>
@@ -202,7 +202,7 @@ export function TextRow({ item, bind, selected, onQuantity }: { item: Collection
   const single = item.rows.length === 1;
   return (
     <li className={`flex min-h-12 items-center gap-2 px-3 py-1 text-sm ${selected ? "bg-sky-400/15 shadow-[inset_4px_0_0_#38bdf8]" : ""}`}>
-      <button type="button" {...bind} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left hover:text-gold">
+      <button type="button" {...bind} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left hover:text-accent">
         {selected && (
           <span aria-hidden className="text-sky-500">
             <Check size={14} strokeWidth={3} />
@@ -211,7 +211,7 @@ export function TextRow({ item, bind, selected, onQuantity }: { item: Collection
         <span className="min-w-0 truncate font-medium">{item.card.name}</span>
         <span className={`shrink-0 text-xs ${item.rows.some((r) => r.printing_id) ? "opacity-70" : "text-orange-700 dark:text-orange-300"}`}>{item.label}</span>
       </button>
-      {single && item.rows[0].finish !== "nonfoil" && <Gem size={12} aria-label="Foil" className="hidden shrink-0 text-gold sm:inline" />}
+      {single && item.rows[0].finish !== "nonfoil" && <Gem size={12} aria-label="Foil" className="hidden shrink-0 text-accent sm:inline" />}
       <span className="hidden w-16 text-right tabular-nums opacity-80 sm:inline">{money(item.unitPrice)}</span>
       {single ? (
         <span className="flex items-center gap-1">
@@ -256,10 +256,10 @@ export function ImportPanel({ open, onClose, onImport }: { open: boolean; onClos
           <input type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={async (e) => setText(await (e.target.files?.[0]?.text() ?? Promise.resolve("")))} />
         </label>
         <label className="flex min-h-10 items-center gap-1">
-          <input type="radio" name="mode" checked={mode === "add"} onChange={() => setMode("add")} className="accent-gold" /> Add to my collection
+          <input type="radio" name="mode" checked={mode === "add"} onChange={() => setMode("add")} className="accent-accent" /> Add to my collection
         </label>
         <label className="flex min-h-10 items-center gap-1">
-          <input type="radio" name="mode" checked={mode === "replace"} onChange={() => setMode("replace")} className="accent-gold" /> Replace it
+          <input type="radio" name="mode" checked={mode === "replace"} onChange={() => setMode("replace")} className="accent-accent" /> Replace it
         </label>
         <button
           type="button"
@@ -274,7 +274,7 @@ export function ImportPanel({ open, onClose, onImport }: { open: boolean; onClos
               onClose?.();
             }
           }}
-          className="btn btn-gold min-h-10 px-4 disabled:opacity-50"
+          className="btn btn-accent min-h-10 px-4 disabled:opacity-50"
         >
           {busy ? "Importing…" : "Import"}
         </button>

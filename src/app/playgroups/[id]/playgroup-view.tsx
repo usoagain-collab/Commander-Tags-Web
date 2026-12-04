@@ -93,7 +93,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
               onChange={(e) => setRenaming(e.target.value)}
               className="min-h-11 flex-1 rounded-md border border-foreground/20 bg-background px-3 text-lg"
             />
-            <button disabled={busy} className="btn btn-gold min-h-11 px-4">
+            <button disabled={busy} className="btn btn-accent min-h-11 px-4">
               Save
             </button>
             <button type="button" onClick={() => setRenaming(null)} className="btn min-h-11 px-4">
@@ -134,7 +134,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
                 setError("Couldn't copy. Select the link and copy it yourself.");
               }
             }}
-            className="btn btn-gold min-h-11 px-4"
+            className="btn btn-accent min-h-11 px-4"
           >
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -343,7 +343,7 @@ function LogGame({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-gold min-h-11 px-5">
+      <button type="button" onClick={() => setOpen(true)} className="btn btn-accent min-h-11 px-5">
         Log a game
       </button>
     );
@@ -433,7 +433,7 @@ function LogGame({
                 />
               )}
               <label className="flex min-h-11 items-center gap-1">
-                <input type="checkbox" checked={s.won} onChange={(e) => set(i, { won: e.target.checked })} className="h-4 w-4 accent-gold" />
+                <input type="checkbox" checked={s.won} onChange={(e) => set(i, { won: e.target.checked })} className="h-4 w-4 accent-accent" />
                 Won
               </label>
             </li>
@@ -455,7 +455,7 @@ function LogGame({
         </p>
       )}
       <div className="flex gap-2">
-        <button disabled={busy} className="btn btn-gold min-h-11 px-5">
+        <button disabled={busy} className="btn btn-accent min-h-11 px-5">
           Save game
         </button>
         <button type="button" onClick={() => setOpen(false)} className="btn min-h-11 px-4">

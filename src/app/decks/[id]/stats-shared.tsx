@@ -73,7 +73,7 @@ export function Section({ title, note, children, className = "" }: { title: stri
   );
 }
 
-export const pressable = (on: boolean) => `rounded transition-colors hover:bg-foreground/10 disabled:pointer-events-none ${on ? "bg-gold/20 outline outline-2 outline-gold" : ""}`;
+export const pressable = (on: boolean) => `rounded transition-colors hover:bg-foreground/10 disabled:pointer-events-none ${on ? "bg-accent/20 outline outline-2 outline-accent" : ""}`;
 
 /** A full-width row that lists its cards when clicked: label, bar, number. */
 export function BarRow({

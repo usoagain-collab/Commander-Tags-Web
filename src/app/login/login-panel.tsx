@@ -43,7 +43,7 @@ export function LoginPanel({ next, signup, error, devLogin }: { next: string; si
   return (
     <main className="mx-auto max-w-md px-4 py-12 sm:py-20">
       <div className="panel relative overflow-hidden p-6 sm:p-8">
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-gold/15 to-transparent" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-accent/15 to-transparent" />
       <div className="relative">
       <h1 className="display text-3xl">{signup ? "Start building" : "Sign in"}</h1>
       <p className="mt-2 mb-6 opacity-85">

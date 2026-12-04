@@ -90,7 +90,7 @@ export function DropZones({ title, over, current }: { title: string; over: Place
           key={z.place}
           data-drop-place={z.place}
           className={`pointer-events-auto fixed grid place-items-center rounded-xl border-2 border-dashed text-sm font-medium backdrop-blur-sm transition-colors ${z.className} ${
-            over === z.place ? "border-gold bg-gold/25" : "border-foreground/30 bg-background/60"
+            over === z.place ? "border-accent bg-accent/25" : "border-foreground/30 bg-background/60"
           }`}
         >
           <span>

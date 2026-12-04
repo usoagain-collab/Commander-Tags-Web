@@ -34,9 +34,9 @@ export function DecisionPanel(p: PanelProps) {
   );
 }
 
-function Btn({ children, onClick, gold, on }: { children: React.ReactNode; onClick: () => void; gold?: boolean; on?: boolean }) {
+function Btn({ children, onClick, primary, on }: { children: React.ReactNode; onClick: () => void; primary?: boolean; on?: boolean }) {
   return (
-    <button type="button" className={`btn ${gold || on ? "btn-gold" : ""}`} aria-pressed={on} onClick={onClick}>
+    <button type="button" className={`btn ${primary || on ? "btn-accent" : ""}`} aria-pressed={on} onClick={onClick}>
       {children}
     </button>
   );
@@ -122,7 +122,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
     case "mulligan":
       return (
         <div className="flex gap-2">
-          <Btn gold onClick={() => answer({ yes: false })}>
+          <Btn primary onClick={() => answer({ yes: false })}>
             Keep
           </Btn>
           <Btn onClick={() => answer({ yes: true })}>Mulligan</Btn>
@@ -132,7 +132,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
       const taps = d.options.filter((a) => a.kind === "activateMana");
       return (
         <div className="flex flex-wrap gap-2">
-          <Btn gold onClick={() => answer({ pay: "auto" })}>
+          <Btn primary onClick={() => answer({ pay: "auto" })}>
             Auto pay
           </Btn>
           <Btn onClick={() => answer({ pay: "pool" })}>Pay from my pool</Btn>
@@ -148,7 +148,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
     case "payOrNot":
       return (
         <div className="flex gap-2">
-          <Btn gold onClick={() => answer({ pay: "auto" })}>
+          <Btn primary onClick={() => answer({ pay: "auto" })}>
             Pay
           </Btn>
           <Btn onClick={() => answer({ pay: "decline" })}>Don&apos;t pay</Btn>
@@ -158,7 +158,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
     case "commanderToCommandZone":
       return (
         <div className="flex flex-wrap gap-2">
-          <Btn gold onClick={() => answer({ yes: true })}>
+          <Btn primary onClick={() => answer({ yes: true })}>
             Yes
           </Btn>
           <Btn onClick={() => answer({ yes: false })}>No</Btn>
@@ -174,7 +174,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
               {refName(s, r, names)}
             </Btn>
           ))}
-          <Btn gold onClick={() => answer({ targets: refs })}>
+          <Btn primary onClick={() => answer({ targets: refs })}>
             Confirm ({refs.length}
             {d.max !== undefined ? ` of ${d.min === d.max ? d.max : `${min}-${max}`}` : ""})
           </Btn>
@@ -194,7 +194,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
           <span className="opacity-70">
             {amounts.reduce((a, b) => a + b, 0)} of {d.total}
           </span>
-          <Btn gold onClick={() => answer({ amounts })}>
+          <Btn primary onClick={() => answer({ amounts })}>
             Confirm
           </Btn>
         </div>
@@ -210,7 +210,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
               {objName(s, id)}
             </Btn>
           ))}
-          <Btn gold onClick={() => answer({ objects: sel })}>
+          <Btn primary onClick={() => answer({ objects: sel })}>
             Confirm ({sel.length}
             {d.min === d.max ? ` of ${min}` : ` · ${min}-${max}`})
           </Btn>
@@ -225,7 +225,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
               {d.counterChoices ? `${d.counterChoices[i].kind} on ${objName(s, d.counterChoices[i].object)}` : `Mode ${i + 1}`}
             </Btn>
           ))}
-          <Btn gold onClick={() => answer({ modes })}>
+          <Btn primary onClick={() => answer({ modes })}>
             Confirm
           </Btn>
           {d.source !== undefined && <span className="w-full whitespace-pre-line text-xs opacity-70">{textOf(s, d.source)}</span>}
@@ -237,7 +237,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
       return (
         <div className="flex items-center gap-2">
           <input type="number" min={min} max={max} className="w-20 rounded border border-line bg-panel-raised px-1 py-1" value={num} onChange={(e) => setNum(Number(e.target.value))} />
-          <Btn gold onClick={() => answer({ number: num })}>
+          <Btn primary onClick={() => answer({ number: num })}>
             Confirm
           </Btn>
         </div>
@@ -257,7 +257,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
       return (
         <div className="flex items-center gap-2">
           <input className="rounded border border-line bg-panel-raised px-2 py-1" value={text} onChange={(e) => setText(e.target.value)} />
-          <Btn gold onClick={() => answer(d.kind === "chooseCreatureType" ? { creatureType: text } : { cardName: text })}>
+          <Btn primary onClick={() => answer(d.kind === "chooseCreatureType" ? { creatureType: text } : { cardName: text })}>
             Confirm
           </Btn>
         </div>
@@ -295,7 +295,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
             );
           })}
           <div>
-            <Btn gold onClick={() => answer({ order })}>
+            <Btn primary onClick={() => answer({ order })}>
               Confirm
             </Btn>
           </div>
@@ -327,7 +327,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
               </Btn>
             </span>
           ))}
-          <Btn gold onClick={() => answer({ top: ids.filter((id) => (arr[id] ?? "top") === "top"), bottom: ids.filter((id) => arr[id] === "bottom") })}>
+          <Btn primary onClick={() => answer({ top: ids.filter((id) => (arr[id] ?? "top") === "top"), bottom: ids.filter((id) => arr[id] === "bottom") })}>
             Confirm
           </Btn>
         </div>
@@ -354,7 +354,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
             </div>
           ))}
           <div className="flex gap-2">
-            <Btn gold onClick={() => answer({ attacks: Object.entries(atk).map(([a, t]) => ({ attacker: Number(a), target: targets[t] })) })}>
+            <Btn primary onClick={() => answer({ attacks: Object.entries(atk).map(([a, t]) => ({ attacker: Number(a), target: targets[t] })) })}>
               {Object.keys(atk).length ? `Attack with ${Object.keys(atk).length}` : "No attack"}
             </Btn>
             <Btn onClick={() => setAtk(Object.fromEntries((d.candidates ?? []).map((id) => [id, 0])))}>All</Btn>
@@ -379,7 +379,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
             </label>
           ))}
           <div>
-            <Btn gold onClick={() => answer({ blocks: Object.entries(blk).flatMap(([b, a]) => (a === null || a === undefined ? [] : [{ blocker: Number(b), attacker: a }])) })}>
+            <Btn primary onClick={() => answer({ blocks: Object.entries(blk).flatMap(([b, a]) => (a === null || a === undefined ? [] : [{ blocker: Number(b), attacker: a }])) })}>
               Confirm blocks
             </Btn>
           </div>
@@ -394,7 +394,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
               {objName(s, id)} {sel.includes(id) ? "(pile 2)" : "(pile 1)"}
             </Btn>
           ))}
-          <Btn gold onClick={() => answer({ piles: [ids.filter((x) => !sel.includes(x)), sel] })}>
+          <Btn primary onClick={() => answer({ piles: [ids.filter((x) => !sel.includes(x)), sel] })}>
             Confirm
           </Btn>
         </div>
@@ -413,7 +413,7 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
           {d.source !== undefined && <p className="whitespace-pre-line text-xs">{textOf(s, d.source)}</p>}
           <p className="text-xs text-amber-300">This card has no script yet. Hand tools aren&apos;t on this screen yet: use Undo if it matters, or mark it done.</p>
           <div>
-            <Btn gold onClick={() => answer({ done: true })}>
+            <Btn primary onClick={() => answer({ done: true })}>
               Done
             </Btn>
           </div>
