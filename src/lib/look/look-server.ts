@@ -1,7 +1,7 @@
 // Server side of the look cookies (see look.ts): read the profile's look and write it onto a response.
 import type { NextResponse } from "next/server";
 import type { Api } from "@/api";
-import { encodeLook, LOOK_COOKIE, LOOK_MAX_AGE, readTheme, THEME_COOKIE, type Look } from "./look";
+import { lookJson, LOOK_COOKIE, LOOK_MAX_AGE, readTheme, THEME_COOKIE, type Look } from "./look";
 
 export async function profileLook(api: Api, userId: string): Promise<Look> {
   const { data } = await api.profiles.look(userId);
@@ -20,5 +20,6 @@ export function setLookCookies(res: NextResponse, look: Look | null) {
     return;
   }
   res.cookies.set(THEME_COOKIE, look.theme, { ...options, maxAge: LOOK_MAX_AGE });
-  res.cookies.set(LOOK_COOKIE, encodeLook(look), { ...options, maxAge: LOOK_MAX_AGE });
+  // Plain JSON: res.cookies.set() URL-encodes the value. Encoding it here too made it unreadable (blank header picture).
+  res.cookies.set(LOOK_COOKIE, lookJson(look), { ...options, maxAge: LOOK_MAX_AGE });
 }

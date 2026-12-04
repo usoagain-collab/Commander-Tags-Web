@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { NextResponse } from "next/server";
+import { setLookCookies } from "./look-server";
 import { cookieValue, decodeLook, encodeLook, hasAuthCookie, HEAD_SCRIPT, readTheme } from "./look";
 
 describe("look cookies", () => {
@@ -6,6 +8,15 @@ describe("look cookies", () => {
     const look = { name: "David ✦ O'Neil; x=1", avatarUrl: "https://x.supabase.co/storage/v1/object/public/avatars/a.webp" };
     expect(decodeLook(encodeLook(look))).toEqual(look);
     expect(decodeLook(encodeLook({ name: null, avatarUrl: null }))).toEqual({ name: null, avatarUrl: null });
+  });
+
+  it("reads the cookie the server writes, and old double-encoded ones", () => {
+    const look = { theme: "dark" as const, name: "David", avatarUrl: "https://x.supabase.co/a.webp" };
+    const res = NextResponse.json({});
+    setLookCookies(res, look);
+    const header = res.headers.getSetCookie().join("; ");
+    expect(decodeLook(cookieValue(header, "dg-look"))).toEqual({ name: "David", avatarUrl: look.avatarUrl });
+    expect(decodeLook(encodeURIComponent(encodeLook(look)))).toEqual({ name: "David", avatarUrl: look.avatarUrl });
   });
 
   it("refuses junk and non-https pictures", () => {
