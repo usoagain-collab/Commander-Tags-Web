@@ -1,7 +1,12 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/api/supabase/middleware";
+import { publicViewRewrite } from "@/core/deck/public-view";
 
 export async function middleware(request: NextRequest) {
+  // Public deck cache (Dec 4, 2026): a signed-out visitor of a deck page gets the copy Vercel keeps at its edge,
+  // under the same address. No session to refresh, so the sign-in check is skipped too.
+  const view = publicViewRewrite(request.nextUrl.pathname, request.cookies.getAll().map((c) => c.name));
+  if (view) return NextResponse.rewrite(new URL(view, request.url));
   return updateSession(request);
 }
 

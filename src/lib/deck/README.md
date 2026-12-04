@@ -12,5 +12,6 @@ there is any (for example `card-notes.ts` here loads and saves, `src/core/deck/c
 | `card-notes.ts`, `deck-social.ts`, `game-log.ts`, `packages.ts`, `suggestions.ts`, `similar.ts` | Hooks for notes, comments and likes, game log, packages, suggested changes, similar decks |
 | `tokens.ts` | Tokens a deck makes and their CDN images |
 | `add-to-deck.ts` | Adds a card to a deck that isn't open (drops on My decks, Add to another deck) |
+| `public-cache.ts` | Server only: `refreshPublicDeck(id)` drops a deck's edge-cached public copy after a change |
 
 Hooks for a table that may not exist yet fail quietly, so the screen hides the feature until the migration runs.

@@ -10,6 +10,7 @@ Pure deck logic, each file with a test beside it. The center is `model.ts`.
 | `versions.ts`, `change-log.ts` | Saved versions, diffs, restore; Timeline rows |
 | `stats.ts`, `hand-stats.ts`, `commander-turn.ts`, `mana-checkup.ts`, `health.ts` | Stats screen numbers, opening hands, commander on curve, land advice, deck health |
 | `land-base.ts`, `land-base-about.ts` | Auto build land base (the words are split out so the editor needn't load the planner) |
+| `public-view.ts` | Which deck page requests get the edge-cached public copy (signed out only) |
 | `printing.ts`, `splits.ts`, `owned-printing.ts`, `card-language.ts`, `mana-values.ts` | Printings and foil, mixed copies, use the printings I own, card language, changed mana values |
 | `store-prices.ts`, `deck-totals.ts` | Price sources and deck totals (also used by the nightly price import) |
 | `collection.ts`, `collection-view.ts`, `collection-targets.ts`, `locations.ts` | Collection matching, page view, deck-side ownership, binder styles |

@@ -43,3 +43,48 @@ test("sharing by link lets a signed-out visitor open the deck read-only", async 
     await visitor.close();
   }
 });
+
+// Public deck cache (Dec 4, 2026): signed-out visitors get a copy cached at the edge. An edit must show up for
+// them, and making the deck private must hide it, without waiting for the hourly rebuild.
+test("a signed-out visitor's cached copy follows edits and going private", async ({ page, deck, browser }) => {
+  await openDeck(page, deck);
+  await page.getByRole("button", { name: /Share/ }).click();
+  await page.getByRole("radio", { name: /^Public/ }).click();
+  await expect.poll(async () => (await deckRow(deck)).visibility).toBe("public");
+  await openDeck(page, deck);
+
+  const visitor = await browser.newContext({ storageState: "e2e/.auth/anon.json" });
+  try {
+    const p = await visitor.newPage();
+    await p.goto(`/decks/${deck}`);
+    await expect(p.getByText("Omo, Queen of Vesuva").first()).toBeVisible();
+    await expect(p.getByText("Mystic Remora")).toHaveCount(0);
+
+    await quickAdd(page, "Mystic Remora");
+    await waitForSaved(deck, (rows) => has(rows, "Mystic Remora"));
+    await expect
+      .poll(
+        async () => {
+          await p.reload();
+          return p.getByText("Mystic Remora").count();
+        },
+        { timeout: 30_000, intervals: [2_000] },
+      )
+      .toBeGreaterThan(0);
+
+    await page.getByRole("button", { name: /Share/ }).click();
+    await page.getByRole("radio", { name: /^Private/ }).click();
+    await expect.poll(async () => (await deckRow(deck)).visibility).toBe("private");
+    await expect
+      .poll(
+        async () => {
+          await p.reload();
+          return p.getByRole("heading", { name: "This deck isn't shared" }).count();
+        },
+        { timeout: 30_000, intervals: [2_000] },
+      )
+      .toBe(1);
+  } finally {
+    await visitor.close();
+  }
+});
