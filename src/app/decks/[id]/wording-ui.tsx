@@ -8,6 +8,7 @@ import { fetchCardDetails, type CardDetails } from "@/core/scryfall/card-details
 import { selectionPhrase, wordingPhrases, wordingQuery } from "@/core/search/wording";
 import { wordingPlan, type Angle, type WordingPlan } from "@/core/search/wording-pairs";
 import type { CardSummary } from "@/core/deck/model";
+import { Search } from "@/components/icons/search";
 
 const cardText = (details: CardDetails) => details.faces.map((f) => f.oracleText).join("\n");
 
@@ -50,7 +51,8 @@ export function WordingSearch({
         </button>
       ) : (
         <p className="flex min-h-11 items-center rounded-lg border border-dashed border-foreground/20 px-3 text-xs opacity-75">
-          🔎 Select any words in the rules text above to find other cards that say them{phrases.length ? ", or tap a phrase below." : "."}
+          <Search size={14} aria-hidden className="mr-1.5 shrink-0" />
+          Select any words in the rules text above to find other cards that say them{phrases.length ? ", or tap a phrase below." : "."}
         </p>
       )}
       {phrases.length > 0 && <WordingChips phrases={phrases} onSearch={(q, p) => onSearch(q, `cards that say “${p}”`)} />}

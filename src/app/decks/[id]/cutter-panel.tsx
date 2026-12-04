@@ -33,6 +33,10 @@ import {
   FloorBar,
 } from "./cutter-parts";
 import { type CutterPanelProps } from "./cutter-parts";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { ChevronRight } from "@/components/icons/chevron-right";
+import { DnaIcon } from "@/components/icons/dna";
+import { Lock } from "@/components/icons/lock";
 
 export function CutterPanel(props: CutterPanelProps) {
   const { deckId, state, setState, prefs, setPrefs } = props;
@@ -280,7 +284,8 @@ export function CutterPanel(props: CutterPanelProps) {
                       {r.count} / {r.target}
                     </span>
                     <button type="button" className="btn min-h-11" onClick={() => props.onSuggestRole(r.key)}>
-                      💡 Suggest
+                      <DnaIcon size={16} />
+                      Suggest
                     </button>
                   </li>
                 ))}
@@ -320,7 +325,8 @@ export function CutterPanel(props: CutterPanelProps) {
                     )}
                     <div className="grid grid-cols-2 gap-2">
                       <button type="button" className="btn min-h-11 px-2 text-xs" onClick={() => lock(s.entry.card.oracle_id, true)} title="Never suggest cutting this card">
-                        🔒 Keep
+                        <Lock size={14} aria-hidden />
+                        Keep
                       </button>
                       <button
                         type="button"
@@ -359,7 +365,7 @@ export function CutterPanel(props: CutterPanelProps) {
 
         <section>
           <button type="button" className="eyebrow min-h-11" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
-            {showAll ? "▾" : "▸"} Every card, weakest first
+            {showAll ? <ChevronDown size={16} aria-hidden className="mr-1 inline-block align-[-3px]" /> : <ChevronRight size={16} aria-hidden className="mr-1 inline-block align-[-3px]" />}Every card, weakest first
           </button>
           {showAll && (
             <ul className="mt-2 divide-y divide-foreground/10 rounded-lg border border-foreground/15">

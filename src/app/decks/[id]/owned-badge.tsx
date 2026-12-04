@@ -1,6 +1,7 @@
 "use client";
 
 import { ownedState } from "@/core/deck/collection";
+import { Check } from "@/components/icons/check";
 
 export type OwnedMark = { have: number; exact: number; need: number };
 
@@ -26,7 +27,7 @@ export function OwnedBadge({ owned, chip }: { owned: OwnedMark; chip?: boolean }
   }[state];
   return (
     <span title={title} aria-label={title} className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${chip ? "" : "font-semibold"} ${tone}`}>
-      {state === "some" ? `${owned.have}/${owned.need}` : "✓"}
+      {state === "some" ? `${owned.have}/${owned.need}` : <Check size={12} strokeWidth={3} className="inline-block align-[-1px]" />}
     </span>
   );
 }

@@ -9,6 +9,7 @@ import { timeAgo } from "@/core/deck/change-log";
 import { COMMENT_MAX, DESCRIPTION_MAX, HELP_NOTE_MAX, likeLabel } from "@/core/deck/deck-social";
 import { useDeckSocial } from "@/lib/deck/deck-social";
 import type { Visibility } from "./deck-editor";
+import { Heart } from "@/components/icons/heart";
 
 export function DeckSocialSection({
   deckId,
@@ -53,7 +54,7 @@ export function DeckSocialSection({
         {available && (owner || shared) && (
           <div className="flex items-center gap-2">
             {owner ? (
-              <span className="opacity-80">♥ {likeLabel(data.likes)}</span>
+              <span className="inline-flex items-center gap-1.5 opacity-80"><Heart size={15} aria-hidden fill="currentColor" />{likeLabel(data.likes)}</span>
             ) : signedIn ? (
               <button
                 type="button"
@@ -62,11 +63,13 @@ export function DeckSocialSection({
                 onClick={() => act(social.toggleLike)}
                 className={`btn min-h-11 px-4 ${data.liked ? "btn-gold" : ""}`}
               >
-                {data.liked ? "♥ Liked" : "♡ Like"} · {data.likes}
+                <Heart size={16} aria-hidden fill={data.liked ? "currentColor" : "none"} />
+                {data.liked ? "Liked" : "Like"} · {data.likes}
               </button>
             ) : (
               <Link href={signIn} className="btn min-h-11 px-4">
-                ♡ Sign in to like · {data.likes}
+                <Heart size={16} aria-hidden />
+                Sign in to like · {data.likes}
               </Link>
             )}
           </div>

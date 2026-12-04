@@ -82,7 +82,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
       {packages.available && (
         <div className="space-y-5">
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Save cards from this deck</h3>
+            <h3 className="mb-2 text-xs font-semibold opacity-70">Save cards from this deck</h3>
             {sources.length === 0 ? (
               <p className="text-sm opacity-70">Add some cards first, or pick cards with Select.</p>
             ) : (
@@ -126,7 +126,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
           </section>
 
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Your packages</h3>
+            <h3 className="mb-2 text-xs font-semibold opacity-70">Your packages</h3>
             {packages.list.length === 0 && <p className="text-sm opacity-70">None yet. Save one above, and it&rsquo;s ready for every deck.</p>}
             <ul className="space-y-2">
               {packages.list.map((p) => (

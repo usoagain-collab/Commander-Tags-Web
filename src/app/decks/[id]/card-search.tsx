@@ -23,6 +23,7 @@ import { FiltersBox } from "./filters-box";
 import { HiddenNote, RESULT_GRID, ResultCard, ShowingChip, type HiddenReason } from "./result-card";
 import { useTagAutocomplete } from "./tag-autocomplete";
 import { type ScryfallCard, type ScryfallList, oracleIdOf, imageOf, type Props, FetchNewCard } from "./card-search-parts";
+import { ArrowUpDown } from "@/components/icons/arrow-up-down";
 
 export function CardSearch({ entries, identity, commanderName, onAdd, onPreview, onOpen, hideInDeck, onHideInDeck, withBanned, onWithBanned, initialText, initialLabel, wording = [], wish, dismissed, ownedOf, priceSource = "tcgplayer" }: Props) {
   const api = browserApi();
@@ -287,7 +288,8 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
           title="Change the direction"
           className="min-h-11 rounded-lg border border-foreground/20 px-3 hover:bg-foreground/10"
         >
-          ⇅ {sortNote(order, dir)}
+          <ArrowUpDown size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
+          {sortNote(order, dir)}
         </button>
         <details className="relative">
           <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg border border-foreground/20 px-3 hover:bg-foreground/10" title="Search syntax cheat sheet">

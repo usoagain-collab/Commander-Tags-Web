@@ -10,6 +10,7 @@ import { ManaSymbol } from "@/components/mana-cost";
 import { createDeck } from "@/app/decks/actions";
 import { loadPublicDecks, type DeckTile } from "@/lib/browse/public-decks";
 import type { CardSummary } from "@/core/deck/model";
+import { Plus } from "@/components/icons/plus";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -88,13 +89,14 @@ export default async function CommanderPage({ params }: { params: Promise<{ id: 
             <form action={createDeck} className="auth-in">
               <input type="hidden" name="name" value={`${card.name} deck`} />
               <input type="hidden" name="commander" value={card.oracle_id} />
-              <button className="btn btn-gold min-h-11">✦ Build a deck with {card.name}</button>
+              <button className="btn btn-gold min-h-11"><Plus size={16} aria-hidden />Build a deck with {card.name}</button>
             </form>
             <Link
               href={`/login?next=${encodeURIComponent(`/commanders/${card.oracle_id}`)}`}
               className="auth-out btn btn-gold min-h-11"
             >
-              ✦ Sign in to build with {card.name}
+              <Plus size={16} aria-hidden />
+              Sign in to build with {card.name}
             </Link>
           </div>
 

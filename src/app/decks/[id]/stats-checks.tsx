@@ -9,6 +9,7 @@ import { COMMANDER_TURN, commanderTurn, curveCard, rampStep } from "@/core/deck/
 import { isArtifactRamp, landAdvice, rampRisk, tappedLands } from "@/core/deck/mana-checkup";
 import { deckHealth } from "@/core/deck/health";
 import { pct, type Selection, matching, type Shared, Section, pressable, BarRow } from "./stats-shared";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 export type Checks = {
   advice: ReturnType<typeof landAdvice>;
@@ -132,7 +133,7 @@ export function ManaCheckup({
           disabled={!risk.artifacts}
           onClick={() => onSelect(matching("mana:rocks", "Artifact ramp", (l) => isRamp(l) && isArtifactRamp(l)))}
         />
-        {risk.risky && <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">⚠ Most of your ramp is artifacts, so one artifact wipe would take most of it. Land ramp or mana creatures spread the risk.</p>}
+        {risk.risky && <p className="mt-1 text-xs text-amber-700 dark:text-amber-400"><TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />Most of your ramp is artifacts, so one artifact wipe would take most of it. Land ramp or mana creatures spread the risk.</p>}
       </div>
       {lines.length < 60 && <p className="mt-3 text-xs opacity-70">The suggestion settles once the deck is close to 100 cards.</p>}
     </Section>
@@ -218,7 +219,8 @@ export function CommanderOnCurve({ lines, selected, onSelect, isRamp }: Shared &
                         }
                         className={`block min-h-9 w-full px-2 text-left text-amber-700 dark:text-amber-400 ${pressable(selected === lateKey)}`}
                       >
-                        ⚠ {step.tooLate.reduce((n, l) => n + l.quantity, 0)} ramp cards cost {mv} or more, as much as your commander
+                        <TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />
+                        {step.tooLate.reduce((n, l) => n + l.quantity, 0)} ramp cards cost {mv} or more, as much as your commander
                       </button>
                     )}
                   </div>

@@ -6,7 +6,8 @@
 // only hidden, so the Feedback dialog inside it (a portal) survives the menu closing.
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "@/components/icons";
+import { Menu } from "@/components/icons/menu";
+import { X } from "@/components/icons/x";
 
 export function HeaderMenu({
   label,

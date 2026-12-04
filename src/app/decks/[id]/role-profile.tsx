@@ -5,7 +5,10 @@ import { roleStatus, statusText, type CustomRole } from "@/core/tags/role-settin
 import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagTree } from "@/core/tags/tree";
 import { roleColor } from "@/core/tags/pretty";
-import { DnaIcon } from "@/components/icons";
+import { Check } from "@/components/icons/check";
+import { DnaIcon } from "@/components/icons/dna";
+import { Mountain } from "@/components/icons/mountain";
+import { X } from "@/components/icons/x";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
 import { InfoTip, AddRole } from "./role-parts";
 
@@ -108,7 +111,8 @@ export function RoleProfile(props: Props) {
                       title={props.buildLandsAbout}
                       className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-gold hover:opacity-100"
                     >
-                      ⛰ Auto build
+                      <Mountain size={14} aria-hidden className="mr-1" />
+                      Auto build
                     </button>
                   )}
                   {props.onSuggest && (
@@ -132,7 +136,7 @@ export function RoleProfile(props: Props) {
                 <span>
                   {count} of {r.target}
                 </span>
-                <span className={TEXT[status]}>{status === "over" ? `${count - r.target} over` : status === "met" ? "✓ on target" : statusText(count, r.target)}</span>
+                <span className={TEXT[status]}>{status === "over" ? `${count - r.target} over` : status === "met" ? <><Check size={13} aria-hidden className="inline-block align-[-2px]" /> on target</> : statusText(count, r.target)}</span>
               </p>
               {!readOnly && adjust && (
                 <div className="mt-1 flex items-center gap-2">
@@ -162,7 +166,7 @@ export function RoleProfile(props: Props) {
                       title="Remove this role"
                       className="min-h-8 min-w-8 rounded border border-foreground/15 text-xs text-red-400"
                     >
-                      ✕
+                      <X size={14} aria-hidden className="mx-auto" />
                     </button>
                   )}
                 </div>

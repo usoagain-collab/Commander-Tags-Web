@@ -9,7 +9,7 @@ export const TUTOR_HELP =
 /** On a card image (grid and stacks tiles, the card sheet). */
 export function TutorBadge() {
   return (
-    <span title={TUTOR_HELP} className="pointer-events-auto rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white shadow">
+    <span title={TUTOR_HELP} className="pointer-events-auto rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow">
       Tutor
     </span>
   );

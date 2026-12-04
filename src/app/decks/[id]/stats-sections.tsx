@@ -36,6 +36,8 @@ import {
   pressable,
   BarRow,
 } from "./stats-shared";
+import { Crown } from "@/components/icons/crown";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 export function Overview({ lines, selected, onSelect }: Shared) {
   const o = deckOverview(lines);
@@ -69,7 +71,7 @@ export function Curve({ lines, selected, onSelect }: Shared) {
   const commanderMvs = lines.filter((l) => l.board === "commander").map((l) => Math.min(7, Math.floor(l.card.mana_value)));
   const max = Math.max(1, ...buckets.map((b) => b.creatures + b.other));
   return (
-    <Section title="Mana curve" note={`${spells} spells · average mana value ${average.toFixed(2)}${commanderMvs.length ? " · ♛ = your commander" : ""}`}>
+    <Section title="Mana curve" note={`${spells} spells · average mana value ${average.toFixed(2)}${commanderMvs.length ? " · crown = your commander" : ""}`}>
       <div className="flex h-48 items-stretch gap-1">
         {buckets.map((b) => {
           const total = b.creatures + b.other;
@@ -105,7 +107,7 @@ export function Curve({ lines, selected, onSelect }: Shared) {
           const here = commanderMvs.includes(b.mv);
           return (
             <span key={b.mv} className={`flex-1 text-center text-xs ${here ? "font-semibold text-gold" : "opacity-70"}`} title={here ? "Your commander's mana value" : undefined}>
-              {here && <span aria-label="Commander">♛ </span>}
+              {here && <Crown size={12} aria-label="Commander" className="mr-0.5 inline-block align-[-1px]" />}
               {b.label}
             </span>
           );
@@ -164,7 +166,8 @@ export function Colors({ lines, selected, onSelect, identity }: Shared & { ident
                   <span className="font-medium">{name}</span>
                   {short && (
                     <span className="text-xs text-amber-700 dark:text-amber-400" title="Its share of pips is over 10 points above its share of land sources">
-                      ⚠ few sources
+                      <TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />
+                      few sources
                     </span>
                   )}
                 </div>

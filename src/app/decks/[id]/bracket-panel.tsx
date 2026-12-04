@@ -10,6 +10,8 @@ import { useCombosOneAway } from "@/lib/brackets/use-one-away";
 import { GlassOverlay } from "./glass-overlay";
 import { bandWords, type PowerEstimate } from "@/core/brackets/power";
 import { SPEED, turnWords } from "@/core/brackets/speed";
+import { ExternalLink } from "@/components/icons/external-link";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 export { BracketBadge, BRACKET_VERDICT_MIN, cardFlag } from "./bracket-badge";
 
@@ -71,7 +73,8 @@ export function BracketPanel({
               Bracket {target}: {BRACKETS[target - 1].name}
             </h2>
             <p className={`mt-1 text-base ${over ? "text-amber-300" : ""}`}>
-              {!estimate ? "Checking the cards…" : over ? `⚠ The cards fit ${estimateLabel(estimate.floor)}, above your target.` : `The cards fit ${estimateLabel(estimate.floor)}, within your target.`}
+              {over && estimate && <TriangleAlert size={16} aria-hidden className="mr-1.5 inline-block align-[-3px]" />}
+              {!estimate ? "Checking the cards…" : over ? `The cards fit ${estimateLabel(estimate.floor)}, above your target.` : `The cards fit ${estimateLabel(estimate.floor)}, within your target.`}
             </p>
             {reasons.length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-amber-300">
@@ -165,7 +168,7 @@ export function BracketPanel({
                           rel="noreferrer"
                           className="mt-1 inline-block underline opacity-80 hover:opacity-100"
                         >
-                          How it works on Commander Spellbook ↗
+                          How it works on Commander Spellbook <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
                         </a>
                         {c.results.length > 0 && (
                           <ul className="mt-2 list-disc pl-4 opacity-85">
@@ -206,7 +209,7 @@ export function BracketPanel({
                         {c.results.slice(0, 2).join(" · ") || "Combo"} · Spellbook: {c.bracket_tag ? COMBO_TAG_NAMES[c.bracket_tag] ?? c.bracket_tag : "unrated"}
                       </p>
                       <a href={`https://commanderspellbook.com/combo/${c.id}/`} target="_blank" rel="noreferrer" className="underline opacity-80 hover:opacity-100">
-                        What else it needs ↗
+                        What else it needs <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
                       </a>
                     </div>
                   </li>
@@ -244,7 +247,7 @@ export function BracketPanel({
                           <li key={combo.id}>
                             with {lineOf.get(have)?.card.name ?? "a card in your deck"}: {combo.results.slice(0, 2).join(" · ") || "Combo"} ·{" "}
                             <a href={`https://commanderspellbook.com/combo/${combo.id}/`} target="_blank" rel="noreferrer" className="underline opacity-80 hover:opacity-100">
-                              How ↗
+                              How <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
                             </a>
                           </li>
                         ))}
@@ -313,7 +316,7 @@ function SectionHeading({ title, count, note, over }: { title: string; count: nu
         {title} <span className="tabular-nums opacity-70">({count})</span>
       </span>
       <span className={over ? "text-amber-300" : "opacity-70"}>
-        {over && "⚠ "}
+        {over && <TriangleAlert size={13} aria-hidden className="mr-1 inline-block align-[-2px]" />}
         {note}
       </span>
     </h3>

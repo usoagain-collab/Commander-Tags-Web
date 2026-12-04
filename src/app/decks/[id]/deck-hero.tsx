@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronLeft } from "@/components/icons";
+import { Check } from "@/components/icons/check";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { Pencil } from "@/components/icons/pencil";
 import { ManaSymbol } from "@/components/mana-cost";
 import { ManaConfetti } from "./mana-confetti";
 import { ArtCredit } from "@/components/art-credit";
@@ -181,7 +184,7 @@ function DeckName({ name, onRename }: { name: string; onRename?: (name: string) 
         >
           {shown}
           <span aria-hidden className="ml-2 align-middle text-base opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70 [@media(hover:none)]:opacity-60">
-            ✎
+            <Pencil size={16} className="inline-block align-[-1px]" />
           </span>
           <span className="sr-only"> (rename)</span>
         </button>

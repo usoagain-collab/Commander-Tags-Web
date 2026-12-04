@@ -166,7 +166,7 @@ export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderI
           </p>
 
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Roles</h3>
+            <h3 className="mb-2 text-xs font-semibold opacity-70">Roles</h3>
             {tagsLoading ? (
               <p className="text-sm opacity-60">Reading card tags…</p>
             ) : (
@@ -260,7 +260,7 @@ function Bar({ value, top, tone }: { value: number; top: number; tone: string })
 function CardList({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide opacity-70">{title}</h4>
+      <h4 className="mb-1 text-xs font-semibold opacity-70">{title}</h4>
       <ul className="max-h-80 space-y-0.5 overflow-y-auto text-sm">{children}</ul>
     </div>
   );

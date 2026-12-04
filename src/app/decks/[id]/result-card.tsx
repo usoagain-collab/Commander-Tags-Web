@@ -7,6 +7,9 @@ import type { ReactNode } from "react";
 import { statusLabel } from "@/core/deck/model";
 import { StatusBadge } from "./status-badge";
 import type { Board, CardSummary } from "@/core/deck/model";
+import { Eye } from "@/components/icons/eye";
+import { Heart } from "@/components/icons/heart";
+import { X } from "@/components/icons/x";
 
 /** The grid every result list uses: two columns on phones, as many 170 px columns as fit above that. */
 export const RESULT_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4";
@@ -105,7 +108,7 @@ export function ResultCard({
                   title={wish.on ? "On your wish list" : "Add to your wish list"}
                   className={`min-h-10 rounded-lg border px-3 text-sm hover:bg-foreground/10 ${wish.on ? "border-gold text-gold" : "border-foreground/20"}`}
                 >
-                  {wish.on ? "♥" : "♡"}
+                  <Heart size={16} aria-hidden fill={wish.on ? "currentColor" : "none"} className="inline-block align-[-3px]" />
                   {!dismiss && <span className="ml-1.5">{wish.on ? "On your wish list" : "Wish list"}</span>}
                 </button>
               )}
@@ -143,7 +146,7 @@ export function HiddenNote({ reasons, children }: { reasons: HiddenReason[]; chi
         {reasons.map((r) => (
           <li key={r.text} className="flex min-h-10 flex-wrap items-center gap-x-3">
             <span className="min-w-0 flex-1">
-              <span aria-hidden>👁 </span>
+              <Eye size={14} aria-hidden className="mr-1.5 inline-block align-[-2px] opacity-70" />
               {r.text}
             </span>
             {r.action && (
@@ -173,7 +176,7 @@ export function ShowingChip({ label, detail, onClear, clearLabel }: { label: Rea
       </p>
       {onClear && (
         <button type="button" onClick={onClear} aria-label={clearLabel ?? "Clear"} title={clearLabel} className="min-h-10 min-w-10 shrink-0 rounded-lg opacity-70 hover:bg-foreground/10 hover:opacity-100">
-          ✕
+          <X size={16} className="mx-auto" />
         </button>
       )}
     </div>

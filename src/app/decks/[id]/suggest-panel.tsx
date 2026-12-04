@@ -316,7 +316,7 @@ export function SuggestPanel(props: Props) {
     ...(hiddenAbove > 0 && !showAbove
       ? [{ text: `${hiddenAbove} ${hiddenAbove === 1 ? "card" : "cards"} would go above bracket ${target}`, action: { label: "Show", onClick: () => setShowAbove(true) } }]
       : showAbove
-        ? [{ text: `Showing cards above bracket ${target} (marked ⚠)`, action: { label: "Hide", onClick: () => setShowAbove(false) } }]
+        ? [{ text: `Showing cards above bracket ${target} (marked with a warning)`, action: { label: "Hide", onClick: () => setShowAbove(false) } }]
         : []),
   ];
 

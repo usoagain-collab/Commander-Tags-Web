@@ -188,7 +188,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
 
           {record.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">How cards have done</h3>
+              <h3 className="mb-2 text-xs font-semibold opacity-70">How cards have done</h3>
               <ul className="space-y-1 text-sm">
                 {record.map((r) => (
                   <li key={r.oracle_id} className="flex justify-between gap-3">
@@ -204,7 +204,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
 
           {log.games.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Games</h3>
+              <h3 className="mb-2 text-xs font-semibold opacity-70">Games</h3>
               <ul className="space-y-2">
                 {log.games.map((g) => (
                   <li key={g.id} className="rounded-md border border-foreground/10 px-3 py-2 text-sm">
