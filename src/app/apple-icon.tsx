@@ -9,7 +9,7 @@ const COLORS = ["#c9a26b", "#5fbf7f", "#5aa9e6", "#ef6a4f", "#b08be0"];
 export default function AppleIcon() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "#0b0c10" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "#161a2b" }}>
         {COLORS.map((c) => (
           <div key={c} style={{ width: 17, height: 112, borderRadius: 6, background: c }} />
         ))}

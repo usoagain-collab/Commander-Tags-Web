@@ -185,7 +185,7 @@ export function ComparePanel({ deckId, deckName, userId, rows, cards, commanderI
                       <tr key={r.key} className="border-t border-foreground/10">
                         <td className="py-1.5">{r.name}</td>
                         <td className="py-1.5 text-right">
-                          <Bar value={r.mine} top={top} tone="bg-gold" /> {r.mine}
+                          <Bar value={r.mine} top={top} tone="bg-accent" /> {r.mine}
                         </td>
                         <td className="py-1.5 text-right">
                           <Bar value={r.theirs} top={top} tone="bg-foreground/40" /> {r.theirs}

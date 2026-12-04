@@ -83,7 +83,7 @@ export function LocationBar({
 }) {
   const [over, setOver] = useState<string | null>(null);
   const chip = (on: boolean, id?: string) =>
-    `flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3 text-sm ${over === id && id !== undefined ? "border-sky-400 bg-sky-400/20 text-foreground" : on ? "border-gold bg-gold/15 font-medium text-gold" : "border-foreground/20 hover:bg-foreground/10"}`;
+    `flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3 text-sm ${over === id && id !== undefined ? "border-sky-400 bg-sky-400/20 text-foreground" : on ? "border-accent bg-accent/15 font-medium text-accent" : "border-foreground/20 hover:bg-foreground/10"}`;
   const unsorted = counts.get("") ?? 0;
   // Drop targets for cards dragged from the page (Visual grid, Stacks, Text, Binder pages).
   const target = (id: string, to: string | null) =>
@@ -121,7 +121,7 @@ export function LocationBar({
           Unsorted <span className="opacity-60">{unsorted}</span>
         </button>
       )}
-      <button type="button" onClick={onNew} className="flex min-h-11 shrink-0 items-center rounded-full border border-dashed border-foreground/30 px-3 text-sm hover:border-gold hover:text-gold">
+      <button type="button" onClick={onNew} className="flex min-h-11 shrink-0 items-center rounded-full border border-dashed border-foreground/30 px-3 text-sm hover:border-accent hover:text-accent">
         ＋ {locations.length ? "New binder or box" : "Sort into binders and boxes"}
       </button>
     </nav>
@@ -155,7 +155,7 @@ export function NewLocation({ locations, onCreate, onClose }: { locations: Colle
         </label>
         <div role="group" aria-label="Kind" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(Object.keys(LOCATION_KINDS) as LocationKind[]).map((k) => (
-            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`btn min-h-14 flex-col gap-0.5 text-sm ${kind === k ? "border-gold text-gold" : ""}`}>
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`btn min-h-14 flex-col gap-0.5 text-sm ${kind === k ? "border-accent text-accent" : ""}`}>
               <span aria-hidden className="text-lg">
                 {LOCATION_KINDS[k].icon}
               </span>
@@ -168,7 +168,7 @@ export function NewLocation({ locations, onCreate, onClose }: { locations: Colle
           <button type="button" onClick={onClose} className="btn min-h-11 px-4">
             Cancel
           </button>
-          <button type="submit" disabled={busy} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+          <button type="submit" disabled={busy} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
             {busy ? "Making it…" : "Make it"}
           </button>
         </div>
@@ -228,7 +228,7 @@ function Choice<T extends string>({ options, value, onChange }: { options: Recor
   return (
     <>
       {(Object.keys(options) as T[]).map((k) => (
-        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={`btn min-h-10 px-3 text-sm ${value === k ? "border-gold text-gold" : ""}`}>
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={`btn min-h-10 px-3 text-sm ${value === k ? "border-accent text-accent" : ""}`}>
           {options[k]}
         </button>
       ))}
@@ -308,7 +308,7 @@ export function CustomizeLocation({
                 aria-label={`Color ${c}`}
                 aria-pressed={s.color === c}
                 onClick={() => save({ style: { color: c } })}
-                className={`h-11 w-11 rounded-full border-2 ${s.color === c ? "border-gold" : "border-transparent"}`}
+                className={`h-11 w-11 rounded-full border-2 ${s.color === c ? "border-accent" : "border-transparent"}`}
                 style={{ backgroundColor: c }}
               />
             ))}

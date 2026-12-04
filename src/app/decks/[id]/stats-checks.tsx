@@ -294,7 +294,7 @@ export function OpeningHands({ lines, selected, onSelect, isRamp }: Shared & { i
           </div>
           <p className="mt-1 text-center text-xs opacity-60">lands in the opening 7. Click for an example hand.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" aria-pressed={selected === "hand:any"} onClick={() => onSelect(hand(null, 1))} className={`btn ${selected === "hand:any" ? "border-gold" : ""}`}>
+            <button type="button" aria-pressed={selected === "hand:any"} onClick={() => onSelect(hand(null, 1))} className={`btn ${selected === "hand:any" ? "border-accent" : ""}`}>
               Deal a hand
             </button>
             <button type="button" aria-pressed={selected === "ramp"} onClick={() => onSelect(rampCards)} className={`min-h-9 flex-1 px-2 text-left ${pressable(selected === "ramp")}`}>

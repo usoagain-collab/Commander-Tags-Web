@@ -55,7 +55,7 @@ export function SharePanel({
               aria-checked={visibility === o.value}
               onClick={() => choose(o.value)}
               className={`min-h-11 rounded-lg border px-3 py-2 text-left ${
-                visibility === o.value ? "border-gold bg-gold text-gold-ink" : "border-foreground/20 hover:bg-foreground/10"
+                visibility === o.value ? "border-accent bg-accent text-accent-ink" : "border-foreground/20 hover:bg-foreground/10"
               }`}
             >
               <span className="block font-semibold">{o.title}</span>
@@ -74,7 +74,7 @@ export function SharePanel({
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
-            className="min-h-11 rounded-lg bg-gold px-4 font-medium text-gold-ink disabled:opacity-40"
+            className="min-h-11 rounded-lg bg-accent px-4 font-medium text-accent-ink disabled:opacity-40"
           >
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -82,7 +82,7 @@ export function SharePanel({
         {visibility !== "private" && (
           <div>
             <p className="eyebrow mb-1.5">How your link looks in chat</p>
-            <div className="max-w-sm overflow-hidden rounded-lg border-l-4 border-gold bg-panel-raised">
+            <div className="max-w-sm overflow-hidden rounded-lg border-l-4 border-accent bg-panel-raised">
               <div className="p-3">
                 <p className="font-semibold">{preview.name} · Deck Genome</p>
                 <p className="mt-0.5 opacity-80">{preview.line}</p>

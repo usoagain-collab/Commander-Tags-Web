@@ -145,7 +145,7 @@ export function LandBasePanel(props: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="opacity-80">Lands up to:</span>
               {PRICE_CAPS.map(([label, cap]) => (
-                <button key={label} type="button" aria-pressed={maxPrice === cap} onClick={() => setMaxPrice(cap)} className={`btn min-h-9 ${maxPrice === cap ? "border-gold" : ""}`}>
+                <button key={label} type="button" aria-pressed={maxPrice === cap} onClick={() => setMaxPrice(cap)} className={`btn min-h-9 ${maxPrice === cap ? "border-accent" : ""}`}>
                   {label}
                 </button>
               ))}
@@ -191,7 +191,7 @@ export function LandBasePanel(props: Props) {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                className="btn btn-gold min-h-11 px-5"
+                className="btn btn-accent min-h-11 px-5"
                 disabled={adding === 0}
                 onClick={() => props.onApply(plan, basics, [...plan.nonbasic.map((x) => x.card), ...Object.values(basics)])}
               >

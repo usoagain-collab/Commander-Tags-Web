@@ -88,7 +88,7 @@ export function TableCard({ o, image, size, state = {}, onHover, onClick, label 
         <span className={o.tapped ? "block brightness-[0.8] saturate-[0.85]" : "block"}>
           <CardFace o={o} image={image} size={size} />
         </span>
-        {o.commander && <span className="absolute left-1 top-1 rounded-full bg-black/80 px-1.5 text-[10px] text-gold"><Crown size={11} aria-label="Commander" className="my-0.5" /></span>}
+        {o.commander && <span className="absolute left-1 top-1 rounded-full bg-black/80 px-1.5 text-[10px] text-accent"><Crown size={11} aria-label="Commander" className="my-0.5" /></span>}
         {o.summoningSick && o.zone === "battlefield" && o.typeLine?.includes("Creature") && (
           <span className="absolute right-1 top-1 rounded-full bg-black/75 px-1 text-[9px] text-white/80" title="Summoning sick">
             zz
@@ -105,7 +105,7 @@ export function TableCard({ o, image, size, state = {}, onHover, onClick, label 
           ))}
           {o.damage > 0 && <span className="rounded-full bg-red-700 px-1.5 text-white">−{o.damage}</span>}
           {o.power != null && (
-            <span className="rounded-md border border-gold/50 bg-black/85 px-1.5 text-white tabular-nums">
+            <span className="rounded-md border border-accent/50 bg-black/85 px-1.5 text-white tabular-nums">
               {o.power}/{o.toughness}
             </span>
           )}
@@ -151,7 +151,7 @@ export function Medallion({ life, poison, colors, active, lost, big }: { life: n
   return (
     <div className={`relative grid shrink-0 place-items-center rounded-full ${active ? "shadow-[0_0_18px_4px_rgba(232,181,77,0.45)]" : ""} ${lost ? "grayscale" : ""}`} style={{ width: d, height: d, background: ring }}>
       <div className="grid place-items-center rounded-full bg-[#0c0f0e]" style={{ width: d - 8, height: d - 8 }}>
-        <span key={life} className={`${css.bump} font-display font-semibold tabular-nums leading-none text-gold ${big ? "text-2xl" : "text-lg"}`}>
+        <span key={life} className={`${css.bump} font-display font-semibold tabular-nums leading-none text-accent ${big ? "text-2xl" : "text-lg"}`}>
           {life}
         </span>
       </div>
@@ -189,7 +189,7 @@ export function PhaseTrack({ step, mine }: { step: string; mine: boolean }) {
       {TRACK.map((t) => {
         const on = t.steps.includes(step);
         return (
-          <li key={t.label} aria-current={on ? "step" : undefined} className={`rounded-full px-2 py-0.5 transition-colors ${on ? (mine ? "bg-gold font-semibold text-gold-ink" : "bg-white/85 font-semibold text-black") : "text-white/45"}`}>
+          <li key={t.label} aria-current={on ? "step" : undefined} className={`rounded-full px-2 py-0.5 transition-colors ${on ? (mine ? "bg-accent font-semibold text-accent-ink" : "bg-white/85 font-semibold text-black") : "text-white/45"}`}>
             {t.label}
           </li>
         );

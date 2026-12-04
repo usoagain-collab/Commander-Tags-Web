@@ -81,7 +81,7 @@ export default async function TablePage({ params, searchParams }: { params: Prom
               </select>
             </label>
           ))}
-          <button type="submit" className="btn btn-gold w-full justify-center py-3">
+          <button type="submit" className="btn btn-accent w-full justify-center py-3">
             <Play size={16} aria-hidden />
             Start game
           </button>

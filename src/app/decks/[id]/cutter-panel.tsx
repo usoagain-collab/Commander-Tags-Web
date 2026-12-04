@@ -299,7 +299,7 @@ export function CutterPanel(props: CutterPanelProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="eyebrow">{plan.mode === "over" ? "Suggested cuts" : "Weakest cards"}</h3>
               {plan.mode === "over" && plan.cuts.length > 1 && (
-                <button type="button" className="btn btn-gold min-h-11" onClick={() => plan.cuts.forEach((c) => cut(c.score))}>
+                <button type="button" className="btn btn-accent min-h-11" onClick={() => plan.cuts.forEach((c) => cut(c.score))}>
                   Cut all {plan.cuts.length}
                 </button>
               )}
@@ -313,7 +313,7 @@ export function CutterPanel(props: CutterPanelProps) {
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {plan.cuts.map(({ score: s }) => (
                   <CutTile key={s.entry.card.oracle_id} score={s} onWhy={() => setWhy(s.entry.card.oracle_id)}>
-                    <button type="button" className="btn btn-gold min-h-11 w-full" onClick={() => cut(s)}>
+                    <button type="button" className="btn btn-accent min-h-11 w-full" onClick={() => cut(s)}>
                       Cut
                     </button>
                     {plan.mode === "exact" && (
@@ -400,7 +400,7 @@ export function CutterPanel(props: CutterPanelProps) {
                 <li key={id} className="flex items-center gap-2 rounded-lg border border-foreground/15 px-3 py-1">
                   {lineOf.get(id)?.card.name ?? "A card no longer in the deck"}
                   {reason && <span className="text-xs opacity-60">({reason})</span>}
-                  <button type="button" className="min-h-9 text-xs text-gold" onClick={() => undismiss(id)}>
+                  <button type="button" className="min-h-9 text-xs text-accent" onClick={() => undismiss(id)}>
                     Bring back
                   </button>
                 </li>
@@ -461,7 +461,7 @@ export function CutterPanel(props: CutterPanelProps) {
             <h3 className="display text-xl">Apply {plural(floor.cuts.length + floor.adds.length, "change")}?</h3>
             <p className="opacity-85">The cutting-room floor goes away when you leave. Apply saves it as one edit (Ctrl+Z undoes it).</p>
             <div className="grid gap-2 sm:grid-cols-3">
-              <button type="button" className="btn btn-gold min-h-11" onClick={() => (apply(), props.onClose())}>
+              <button type="button" className="btn btn-accent min-h-11" onClick={() => (apply(), props.onClose())}>
                 Apply
               </button>
               <button

@@ -106,7 +106,7 @@ export function ArchetypeBar(props: {
           <span>
             Archetype: <strong>{props.label}</strong>
           </span>
-          <button type="button" className="min-h-11 text-gold underline" onClick={() => props.onAnswer({ key: null, status: "auto", rejected: [] })}>
+          <button type="button" className="min-h-11 text-accent underline" onClick={() => props.onAnswer({ key: null, status: "auto", rejected: [] })}>
             Change
           </button>
         </>
@@ -173,7 +173,7 @@ export function CutTile({ score, onWhy, children }: { score: CardScore; onWhy: (
         <span className="font-semibold">{c.name}</span>
         <br />
         <span className="opacity-80">{cutReason(score)}</span>{" "}
-        <button type="button" onClick={onWhy} className="min-h-9 text-gold underline">
+        <button type="button" onClick={onWhy} className="min-h-9 text-accent underline">
           Why?
         </button>
       </p>
@@ -226,7 +226,7 @@ export function FloorBar(props: {
           <button type="button" className="btn min-h-11 shrink-0" onClick={props.onDiscard}>
             Discard
           </button>
-          <button type="button" className="btn btn-gold min-h-11 shrink-0" onClick={props.onApply}>
+          <button type="button" className="btn btn-accent min-h-11 shrink-0" onClick={props.onApply}>
             Apply
           </button>
         </div>
@@ -242,7 +242,7 @@ export function FloorBar(props: {
                   <span className="text-red-400">−</span> {c.quantity > 1 && `${c.quantity} `}
                   {props.lineOf.get(c.oracle_id)?.card.name ?? "Card"} <span className="text-xs opacity-65">{c.reason}</span>
                 </span>
-                <button type="button" className="min-h-11 shrink-0 px-2 text-gold" onClick={() => props.onRestore(c.oracle_id)}>
+                <button type="button" className="min-h-11 shrink-0 px-2 text-accent" onClick={() => props.onRestore(c.oracle_id)}>
                   Restore
                 </button>
               </li>
@@ -252,7 +252,7 @@ export function FloorBar(props: {
                 <span className="min-w-0 flex-1">
                   <span className="text-green-700 dark:text-green-400">+</span> {a.card.name} <span className="text-xs opacity-65">{a.reason}</span>
                 </span>
-                <button type="button" className="min-h-11 shrink-0 px-2 text-gold" onClick={() => props.onRemoveAdd(a.card.oracle_id)}>
+                <button type="button" className="min-h-11 shrink-0 px-2 text-accent" onClick={() => props.onRemoveAdd(a.card.oracle_id)}>
                   Remove
                 </button>
               </li>

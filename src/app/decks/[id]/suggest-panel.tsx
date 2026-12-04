@@ -325,7 +325,7 @@ export function SuggestPanel(props: Props) {
       <StyleControls settings={score.settings} onChange={props.onSettings} />
       {props.owned && (
         <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-foreground/15 px-3 text-sm">
-          <input type="checkbox" checked={onlyOwned} onChange={(e) => setOnlyOwned(e.target.checked)} className="h-4 w-4 accent-gold" />
+          <input type="checkbox" checked={onlyOwned} onChange={(e) => setOnlyOwned(e.target.checked)} className="h-4 w-4 accent-accent" />
           <span className="font-medium">Only cards I own</span>
           <span className="opacity-60">suggest from your collection</span>
         </label>

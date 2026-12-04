@@ -230,7 +230,7 @@ export function PlaytestTable({ deck, cards, tokens, canFlag, playerName }: Prop
       {help && <ShortcutSheet onClose={() => setHelp(false)} />}
       <Multiplayer room={room} compact={compact} />
       {toast && (
-        <div role="status" className={`fixed left-1/2 z-[70] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-gold px-4 py-2 text-sm text-gold-ink shadow-lg ${compact ? "top-14" : "bottom-6"}`}>
+        <div role="status" className={`fixed left-1/2 z-[70] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-accent px-4 py-2 text-sm text-accent-ink shadow-lg ${compact ? "top-14" : "bottom-6"}`}>
           {toast}
         </div>
       )}

@@ -148,7 +148,7 @@ export function MoveMenu({
       )}
       <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide opacity-60">Move {count === 1 ? "it" : `${count} cards`} to</p>
       <Destinations locations={locations} here={here} onMove={onMove} />
-      <button type="button" onClick={onNew} className={`${item} text-gold`}>
+      <button type="button" onClick={onNew} className={`${item} text-accent`}>
         ＋ New binder or box…
       </button>
     </div>
@@ -206,7 +206,7 @@ export function SelectBar({
               setPicking(false);
               onNew();
             }}
-            className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-sm text-gold hover:bg-foreground/10"
+            className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-sm text-accent hover:bg-foreground/10"
           >
             ＋ New binder or box…
           </button>
@@ -217,7 +217,7 @@ export function SelectBar({
         <button type="button" onClick={count === shown ? onNone : onAll} className="btn min-h-11 px-3 text-sm">
           {count === shown && shown > 0 ? "Select none" : `Select all ${shown}`}
         </button>
-        <button type="button" disabled={!count} aria-expanded={picking} onClick={() => setPicking((p) => !p)} className="btn btn-gold min-h-11 px-4 text-sm disabled:opacity-50">
+        <button type="button" disabled={!count} aria-expanded={picking} onClick={() => setPicking((p) => !p)} className="btn btn-accent min-h-11 px-4 text-sm disabled:opacity-50">
           Move to…
           <ChevronUp size={16} aria-hidden />
         </button>
@@ -285,7 +285,7 @@ export function HowMany({ lines, toName, onConfirm, onCancel }: { lines: HowMany
                   </span>
                 ) : (
                   <label className="flex min-h-11 shrink-0 items-center gap-2 text-sm">
-                    <input type="checkbox" checked={v === 1} onChange={(e) => set(l.key, 1, e.target.checked ? 1 : 0)} className="h-5 w-5 accent-gold" />
+                    <input type="checkbox" checked={v === 1} onChange={(e) => set(l.key, 1, e.target.checked ? 1 : 0)} className="h-5 w-5 accent-accent" />
                     Move
                   </label>
                 )}
@@ -294,7 +294,7 @@ export function HowMany({ lines, toName, onConfirm, onCancel }: { lines: HowMany
           })}
         </ul>
         <div className="mt-5 flex gap-2">
-          <button type="submit" autoFocus disabled={total === 0} className="btn btn-gold min-h-11 flex-1 px-4 disabled:opacity-50">
+          <button type="submit" autoFocus disabled={total === 0} className="btn btn-accent min-h-11 flex-1 px-4 disabled:opacity-50">
             Move {total} {total === 1 ? "copy" : "copies"}
           </button>
           <button type="button" onClick={onCancel} className="btn min-h-11 px-4">

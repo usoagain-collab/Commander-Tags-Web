@@ -27,7 +27,7 @@ export function HeaderButton({
 
 export function FoldTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-expanded={active} className={`btn min-w-0 flex-1 ${active ? "border-gold text-gold" : ""}`}>
+    <button type="button" onClick={onClick} aria-expanded={active} className={`btn min-w-0 flex-1 ${active ? "border-accent text-accent" : ""}`}>
       {children}
     </button>
   );

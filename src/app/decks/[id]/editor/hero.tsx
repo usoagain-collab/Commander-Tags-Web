@@ -39,7 +39,7 @@ function BuilderNote() {
   if (builder?.precon)
     return (
       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm [text-shadow:0_1px_8px_var(--art-shadow)]">
-        <span className="rounded bg-gold/90 px-1.5 py-0.5 text-xs font-semibold text-black">Precon</span>
+        <span className="rounded bg-accent/90 px-1.5 py-0.5 text-xs font-semibold text-black">Precon</span>
         <span className="font-semibold">{builder.precon.set_name}</span>
         {builder.precon.release && (
           <span className="opacity-80">
@@ -136,7 +136,7 @@ function HeroActions() {
   return (
     <>
       {readOnly && (
-        <button type="button" className="btn btn-gold" disabled={ed.copying} onClick={ed.copy} title="A private copy in your decks, to change as you like">
+        <button type="button" className="btn btn-accent" disabled={ed.copying} onClick={ed.copy} title="A private copy in your decks, to change as you like">
           <Copy size={16} strokeWidth={2} aria-hidden />
           {ed.copying ? "Copying…" : ed.props.builder?.precon ? "Start a deck from this" : "Copy to my decks"}
         </button>
@@ -150,7 +150,7 @@ function HeroActions() {
       {!readOnly && (commanders.length > 0 || size > 0) && (
         <button
           type="button"
-          className="btn btn-gold"
+          className="btn btn-accent"
           data-tour="suggest"
           aria-pressed={panel === "suggest"}
           onClick={() => (panel === "suggest" ? setPanel(null) : ed.suggestOverall())}
@@ -176,7 +176,7 @@ function HeroActions() {
         </HeaderButton>
       )}
       {guest ? (
-        <Link href="/login?next=/try/save&mode=signup" className="btn btn-gold" title="Make a free account and keep this deck">
+        <Link href="/login?next=/try/save&mode=signup" className="btn btn-accent" title="Make a free account and keep this deck">
           Sign in to save
         </Link>
       ) : (
@@ -187,7 +187,7 @@ function HeroActions() {
       )}
       {ed.props.alpha && !guest && <AlphaPlay deckId={deck.id} size={size} />}
       {!ownerOnly && size > 100 && (
-        <button type="button" className="btn btn-gold" aria-pressed={panel === "cutter"} onClick={() => setPanel("cutter")} title="Smart Cutter: what to cut, and why">
+        <button type="button" className="btn btn-accent" aria-pressed={panel === "cutter"} onClick={() => setPanel("cutter")} title="Smart Cutter: what to cut, and why">
           <Scissors size={16} strokeWidth={2} aria-hidden />
           Cut {size - 100}
         </button>

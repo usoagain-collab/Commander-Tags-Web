@@ -277,7 +277,7 @@ export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ on
                 e.preventDefault();
                 seeAll();
               }}
-              className={`flex min-h-11 cursor-pointer items-center border-t border-foreground/10 px-3 py-1.5 text-sm text-gold ${
+              className={`flex min-h-11 cursor-pointer items-center border-t border-foreground/10 px-3 py-1.5 text-sm text-accent ${
                 active === seeAllAt ? "bg-foreground/10" : ""
               }`}
             >

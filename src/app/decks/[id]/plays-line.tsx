@@ -26,7 +26,7 @@ export function PlaysLine({
       {archetype && (
         <span
           title={archetype.guessed ? "Guessed from the cards. Tap to set it yourself." : undefined}
-          className={`mr-2 inline-flex items-center rounded-md border px-2 py-0.5 font-semibold ${archetype.guessed ? "border-foreground/25 bg-background/50" : "border-gold/60 bg-background/60 text-gold"}`}
+          className={`mr-2 inline-flex items-center rounded-md border px-2 py-0.5 font-semibold ${archetype.guessed ? "border-foreground/25 bg-background/50" : "border-accent/60 bg-background/60 text-accent"}`}
         >
           {archetype.label}
         </span>

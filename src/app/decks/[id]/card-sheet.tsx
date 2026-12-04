@@ -226,7 +226,7 @@ export function CardSheet(props: Props) {
               {printing && (
                 <p className="mt-1 text-sm opacity-85">
                   {printing.set_name} ({printing.set.toUpperCase()}) #{printing.number}
-                  {printing.foil && <span className="text-gold"> · ✦ Foil</span>}
+                  {printing.foil && <span className="text-accent"> · ✦ Foil</span>}
                   {printing.id === props.myDefault?.id && <span> · ★ Your default</span>}
                 </p>
               )}
@@ -244,7 +244,7 @@ export function CardSheet(props: Props) {
                   type="button"
                   onClick={props.wish.onToggle}
                   aria-pressed={props.wish.on}
-                  className={`mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3 text-sm ${props.wish.on ? "border-gold text-gold" : "border-foreground/20"}`}
+                  className={`mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3 text-sm ${props.wish.on ? "border-accent text-accent" : "border-foreground/20"}`}
                 >
                   {props.wish.on ? "♥ On your wish list" : "♡ Wish list"}
                 </button>
@@ -308,7 +308,7 @@ export function CardSheet(props: Props) {
             )}
             {readOnly && props.addToMyDecks && panel === "main" && (
               <div className="grid grid-cols-2 gap-2">
-                <ActionButton gold onClick={() => setPanel("decks")}>Add to one of my decks…</ActionButton>
+                <ActionButton primary onClick={() => setPanel("decks")}>Add to one of my decks…</ActionButton>
                 <ActionButton onClick={copyName}>{copied ? "Copied" : "Copy card name"}</ActionButton>
               </div>
             )}

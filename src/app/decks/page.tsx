@@ -82,7 +82,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <form action={createDeck} className="panel relative overflow-hidden p-5 sm:p-6">
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-gold/15 to-transparent" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-accent/15 to-transparent" />
         <div className="relative">
           <h1 className="display text-2xl sm:text-3xl">{rows.length ? "What are you building next?" : "Build your first deck"}</h1>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -122,7 +122,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
                 </select>
               </label>
             )}
-            <button className="btn btn-gold min-h-11 px-5">New deck</button>
+            <button className="btn btn-accent min-h-11 px-5">New deck</button>
           </div>
           <p className="mt-3 text-sm opacity-80">
             New to Deck Genome?{" "}

@@ -45,7 +45,7 @@ export function CardSizeSlider({
         onPointerUp={commit}
         onKeyUp={commit}
         onBlur={commit}
-        className="h-10 w-24 accent-gold xl:w-28"
+        className="h-10 w-24 accent-accent xl:w-28"
       />
       {value !== null && (
         <button type="button" onClick={() => onChange(null)} className="min-h-9 px-1 text-xs underline opacity-75 hover:opacity-100" title="Back to the automatic size">

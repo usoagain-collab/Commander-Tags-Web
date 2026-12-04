@@ -27,7 +27,7 @@ export function CheckinSetting({ userId, initial }: { userId: string; initial: b
     <fieldset id="email" className="mt-6 scroll-mt-24">
       <legend className="display text-xl">Email</legend>
       <label className="panel mt-3 flex min-h-14 cursor-pointer items-start gap-3 p-3">
-        <input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} className="mt-1 h-4 w-4 accent-gold" />
+        <input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} className="mt-1 h-4 w-4 accent-accent" />
         <span>
           <span className="block font-medium">Email me three quick questions once a month</span>
           <span className="block text-sm opacity-80">

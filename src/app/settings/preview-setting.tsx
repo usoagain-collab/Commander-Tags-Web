@@ -40,8 +40,8 @@ export function PreviewSetting({ userId, initial }: { userId: string; initial: P
       <p className="mt-1 text-sm opacity-80">How the deck editor shows the card under your mouse. Phones open the card instead.</p>
       <div className="mt-3 space-y-2">
         {OPTIONS.map((o) => (
-          <label key={o.value} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${mode === o.value ? "border-gold" : ""}`}>
-            <input type="radio" name="preview" checked={mode === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-gold" />
+          <label key={o.value} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${mode === o.value ? "border-accent" : ""}`}>
+            <input type="radio" name="preview" checked={mode === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-accent" />
             <span>
               <span className="block font-medium">{o.name}</span>
               <span className="block text-sm opacity-80">{o.about}</span>

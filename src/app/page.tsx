@@ -98,10 +98,10 @@ export default async function Home() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {/* Signed out, "Start building" opens the builder straight away (/try); signing in comes when they want to keep it. */}
-              <Link href="/try" className="auth-out btn btn-gold min-h-13 px-7 text-base">
+              <Link href="/try" className="auth-out btn btn-accent min-h-13 px-7 text-base">
                 Start building, free
               </Link>
-              <Link href="/decks" className="auth-in btn btn-gold min-h-13 px-7 text-base">
+              <Link href="/decks" className="auth-in btn btn-accent min-h-13 px-7 text-base">
                 Go to my decks
               </Link>
               <Link href="/precons" className="btn min-h-13 px-7 text-base">
@@ -141,10 +141,10 @@ export default async function Home() {
           </figcaption>
         </figure>
 
-        <div className="mt-10 flex max-w-3xl items-center gap-5 rounded-2xl border border-gold/40 bg-gold/[0.07] p-4 sm:p-5">
+        <div className="mt-10 flex max-w-3xl items-center gap-5 rounded-2xl border border-accent/40 bg-accent/[0.07] p-4 sm:p-5">
           {tatyova && <img src={tatyova} alt="Tatyova, Benthic Druid" width={488} height={680} className="h-auto w-20 shrink-0 rounded-[4.75%/3.5%] shadow-lg sm:w-24" />}
           <p className="leading-relaxed">
-            <span className="inline-flex items-center gap-1.5 font-bold text-gold">
+            <span className="inline-flex items-center gap-1.5 font-bold text-accent">
               <DnaIcon />
               Suggested for this deck.
             </span>{" "}

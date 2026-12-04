@@ -179,7 +179,7 @@ function SuggestionItem({
         <div className="mt-3 flex flex-wrap gap-2">
           {owner ? (
             <>
-              <button type="button" disabled={busy} onClick={() => onUse("apply")} className="btn btn-gold min-h-11 px-4">
+              <button type="button" disabled={busy} onClick={() => onUse("apply")} className="btn btn-accent min-h-11 px-4">
                 Apply to the deck
               </button>
               {s.adds.length > 0 && (
@@ -323,7 +323,7 @@ function Compose({
         />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy || (!adds.length && !cuts.length)} className="btn btn-gold min-h-11 px-4">
+        <button type="submit" disabled={busy || (!adds.length && !cuts.length)} className="btn btn-accent min-h-11 px-4">
           Send suggestion
         </button>
         {message && (

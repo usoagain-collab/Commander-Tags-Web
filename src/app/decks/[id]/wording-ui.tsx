@@ -46,7 +46,7 @@ export function WordingSearch({
   return (
     <div className="space-y-2 text-sm">
       {selected ? (
-        <button type="button" onClick={() => onSearch(wordingQuery(selected), `cards that say “${selected}”`)} className="btn btn-gold min-h-11 w-full justify-start px-3 text-left">
+        <button type="button" onClick={() => onSearch(wordingQuery(selected), `cards that say “${selected}”`)} className="btn btn-accent min-h-11 w-full justify-start px-3 text-left">
           <span className="min-w-0 truncate">Search cards that say “{selected}”</span>
         </button>
       ) : (
@@ -73,7 +73,7 @@ export function WordingChips({ phrases, active, onSearch }: { phrases: string[];
             type="button"
             onClick={() => onSearch(q, p)}
             aria-pressed={on}
-            className={`min-h-11 rounded-full border px-3 text-left ${on ? "border-gold text-gold" : "border-foreground/20 hover:bg-foreground/10"}`}
+            className={`min-h-11 rounded-full border px-3 text-left ${on ? "border-accent text-accent" : "border-foreground/20 hover:bg-foreground/10"}`}
           >
             “{p}”
           </button>
@@ -112,7 +112,7 @@ export function AngleButtons({
             onClick={() => onPick(a)}
             aria-pressed={on}
             title={why[a.phrases[0]] ?? a.key}
-            className={`min-h-11 rounded-xl border px-3 py-1 text-left text-sm ${on ? "border-gold text-gold" : "border-foreground/20 hover:bg-foreground/10"}`}
+            className={`min-h-11 rounded-xl border px-3 py-1 text-left text-sm ${on ? "border-accent text-accent" : "border-foreground/20 hover:bg-foreground/10"}`}
           >
             <span className="font-medium">{a.name}</span>
             {n && (

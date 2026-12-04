@@ -112,7 +112,7 @@ export function MulliganDialog({
           >
             Mulligan{cost > 0 ? ` (then ${cost} to the bottom)` : " (free)"}
           </button>
-          <button type="button" onClick={() => update(keep)} className="min-h-11 rounded-lg bg-gold px-5 font-medium text-gold-ink">
+          <button type="button" onClick={() => update(keep)} className="min-h-11 rounded-lg bg-accent px-5 font-medium text-accent-ink">
             Keep
           </button>
         </div>
@@ -234,7 +234,7 @@ export function LibrarySearch({
             update(shuffleLibrary);
             onClose();
           }}
-          className="btn btn-gold"
+          className="btn btn-accent"
         >
           Shuffle and close
         </button>
@@ -318,7 +318,7 @@ export function ScryDialog({ compact, game, update, onClose }: { compact: boolea
               <CountInput compact={compact} value={count} min={1} max={20} onChange={setCount} />
               cards
             </CountField>
-            <button type="submit" className={`btn btn-gold ${compact ? "min-h-12 flex-1" : ""}`}>
+            <button type="submit" className={`btn btn-accent ${compact ? "min-h-12 flex-1" : ""}`}>
               Look
             </button>
             <button type="button" onClick={onClose} className={`btn ${compact ? "min-h-12 flex-1" : ""}`}>
@@ -365,7 +365,7 @@ export function ScryDialog({ compact, game, update, onClose }: { compact: boolea
                   update((g) => resolveScry(g, order, choice));
                   onClose();
                 }}
-                className={`btn btn-gold ${compact ? "min-h-12 flex-1" : ""}`}
+                className={`btn btn-accent ${compact ? "min-h-12 flex-1" : ""}`}
               >
                 Done
               </button>
@@ -395,7 +395,7 @@ export function MillDialog({ compact, game, update, onClose }: { compact: boolea
           <CountInput compact={compact} value={count} min={1} max={Math.max(1, game.zones.library.length)} onChange={setCount} />
           {compact ? "cards" : "cards into the graveyard"}
         </CountField>
-        <button type="submit" className={`btn btn-gold ${compact ? "min-h-12 flex-1" : ""}`}>
+        <button type="submit" className={`btn btn-accent ${compact ? "min-h-12 flex-1" : ""}`}>
           Mill
         </button>
         <button type="button" onClick={onClose} className={`btn ${compact ? "min-h-12 flex-1" : ""}`}>

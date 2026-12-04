@@ -80,7 +80,7 @@ export function collectionPanels(p: {
             {s.distinct} different cards · {s.copies} copies · about {money(s.value)}
           </p>
           {s.unknownCopies > 0 && (
-            <button type="button" onClick={s.onUnknown} className="mt-1 min-h-9 text-left text-gold hover:underline">
+            <button type="button" onClick={s.onUnknown} className="mt-1 min-h-9 text-left text-accent hover:underline">
               {s.unknownCopies} {s.unknownCopies === 1 ? "copy has" : "copies have"} no printing yet. Show them ›
             </button>
           )}

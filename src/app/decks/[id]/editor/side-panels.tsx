@@ -245,7 +245,7 @@ export function NarrowPanels() {
                     onClick={() => toggleHighlight(`role:${r.key}`)}
                     aria-pressed={highlight === `role:${r.key}`}
                     title={`Highlight the ${r.name} cards`}
-                    className={`panel block min-h-11 min-w-24 px-3 py-1.5 text-left text-[13px] ${highlight === `role:${r.key}` ? "border-gold bg-gold/10" : ""}`}
+                    className={`panel block min-h-11 min-w-24 px-3 py-1.5 text-left text-[13px] ${highlight === `role:${r.key}` ? "border-accent bg-accent/10" : ""}`}
                   >
                     <span className="flex justify-between gap-2">
                       <span className="font-medium">{r.name}</span>

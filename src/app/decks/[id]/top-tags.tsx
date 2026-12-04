@@ -149,7 +149,7 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
       onPointerEnter={(e) => e.pointerType === "mouse" && show(row.current)}
       onPointerLeave={(e) => e.pointerType === "mouse" && hide()}
       {...drag}
-      className={`group flex items-center gap-1 rounded text-sm ${dragging ? "bg-foreground/10 ring-1 ring-gold" : active ? "bg-amber-400/20" : "hover:bg-foreground/5"}`}
+      className={`group flex items-center gap-1 rounded text-sm ${dragging ? "bg-foreground/10 ring-1 ring-accent" : active ? "bg-amber-400/20" : "hover:bg-foreground/5"}`}
     >
       <button
         type="button"
@@ -184,7 +184,7 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
           onClick={() => props.onSuggest!(tag)}
           aria-label={`Suggest cards with ${tag.label}`}
           title="Suggest cards with this tag"
-          className={`${ROW_ICON} text-sm text-gold`}
+          className={`${ROW_ICON} text-sm text-accent`}
         >
           <DnaIcon size={16} />
         </button>
@@ -265,7 +265,7 @@ function Switch({
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(v)}
-            className={`min-h-8 flex-1 px-2 ${value === v ? "bg-gold text-gold-ink" : "hover:bg-foreground/5"}`}
+            className={`min-h-8 flex-1 px-2 ${value === v ? "bg-accent text-accent-ink" : "hover:bg-foreground/5"}`}
           >
             {text}
           </button>

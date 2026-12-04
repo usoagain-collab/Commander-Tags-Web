@@ -47,7 +47,7 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
           aria-label="Your name"
           className="min-h-11 min-w-0 flex-1 rounded-lg border border-foreground/20 bg-transparent px-3"
         />
-        <button type="submit" disabled={busy || !trimmed || trimmed === saved} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+        <button type="submit" disabled={busy || !trimmed || trimmed === saved} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
           Save
         </button>
       </div>

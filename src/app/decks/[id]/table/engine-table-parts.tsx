@@ -24,7 +24,7 @@ export const shortName = (n: string) => n.replace(/ \(.*\)$/, "");
 
 export function TopBtn({ children, onClick, title, on }: { children: React.ReactNode; onClick: () => void; title: string; on?: boolean }) {
   return (
-    <button type="button" title={title} aria-pressed={on} onClick={onClick} className={`rounded-md px-2 py-1 text-xs ${on ? "bg-gold text-gold-ink" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
+    <button type="button" title={title} aria-pressed={on} onClick={onClick} className={`rounded-md px-2 py-1 text-xs ${on ? "bg-accent text-accent-ink" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
       {children}
     </button>
   );
@@ -35,7 +35,7 @@ export function BigBtn({ children, onClick }: { children: React.ReactNode; onCli
     <button
       type="button"
       onClick={onClick}
-      className="grid size-20 place-items-center rounded-full border-2 border-white/30 bg-gold font-display text-base font-semibold text-gold-ink shadow-[0_6px_24px_color-mix(in_srgb,var(--gold)_35%,transparent)] transition hover:brightness-110 active:scale-95"
+      className="grid size-20 place-items-center rounded-full border-2 border-white/30 bg-accent font-display text-base font-semibold text-accent-ink shadow-[0_6px_24px_color-mix(in_srgb,var(--accent)_35%,transparent)] transition hover:brightness-110 active:scale-95"
     >
       {children}
     </button>

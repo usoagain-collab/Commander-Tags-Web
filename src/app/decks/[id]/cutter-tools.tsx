@@ -94,7 +94,7 @@ export function WhySheet(props: {
               <li key={p.part} className="grid grid-cols-[110px_60px_1fr] items-center gap-2">
                 <span>{p.label}</span>
                 <span className="h-2 overflow-hidden rounded bg-foreground/10" aria-label={`${pctText(p.value)} of 100`}>
-                  <span className="block h-full bg-gold" style={{ width: `${Math.round(p.value * 100)}%` }} />
+                  <span className="block h-full bg-accent" style={{ width: `${Math.round(p.value * 100)}%` }} />
                 </span>
                 <span className="opacity-80">{p.text}</span>
               </li>
@@ -108,7 +108,7 @@ export function WhySheet(props: {
             </button>
           ) : (
             !s.entry.commander && (
-              <button type="button" className="btn btn-gold min-h-11" onClick={props.onCut}>
+              <button type="button" className="btn btn-accent min-h-11" onClick={props.onCut}>
                 Cut
               </button>
             )
@@ -149,7 +149,7 @@ export function WhySheet(props: {
                 type="button"
                 aria-pressed={(props.curveOverride ?? "auto") === v}
                 onClick={() => props.onCurve(v === "auto" ? null : v)}
-                className={`min-h-11 rounded-lg border px-3 ${(props.curveOverride ?? "auto") === v ? "border-gold bg-gold text-gold-ink" : "border-foreground/20"}`}
+                className={`min-h-11 rounded-lg border px-3 ${(props.curveOverride ?? "auto") === v ? "border-accent bg-accent text-accent-ink" : "border-foreground/20"}`}
               >
                 {v === "auto" ? "Automatic" : v === "curve" ? "Count it" : "Cheated in"}
               </button>
@@ -195,7 +195,7 @@ export function PowerTools(props: {
             role="tab"
             aria-selected={props.tool === k}
             onClick={() => props.onTool(props.tool === k ? null : k)}
-            className={`min-h-11 rounded-lg border px-3 ${props.tool === k ? "border-gold bg-gold text-gold-ink" : "border-foreground/20"}`}
+            className={`min-h-11 rounded-lg border px-3 ${props.tool === k ? "border-accent bg-accent text-accent-ink" : "border-foreground/20"}`}
           >
             {name}
           </button>
@@ -311,7 +311,7 @@ export function HeadToHead(props: { scores: CardScore[]; roles: ResolvedRole[]; 
             <button type="button" onClick={() => props.onWhy(s.entry.card.oracle_id)} className="block w-full">
               {s.entry.card.image_normal ? <img src={s.entry.card.image_normal} alt={s.entry.card.name} className="w-full rounded-[4.75%/3.5%]" /> : s.entry.card.name}
             </button>
-            <button type="button" className="btn btn-gold min-h-11 w-full" onClick={() => props.onH2h(s.entry.card.oracle_id, (k ? a : b).entry.card.oracle_id)}>
+            <button type="button" className="btn btn-accent min-h-11 w-full" onClick={() => props.onH2h(s.entry.card.oracle_id, (k ? a : b).entry.card.oracle_id)}>
               Keep this one
             </button>
           </div>
@@ -354,14 +354,14 @@ export function WhatIf(props: { ctx: CutterContext; entries: CutterCard[]; roles
             <div key={lbl} className="flex flex-1 flex-col items-center gap-1">
               <div className="flex h-32 w-full items-end gap-0.5">
                 <span className="flex-1 rounded-t bg-foreground/30" style={{ height: `${(curveBefore.shares[b] / max) * 100}%` }} title={`Now ${Math.round(curveBefore.shares[b])}%`} />
-                <span className="flex-1 rounded-t bg-gold" style={{ height: `${(curveAfter.shares[b] / max) * 100}%` }} title={`After ${Math.round(curveAfter.shares[b])}%`} />
+                <span className="flex-1 rounded-t bg-accent" style={{ height: `${(curveAfter.shares[b] / max) * 100}%` }} title={`After ${Math.round(curveAfter.shares[b])}%`} />
                 <span className="flex-1 rounded-t border border-dashed border-foreground/50" style={{ height: `${(props.ctx.archetype.curve[b] / max) * 100}%` }} title={`Expected ${props.ctx.archetype.curve[b]}%`} />
               </div>
               <span className="text-xs">{lbl}</span>
             </div>
           ))}
         </div>
-        <p className="mt-1 text-xs opacity-70">Grey: now · gold: after · dashed: what {props.ctx.archetype.name} expects</p>
+        <p className="mt-1 text-xs opacity-70">Grey: now · teal: after · dashed: what {props.ctx.archetype.name} expects</p>
       </div>
     </div>
   );

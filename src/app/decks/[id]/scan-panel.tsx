@@ -77,7 +77,7 @@ export function DeckScanPanel({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="opacity-75">Add to</span>
           {choices.map((c) => (
-            <button key={c.board} type="button" aria-pressed={shownBoard === c.board} className={`btn min-h-11 ${shownBoard === c.board ? "btn-gold" : ""}`} onClick={() => setBoard(c.board)}>
+            <button key={c.board} type="button" aria-pressed={shownBoard === c.board} className={`btn min-h-11 ${shownBoard === c.board ? "btn-accent" : ""}`} onClick={() => setBoard(c.board)}>
               {c.label}
             </button>
           ))}

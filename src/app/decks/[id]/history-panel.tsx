@@ -124,7 +124,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
             aria-selected={tab === t}
             onClick={() => setTab(t)}
             className={`min-h-11 rounded-lg px-4 text-sm font-medium ${
-              tab === t ? "bg-gold text-gold-ink" : "border border-foreground/20 hover:bg-foreground/10"
+              tab === t ? "bg-accent text-accent-ink" : "border border-foreground/20 hover:bg-foreground/10"
             }`}
           >
             {t === "timeline" ? "Timeline" : "Saved versions"}
@@ -157,7 +157,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
           type="submit"
           disabled={busy || !canSnapshot}
           title={canSnapshot ? undefined : "Waiting for your last edits to save"}
-          className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-gold-ink disabled:opacity-50"
+          className="min-h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink disabled:opacity-50"
         >
           {busy ? "Saving…" : "Save version"}
         </button>
@@ -189,7 +189,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                     }`}
                   >
                     <span className="block font-medium">
-                      {v.kind === "manual" && <Star size={13} aria-label="Named version" fill="currentColor" className="mr-1 inline-block align-[-2px] text-gold" />}
+                      {v.kind === "manual" && <Star size={13} aria-label="Named version" fill="currentColor" className="mr-1 inline-block align-[-2px] text-accent" />}
                       {versionTitle(v)}
                     </span>
                     <span className="block text-xs opacity-60">
@@ -248,7 +248,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                       <button
                         type="button"
                         onClick={() => restore(selected)}
-                        className="min-h-11 flex-1 rounded-lg bg-gold px-3 font-medium text-gold-ink"
+                        className="min-h-11 flex-1 rounded-lg bg-accent px-3 font-medium text-accent-ink"
                       >
                         Restore
                       </button>
@@ -278,7 +278,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                     <button
                       type="button"
                       onClick={() => setConfirm("restore")}
-                      className="min-h-11 rounded-lg bg-gold px-4 font-medium text-gold-ink"
+                      className="min-h-11 rounded-lg bg-accent px-4 font-medium text-accent-ink"
                     >
                       Restore this version…
                     </button>

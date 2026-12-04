@@ -56,13 +56,13 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
   return (
     <li
       {...drop.handlers}
-      className={`panel card-lift flex flex-col overflow-hidden ${drop.over ? "outline-2 outline-dashed outline-gold" : ""}`}
+      className={`panel card-lift flex flex-col overflow-hidden ${drop.over ? "outline-2 outline-dashed outline-accent" : ""}`}
     >
       <Link href={`/decks/${deck.id}`} className="relative block aspect-[16/8] overflow-hidden bg-panel-raised">
         {deck.art ? (
           <img src={deck.art} alt="" loading="lazy" className="h-full w-full object-cover object-[center_25%]" />
         ) : (
-          <span className="m-3 flex h-[calc(100%-1.5rem)] items-start justify-center rounded-lg border border-dashed border-gold/50 px-4 pt-3 text-center text-sm font-medium text-gold">
+          <span className="m-3 flex h-[calc(100%-1.5rem)] items-start justify-center rounded-lg border border-dashed border-accent/50 px-4 pt-3 text-center text-sm font-medium text-accent">
             + Choose a commander
           </span>
         )}
@@ -126,10 +126,10 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
           }}
           title={visibility === "public" ? "Anyone can find and open this deck. Tap to make it private." : "Tap to make this deck public, so others can find it in Browse."}
           className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 ${
-            visibility === "public" ? "border-gold/60 bg-gold/15 text-gold" : "border-foreground/20 opacity-85 hover:bg-foreground/10"
+            visibility === "public" ? "border-accent/60 bg-accent/15 text-accent" : "border-foreground/20 opacity-85 hover:bg-foreground/10"
           }`}
         >
-          <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors ${visibility === "public" ? "bg-gold" : "bg-foreground/25"}`}>
+          <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors ${visibility === "public" ? "bg-accent" : "bg-foreground/25"}`}>
             <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-background transition-[left] ${visibility === "public" ? "left-3.5" : "left-0.5"}`} />
           </span>
           {visibility === "public" ? "Public" : visibility === "unlisted" ? "Link only" : "Private"}
@@ -150,7 +150,7 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
             {
               key: "cards",
               label: "Cards",
-              color: deck.card_count === 100 ? "var(--color-green-400)" : "var(--gold)",
+              color: deck.card_count === 100 ? "var(--color-green-400)" : "var(--accent)",
               count: Math.min(100, deck.card_count),
             },
           ]}
@@ -191,7 +191,7 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
             autoFocus
             className="min-h-10 min-w-0 flex-1 rounded-lg border border-foreground/20 bg-transparent px-2"
           />
-          <button className="btn btn-gold">Save</button>
+          <button className="btn btn-accent">Save</button>
           <button type="button" onClick={() => { setMode("view"); setRenameNote(null); }} className="px-1 text-sm opacity-75">
             Cancel
           </button>

@@ -55,7 +55,7 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
             </p>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => void spin()} disabled={cards === null && !error} className="btn btn-gold min-h-11 px-4">
+            <button type="button" onClick={() => void spin()} disabled={cards === null && !error} className="btn btn-accent min-h-11 px-4">
               <RefreshCw size={16} aria-hidden />
               Spin again
             </button>
@@ -88,7 +88,7 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
                     ) : (
                       <div className="panel flex aspect-[63/88] items-center justify-center p-3 text-center font-medium">{c.name}</div>
                     )}
-                    <button type="button" onClick={() => onChoose(c)} className="btn btn-gold min-h-11 w-full">
+                    <button type="button" onClick={() => onChoose(c)} className="btn btn-accent min-h-11 w-full">
                       Lead with {c.name.split(" // ")[0].split(",")[0]}
                     </button>
                     {kinds.length > 0 && (

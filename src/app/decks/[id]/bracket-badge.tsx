@@ -36,7 +36,7 @@ export function BracketBadge({
       title={over ? `Above your target:\n${reasons.join("\n")}\nClick for details.` : "Target bracket, and the bracket this deck's cards fit. Click for details."}
       className={`min-h-9 rounded-lg border bg-background/65 px-3 text-sm backdrop-blur ${
         active
-          ? "border-gold bg-gold text-gold-ink"
+          ? "border-accent bg-accent text-accent-ink"
           : over
             ? "border-amber-500 bg-amber-400/15 text-amber-800 dark:text-amber-300"
             : "border-foreground/20"

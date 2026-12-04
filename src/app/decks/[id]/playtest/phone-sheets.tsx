@@ -69,9 +69,9 @@ export function Sheet({ title, onClose, z = "z-40", children }: { title: string;
   );
 }
 
-export function SheetButton({ onClick, gold, disabled, children }: { onClick: () => void; gold?: boolean; disabled?: boolean; children: React.ReactNode }) {
+export function SheetButton({ onClick, primary, disabled, children }: { onClick: () => void; primary?: boolean; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={`btn min-h-12 w-full ${gold ? "btn-gold" : ""}`}>
+    <button type="button" onClick={onClick} disabled={disabled} className={`btn min-h-12 w-full ${primary ? "btn-accent" : ""}`}>
       {children}
     </button>
   );
@@ -132,7 +132,7 @@ export function MenuSheet({
       </label>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {confirming ? (
-          <SheetButton gold onClick={act(onNewGame)}>
+          <SheetButton primary onClick={act(onNewGame)}>
             Yes, start over
           </SheetButton>
         ) : (
@@ -150,7 +150,7 @@ export function LifeSheet({ game, update, onClose }: { game: GameState; update: 
   const change = (by: number) => update((g) => setLife(g, g.life + by));
   return (
     <Sheet title="Life total" onClose={onClose}>
-      <p className="display py-2 text-center text-5xl tabular-nums text-gold">{game.life}</p>
+      <p className="display py-2 text-center text-5xl tabular-nums text-accent">{game.life}</p>
       <div className="grid grid-cols-4 gap-2">
         {[-5, -1, 1, 5].map((by) => (
           <SheetButton key={by} onClick={() => change(by)}>
@@ -180,7 +180,7 @@ export function LibrarySheet({ game, update, onTool, onInspect, onClose }: { gam
       <div className="grid grid-cols-2 gap-2">
         <div className="col-span-2">
           <SheetButton
-            gold
+            primary
             disabled={!playing || !n}
             onClick={() => {
               update((g) => draw(g));
@@ -233,7 +233,7 @@ export function CommandSheet({ game, onCast, onInspect, onClose }: { game: GameS
                 </p>
                 {here && (
                   <SheetButton
-                    gold
+                    primary
                     disabled={game.stage !== "playing"}
                     onClick={() => {
                       onCast(c.iid);
@@ -350,7 +350,7 @@ export function CardSheet({
       </div>
       {game.stage === "bottom" && zone === "hand" ? (
         <SheetButton
-          gold
+          primary
           onClick={() => {
             update((g) => putOnBottom(g, iid));
             onClose();
@@ -363,7 +363,7 @@ export function CardSheet({
           <div className="mb-2">
             {onField ? (
               <SheetButton
-                gold
+                primary
                 onClick={() => {
                   update((g) => toggleTap(g, iid));
                   onClose();
@@ -372,7 +372,7 @@ export function CardSheet({
                 {placed?.tapped ? "Untap" : "Tap"}
               </SheetButton>
             ) : (
-              <SheetButton gold onClick={() => go("battlefield")}>
+              <SheetButton primary onClick={() => go("battlefield")}>
                 {zone === "command" ? "Cast" : "Play"}
               </SheetButton>
             )}

@@ -51,7 +51,7 @@ export function ScanLab() {
               <polygon
                 points={live.map(([x, y]) => `${x},${y}`).join(" ")}
                 fill={locked ? "rgba(212,168,75,0.18)" : "rgba(212,168,75,0.06)"}
-                stroke="var(--color-gold,#d4a84b)"
+                stroke="var(--color-accent,#d4a84b)"
                 strokeWidth={locked ? 4 : 2}
                 strokeDasharray={locked ? undefined : "8 6"}
                 vectorEffect="non-scaling-stroke"
@@ -75,7 +75,7 @@ export function ScanLab() {
         <div className="mt-4 flex flex-wrap gap-3">
           {camera === "on" ? (
             <>
-              <button type="button" className="btn btn-gold min-h-12 flex-1 text-lg" onClick={() => void capture()} disabled={busy}>
+              <button type="button" className="btn btn-accent min-h-12 flex-1 text-lg" onClick={() => void capture()} disabled={busy}>
                 {busy ? "Scanning…" : "Scan"}
               </button>
               {torch !== null ? (
@@ -88,7 +88,7 @@ export function ScanLab() {
               </button>
             </>
           ) : (
-            <button type="button" className="btn btn-gold min-h-12 flex-1 text-lg" onClick={startCamera} disabled={camera === "starting"}>
+            <button type="button" className="btn btn-accent min-h-12 flex-1 text-lg" onClick={startCamera} disabled={camera === "starting"}>
               {camera === "starting" ? "Opening the camera…" : "Start camera"}
             </button>
           )}

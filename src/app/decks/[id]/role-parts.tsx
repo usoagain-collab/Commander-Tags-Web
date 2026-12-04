@@ -173,7 +173,7 @@ export function AddRole({ existing, onAdd, onCancel }: { existing: string[]; onA
           type="button"
           disabled={!picked || duplicate || !name.trim()}
           onClick={() => picked && onAdd({ slug: picked.slug, name: name.trim(), target })}
-          className="min-h-9 flex-1 rounded bg-gold text-gold-ink disabled:opacity-40"
+          className="min-h-9 flex-1 rounded bg-accent text-accent-ink disabled:opacity-40"
         >
           Add role
         </button>

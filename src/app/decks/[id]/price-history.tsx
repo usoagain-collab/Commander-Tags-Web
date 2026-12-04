@@ -65,8 +65,8 @@ export function PriceHistory({ deckId, source, total }: { deckId: string; source
             </span>
           </p>
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-36 w-full" role="img" aria-label={`Deck price from ${usd(first.total)} on ${first.day} to ${usd(last.total)} today`}>
-            <polyline fill="none" stroke="var(--gold)" strokeWidth={2.5} strokeLinejoin="round" points={xy.map(([x, y]) => `${x},${y}`).join(" ")} />
-            {xy.length <= 60 && xy.map(([x, y], i) => <circle key={points[i].day} cx={x} cy={y} r={3} fill="var(--gold)" />)}
+            <polyline fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" points={xy.map(([x, y]) => `${x},${y}`).join(" ")} />
+            {xy.length <= 60 && xy.map(([x, y], i) => <circle key={points[i].day} cx={x} cy={y} r={3} fill="var(--accent)" />)}
           </svg>
           <div className="flex justify-between text-xs tabular-nums opacity-60">
             <span>

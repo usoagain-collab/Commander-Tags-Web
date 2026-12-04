@@ -130,7 +130,7 @@ export function PlaysEditor({
         </section>
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-gold min-h-11" onClick={() => onSave({ tags, text: cleanText(text), archetype })}>
+          <button type="button" className="btn btn-accent min-h-11" onClick={() => onSave({ tags, text: cleanText(text), archetype })}>
             {intro ? "Use these" : "Save"}
           </button>
           <button type="button" className="btn min-h-11" onClick={() => (intro ? onClose() : onSave({ tags: [], text: null, archetype: null }))}>
@@ -149,7 +149,7 @@ function Choice({ on, disabled, onClick, children }: { on: boolean; disabled?: b
       aria-pressed={on}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-10 rounded-lg border px-3 text-left transition disabled:opacity-40 ${on ? "border-gold bg-gold/15 font-semibold" : "border-foreground/15 bg-background/50 hover:border-foreground/40"}`}
+      className={`min-h-10 rounded-lg border px-3 text-left transition disabled:opacity-40 ${on ? "border-accent bg-accent/15 font-semibold" : "border-foreground/15 bg-background/50 hover:border-foreground/40"}`}
     >
       {children}
     </button>

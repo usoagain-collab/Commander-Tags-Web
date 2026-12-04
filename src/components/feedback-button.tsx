@@ -149,7 +149,7 @@ export function FeedbackButton({
                 <button
                   type="submit"
                   disabled={!text.trim() || status === "sending"}
-                  className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-gold-ink disabled:opacity-40"
+                  className="min-h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink disabled:opacity-40"
                 >
                   {status === "sending" ? "Sending…" : "Send"}
                 </button>

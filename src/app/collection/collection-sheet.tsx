@@ -197,7 +197,7 @@ function OwnedLine({
         </span>
       </button>
       {!row.printing_id && (
-        <button type="button" onClick={onWhich} className="min-h-10 rounded-md border border-gold px-2 text-xs text-gold">
+        <button type="button" onClick={onWhich} className="min-h-10 rounded-md border border-accent px-2 text-xs text-accent">
           Which printing?
         </button>
       )}
@@ -215,7 +215,7 @@ function OwnedLine({
           ))}
         </select>
       )}
-      {finishes.length === 1 && row.finish !== "nonfoil" && <span className="text-xs text-gold"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />{FINISH_LABELS[row.finish]}</span>}
+      {finishes.length === 1 && row.finish !== "nonfoil" && <span className="text-xs text-accent"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />{FINISH_LABELS[row.finish]}</span>}
       {place && (
         <select
           value=""
@@ -285,7 +285,7 @@ function PrintingGrid({ card, assign, onPick, onCancel }: { card: CardSummary; a
           {assign ? `Which printing are your ${assign.quantity} unknown ${assign.quantity === 1 ? "copy" : "copies"}? Tap it.` : "Tap a printing to add a copy."}
         </p>
         {!assign && (
-          <button type="button" aria-pressed={foil} onClick={() => setFoil((f) => !f)} className={`min-h-11 rounded-lg border px-3 text-sm ${foil ? "border-gold text-gold" : "border-foreground/20"}`}>
+          <button type="button" aria-pressed={foil} onClick={() => setFoil((f) => !f)} className={`min-h-11 rounded-lg border px-3 text-sm ${foil ? "border-accent text-accent" : "border-foreground/20"}`}>
             <Gem size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
             Foil: {foil ? "on" : "off"}
           </button>

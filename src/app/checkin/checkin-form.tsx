@@ -35,7 +35,7 @@ export function CheckinForm({ u, t, initial }: { u: string; t: string; initial: 
           </legend>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup">
             {[1, 2, 3, 4, 5].map((n) => (
-              <label key={n} className={`btn min-h-11 min-w-11 cursor-pointer justify-center px-3 ${picked[q.key] === n ? "border-gold" : ""}`}>
+              <label key={n} className={`btn min-h-11 min-w-11 cursor-pointer justify-center px-3 ${picked[q.key] === n ? "border-accent" : ""}`}>
                 <input
                   type="radio"
                   name={q.key}
@@ -59,7 +59,7 @@ export function CheckinForm({ u, t, initial }: { u: string; t: string; initial: 
         <textarea name="note" maxLength={NOTE_MAX} rows={4} defaultValue={initial?.note ?? ""} className="mt-2 w-full rounded-md border border-foreground/20 bg-transparent p-2" />
       </label>
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="btn btn-gold min-h-11 px-5">
+        <button type="submit" disabled={pending} className="btn btn-accent min-h-11 px-5">
           {pending ? "Saving…" : "Send my answers"}
         </button>
         <p aria-live="polite" className="text-sm text-red-400">

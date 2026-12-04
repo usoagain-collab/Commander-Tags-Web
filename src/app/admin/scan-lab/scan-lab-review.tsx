@@ -167,7 +167,7 @@ export function ScanReview({ out, onSave, onSkip }: { out: ReviewInput; onSave: 
                 key={c.id}
                 type="button"
                 onClick={() => setPick(key)}
-                className={`rounded-md p-1 text-left text-xs ${on ? "outline outline-2 outline-[var(--color-gold,#d4a84b)]" : "opacity-80"}`}
+                className={`rounded-md p-1 text-left text-xs ${on ? "outline outline-2 outline-[var(--color-accent,#d4a84b)]" : "opacity-80"}`}
                 aria-pressed={on}
               >
                 <img src={c.image} alt={`${c.name}, ${c.setName} #${c.number}`} className="w-full rounded" loading="lazy" />
@@ -245,7 +245,7 @@ export function ScanReview({ out, onSave, onSkip }: { out: ReviewInput; onSave: 
         onChange={(e) => setNote(e.target.value)}
       />
       <div className="mt-4 flex gap-3">
-        <button type="button" className="btn btn-gold min-h-12 flex-1" onClick={submit} disabled={!chosen}>
+        <button type="button" className="btn btn-accent min-h-12 flex-1" onClick={submit} disabled={!chosen}>
           Save and scan the next card
         </button>
         <button type="button" className="btn min-h-12" onClick={onSkip}>
@@ -294,7 +294,7 @@ export function Summary({ rows, onClear, onUndo }: { rows: LabResult[]; onClear:
         </tbody>
       </table>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" className="btn btn-gold min-h-11" onClick={copy} disabled={!rows.length}>
+        <button type="button" className="btn btn-accent min-h-11" onClick={copy} disabled={!rows.length}>
           {copied ? "Copied" : "Copy results"}
         </button>
         <button type="button" className="btn min-h-11" onClick={() => void savePictureSheet(rows)} disabled={!rows.length}>

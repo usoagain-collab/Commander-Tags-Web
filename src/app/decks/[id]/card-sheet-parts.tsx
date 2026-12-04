@@ -52,7 +52,7 @@ export function OtherDecks({ deckId, line, onDone }: { deckId: string; line: Dec
             role="radio"
             aria-checked={board === b}
             onClick={() => setBoard(b)}
-            className={`min-h-10 flex-1 rounded-md border px-3 text-sm ${board === b ? "border-gold text-gold" : "border-foreground/20"}`}
+            className={`min-h-10 flex-1 rounded-md border px-3 text-sm ${board === b ? "border-accent text-accent" : "border-foreground/20"}`}
           >
             {b === "main" ? "Mainboard" : "Maybeboard"}
           </button>
@@ -88,14 +88,14 @@ export function OtherDecks({ deckId, line, onDone }: { deckId: string; line: Dec
 export function ActionButton({
   onClick,
   danger,
-  gold,
+  primary,
   label,
   children,
 }: {
   onClick: () => void;
   danger?: boolean;
   /** The one main action. */
-  gold?: boolean;
+  primary?: boolean;
   label?: string;
   children: React.ReactNode;
 }) {
@@ -107,8 +107,8 @@ export function ActionButton({
       className={`min-h-12 rounded-xl border px-3 text-sm font-medium ${
         danger
           ? "border-red-400/40 bg-red-500/5 text-red-400 hover:bg-red-600/10"
-          : gold
-            ? "btn-gold border-transparent"
+          : primary
+            ? "btn-accent border-transparent"
             : "border-line bg-foreground/[0.03] hover:bg-foreground/10"
       }`}
     >
@@ -143,7 +143,7 @@ export function ManaValueControl({ own, counted, onChange, readOnly }: { own: nu
       <button type="button" aria-label="Lower the counted mana value" disabled={value <= 0} onClick={() => onChange(value - 1)} className="min-h-9 min-w-9 rounded-md border border-foreground/20">
         −
       </button>
-      <span className={`w-6 text-center font-semibold tabular-nums ${counted !== null ? "text-gold" : ""}`}>{value}</span>
+      <span className={`w-6 text-center font-semibold tabular-nums ${counted !== null ? "text-accent" : ""}`}>{value}</span>
       <button type="button" aria-label="Raise the counted mana value" disabled={value >= MAX_MANA_VALUE} onClick={() => onChange(value + 1)} className="min-h-9 min-w-9 rounded-md border border-foreground/20">
         +
       </button>
@@ -266,7 +266,7 @@ export function CollectionControl({ card, exact, total, shownLabel, others, onAd
           Also: {others.map((o) => `${o.quantity} × ${o.label}`).join(" · ")}
         </p>
       )}
-      <a href={`/collection?q=${encodeURIComponent(card.name)}`} className="mt-1 inline-flex min-h-9 items-center text-xs text-gold hover:underline">
+      <a href={`/collection?q=${encodeURIComponent(card.name)}`} className="mt-1 inline-flex min-h-9 items-center text-xs text-accent hover:underline">
         Open in Collection ›
       </a>
     </div>

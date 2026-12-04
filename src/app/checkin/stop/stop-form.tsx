@@ -10,7 +10,7 @@ export function StopForm({ u, t }: { u: string; t: string }) {
     <form action={action} className="mt-6 flex flex-wrap items-center gap-3">
       <input type="hidden" name="u" value={u} />
       <input type="hidden" name="t" value={t} />
-      <button type="submit" disabled={pending} className="btn btn-gold min-h-11 px-5">
+      <button type="submit" disabled={pending} className="btn btn-accent min-h-11 px-5">
         {pending ? "Stopping…" : "Stop check-in emails"}
       </button>
       <p aria-live="polite" className="text-sm text-red-400">

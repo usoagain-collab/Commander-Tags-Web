@@ -45,8 +45,8 @@ export function SideHandle({ side, standard, onDrag, onDone }: { side: Side; sta
       }}
       className={`group absolute bottom-0 top-0 z-10 w-4 cursor-col-resize touch-none ${side === "left" ? "-right-5" : "-left-5"}`}
     >
-      <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-foreground/10 group-hover:bg-gold group-focus-visible:bg-gold" />
-      <span aria-hidden className="sticky top-[50vh] mx-auto block h-12 w-1.5 rounded-full bg-foreground/30 group-hover:bg-gold" />
+      <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-foreground/10 group-hover:bg-accent group-focus-visible:bg-accent" />
+      <span aria-hidden className="sticky top-[50vh] mx-auto block h-12 w-1.5 rounded-full bg-foreground/30 group-hover:bg-accent" />
     </div>
   );
 }

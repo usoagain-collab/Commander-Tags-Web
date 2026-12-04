@@ -62,7 +62,7 @@ function EditEntry({ edit }: { edit: TimelineEdit }) {
   const items = open ? edit.items : edit.items.slice(0, ITEMS);
   return (
     <li className="relative">
-      <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-gold" />
+      <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-accent" />
       <p className="text-xs opacity-60">
         <time dateTime={edit.at} title={new Date(edit.at).toLocaleString()}>
           {timeAgo(edit.at)}
@@ -87,7 +87,7 @@ function EditEntry({ edit }: { edit: TimelineEdit }) {
         ))}
       </ul>
       {edit.items.length > ITEMS && (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 min-h-9 text-sm text-gold">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 min-h-9 text-sm text-accent">
           {open ? "Show fewer" : `Show all ${edit.items.length} cards`}
         </button>
       )}

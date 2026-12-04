@@ -19,7 +19,7 @@ const MV_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const THIS_YEAR = new Date().getFullYear();
 
 const chip = (on: boolean) =>
-  `min-h-11 rounded-lg border px-3 text-sm ${on ? "border-gold bg-gold font-medium text-gold-ink" : "border-foreground/20 hover:bg-foreground/10"}`;
+  `min-h-11 rounded-lg border px-3 text-sm ${on ? "border-accent bg-accent font-medium text-accent-ink" : "border-foreground/20 hover:bg-foreground/10"}`;
 const input = "min-h-11 min-w-0 rounded-lg border border-foreground/20 bg-transparent px-3 text-sm";
 
 /**
@@ -84,7 +84,7 @@ export function FilterFields({
                 aria-pressed={value.colors.includes(c)}
                 title={name}
                 onClick={() => set({ colors: toggle(value.colors, c) })}
-                className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border ${value.colors.includes(c) ? "border-gold bg-gold/20" : "border-foreground/20 hover:bg-foreground/10"}`}
+                className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border ${value.colors.includes(c) ? "border-accent bg-accent/20" : "border-foreground/20 hover:bg-foreground/10"}`}
               >
                 <img src={`https://svgs.scryfall.io/card-symbols/${c}.svg`} alt={name} width={22} height={22} />
               </button>
