@@ -5,6 +5,7 @@ import { roleStatus, statusText, type CustomRole } from "@/core/tags/role-settin
 import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagTree } from "@/core/tags/tree";
 import { roleColor } from "@/core/tags/pretty";
+import { DnaIcon } from "@/components/icons";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
 import { InfoTip, AddRole } from "./role-parts";
 
@@ -118,7 +119,8 @@ export function RoleProfile(props: Props) {
                       title={`Suggest cards for ${r.name}`}
                       className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-gold hover:opacity-100"
                     >
-                      ✦ Suggest
+                      <DnaIcon size={14} className="mr-1" />
+                      Suggest
                     </button>
                   )}
                 </span>

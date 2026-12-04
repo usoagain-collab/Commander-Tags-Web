@@ -80,7 +80,7 @@ CI on every PR (`.github/workflows/ci.yml`): lint + typecheck, site tests, engin
 
 ## Look and wording
 
-- Near-black with one gold accent in dark (gold marks the main action and selected states), a light theme too: new colors must read on both. Fraunces for titles, Inter for text. Tokens and `.btn`, `.btn-gold`, `.panel`, `.eyebrow`, `.display` live in `src/app/globals.css`.
+- **Redesign (Dec 4, 2026):** indigo night with one pink accent (token still named `--gold`; pink marks only the main action and selected states), a light theme too: new colors must read on both. "Short" and warnings are amber, never the accent. Squarer buttons, no tracked-out capital labels, drawn icons (`src/components/icons.tsx`, lucide shapes) instead of text symbols; Suggest's icon is `DnaIcon`, never a sparkle. Bricolage Grotesque for titles, Atkinson Hyperlegible Next for text. Tokens and `.btn`, `.btn-gold`, `.panel`, `.eyebrow`, `.display` live in `src/app/globals.css`. Rollout plan: `docs/features/redesign.md`.
 - Every tag shown goes through `prettyTag`; roles have one color each (`roleColor`, `src/core/tags/pretty.ts`).
 - Credit Scryfall on every page. Wherever an art crop shows, show the artist and copyright line (`ArtCredit`) or use the full card image instead. Credit MTGJSON wherever precons or its prices show. Keep the Fan Content Policy notice in the footer and Terms in step.
 - Card images and mana symbols load straight from Scryfall's CDN with plain `<img>`.

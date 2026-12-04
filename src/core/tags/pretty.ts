@@ -40,5 +40,5 @@ const ROLE_COLORS: Record<string, string> = {
   Tutors: "#5b7cfa",
 };
 
-/** Each standard role has its own color, the same everywhere; custom roles use the accent. */
+/** Each standard role has its own color, the same everywhere; custom roles share the old gold (no longer the accent, Dec 4, 2026). */
 export const roleColor = (name: string) => ROLE_COLORS[name] ?? "#e8b54d";

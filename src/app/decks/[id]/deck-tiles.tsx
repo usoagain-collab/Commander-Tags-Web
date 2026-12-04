@@ -15,7 +15,7 @@ export function GapTile({ missing, title, onPick }: { missing: number; title: st
       onClick={onPick}
       className="flex aspect-[63/88] w-full flex-col items-center justify-center gap-2 rounded-[4.75%/3.5%] border border-dashed border-gold/70 bg-gold/5 p-3 text-center hover:bg-gold/10"
     >
-      <span className="display text-4xl leading-none text-gold">{missing}</span>
+      <span className="display text-4xl leading-none text-amber-400">{missing}</span>
       <span className="text-sm leading-snug opacity-85">
         more for {title}
       </span>
