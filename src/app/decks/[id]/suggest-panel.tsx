@@ -366,7 +366,7 @@ export function SuggestPanel(props: Props) {
           <p className="mt-3 text-sm opacity-80">Finding cards that fit… the first search can take a few seconds.</p>
           <ul aria-hidden className={`mt-3 ${RESULT_GRID}`}>
             {Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="aspect-[63/88] animate-pulse rounded-xl bg-foreground/10" />
+              <li key={i} className="aspect-[63/88] motion-safe:animate-pulse rounded-xl bg-foreground/10" />
             ))}
           </ul>
         </>

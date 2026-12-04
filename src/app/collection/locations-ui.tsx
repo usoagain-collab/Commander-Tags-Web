@@ -29,6 +29,9 @@ import {
 } from "@/core/deck/locations";
 import type { CardSummary } from "@/core/deck/model";
 import { printingImage } from "@/core/deck/printing";
+import { Pencil } from "@/components/icons/pencil";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { ChevronRight } from "@/components/icons/chevron-right";
 
 /** The binder's cover color with its texture, as a CSS background. */
 export function textureStyle(color: string, texture: Texture): CSSProperties {
@@ -193,7 +196,7 @@ export function LocationHeader({ loc, cards, copies, value, onCustomize }: { loc
           <img src={cover.image} alt="" aria-hidden className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-55 [mask-image:linear-gradient(to_left,black_40%,transparent)]" />
         )}
         <div className="relative min-w-0 flex-1" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.7)" }}>
-          <p className="text-xs uppercase tracking-wider opacity-85">
+          <p className="text-xs font-semibold opacity-85">
             {LOCATION_KINDS[loc.kind].icon} {LOCATION_KINDS[loc.kind].label}
           </p>
           <h2 className="display text-3xl">{loc.name}</h2>
@@ -203,7 +206,8 @@ export function LocationHeader({ loc, cards, copies, value, onCustomize }: { loc
           </p>
         </div>
         <button type="button" onClick={onCustomize} className="relative min-h-11 rounded-md border border-white/40 bg-black/30 px-4 text-sm font-medium backdrop-blur hover:bg-black/45">
-          ✎ Customize
+          <Pencil size={15} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
+          Customize
         </button>
       </div>
       {cover && <ArtCredit artists={[cover.artist]} className="bg-black/40 px-4 py-1 text-right !opacity-90" />}
@@ -355,10 +359,12 @@ export function CustomizeLocation({
           )}
           <Row label="Order">
             <button type="button" disabled={index <= 0} onClick={() => onMove(-1)} className="btn min-h-10 px-3 text-sm disabled:opacity-40">
-              ← Earlier
+              <ChevronLeft size={16} aria-hidden />
+              Earlier
             </button>
             <button type="button" disabled={index >= locations.length - 1} onClick={() => onMove(1)} className="btn min-h-10 px-3 text-sm disabled:opacity-40">
-              Later →
+              Later
+              <ChevronRight size={16} aria-hidden />
             </button>
           </Row>
         </div>
@@ -410,7 +416,8 @@ export function BinderPages({ items, style, renderPocket }: { items: CollectionI
       {pages.length > 1 && (
         <div className="mt-2 flex items-center justify-center gap-3 text-sm">
           <button type="button" disabled={first === 0} onClick={() => setSpread((s) => Math.max(0, s - (isWide() ? wideStep : 1)))} className="btn min-h-11 px-4 disabled:opacity-40">
-            ← Previous
+            <ChevronLeft size={16} aria-hidden />
+            Previous
           </button>
           <span className="tabular-nums opacity-80">
             {isWide() && shown.length > 1 ? `Pages ${first + 1}–${first + 2}` : `Page ${first + 1}`} of {pages.length}
@@ -421,7 +428,8 @@ export function BinderPages({ items, style, renderPocket }: { items: CollectionI
             onClick={() => setSpread((s) => Math.min(pages.length - 1, s + (isWide() ? wideStep : 1)))}
             className="btn min-h-11 px-4 disabled:opacity-40"
           >
-            Next →
+            Next
+            <ChevronRight size={16} aria-hidden />
           </button>
         </div>
       )}

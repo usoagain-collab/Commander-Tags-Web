@@ -9,6 +9,8 @@ import { ManaSymbol } from "@/components/mana-cost";
 import { BRACKETS } from "@/core/brackets/rules";
 import { browseHref, parseBrowseQuery, type BrowseQuery, type DeckTile } from "@/lib/browse/public-decks";
 import { PublicDeckTile } from "@/components/public-deck-tile";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { ChevronRight } from "@/components/icons/chevron-right";
 
 type Result = { decks: DeckTile[]; more: boolean };
 
@@ -121,14 +123,16 @@ export function BrowseView({ initial }: { initial: Result | null }) {
             <nav aria-label="Pages" className="mt-6 flex justify-between text-sm">
               {query.page > 1 ? (
                 <Link className="btn min-h-11" href={browseHref(query, { page: query.page - 1 })}>
-                  ← Newer
+                  <ChevronLeft size={16} aria-hidden />
+                  Newer
                 </Link>
               ) : (
                 <span />
               )}
               {result.more && (
                 <Link className="btn min-h-11" href={browseHref(query, { page: query.page + 1 })}>
-                  Older →
+                  Older
+                  <ChevronRight size={16} aria-hidden />
                 </Link>
               )}
             </nav>

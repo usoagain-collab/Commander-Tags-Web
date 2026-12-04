@@ -32,6 +32,14 @@ import {
 } from "./table-parts";
 import css from "./table.module.css";
 import { useNarrow, shortName, TopBtn, BigBtn, Row, Hand, SeatNotes, findView, selectableIds } from "./engine-table-parts";
+import { ArrowLeft } from "@/components/icons/arrow-left";
+import { Undo2 } from "@/components/icons/undo-2";
+import { ScrollText } from "@/components/icons/scroll-text";
+import { Bug } from "@/components/icons/bug";
+import { Hand as HandIcon } from "@/components/icons/hand";
+import { Swords } from "@/components/icons/swords";
+import { X } from "@/components/icons/x";
+import { SkipForward } from "@/components/icons/skip-forward";
 
 const HUMAN: Seat = 0;
 type Saved = { key: string; seed: number; actions: { seat: Seat; action: Action }[] };
@@ -239,7 +247,8 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
       {/* Top bar */}
       <header className={`${css.glass} relative flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-1.5`}>
         <Link href={`/decks/${decks[0].id}/table`} className="rounded-md px-2 py-1 text-white/75 hover:bg-white/10 hover:text-white">
-          ← Setup
+          <ArrowLeft size={14} aria-hidden className="mr-1 inline-block align-[-2px]" />
+          Setup
         </Link>
         <span className="font-display text-base tabular-nums">
           Turn {v.turn.number} <span className="text-white/50">·</span> <span className={myTurn ? "text-gold" : ""}>{myTurn ? "Your turn" : `${shortName(names[v.turn.activeSeat])}'s turn`}</span>
@@ -253,9 +262,18 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
           <label className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-white/70" title="Off: your priority is passed when you can only pass or tap for mana, and outside your main phases when nothing is on the stack">
             <input type="checkbox" checked={prefs.stopAlways} onChange={(e) => setPrefs({ stopAlways: e.target.checked })} /> <span className="max-sm:hidden">Stop every step</span><span className="sm:hidden">Stop all</span>
           </label>
-          <TopBtn onClick={undo} title="Back to before your last choice">↶ Undo</TopBtn>
-          <TopBtn onClick={() => setShowLog((x) => !x)} on={showLog} title="What happened so far">☰ Log</TopBtn>
-          <TopBtn onClick={saveReport} title="Download this game as a file that replays exactly, for a bug report">⚑ Bug</TopBtn>
+          <TopBtn onClick={undo} title="Back to before your last choice">
+            <Undo2 size={14} aria-hidden className="mr-1 inline-block align-[-2px]" />
+            Undo
+          </TopBtn>
+          <TopBtn onClick={() => setShowLog((x) => !x)} on={showLog} title="What happened so far">
+            <ScrollText size={14} aria-hidden className="mr-1 inline-block align-[-2px]" />
+            Log
+          </TopBtn>
+          <TopBtn onClick={saveReport} title="Download this game as a file that replays exactly, for a bug report">
+            <Bug size={14} aria-hidden className="mr-1 inline-block align-[-2px]" />
+            Bug
+          </TopBtn>
           <TopBtn onClick={newGame} title="Shuffle up a new game">New game</TopBtn>
           <span className="hidden rounded-full border border-gold/40 px-2 py-0.5 text-[10px] text-gold/90 sm:inline">Alpha · {ENGINE_VERSION}</span>
         </div>
@@ -276,7 +294,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{names[x.seat]}</p>
                       <p className="flex flex-wrap gap-x-2 text-xs text-white/60">
-                        <span title="Cards in hand">✋ {x.handCount}</span>
+                        <span title="Cards in hand" className="inline-flex items-center gap-1"><HandIcon size={12} aria-label="Cards in hand" />{x.handCount}</span>
                         <SeatNotes seat={x} casts={v.commanderCasts} />
                         {choosing && <span className="text-gold">thinking…</span>}
                         {x.lost && <span className="text-red-300">Out: {x.lossReason}</span>}
@@ -310,7 +328,8 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
               </div>
             ) : v.combat && v.combat.attackers.length > 0 ? (
               <div className="rounded-full bg-red-950/70 px-4 py-1 text-xs text-red-100">
-                ⚔ {v.combat.attackers.length} attacking{v.combat.blockers.length ? ` · ${v.combat.blockers.length} blocking` : ""}
+                <Swords size={13} aria-hidden className="mr-1 inline-block align-[-2px]" />
+                {v.combat.attackers.length} attacking{v.combat.blockers.length ? ` · ${v.combat.blockers.length} blocking` : ""}
               </div>
             ) : (
               <div className="h-1" />
@@ -336,7 +355,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
               {v.command.filter((o) => o.owner === HUMAN).map((o) => (
                 <div key={o.id} className="flex flex-col items-center gap-0.5">
                   {card(o, "xs")}
-                  <span className="text-[9px] uppercase tracking-wide text-white/55">Command</span>
+                  <span className="text-[10px] text-white/60">Command</span>
                 </div>
               ))}
             </div>
@@ -348,7 +367,7 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
             <div className="mb-1 flex items-center justify-between">
               <h3 className="eyebrow text-gold">Log</h3>
               <button type="button" className="text-white/60 hover:text-white" onClick={() => setShowLog(false)} aria-label="Close log">
-                ✕
+                <X size={16} />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
@@ -392,7 +411,8 @@ export function EngineTable({ decks }: { decks: GameDeck[] }) {
             <>
               {myTurn && !s.zones.stack.length && (
                 <button type="button" className="rounded-full border border-white/25 px-3 py-1 text-xs text-white/80 hover:bg-white/10" onClick={endTurn}>
-                  End turn ⏭
+                  End turn
+                  <SkipForward size={13} aria-hidden className="ml-1 inline-block align-[-2px]" />
                 </button>
               )}
               <BigBtn onClick={() => send({ kind: "pass" })}>{s.zones.stack.length ? "Resolve" : myTurn && (v.turn.step === "main1" || v.turn.step === "main2") ? "Next" : "Pass"}</BigBtn>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { view, type ObjectView } from "@/lib/engine/views";
 import type { Decision, ObjectId } from "@/lib/engine/types";
 import css from "./table.module.css";
+import { Crown } from "@/components/icons/crown";
 
 /** Phones and small windows get smaller cards on the table. */
 export function useNarrow(): boolean {
@@ -34,7 +35,7 @@ export function BigBtn({ children, onClick }: { children: React.ReactNode; onCli
     <button
       type="button"
       onClick={onClick}
-      className="grid size-20 place-items-center rounded-full border-2 border-gold-hover bg-[radial-gradient(circle_at_35%_30%,#f4cb74,#e8b54d_45%,#a87822)] font-display text-base font-semibold text-gold-ink shadow-[0_6px_24px_rgba(232,181,77,0.35)] transition-transform hover:scale-105 active:scale-95"
+      className="grid size-20 place-items-center rounded-full border-2 border-white/30 bg-gold font-display text-base font-semibold text-gold-ink shadow-[0_6px_24px_color-mix(in_srgb,var(--gold)_35%,transparent)] transition hover:brightness-110 active:scale-95"
     >
       {children}
     </button>
@@ -75,7 +76,8 @@ export function SeatNotes({ seat, casts, column }: { seat: ReturnType<typeof vie
     ...(pool.length ? [<span key="pool" className="rounded bg-white/10 px-1 text-white/85">Pool {pool.map(([k, n]) => `${n}${k}`).join(" ")}</span>] : []),
     ...seat.commanderDamage.filter((c) => c.total > 0).map((c) => (
       <span key={`d${c.commander}`} className="text-red-300" title={`Commander damage from ${c.commander}`}>
-        ♛ {c.total} {column ? "" : `from ${c.commander}`}
+        <Crown size={12} aria-hidden className="mr-0.5 inline-block align-[-1px]" />
+        {c.total} {column ? "" : `from ${c.commander}`}
       </span>
     )),
     ...tax.map((t) => (

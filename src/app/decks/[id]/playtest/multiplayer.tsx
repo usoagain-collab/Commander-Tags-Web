@@ -7,6 +7,8 @@ import { useState } from "react";
 import { COMMANDER_DAMAGE_LIMIT, lostToCommander, MAX_PLAYERS, readCode, roomCode, type PlayerView } from "@/core/playtest/room";
 import type { Room } from "@/lib/playtest/use-room";
 import { GlassOverlay } from "../glass-overlay";
+import { Users } from "@/components/icons/users";
+import { ChevronRight } from "@/components/icons/chevron-right";
 
 export function Multiplayer({ room, compact }: { room: Room; compact: boolean }) {
   const [open, setOpen] = useState(false);
@@ -22,7 +24,8 @@ export function Multiplayer({ room, compact }: { room: Room; compact: boolean })
           title={inRoom ? `Room ${room.code}` : "Play with friends: a shared table, each with your own deck"}
           className={`btn min-h-11 min-w-11 shadow-xl ${inRoom ? "border-gold" : ""} ${compact ? "rounded-r-none px-2" : ""}`}
         >
-          👥{!compact && <span>{inRoom ? `Room ${room.code}` : "Play with friends"}</span>}
+          <Users size={18} aria-hidden />
+          {!compact && <span>{inRoom ? `Room ${room.code}` : "Play with friends"}</span>}
           {inRoom && compact && <span className="text-xs tabular-nums">{room.seats.length}</span>}
         </button>
         {inRoom && !compact &&
@@ -143,7 +146,8 @@ function RoomScreen({ room, onClose }: { room: Room; onClose: () => void }) {
                 {room.myTurn && room.seats.length > 1 && (
                   <li>
                     <button type="button" onClick={room.passTurn} className="btn btn-gold min-h-10">
-                      Pass the turn ▸
+                      Pass the turn
+                      <ChevronRight size={16} aria-hidden />
                     </button>
                   </li>
                 )}
@@ -153,7 +157,7 @@ function RoomScreen({ room, onClose }: { room: Room; onClose: () => void }) {
             {lost && <p className="rounded-lg border border-red-500 bg-red-500/10 p-3 text-base text-red-300">You&apos;ve taken {COMMANDER_DAMAGE_LIMIT} or more damage from one commander: that&apos;s a loss.</p>}
 
             {room.opponents.length === 0 ? (
-              <p className="panel p-4 text-base opacity-85">Waiting for friends: send them the code above. They open any of their decks, choose Playtest, then 👥 and Join.</p>
+              <p className="panel p-4 text-base opacity-85">Waiting for friends: send them the code above. They open any of their decks, choose Playtest, then Play with friends and Join.</p>
             ) : (
               room.opponents.map(({ seat, view }) => (
                 <Opponent key={seat.id} name={seat.name} view={view} active={room.active === seat.id} damage={room.damage[seat.id] ?? 0} onDamage={(n) => room.setDamage(seat.id, n)} />

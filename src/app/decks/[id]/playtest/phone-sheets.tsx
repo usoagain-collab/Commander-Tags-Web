@@ -23,6 +23,8 @@ import {
   type Zone,
 } from "@/core/playtest/game";
 import { type Update, type MoveCard, type Tool, CardFace } from "./phone-parts";
+import { Flag } from "@/components/icons/flag";
+import { ChevronDown } from "@/components/icons/chevron-down";
 
 // ---------- sheets ----------
 
@@ -293,7 +295,7 @@ export function CardSheet({
               <summary className="flex min-h-12 cursor-pointer items-center justify-between font-medium">
                 Counters
                 <span aria-hidden className="text-sm text-foreground/70">
-                  {Object.values(placed?.counters ?? {}).reduce((a, b) => a + Math.abs(b), 0) || "▾"}
+                  {Object.values(placed?.counters ?? {}).reduce((a, b) => a + Math.abs(b), 0) || <ChevronDown size={16} className="inline-block" />}
                 </span>
               </summary>
               <ul className="space-y-1">
@@ -406,7 +408,8 @@ export function CardSheet({
               }}
               className="btn mt-3 min-h-12 w-full"
             >
-              ⚑ Flag as underperformer
+              <Flag size={16} aria-hidden />
+              Flag as underperformer
             </button>
           )}
         </>

@@ -51,6 +51,7 @@ import { COLLECTION_DEFAULTS, collectionPanels, useCollectionLayout } from "./co
 import { NarrowStack, PanelShell, useFrameOps } from "@/components/panel-layout/panel-shell";
 import { LayoutMenu } from "@/components/panel-layout/layout-menu";
 import { gridStyle, stackStyle } from "@/core/layout/card-size";
+import { Camera } from "@/components/icons/camera";
 
 const PAGE = 200;
 
@@ -222,7 +223,8 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
             }}
           />
           <button type="button" onClick={() => setScanning(true)} className="btn btn-gold min-h-11 px-4" title="Add cards by holding them up to your camera">
-            📷 Scan cards
+            <Camera size={16} aria-hidden />
+            Scan cards
           </button>
           <button type="button" aria-expanded={importOpen} onClick={() => setImportOpen((o) => !o)} className={`btn min-h-11 px-4 ${importOpen ? "border-gold" : ""}`}>
             ⤓ Import

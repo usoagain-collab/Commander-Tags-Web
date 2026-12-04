@@ -4,6 +4,7 @@
 // Closes on Escape, a click outside, scrolling or resizing.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Check } from "@/components/icons/check";
 
 export function usePopMenu(width = 220) {
   const button = useRef<HTMLButtonElement>(null);
@@ -88,8 +89,8 @@ export function MenuItem({ onClick, disabled, checked, children }: { onClick: ()
       className={`flex min-h-10 w-full items-center gap-2 rounded px-2.5 text-left hover:bg-foreground/5 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent ${checked ? "text-gold" : ""}`}
     >
       {checked !== undefined && (
-        <span aria-hidden className="w-3 text-center">
-          {checked ? "✓" : ""}
+        <span aria-hidden className="flex w-3.5 justify-center">
+          {checked && <Check size={14} />}
         </span>
       )}
       {children}

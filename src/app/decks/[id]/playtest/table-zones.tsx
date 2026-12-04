@@ -22,6 +22,7 @@ export function CardView({
   onContextMenu,
   onPreview,
   title,
+  label,
 }: {
   inst: Instance;
   size: number;
@@ -31,6 +32,8 @@ export function CardView({
   onContextMenu?: (e: React.MouseEvent) => void;
   onPreview: (c: Instance | null) => void;
   title?: string;
+  /** What a screen reader says, when it should say more than the name (piles). */
+  label?: string;
 }) {
   return (
     <button
@@ -57,7 +60,7 @@ export function CardView({
       onMouseEnter={() => onPreview(inst)}
       onMouseLeave={() => onPreview(null)}
       title={title ?? tableName(inst)}
-      aria-label={tableName(inst)}
+      aria-label={label ?? tableName(inst)}
       style={{ width: size }}
       className={`block shrink-0 transition-transform ${tapped ? "rotate-90" : ""}`}
     >
@@ -107,7 +110,7 @@ export function DropTarget({
 
 export function ZoneLabel({ title, count, extra }: { title: string; count: number; extra?: React.ReactNode }) {
   return (
-    <p className="flex items-baseline justify-between gap-1 text-xs font-semibold uppercase tracking-wide opacity-70">
+    <p className="flex items-baseline justify-between gap-1 text-xs font-semibold opacity-70">
       <span>{title}</span>
       <span className="tabular-nums">
         {extra}
@@ -233,18 +236,18 @@ export function Battlefield({
   const lands = ids.filter((iid) => inLandRow(game.cards[iid]));
   const others = ids.filter((iid) => !inLandRow(game.cards[iid]));
 
-  // A click taps or untaps the next card in the pile, so there's nothing to aim at. The top card stays put as a pile
+  // A click (or Enter on the focused card) taps or untaps the next card in the pile, so there's nothing to aim at. The top card stays put as a pile
   // shrinks (the depth behind it never changes the width), so repeated clicks keep landing on the same pile.
   const pileRow = (label: string, count: number, piles: Pile[]) => (
     <div className="flex min-h-[120px] items-end gap-2 overflow-x-auto border-t border-foreground/10 px-2 py-2">
-      <span className="self-center text-xs font-semibold uppercase tracking-wide opacity-50">
+      <span className="self-center text-xs font-semibold opacity-60">
         {label} {count}
       </span>
       {piles.map((pile) => {
         const iid = pile.ids[0];
         const inst = game.cards[iid];
         return (
-          <div key={pile.key} className={`enter relative shrink-0 cursor-pointer pl-2 ${pile.tapped ? "mx-3" : ""}`} onClick={() => onTap(iid)}>
+          <div key={pile.key} className={`enter relative shrink-0 pl-2 ${pile.tapped ? "mx-3" : ""}`}>
             {pile.ids.slice(1, 3).map((behind, i) => (
               <div key={behind} aria-hidden className={`pointer-events-none absolute top-0 w-[72px] ${pile.tapped ? "rotate-90" : ""}`} style={{ left: 4 - i * 4 }}>
                 <CardPicture inst={inst} />
@@ -255,7 +258,9 @@ export function Battlefield({
                 inst={inst}
                 size={72}
                 tapped={pile.tapped}
+                onClick={() => onTap(iid)}
                 onContextMenu={(e) => onMenu(iid, e.clientX, e.clientY)}
+                label={`${pile.ids.length} × ${tableName(inst)}, ${pile.tapped ? "tapped" : "untapped"}`}
                 onPreview={onPreview}
                 title={`${pile.ids.length} × ${tableName(inst)}: click to ${pile.tapped ? "untap" : "tap"} one, right-click for counters and moves`}
               />

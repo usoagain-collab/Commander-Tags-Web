@@ -10,6 +10,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
 import type { CollectionLocation } from "@/core/deck/locations";
 import { LOCATION_KINDS } from "@/core/deck/locations";
+import { SquareCheck } from "@/components/icons/square-check";
+import { ChevronUp } from "@/components/icons/chevron-up";
 
 /** Drag type for cards moved inside the page, so the Scryfall drop overlay ignores them. */
 export const MOVE_TYPE = "application/x-ctw-collection";
@@ -140,7 +142,8 @@ export function MoveMenu({
       )}
       {onSelect && (
         <button type="button" onClick={onSelect} className={item}>
-          ☑ Select more cards
+          <SquareCheck size={15} aria-hidden className="inline-block align-[-2px]" />
+          Select more cards
         </button>
       )}
       <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide opacity-60">Move {count === 1 ? "it" : `${count} cards`} to</p>
@@ -215,7 +218,8 @@ export function SelectBar({
           {count === shown && shown > 0 ? "Select none" : `Select all ${shown}`}
         </button>
         <button type="button" disabled={!count} aria-expanded={picking} onClick={() => setPicking((p) => !p)} className="btn btn-gold min-h-11 px-4 text-sm disabled:opacity-50">
-          Move to… ▴
+          Move to…
+          <ChevronUp size={16} aria-hidden />
         </button>
         <button type="button" onClick={onDone} className="btn ml-auto min-h-11 px-4 text-sm">
           Done

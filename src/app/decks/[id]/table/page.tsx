@@ -7,6 +7,8 @@ import { coverageOf, loadGameDecks } from "@/lib/engine-table/load";
 import { serverApi, getCurrentUser } from "@/api/server";
 import { loadDeck, UUID } from "../load-deck";
 import { EngineTable } from "./engine-table";
+import { ArrowLeft } from "@/components/icons/arrow-left";
+import { Play } from "@/components/icons/play";
 
 export const metadata = { title: "Play vs bots (alpha) · Deck Genome", robots: { index: false } };
 
@@ -43,7 +45,8 @@ export default async function TablePage({ params, searchParams }: { params: Prom
     <div data-theme="dark" className="min-h-full bg-background text-foreground">
       <main className="mx-auto max-w-2xl px-4 py-8">
         <Link href={`/decks/${id}`} className="text-sm opacity-70 hover:underline">
-          ← {deck.name}
+          <ArrowLeft size={14} aria-hidden className="mr-1 inline-block align-[-2px]" />
+          {deck.name}
         </Link>
         <h1 className="display mt-2 text-3xl">Play vs bots</h1>
         <p className="mt-1 text-sm opacity-70">Alpha: only you can see this. The rules engine plays every card it has a script for; the rest you resolve by hand.</p>
@@ -79,7 +82,8 @@ export default async function TablePage({ params, searchParams }: { params: Prom
             </label>
           ))}
           <button type="submit" className="btn btn-gold w-full justify-center py-3">
-            ▶ Start game
+            <Play size={16} aria-hidden />
+            Start game
           </button>
         </form>
       </main>

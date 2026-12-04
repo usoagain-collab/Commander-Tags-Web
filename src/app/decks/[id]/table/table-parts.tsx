@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import type { ObjectView } from "@/lib/engine/views";
 import type { ObjectId } from "@/lib/engine/types";
 import css from "./table.module.css";
+import { Crown } from "@/components/icons/crown";
+import { Shield } from "@/components/icons/shield";
+import { Skull } from "@/components/icons/skull";
 
 export const CARD_W = { lg: 104, md: 84, sm: 64, xs: 46 } as const;
 export type CardSize = keyof typeof CARD_W;
@@ -85,13 +88,13 @@ export function TableCard({ o, image, size, state = {}, onHover, onClick, label 
         <span className={o.tapped ? "block brightness-[0.8] saturate-[0.85]" : "block"}>
           <CardFace o={o} image={image} size={size} />
         </span>
-        {o.commander && <span className="absolute left-1 top-1 rounded-full bg-black/80 px-1.5 text-[10px] text-gold">♛</span>}
+        {o.commander && <span className="absolute left-1 top-1 rounded-full bg-black/80 px-1.5 text-[10px] text-gold"><Crown size={11} aria-label="Commander" className="my-0.5" /></span>}
         {o.summoningSick && o.zone === "battlefield" && o.typeLine?.includes("Creature") && (
           <span className="absolute right-1 top-1 rounded-full bg-black/75 px-1 text-[9px] text-white/80" title="Summoning sick">
             zz
           </span>
         )}
-        {state.blocking && <span className="absolute left-1/2 top-1 -translate-x-1/2 rounded-full bg-sky-700 px-1.5 text-[10px] text-white">🛡</span>}
+        {state.blocking && <span className="absolute left-1/2 top-1 -translate-x-1/2 rounded-full bg-sky-700 px-1.5 text-[10px] text-white"><Shield size={11} aria-label="Blocking" className="my-0.5" /></span>}
       </span>
       {(o.power != null || counters.length > 0 || o.damage > 0) && (
         <span className="pointer-events-none absolute bottom-0.5 right-0.5 flex flex-col items-end gap-0.5 text-[10px] font-semibold">
@@ -152,7 +155,7 @@ export function Medallion({ life, poison, colors, active, lost, big }: { life: n
           {life}
         </span>
       </div>
-      {poison > 0 && <span className="absolute -bottom-1 -right-1 rounded-full bg-green-800 px-1.5 text-[10px] text-green-100">☠{poison}</span>}
+      {poison > 0 && <span className="absolute -bottom-1 -right-1 rounded-full bg-green-800 px-1.5 text-[10px] text-green-100"><Skull size={10} aria-label="Poison" className="mr-0.5 inline-block align-[-1px]" />{poison}</span>}
     </div>
   );
 }
@@ -165,7 +168,7 @@ export function ZonePile({ label, count, top, image, onOpen }: { label: string; 
         {count === 0 ? <span className="block aspect-[5/7] w-full rounded-[7%] border border-dashed border-white/15" /> : top ? <CardFace o={top} image={image} size="xs" /> : <CardBack />}
         <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-black/85 px-1 text-center text-[10px] font-semibold tabular-nums text-white">{count}</span>
       </span>
-      <span className="text-[9px] uppercase tracking-wide text-white/55 group-enabled:group-hover:text-white/85">{label}</span>
+      <span className="text-[10px] text-white/60 group-enabled:group-hover:text-white/85">{label}</span>
     </button>
   );
 }
@@ -182,7 +185,7 @@ const TRACK: { label: string; steps: string[] }[] = [
 
 export function PhaseTrack({ step, mine }: { step: string; mine: boolean }) {
   return (
-    <ol className="flex items-center gap-0.5 text-[10px] uppercase tracking-wide" aria-label="Turn steps">
+    <ol className="flex items-center gap-0.5 text-[10px]" aria-label="Turn steps">
       {TRACK.map((t) => {
         const on = t.steps.includes(step);
         return (
