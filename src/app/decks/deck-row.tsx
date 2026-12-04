@@ -130,7 +130,7 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
           }`}
         >
           <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors ${visibility === "public" ? "bg-gold" : "bg-foreground/25"}`}>
-            <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-background transition-all ${visibility === "public" ? "left-3.5" : "left-0.5"}`} />
+            <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-background transition-[left] ${visibility === "public" ? "left-3.5" : "left-0.5"}`} />
           </span>
           {visibility === "public" ? "Public" : visibility === "unlisted" ? "Link only" : "Private"}
         </button>

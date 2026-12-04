@@ -127,6 +127,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
         }}
         rows={10}
         spellCheck={false}
+        aria-label="Deck list"
         placeholder={"Commander\n1 Meren of Clan Nel Toth\n\nDeck\n1 Sol Ring\n30 Forest"}
         className="mt-3 w-full rounded-md border border-foreground/20 bg-transparent p-3 font-mono text-sm"
       />

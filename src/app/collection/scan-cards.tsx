@@ -15,6 +15,7 @@ import type { CardSummary } from "@/core/deck/model";
 import type { OwnedTarget } from "@/core/deck/collection";
 import { createDeck } from "@/app/decks/actions";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
+import { Camera } from "@/components/icons/camera";
 
 type Step = { kind: "ask" } | { kind: "scan"; to: string | null };
 
@@ -109,11 +110,12 @@ export function ScanCards({
               autoFocus
               className="min-h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-transparent px-3"
               placeholder="Name, e.g. Trade binder"
+              aria-label="Binder or box name"
               maxLength={NAME_MAX}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <select className="min-h-11 rounded-md border border-white/20 bg-background px-2" value={kind} onChange={(e) => setKind(e.target.value as LocationKind)}>
+            <select aria-label="Kind" className="min-h-11 rounded-md border border-white/20 bg-background px-2" value={kind} onChange={(e) => setKind(e.target.value as LocationKind)}>
               {(Object.keys(LOCATION_KINDS) as LocationKind[]).map((k) => (
                 <option key={k} value={k}>
                   {LOCATION_KINDS[k].label}
@@ -131,6 +133,7 @@ export function ScanCards({
               name="name"
               className="min-h-11 w-full rounded-md border border-white/20 bg-transparent px-3"
               placeholder="Deck name"
+              aria-label="Deck name"
               maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -148,7 +151,8 @@ export function ScanCards({
         ) : (
           <div className="mt-4 flex gap-2">
             <button type="button" disabled={busy} className="btn btn-gold min-h-12 flex-1 text-base" onClick={() => void go()}>
-              {busy ? "Saving…" : "📷 Start scanning"}
+              {!busy && <Camera size={18} aria-hidden />}
+              {busy ? "Saving…" : "Start scanning"}
             </button>
             <button type="button" className="btn min-h-12" onClick={() => onClose()}>
               Cancel

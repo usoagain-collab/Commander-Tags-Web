@@ -58,7 +58,7 @@ export function LoginPanel({ next, signup, error, devLogin }: { next: string; si
       <p className="mt-3 text-xs opacity-75">
         We only use your name, email and picture from Discord or Google. We never post for you or see your password.
       </p>
-      <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide opacity-60">
+      <div className="my-5 flex items-center gap-3 text-xs opacity-60">
         <span className="h-px flex-1 bg-foreground/20" /> or with email <span className="h-px flex-1 bg-foreground/20" />
       </div>
       <EmailSignIn next={next} startMode={signup ? "signup" : "signin"} />

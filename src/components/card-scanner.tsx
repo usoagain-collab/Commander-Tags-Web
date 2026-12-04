@@ -16,6 +16,12 @@ import { scannerBase } from "@/lib/scan/model/runtime";
 import { searchCards } from "@/lib/scan/pipeline";
 import { gpuTipFor, isDesktop } from "@/lib/scan/gpu-tip";
 import { useCardScanner, type ScannedPrinting, type ScanOutcome, type Added, FOIL_KEY, toScanned } from "@/lib/scan/use-card-scanner";
+import { Camera } from "@/components/icons/camera";
+import { Play } from "@/components/icons/play";
+import { Pause } from "@/components/icons/pause";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { ChevronUp } from "@/components/icons/chevron-up";
+import { X } from "@/components/icons/x";
 export type { ScannedPrinting, ScanOutcome, Added } from "@/lib/scan/use-card-scanner";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
@@ -57,7 +63,8 @@ export function CardScanner(props: {
               The first start downloads about 47 MB once; this device keeps it.
             </p>
             <button type="button" className="btn btn-gold mt-3 min-h-12 w-full text-base" onClick={start}>
-              📷 Start scanning
+              <Camera size={18} aria-hidden />
+              Start scanning
             </button>
           </div>
         )}
@@ -93,7 +100,8 @@ export function CardScanner(props: {
             </span>
             {phase !== "pick" && (
               <button type="button" className={`btn min-h-11 ${paused ? "btn-gold" : ""}`} onClick={paused ? resume : pause}>
-                {paused ? "▶ Resume" : "❚❚ Pause"}
+                {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+                {paused ? "Resume" : "Pause"}
               </button>
             )}
             <label className="flex min-h-11 items-center gap-2">
@@ -137,7 +145,8 @@ export function CardScanner(props: {
                 setFound(list.map((p) => ({ id: p.id, face: 0, oracleId: p.oracleId, name: p.name, set: p.set, number: p.number })));
               }}
             >
-              <input className="min-h-11 flex-1 rounded-md border border-white/20 bg-transparent px-3" placeholder="Not here? Type the name" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input className="min-h-11 flex-1 rounded-md border border-white/20 bg-transparent px-3" placeholder="Not here? Type the name"
+                aria-label="Card name" value={query} onChange={(e) => setQuery(e.target.value)} />
               <button className="btn min-h-11">Find</button>
             </form>
             {found && (found.length ? <Tiles rows={found} onPick={choose} /> : <p className="mt-2 text-sm opacity-75">Nothing found.</p>)}
@@ -175,7 +184,7 @@ export function CardScanner(props: {
           )}
           <div className="mx-auto w-full max-w-2xl px-4">
             <button type="button" aria-expanded={trayOpen} className="flex min-h-11 w-full items-center justify-between text-sm" onClick={() => setTrayOpen((o) => !o)}>
-              <span className="eyebrow">{trayOpen ? "▾ Hide scanned cards" : "▴ Scanned cards"}</span>
+              <span className="eyebrow inline-flex items-center gap-1">{trayOpen ? <ChevronDown size={16} aria-hidden /> : <ChevronUp size={16} aria-hidden />}{trayOpen ? "Hide scanned cards" : "Scanned cards"}</span>
               <span className="opacity-85">
                 {unsureCount > 0 && <span className="mr-2 font-semibold text-amber-300">! {unsureCount} to check</span>}
                 {count} {count === 1 ? "card" : "cards"} · {money(total)}
@@ -237,7 +246,7 @@ function GpuTip() {
         </ol>
       </details>
       <button type="button" className="btn min-h-9 px-3" aria-label="Hide this tip" onClick={hide}>
-        ✕
+        <X size={16} />
       </button>
     </div>
   );
@@ -309,7 +318,7 @@ function Tiles({ rows, onPick, current }: { rows: ScannedPrinting[]; onPick: (p:
         <button
           key={`${p.id}-${p.face}`}
           type="button"
-          className={`rounded-md p-1 text-left text-xs hover:bg-white/5 ${current && current.id === p.id && current.face === p.face ? "ring-2 ring-[var(--color-gold,#d4a64a)]" : ""}`}
+          className={`rounded-md p-1 text-left text-xs hover:bg-white/5 ${current && current.id === p.id && current.face === p.face ? "ring-2 ring-gold" : ""}`}
           onClick={() => onPick(p)}
         >
           <img src={printingImage(p.id, p.face, "small")} alt={p.name} className="w-full rounded" loading="lazy" />

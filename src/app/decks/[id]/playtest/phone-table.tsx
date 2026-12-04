@@ -25,6 +25,8 @@ import {
   type Tool,
   type DropName,
 } from "./phone-parts";
+import { ArrowLeft } from "@/components/icons/arrow-left";
+import { X } from "@/components/icons/x";
 
 const HINT_KEY = "playtest:phone-hint-seen";
 
@@ -221,7 +223,8 @@ export function PhoneTable({
   const topBar = (
       <header className="relative flex h-12 shrink-0 items-center gap-1 border-b border-foreground/10 px-1">
         <Link href={`/decks/${deck.id}`} aria-label={`Back to ${deck.name}`} className="btn h-10 shrink-0 gap-1 px-2.5 text-sm font-bold">
-          <span aria-hidden className="text-base leading-none">←</span> Deck
+          <ArrowLeft size={16} aria-hidden />
+          Deck
         </Link>
         <span className="whitespace-nowrap text-sm font-semibold tabular-nums">Turn {game.turn}</span>
         <button type="button" onClick={() => setSheet("life")} aria-label={`Life ${game.life}. Change life`} className="mx-auto flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-2">
@@ -280,7 +283,7 @@ export function PhoneTable({
         <button type="button" onClick={dismissHint} className="flex min-h-11 w-full items-center justify-between gap-2 border-t border-foreground/10 bg-panel px-3 text-left text-[13px] leading-tight">
           <span>Hand: tap to read. Field: tap to tap, hold for moves. Lands stack: taps one.</span>
           <span aria-label="Dismiss" className="shrink-0 text-foreground/70">
-            ✕
+            <X size={16} aria-hidden />
           </span>
         </button>
       )}

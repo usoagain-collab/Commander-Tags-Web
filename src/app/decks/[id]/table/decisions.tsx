@@ -6,6 +6,8 @@ import type { Action, Choice, Decision, GameState, ObjectId, Ref } from "@/lib/e
 import { actionLabel, refName } from "@/core/engine-table/labels";
 import { priorityPrompt, objName, swap, omit, textOf, modeCount, RawAnswer } from "./decision-helpers";
 import { HUMAN } from "./decision-helpers";
+import { ArrowUp } from "@/components/icons/arrow-up";
+import { ArrowDown } from "@/components/icons/arrow-down";
 
 export type PanelProps = { d: Decision; s: GameState; names: string[]; send: (a: Action) => void; answer: (c: Choice) => void; affordable: (a: Action) => boolean;
   /** Cards tapped on the table while this question is open come here (targets, attackers, blockers, cards to pick). */
@@ -283,8 +285,12 @@ function DecisionBody({ d, s, names, send, answer, affordable, pickRef, onPicked
                 <span>
                   {i + 1}. {t.name}
                 </span>
-                <Btn onClick={() => setOrder((x) => swap(x, i, i - 1))}>↑</Btn>
-                <Btn onClick={() => setOrder((x) => swap(x, i, i + 1))}>↓</Btn>
+                <Btn onClick={() => setOrder((x) => swap(x, i, i - 1))}>
+                  <ArrowUp size={14} aria-label="Earlier" />
+                </Btn>
+                <Btn onClick={() => setOrder((x) => swap(x, i, i + 1))}>
+                  <ArrowDown size={14} aria-label="Later" />
+                </Btn>
               </div>
             );
           })}

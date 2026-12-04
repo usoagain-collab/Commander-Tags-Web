@@ -22,6 +22,8 @@ import {
   type Playgroup,
   type SeatDraft,
 } from "@/core/playgroups/playgroups";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { Trophy } from "@/components/icons/trophy";
 
 const emptySeat = (user_id = ""): SeatDraft => ({ user_id, guest: false, guest_name: "", deck_id: "", deck_name: "", won: false });
 
@@ -72,7 +74,8 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <Link href="/playgroups" className="text-sm opacity-75 hover:underline">
-          ← Playgroups
+          <ChevronLeft size={14} aria-hidden className="inline-block align-[-2px]" />
+          Playgroups
         </Link>
         {renaming !== null ? (
           <form
@@ -234,7 +237,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   {g.players.map((p, i) => (
                     <li key={i} className={p.won ? "font-semibold" : "opacity-85"}>
-                      {p.won && "🏆 "}
+                      {p.won && <Trophy size={13} aria-label="Won" className="mr-1 inline-block align-[-2px] text-amber-500" />}
                       {p.name ?? p.guest_name}
                       {p.deck_name && <span className="font-normal opacity-70"> ({p.deck_name})</span>}
                     </li>

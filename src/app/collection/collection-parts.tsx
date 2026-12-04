@@ -13,6 +13,10 @@ import {
 } from "@/core/deck/collection-view";
 import { type LocationLayout } from "@/core/deck/locations";
 import { type DragEvent, type MouseEvent } from "react";
+import { Check } from "@/components/icons/check";
+import { SquareCheck } from "@/components/icons/square-check";
+import { Gem } from "@/components/icons/gem";
+import { X } from "@/components/icons/x";
 
 export function Toolbar({
   prefs,
@@ -114,7 +118,8 @@ export function Toolbar({
         title="Pick several cards, then move them to a binder or box. Ctrl or Cmd-click a card does the same."
         className={`min-h-11 rounded-md border px-3 text-sm ${selecting ? "border-sky-400 bg-sky-400/15 text-sky-700 dark:text-sky-300" : "border-foreground/20 hover:bg-foreground/10"}`}
       >
-        {selecting ? "✓ Selecting" : "☑ Select"}
+        {selecting ? <Check size={15} aria-hidden className="mr-1.5 inline-block align-[-2px]" /> : <SquareCheck size={15} aria-hidden className="mr-1.5 inline-block align-[-2px]" />}
+        {selecting ? "Selecting" : "Select"}
       </button>
       {extra}
     </div>
@@ -200,13 +205,13 @@ export function TextRow({ item, bind, selected, onQuantity }: { item: Collection
       <button type="button" {...bind} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left hover:text-gold">
         {selected && (
           <span aria-hidden className="text-sky-500">
-            ✓
+            <Check size={14} strokeWidth={3} />
           </span>
         )}
         <span className="min-w-0 truncate font-medium">{item.card.name}</span>
         <span className={`shrink-0 text-xs ${item.rows.some((r) => r.printing_id) ? "opacity-70" : "text-orange-700 dark:text-orange-300"}`}>{item.label}</span>
       </button>
-      {single && item.rows[0].finish !== "nonfoil" && <span className="hidden text-xs text-gold sm:inline">✦</span>}
+      {single && item.rows[0].finish !== "nonfoil" && <Gem size={12} aria-label="Foil" className="hidden shrink-0 text-gold sm:inline" />}
       <span className="hidden w-16 text-right tabular-nums opacity-80 sm:inline">{money(item.unitPrice)}</span>
       {single ? (
         <span className="flex items-center gap-1">
@@ -237,7 +242,7 @@ export function ImportPanel({ open, onClose, onImport }: { open: boolean; onClos
         <h2 className="display text-xl">Import cards</h2>
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close import" className="btn min-h-10 min-w-10">
-            ✕
+            <X size={16} />
           </button>
         )}
       </div>

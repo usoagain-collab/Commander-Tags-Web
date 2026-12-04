@@ -21,6 +21,9 @@ import {
   type Instance,
   type Zone,
 } from "@/core/playtest/game";
+import { ArrowLeft } from "@/components/icons/arrow-left";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { Flag } from "@/components/icons/flag";
 
 // ---------- top bar ----------
 
@@ -43,7 +46,8 @@ export function TopBar({
   return (
     <div className="flex shrink-0 items-center gap-2 text-sm">
       <Link href={`/decks/${deck.id}`} aria-label={`Back to ${deck.name}`} className="btn font-bold">
-        <span aria-hidden>←</span> Deck
+        <ArrowLeft size={16} aria-hidden />
+        Deck
       </Link>
       <span className="rounded-md bg-foreground/10 px-3 py-1.5 font-semibold tabular-nums">Turn {game.turn}</span>
       <BarButton primary disabled={!playing} onClick={() => update(nextTurn)} hint="N">
@@ -115,7 +119,8 @@ export function TableMenu({
   return (
     <div ref={box} className="relative">
       <button type="button" className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Actions <span aria-hidden>▾</span>
+        Actions
+        <ChevronDown size={16} aria-hidden />
       </button>
       {open && (
         <div role="menu" className="panel absolute left-0 z-50 mt-1 w-56 overflow-hidden bg-panel-raised py-1 shadow-2xl">
@@ -246,10 +251,11 @@ export function CardMenu({
               onClose();
             }}
           >
-            ⚑ Flag as underperformer (F)
+            <Flag size={14} aria-hidden className="shrink-0" />
+            Flag as underperformer (F)
           </MenuItem>
         )}
-        <p className="mt-1 px-1 text-xs font-semibold uppercase tracking-wide opacity-60">Counters</p>
+        <p className="mt-1 px-1 text-xs font-semibold opacity-60">Counters</p>
         {kinds.map((k) => (
           <div key={k} className="flex items-center gap-1 px-1">
             <span className="flex-1 truncate">{k}</span>
@@ -283,7 +289,7 @@ export function CardMenu({
             +
           </MenuButton>
         </form>
-        <p className="mt-2 px-1 text-xs font-semibold uppercase tracking-wide opacity-60">Move to</p>
+        <p className="mt-2 px-1 text-xs font-semibold opacity-60">Move to</p>
         <div className="grid grid-cols-2 gap-1">
           <MenuItem onClick={() => go("hand")}>Hand</MenuItem>
           <MenuItem onClick={() => go("graveyard")}>Graveyard</MenuItem>

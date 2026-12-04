@@ -7,6 +7,9 @@ import { PLACE_LABELS, canStep, type PanelLayout, type Place } from "@/core/layo
 import { MenuLine, PopMenu, usePopMenu } from "./pop-menu";
 import type { FrameOps } from "./panel-frame";
 import type { Breakpoint } from "./types";
+import { LayoutGrid } from "@/components/icons/layout-grid";
+import { ArrowUp } from "@/components/icons/arrow-up";
+import { ArrowDown } from "@/components/icons/arrow-down";
 
 const MEDIA: Record<Breakpoint, string> = { xl: "(min-width: 1280px)", lg: "(min-width: 1024px)" };
 const ORDER: Place[] = ["left", "right", "top", "bottom", "hidden"];
@@ -47,7 +50,8 @@ export function LayoutMenu({
         title="Move, hide or reorder the panels around the cards"
         className={`btn min-h-10 ${className}`}
       >
-        ▦ Layout
+        <LayoutGrid size={16} aria-hidden />
+        Layout
       </button>
       <PopMenu state={m} label="Page layout">
         <p className="px-2.5 pb-1.5 pt-1 text-xs opacity-75">
@@ -91,7 +95,7 @@ export function LayoutMenu({
                   onClick={() => ops.step(id, -1, scope)}
                   className="grid h-9 w-9 place-items-center rounded-md border border-foreground/15 disabled:opacity-30"
                 >
-                  ↑
+                  <ArrowUp size={16} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -100,7 +104,7 @@ export function LayoutMenu({
                   onClick={() => ops.step(id, 1, scope)}
                   className="grid h-9 w-9 place-items-center rounded-md border border-foreground/15 disabled:opacity-30"
                 >
-                  ↓
+                  <ArrowDown size={16} aria-hidden />
                 </button>
               </li>
             );

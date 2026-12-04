@@ -20,6 +20,7 @@ import {
   type Zone,
 } from "@/core/playtest/game";
 import { CardView } from "./table-zones";
+import { X } from "@/components/icons/x";
 
 // ---------- dialogs ----------
 
@@ -59,7 +60,7 @@ export function MulliganDialog({
           aria-label="Close and keep this hand"
           className={`absolute right-2 top-2 flex items-center justify-center rounded-md opacity-70 hover:bg-foreground/10 hover:opacity-100 ${onInspect ? "h-11 w-11" : "h-9 w-9"}`}
         >
-          ✕
+          <X size={18} />
         </button>
         <div className="flex flex-wrap items-baseline justify-between gap-2 pr-10">
           <h2 className="text-lg font-semibold">
@@ -348,8 +349,8 @@ export function ScryDialog({ compact, game, update, onClose }: { compact: boolea
                     <option value="graveyard">Graveyard</option>
                   </select>
                   <div className="grid grid-cols-2 gap-1 text-xs">
-                    <MiniButton onClick={() => nudge(i, -1)}>{compact ? "Move up" : "← Earlier"}</MiniButton>
-                    <MiniButton onClick={() => nudge(i, 1)}>{compact ? "Move down" : "Later →"}</MiniButton>
+                    <MiniButton onClick={() => nudge(i, -1)}>{compact ? "Move up" : "Earlier"}</MiniButton>
+                    <MiniButton onClick={() => nudge(i, 1)}>{compact ? "Move down" : "Later"}</MiniButton>
                   </div>
                 </li>
               ))}

@@ -117,7 +117,7 @@ export function WishlistView({
       {rows.length === 0 ? (
         <div className="panel mt-4 p-6 text-center">
           <p className="text-base">Nothing here yet.</p>
-          <p className="mt-1 text-sm opacity-80">Add a card above, drag one in from a Scryfall tab, or open any card in a deck and choose ♡ Wish list.</p>
+          <p className="mt-1 text-sm opacity-80">Add a card above, drag one in from a Scryfall tab, or open any card in a deck and choose Wish list.</p>
         </div>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">

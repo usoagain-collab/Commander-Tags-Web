@@ -5,6 +5,9 @@
 import { PLACES, PLACE_LABELS, canStep, type PanelLayout, type Place } from "@/core/layout/panels";
 import { MenuHeading, MenuItem, MenuLine, PopMenu, usePopMenu } from "./pop-menu";
 import type { PanelWhere } from "./types";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { ArrowUp } from "@/components/icons/arrow-up";
+import { ArrowDown } from "@/components/icons/arrow-down";
 
 export type FrameOps = {
   layout: PanelLayout;
@@ -44,9 +47,7 @@ export function PanelFrame({
             aria-expanded={!shut}
             className="flex min-h-9 min-w-0 flex-1 items-center gap-1.5 text-left"
           >
-            <span aria-hidden className={`inline-block text-xs transition-transform ${shut ? "-rotate-90" : ""}`}>
-              ▾
-            </span>
+            <ChevronDown size={14} aria-hidden className={`shrink-0 transition-transform ${shut ? "-rotate-90" : ""}`} />
             <h2 className="eyebrow truncate">{title}</h2>
           </button>
         ) : (
@@ -96,10 +97,12 @@ function PanelMenu({ id, title, narrow, ops }: { id: string; title: string; narr
           </>
         )}
         <MenuItem disabled={!canStep(ops.layout, id, -1, scope, ops.available)} onClick={act(() => ops.step(id, -1, scope))}>
-          ↑ Move up
+          <ArrowUp size={14} aria-hidden className="inline-block align-[-2px]" />
+          Move up
         </MenuItem>
         <MenuItem disabled={!canStep(ops.layout, id, 1, scope, ops.available)} onClick={act(() => ops.step(id, 1, scope))}>
-          ↓ Move down
+          <ArrowDown size={14} aria-hidden className="inline-block align-[-2px]" />
+          Move down
         </MenuItem>
         <MenuLine />
         <MenuItem onClick={act(() => ops.move(id, "hidden"))}>Hide</MenuItem>

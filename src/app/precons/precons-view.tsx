@@ -8,6 +8,7 @@ import { useEffect, useState, useTransition } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
 import { printingImage } from "@/core/deck/printing";
 import { ArtCredit } from "@/components/art-credit";
+import { Gem } from "@/components/icons/gem";
 
 export type PreconTile = {
   id: string;
@@ -91,7 +92,7 @@ export function PreconsView({ precons, failed }: { precons: PreconTile[]; failed
           <section key={setName}>
             <h2 className="display mb-3 flex flex-wrap items-baseline gap-x-3 text-xl">
               {setName}
-              <span className="font-mono text-xs uppercase tracking-wide opacity-60">
+              <span className="text-xs font-semibold opacity-60">
                 {decks[0].precon.code} · {dateLabel(decks[0].precon.release)}
                 {decks[0].precon.release && decks[0].precon.release > today ? " · coming soon" : ""}
               </span>
@@ -126,7 +127,7 @@ function Tile({ precon: p }: { precon: PreconTile }) {
     <Link href={`/decks/${p.id}`} className="panel group block overflow-hidden transition hover:border-gold/60">
       <span className="relative block aspect-[626/457] overflow-hidden rounded-t-[inherit] bg-foreground/10">
         {art && <img src={art} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />}
-        {p.precon.collector && <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-gold">✦ Collector&apos;s Edition</span>}
+        {p.precon.collector && <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-gold"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />Collector&apos;s Edition</span>}
         {p.precon.type === "MTGO Commander Deck" && (
           <span className="absolute right-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" title="Sold on Magic Online only, never in paper">
             Magic Online only

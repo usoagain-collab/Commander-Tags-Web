@@ -43,7 +43,7 @@ export function WelcomeTour({ onDone }: { onDone: () => void }) {
       {box && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-40 rounded-xl ring-4 ring-gold transition-all duration-200"
+          className="pointer-events-none fixed z-40 rounded-xl ring-4 ring-gold transition-[top,left,width,height] duration-200 motion-reduce:transition-none"
           style={{ top: box.top, left: box.left, width: box.width, height: box.height, boxShadow: "0 0 0 9999px rgb(0 0 0 / 0.35)" }}
         />
       )}

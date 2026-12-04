@@ -76,7 +76,7 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
         )}
         <ul key={spins} className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {cards === null && !error
-            ? Array.from({ length: SPIN_COUNT }, (_, i) => <li key={i} className="aspect-[63/88] animate-pulse rounded-xl bg-foreground/10" />)
+            ? Array.from({ length: SPIN_COUNT }, (_, i) => <li key={i} className="aspect-[63/88] motion-safe:animate-pulse rounded-xl bg-foreground/10" />)
             : (cards ?? []).map((c, i) => {
                 const own = tags[c.oracle_id] ?? [];
                 const shown = tree ? shownTags(own, tree) : [];

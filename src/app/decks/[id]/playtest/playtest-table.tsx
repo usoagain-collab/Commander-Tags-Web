@@ -88,7 +88,7 @@ export function PlaytestTable({ deck, cards, tokens, canFlag, playerName }: Prop
       if (inst.token) return say("Tokens can't be flagged.");
       if (!canFlag) return say("Only the deck's owner can flag cards.");
       const { data, error } = await browserApi().decks.flag(deck.id, inst.oracleId);
-      say(error ? `Couldn't flag: ${error.message}` : `⚑ Flagged ${inst.name} as an underperformer (${data}×). It shows in the editor.`);
+      say(error ? `Couldn't flag: ${error.message}` : `Flagged ${inst.name} as an underperformer (${data}×). It shows in the editor.`);
     },
     [canFlag, deck.id, say],
   );

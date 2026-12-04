@@ -14,6 +14,7 @@ import type { OwnedTarget } from "@/core/deck/collection";
 import { fetchPrintings } from "@/core/scryfall/printings";
 import { locationName, planMove, type CollectionLocation } from "@/core/deck/locations";
 import { HowMany } from "./move-ui";
+import { Gem } from "@/components/icons/gem";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const FINISH_LABELS: Record<Finish, string> = { nonfoil: "Plain", foil: "Foil", etched: "Etched" };
@@ -214,7 +215,7 @@ function OwnedLine({
           ))}
         </select>
       )}
-      {finishes.length === 1 && row.finish !== "nonfoil" && <span className="text-xs text-gold">✦ {FINISH_LABELS[row.finish]}</span>}
+      {finishes.length === 1 && row.finish !== "nonfoil" && <span className="text-xs text-gold"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />{FINISH_LABELS[row.finish]}</span>}
       {place && (
         <select
           value=""
@@ -285,7 +286,8 @@ function PrintingGrid({ card, assign, onPick, onCancel }: { card: CardSummary; a
         </p>
         {!assign && (
           <button type="button" aria-pressed={foil} onClick={() => setFoil((f) => !f)} className={`min-h-11 rounded-lg border px-3 text-sm ${foil ? "border-gold text-gold" : "border-foreground/20"}`}>
-            ✦ Foil: {foil ? "on" : "off"}
+            <Gem size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
+            Foil: {foil ? "on" : "off"}
           </button>
         )}
         {onCancel && (
