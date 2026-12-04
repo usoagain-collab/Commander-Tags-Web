@@ -29,7 +29,7 @@ test("wish list and settings pages load for a signed-in user", async ({ page }) 
 
 test("the scanner screen opens from a deck", async ({ page, deck }) => {
   await openDeck(page, deck);
-  await page.getByRole("button", { name: /📷 Scan/ }).click();
+  await page.getByRole("button", { name: /^Scan$/ }).click();
   await expect(page.getByText(/Scanning into/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Mainboard" })).toBeVisible();
 });
