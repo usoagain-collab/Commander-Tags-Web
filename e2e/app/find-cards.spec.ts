@@ -5,7 +5,7 @@ needsSignIn();
 
 test("Suggest shows picks for the deck and + Main adds one", async ({ page, deck }) => {
   await openDeck(page, deck);
-  await page.getByRole("button", { name: /✦ Suggest/ }).click();
+  await page.getByRole("button", { name: /^Suggest( cards)?$/ }).click();
   const add = page.getByRole("button", { name: "+ Main", exact: true }).first();
   // The first Suggest after a quiet spell can take several seconds on the free database.
   await expect(add).toBeVisible({ timeout: 45_000 });
@@ -18,7 +18,7 @@ test("Suggest shows picks for the deck and + Main adds one", async ({ page, deck
 
 test("Search finds a card by name and + Maybe adds it", async ({ page, deck }) => {
   await openDeck(page, deck);
-  await page.getByRole("button", { name: /⌕ Search/ }).click();
+  await page.getByRole("button", { name: /^Search$/ }).click();
   const box = page.getByRole("textbox", { name: "Search all cards" }).or(page.getByRole("combobox", { name: "Search all cards" })).first();
   await box.fill("Mystic Remora");
   await box.press("Enter");

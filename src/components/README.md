@@ -14,5 +14,6 @@ Components used by more than one page. Page-specific UI lives with its page in `
 | `store-prices.tsx` | Store price list and trend chip |
 | `mana-cost.tsx` | Mana symbols |
 | `genome-strip.tsx` | The deck's genome: one stripe per card colored by role, each role group a highlight button |
+| `icons.tsx` | Drawn button icons (lucide shapes as plain SVG, no package) and `DnaIcon` for Suggest |
 | `add-card-box.tsx`, `card-drop-target.tsx` | Find-any-card name box and Scryfall drop target for Collection and Wish list (the deck page has its own) |
 | `public-deck-tile.tsx`, `deck-unavailable.tsx`, `deleted-notice.tsx` | Deck tiles and notices |
