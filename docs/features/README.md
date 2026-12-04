@@ -18,7 +18,7 @@ file for the area you're about to change before you change it. The code map is i
 | [sharing-and-social.md](sharing-and-social.md) | Built by, copies, compare, folders, notes, packages, game log, comments and likes, suggest changes, playgroups, co-building, browse, precons |
 | [site-and-accounts.md](site-and-accounts.md) | Friend test and autonomy rules, stress test fixes, admin stats, check-in email, legal notices |
 | [data-and-hosting.md](data-and-hosting.md) | Stack, Scryfall data facts, imports, prepared tables, prototype logic, Vercel and Supabase setup |
-| [redesign.md](redesign.md) | Visual redesign: indigo + one pink accent, fonts, icons, unslop fixes, rollout plan |
+| [redesign.md](redesign.md) | Visual redesign: indigo + one teal accent, fonts, icons, unslop fixes, rollout plan |
 | [refactor.md](refactor.md) | Refactor milestones M0, M2, M3, M4, M7 results (M1 is in data-and-hosting, M5a and M5b in editor) |
 
 Other design docs: `docs/spec.md` (feature spec, v2 backlog, Not intended), `docs/engine-design.md` and the other
