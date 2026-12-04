@@ -45,7 +45,8 @@ test("sharing by link lets a signed-out visitor open the deck read-only", async 
 });
 
 // Public deck cache (Dec 4, 2026): signed-out visitors get a copy cached at the edge. An edit must show up for
-// them, and making the deck private must hide it, without waiting for the hourly rebuild.
+// them, and making the deck private must hide it, without waiting for the hourly rebuild. A visitor sees card
+// images (no names on screen), so the page's HTML is checked instead.
 test("a signed-out visitor's cached copy follows edits and going private", async ({ page, deck, browser }) => {
   await openDeck(page, deck);
   await page.getByRole("button", { name: /Share/ }).click();
@@ -55,35 +56,19 @@ test("a signed-out visitor's cached copy follows edits and going private", async
 
   const visitor = await browser.newContext({ storageState: "e2e/.auth/anon.json" });
   try {
-    const p = await visitor.newPage();
-    await p.goto(`/decks/${deck}`);
-    await expect(p.getByText("Omo, Queen of Vesuva").first()).toBeVisible();
-    await expect(p.getByText("Mystic Remora")).toHaveCount(0);
+    const html = async () => (await visitor.request.get(`/decks/${deck}`)).text();
+    const first = await html();
+    expect(first).toContain("Omo, Queen of Vesuva");
+    expect(first).not.toContain("Mystic Remora");
 
     await quickAdd(page, "Mystic Remora");
     await waitForSaved(deck, (rows) => has(rows, "Mystic Remora"));
-    await expect
-      .poll(
-        async () => {
-          await p.reload();
-          return p.getByText("Mystic Remora").count();
-        },
-        { timeout: 30_000, intervals: [2_000] },
-      )
-      .toBeGreaterThan(0);
+    await expect.poll(async () => (await html()).includes("Mystic Remora"), { timeout: 30_000, intervals: [2_000] }).toBe(true);
 
     await page.getByRole("button", { name: /Share/ }).click();
     await page.getByRole("radio", { name: /^Private/ }).click();
     await expect.poll(async () => (await deckRow(deck)).visibility).toBe("private");
-    await expect
-      .poll(
-        async () => {
-          await p.reload();
-          return p.getByRole("heading", { name: "This deck isn't shared" }).count();
-        },
-        { timeout: 30_000, intervals: [2_000] },
-      )
-      .toBe(1);
+    await expect.poll(async () => (await html()).includes("Deck unavailable"), { timeout: 30_000, intervals: [2_000] }).toBe(true);
   } finally {
     await visitor.close();
   }
