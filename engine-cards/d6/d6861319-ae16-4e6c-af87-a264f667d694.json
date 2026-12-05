@@ -1,0 +1,88 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d6861319-ae16-4e6c-af87-a264f667d694",
+  "name": "Valakut Exploration",
+  "oracleHash": "5e74ba6370e8eac9",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "landfall",
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 1
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "link": {
+                "name": "valakut",
+                "objects": {
+                  "union": [
+                    {
+                      "linked": "valakut"
+                    },
+                    "$ex"
+                  ]
+                }
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "duration": "forever"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "player": "you"
+          },
+          "if": {
+            "exists": {
+              "linked": "valakut",
+              "zone": "exile"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "objects": {
+                  "select": {
+                    "linked": "valakut",
+                    "zone": "exile"
+                  }
+                },
+                "to": "graveyard",
+                "as": "gone"
+              }
+            },
+            {
+              "dealDamage": {
+                "amount": {
+                  "count": "$gone"
+                },
+                "to": {
+                  "select": {
+                    "player": "opponent"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

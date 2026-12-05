@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { BOARD_LABELS, type Board, type CardSummary } from "@/lib/deck/model";
-import type { ChosenPrinting } from "@/lib/deck/printing";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import { BOARD_LABELS, type Board, type CardSummary } from "@/core/deck/model";
+import type { ChosenPrinting } from "@/core/deck/printing";
 import { looksDroppable, readDrop } from "@/lib/drop/scryfall-drop";
-import { resolveDrop } from "@/lib/drop/resolve";
 
 type Props = {
   onCard: (card: CardSummary, board: Board, printing?: ChosenPrinting) => void;
@@ -23,7 +22,7 @@ const ZONES: { board: Board; hint: string }[] = [
  * Dropping anywhere else on the page adds to the mainboard.
  */
 export function DropOverlay({ onCard, onMessage }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [visible, setVisible] = useState(false);
   const [over, setOver] = useState<Board | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +35,8 @@ export function DropOverlay({ onCard, onMessage }: Props) {
       return;
     }
     setBusy(true);
-    const result = await resolveDrop(ref, supabase);
+    const { resolveDrop } = await import("@/lib/drop/resolve");
+    const result = await resolveDrop(ref, api);
     setBusy(false);
     if (result.ok) onCard(result.card, board, result.printing);
     else onMessage(result.reason);
@@ -90,7 +90,7 @@ export function DropOverlay({ onCard, onMessage }: Props) {
 
   if (busy) {
     return (
-      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-gold px-4 py-2 text-sm text-gold-ink shadow-lg">
+      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-accent px-4 py-2 text-sm text-accent-ink shadow-lg">
         Adding card…
       </div>
     );
@@ -117,7 +117,7 @@ export function DropOverlay({ onCard, onMessage }: Props) {
               void handle(e.dataTransfer, board);
             }}
             className={`flex h-40 flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
-              over === board ? "border-gold bg-foreground/10" : "border-foreground/30"
+              over === board ? "border-accent bg-foreground/10" : "border-foreground/30"
             }`}
           >
             <span className="text-lg font-semibold">Add to {BOARD_LABELS[board].toLowerCase()}</span>

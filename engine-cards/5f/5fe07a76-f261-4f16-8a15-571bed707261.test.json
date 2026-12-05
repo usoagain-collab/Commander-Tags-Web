@@ -1,0 +1,164 @@
+{
+  "card": "5fe07a76-f261-4f16-8a15-571bed707261",
+  "name": "Sigarda, Font of Blessings",
+  "tests": [
+    {
+      "name": "Sigarda has flying; other permanents you control have hexproof, Sigarda and opponents' don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sigarda, Font of Blessings",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Sigarda, Font of Blessings",
+          "has": [
+            "flying"
+          ],
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@0",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Island@0",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant@1",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigarda: an opponent's Lightning Bolt can target Sigarda but not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sigarda, Font of Blessings",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Sigarda, Font of Blessings",
+            "player:0",
+            "player:1"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigarda: cast a Human spell from the top of the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sigarda, Font of Blessings",
+              "Plains"
+            ],
+            "library": [
+              "Human Squire",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human Squire"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Sigarda: a non-Angel, non-Human creature on top can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sigarda, Font of Blessings",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

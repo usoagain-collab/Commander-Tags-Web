@@ -1,0 +1,158 @@
+{
+  "card": "429eff2b-635b-43f6-b20f-82e25992c0b9",
+  "name": "Sandwurm Convergence",
+  "tests": [
+    {
+      "name": "Sandwurm Convergence: at the beginning of your end step, a 5/5 green Wurm token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandwurm Convergence"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Wurm",
+          "power": 5,
+          "toughness": 5,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Wurm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sandwurm Convergence: not at the opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandwurm Convergence"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Wurm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sandwurm Convergence: the opponent's Sky Drake (flying) can't attack you or your Gideon; Grizzly Bears can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sandwurm Convergence",
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Sky Drake": "player:0"
+            }
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Sky Drake": "Gideon, Ally of Zendikar"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Sky Drake",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

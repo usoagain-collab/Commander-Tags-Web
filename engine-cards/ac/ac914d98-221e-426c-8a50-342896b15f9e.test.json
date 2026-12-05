@@ -1,0 +1,165 @@
+{
+  "card": "ac914d98-221e-426c-8a50-342896b15f9e",
+  "name": "Snap",
+  "tests": [
+    {
+      "name": "return target creature to its owner's hand and untap two lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snap"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snap"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "event": "untap",
+          "times": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Snap"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "up to two: may untap none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snap"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snap"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "noEvent": "untap"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "only creatures can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snap"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snap"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

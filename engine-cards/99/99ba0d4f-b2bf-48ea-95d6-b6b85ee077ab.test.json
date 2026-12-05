@@ -1,0 +1,218 @@
+{
+  "card": "99ba0d4f-b2bf-48ea-95d6-b6b85ee077ab",
+  "name": "Crawling Chorus",
+  "tests": [
+    {
+      "name": "Crawling Chorus (toxic 1) unblocked: 1 damage and a poison counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Chorus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Crawling Chorus",
+              "has": [
+                "toxic"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Crawling Chorus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "event": "counters",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Crawling Chorus dies (Lightning Bolt): a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Crawling Chorus",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Crawling Chorus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Crawling Chorus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Mite"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Phyrexian Mite",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Mite"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Mite",
+          "has": [
+            "toxic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crawling Chorus's Phyrexian Mite can't block (Ornithopter can)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Crawling Chorus",
+              "Mountain",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Crawling Chorus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Phyrexian Mite"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        },
+        {
+          "choices": [
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Phyrexian Mite"
+          ]
+        }
+      ]
+    }
+  ]
+}

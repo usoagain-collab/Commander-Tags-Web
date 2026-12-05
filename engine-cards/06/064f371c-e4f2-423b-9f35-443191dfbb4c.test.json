@@ -1,0 +1,295 @@
+{
+  "card": "064f371c-e4f2-423b-9f35-443191dfbb4c",
+  "name": "Infesting Radroach",
+  "tests": [
+    {
+      "name": "Infesting Radroach deals 2 combat damage: seat 1 gets 2 rad counters, so at its main phase it mills Grizzly Bears and Hill Giant and loses 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Infesting Radroach"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Infesting Radroach": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Infesting Radroach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Infesting Radroach can't block (Savannah Lions can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Infesting Radroach",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Infesting Radroach"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Infesting Radroach",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Infesting Radroach in your graveyard: seat 1 mills Grizzly Bears to your Thought Scour, you may return the Radroach to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "graveyard": [
+              "Infesting Radroach"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Infesting Radroach"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Infesting Radroach"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Infesting Radroach: you milling your own nonland cards doesn't return it (only an opponent's mill)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thought Scour"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "graveyard": [
+              "Infesting Radroach"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thought Scour"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Infesting Radroach",
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Infesting Radroach"
+          ]
+        }
+      ]
+    }
+  ]
+}

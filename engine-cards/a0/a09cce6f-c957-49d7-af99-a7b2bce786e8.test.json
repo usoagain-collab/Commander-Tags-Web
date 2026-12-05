@@ -1,0 +1,166 @@
+{
+  "card": "a09cce6f-c957-49d7-af99-a7b2bce786e8",
+  "name": "Hover Barrier",
+  "tests": [
+    {
+      "name": "Hover Barrier is a 0/6 with defender and flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hover Barrier"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Hover Barrier",
+          "power": 0,
+          "toughness": 6
+        },
+        {
+          "keywords": "Hover Barrier",
+          "has": [
+            "defender",
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hover Barrier (defender) can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hover Barrier",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hover Barrier": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Hover Barrier",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hover Barrier (flying) blocks the opponent's Sky Drake and takes 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hover Barrier"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hover Barrier",
+              "Sky Drake"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Hover Barrier",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hover Barrier"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        }
+      ]
+    }
+  ]
+}

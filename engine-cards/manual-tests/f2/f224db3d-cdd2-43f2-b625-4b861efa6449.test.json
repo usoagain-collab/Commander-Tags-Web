@@ -1,0 +1,185 @@
+{
+  "card": "f224db3d-cdd2-43f2-b625-4b861efa6449",
+  "name": "Lier, Disciple of the Drowned",
+  "tests": [
+    {
+      "name": "Lier: Cabal Ritual in your graveyard has flashback {1}{B}; cast it, add {B}{B}{B}, it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lier, Disciple of the Drowned",
+              "Swamp",
+              "Island"
+            ],
+            "graveyard": [
+              "Cabal Ritual"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cabal Ritual",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 3
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Cabal Ritual"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Lier: a creature card (Grizzly Bears) in your graveyard has no flashback",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lier, Disciple of the Drowned",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears",
+            "via": "flashback"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lier: the flashback cost is the card's mana cost, so one land can't pay for Cabal Ritual",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lier, Disciple of the Drowned",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Cabal Ritual"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cabal Ritual",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cabal Ritual"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lier: spells can't be countered, Counterspell doesn't stop Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Lier, Disciple of the Drowned",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    }
+  ]
+}

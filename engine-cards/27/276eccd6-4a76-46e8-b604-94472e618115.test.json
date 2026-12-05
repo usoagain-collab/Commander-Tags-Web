@@ -1,0 +1,229 @@
+{
+  "card": "276eccd6-4a76-46e8-b604-94472e618115",
+  "name": "Ghoulish Impetus",
+  "tests": [
+    {
+      "name": "Ghoulish Impetus on Grizzly Bears: 3/3 with deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ghoulish Impetus"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ghoulish Impetus"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Ghoulish Impetus",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghoulish Impetus: the opponent's goaded Hill Giant must attack (declaring no attackers is refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ghoulish Impetus",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Ghoulish Impetus: the goaded Hill Giant (4/4) attacks you for 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ghoulish Impetus",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghoulish Impetus: enchanted Grizzly Bears dies to Lightning Bolt; at the next end step the Aura returns, on Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Ghoulish Impetus",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Ghoulish Impetus"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Ghoulish Impetus",
+          "to": "Savannah Lions"
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

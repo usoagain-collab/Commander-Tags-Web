@@ -1,0 +1,321 @@
+{
+  "card": "7404c078-228b-4296-bf1f-62f57bf832d9",
+  "name": "Relentless Dead",
+  "tests": [
+    {
+      "name": "Relentless Dead dies (Murder), you pay {B}: it returns to your hand; the other trigger has no other Zombie to target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Relentless Dead",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Relentless Dead dies, you decline to pay {B}: it stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Relentless Dead",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Relentless Dead dies: pay X (2) to return Zombie Thrall (mana value 2) to the battlefield, then pay {B} to return Relentless Dead to hand; Hill Giant isn't a Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Relentless Dead",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Relentless Dead"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Zombie Thrall"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Relentless Dead"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Murder"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Relentless Dead has menace: one blocker (Grizzly Bears) is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relentless Dead"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Relentless Dead": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Relentless Dead@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "keywords": "Relentless Dead",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

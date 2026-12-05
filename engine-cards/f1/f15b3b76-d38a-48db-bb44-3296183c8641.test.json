@@ -1,0 +1,334 @@
+{
+  "card": "f15b3b76-d38a-48db-bb44-3296183c8641",
+  "name": "Chatterfang, Squirrel General",
+  "tests": [
+    {
+      "name": "Chatterfang: a token created under your control (Generous Gift's Elephant) comes with one 1/1 green Squirrel token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Generous Gift"
+            ],
+            "battlefield": [
+              "Chatterfang, Squirrel General",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Generous Gift"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chatterfang, Squirrel General",
+            "Elephant",
+            "Squirrel"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Squirrel",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Squirrel"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Generous Gift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chatterfang: a token an opponent creates (Elephant under seat 1) brings no Squirrel for anyone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Generous Gift"
+            ],
+            "battlefield": [
+              "Chatterfang, Squirrel General",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Generous Gift"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elephant"
+          ],
+          "lacks": [
+            "Squirrel"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Squirrel"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Chatterfang's {B}, sacrifice X Squirrels ability with X = 1: the Squirrel is sacrificed and Savannah Lions gets +1/-1 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Generous Gift"
+            ],
+            "battlefield": [
+              "Chatterfang, Squirrel General",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Generous Gift"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Squirrel"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Chatterfang, Squirrel General",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "choose": [
+            "Squirrel"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Squirrel"
+          ],
+          "has": [
+            "Elephant",
+            "Chatterfang, Squirrel General"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Chatterfang's forestwalk: a defender with a Forest can't block Chatterfang, only the Grizzly Bears beside it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chatterfang, Squirrel General",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chatterfang, Squirrel General": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 1
+        },
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Tall Spider"
+          ],
+          "notChoices": [
+            "Chatterfang, Squirrel General"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chatterfang without a Forest on the defender's side can be blocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chatterfang, Squirrel General"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chatterfang, Squirrel General": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 1
+        },
+        {
+          "choices": [
+            "Chatterfang, Squirrel General",
+            "Tall Spider"
+          ]
+        }
+      ]
+    }
+  ]
+}

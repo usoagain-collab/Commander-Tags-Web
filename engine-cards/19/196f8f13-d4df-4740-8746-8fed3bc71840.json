@@ -1,0 +1,188 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "196f8f13-d4df-4740-8746-8fed3bc71840",
+  "name": "Grist, Voracious Larva // Grist, the Plague Swarm",
+  "oracleHash": "940746eab7840ae4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "deathtouch"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "zoneChange",
+                "from": "graveyard",
+                "to": "battlefield",
+                "owner": "you",
+                "object": {
+                  "type": "creature",
+                  "controller": "you"
+                }
+              },
+              {
+                "event": "enters",
+                "object": {
+                  "type": "creature",
+                  "controller": "you",
+                  "owner": "you",
+                  "wasCastFrom": "graveyard"
+                }
+              }
+            ]
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{G}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "exile": {
+                    "object": "self",
+                    "as": "ex"
+                  }
+                },
+                {
+                  "returnToBattlefield": {
+                    "objects": "$ex",
+                    "transformed": true,
+                    "underControlOf": {
+                      "ownerOf": "$ex"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "createToken": {
+                "token": "insect",
+                "as": "tok"
+              }
+            },
+            {
+              "mill": {
+                "amount": 2,
+                "as": "milled"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "zone": "graveyard",
+                  "is": "$milled",
+                  "color": "black"
+                }
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "deathtouch",
+                    "amount": 1,
+                    "on": "$tok"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -2,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "artifact",
+                  "enchantment"
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "destroy": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -6,
+          "effect": [
+            {
+              "forEach": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "creature"
+                },
+                "as": "c",
+                "do": [
+                  {
+                    "copy": {
+                      "object": "$c",
+                      "except": {
+                        "power": 1,
+                        "toughness": 1,
+                        "colors": [
+                          "B",
+                          "G"
+                        ],
+                        "creatureTypes": [
+                          "Insect"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "insect",
+      "name": "Insect",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Insect"
+      ],
+      "colors": [
+        "black",
+        "green"
+      ],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}

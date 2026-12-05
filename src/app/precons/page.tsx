@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { anonApi } from "@/api/anon";
 import { PreconsView, type PreconTile } from "./precons-view";
 
 export const metadata = {
@@ -11,14 +11,12 @@ export const metadata = {
 // hour across visitors. A failed read throws, so it isn't cached and the next visit tries again.
 const loadPrecons = unstable_cache(
   async () => {
-    const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const api = anonApi();
     let last: unknown = null;
     // One retry: the first call after a quiet spell can time out while the free database warms up.
     for (let attempt = 0; attempt < 2; attempt++) {
-      const { data, error } = await supabase.rpc("precon_list");
-      if (!error) return (data ?? []) as PreconTile[];
+      const { data, error } = await api.browse.precons();
+      if (!error) return (data ?? []) as unknown as PreconTile[];
       last = error;
     }
     throw last;
@@ -27,11 +25,16 @@ const loadPrecons = unstable_cache(
   { revalidate: 3600, tags: ["precons"] },
 );
 
+// Built once and rebuilt at most hourly, served from Vercel's edge (refactor M2, Dec 1, 2026).
+export const revalidate = 3600;
+
 export default async function PreconsPage() {
   try {
     return <PreconsView precons={await loadPrecons()} failed={false} />;
   } catch (e) {
     console.error("precon_list failed", e);
+    // A rebuild that fails keeps serving the last good page; only the very first build shows Try again.
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw e;
     return <PreconsView precons={[]} failed />;
   }
 }

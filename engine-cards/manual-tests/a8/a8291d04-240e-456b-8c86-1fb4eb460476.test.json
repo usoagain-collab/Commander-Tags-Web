@@ -1,0 +1,190 @@
+{
+  "card": "a8291d04-240e-456b-8c86-1fb4eb460476",
+  "name": "Hylda's Crown of Winter",
+  "tests": [
+    {
+      "name": "Hylda's Crown on your turn costs {0}+{T}: taps seat 1's Hill Giant with no lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hylda's Crown of Winter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hylda's Crown of Winter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Hylda's Crown of Winter"
+        }
+      ]
+    },
+    {
+      "name": "Hylda's Crown on the opponent's turn costs {1}: with no lands it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hylda's Crown of Winter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Hylda's Crown of Winter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Hylda's Crown of Winter",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hylda's Crown on the opponent's turn with an Island: pays {1} and taps Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hylda's Crown of Winter",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Hylda's Crown of Winter",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Hylda's Crown {3}, sacrifice: draw one card per tapped creature opponents control (2; untapped Lions and your tapped Elvish Scout don't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hylda's Crown of Winter",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Elvish Scout",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hylda's Crown of Winter",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hylda's Crown of Winter"
+          ]
+        }
+      ]
+    }
+  ]
+}

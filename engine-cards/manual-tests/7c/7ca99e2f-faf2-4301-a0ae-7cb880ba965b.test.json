@@ -1,0 +1,243 @@
+{
+  "card": "7ca99e2f-faf2-4301-a0ae-7cb880ba965b",
+  "name": "Jace, Mirror Mage",
+  "tests": [
+    {
+      "name": "Jace, Mirror Mage kicked: its enters trigger makes a nonlegendary token copy with loyalty 1, so both stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jace, Mirror Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jace, Mirror Mage"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jace, Mirror Mage"
+          ],
+          "count": 7
+        },
+        {
+          "event": "tokenCreated"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "counters": "Jace, Mirror Mage",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Jace, Mirror Mage kicker can't be paid with 3 Islands: rolled back; unkicked it makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jace, Mirror Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jace, Mirror Mage"
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Jace, Mirror Mage"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Jace, Mirror Mage"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jace, Mirror Mage"
+          ],
+          "count": 4
+        },
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Jace, Mirror Mage +1: scry 2 (Mountain on top, Forest to the bottom); loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jace, Mirror Mage"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Mirror Mage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "counters": "Jace, Mirror Mage",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Jace, Mirror Mage 0: draws Grizzly Bears (mana value 2) and loses 2 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jace, Mirror Mage"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Mirror Mage",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Jace, Mirror Mage",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jace, Mirror Mage"
+          ]
+        }
+      ]
+    }
+  ]
+}

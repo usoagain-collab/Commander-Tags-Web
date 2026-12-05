@@ -1,0 +1,259 @@
+{
+  "card": "ecf09f2d-a886-4ec8-8ff6-fe15d87b1375",
+  "name": "Scrapyard Recombiner",
+  "tests": [
+    {
+      "name": "Scrapyard Recombiner modular 2: enters with two +1/+1 counters as a 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scrapyard Recombiner"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scrapyard Recombiner"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Scrapyard Recombiner",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Scrapyard Recombiner",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Scrapyard Recombiner {T}, sacrifice Trinket: find Memnite (a Construct), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scrapyard Recombiner",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Trinket",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Memnite",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scrapyard Recombiner",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Scrapyard Recombiner"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Memnite"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Memnite"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Memnite"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Scrapyard Recombiner"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Scrapyard Recombiner tapped: its {T} search ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scrapyard Recombiner",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Scrapyard Recombiner",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scrapyard Recombiner sacrificed to its own ability: modular moves its two counters to Ornithopter (Grizzly Bears isn't an artifact creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scrapyard Recombiner",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scrapyard Recombiner",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Scrapyard Recombiner"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scrapyard Recombiner"
+          ]
+        }
+      ]
+    }
+  ]
+}

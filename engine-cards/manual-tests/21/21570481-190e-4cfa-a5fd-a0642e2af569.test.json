@@ -1,0 +1,223 @@
+{
+  "card": "21570481-190e-4cfa-a5fd-a0642e2af569",
+  "name": "Glaring Spotlight",
+  "tests": [
+    {
+      "name": "Glaring Spotlight: your Lightning Bolt can target the opponent's hexproof Carnage Tyrant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Glaring Spotlight",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Carnage Tyrant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Carnage Tyrant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Carnage Tyrant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Carnage Tyrant",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Glaring Spotlight only helps its controller: the opponent still can't target your hexproof Carnage Tyrant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glaring Spotlight",
+              "Carnage Tyrant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Carnage Tyrant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glaring Spotlight {3}, sacrifice: your Grizzly Bears gains hexproof and can't be blocked (Hill Giant's block refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glaring Spotlight",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glaring Spotlight",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Glaring Spotlight"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Grizzly Bears@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glaring Spotlight's {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glaring Spotlight",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glaring Spotlight",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glaring Spotlight"
+          ]
+        }
+      ]
+    }
+  ]
+}

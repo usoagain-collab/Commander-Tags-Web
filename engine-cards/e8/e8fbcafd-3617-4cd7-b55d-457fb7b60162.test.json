@@ -1,0 +1,216 @@
+{
+  "card": "e8fbcafd-3617-4cd7-b55d-457fb7b60162",
+  "name": "Tidus, Yuna's Guardian",
+  "tests": [
+    {
+      "name": "Tidus: at beginning of combat, move a +1/+1 counter from Grizzly Bears onto Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tidus, Yuna's Guardian",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Tidus cheer: Tidus with a +1/+1 counter deals combat damage: draw a card and proliferate (2 counters)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tidus, Yuna's Guardian",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Tidus, Yuna's Guardian"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "triggerRemoved"
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tidus, Yuna's Guardian": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Tidus, Yuna's Guardian"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "counters": "Tidus, Yuna's Guardian",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Tidus cheer: no counters on the attacker, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tidus, Yuna's Guardian"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Tidus, Yuna's Guardian"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tidus, Yuna's Guardian": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

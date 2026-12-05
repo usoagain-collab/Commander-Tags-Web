@@ -1,0 +1,87 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "13ca49a2-8a78-4be4-976a-b684086864bb",
+  "name": "Shadow, Mysterious Assassin",
+  "oracleHash": "7e188a4353ca1561",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "deathtouch"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Sacrifice another nonland permanent?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "kind": "permanent",
+                        "controller": "you",
+                        "other": true,
+                        "not": {
+                          "type": "land"
+                        }
+                      },
+                      "count": 1,
+                      "prompt": "Choose another nonland permanent to sacrifice",
+                      "as": "s"
+                    }
+                  },
+                  {
+                    "let": {
+                      "mv": {
+                        "manaValue": "$s"
+                      }
+                    }
+                  },
+                  {
+                    "sacrifice": {
+                      "objects": "$s",
+                      "as": "sac"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$sac"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "draw": 2
+                      },
+                      {
+                        "loseLife": {
+                          "amount": "$mv",
+                          "players": "opponents"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The mana value is read before the sacrifice, so it is the permanent's last known mana value."
+}

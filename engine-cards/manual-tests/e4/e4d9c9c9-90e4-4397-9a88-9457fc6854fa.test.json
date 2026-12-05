@@ -1,0 +1,107 @@
+{
+  "card": "e4d9c9c9-90e4-4397-9a88-9457fc6854fa",
+  "name": "Lantern of Insight",
+  "tests": [
+    {
+      "name": "Lantern of Insight {T}, sacrifice: target player (seat 1) shuffles; either player can be chosen",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lantern of Insight"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lantern of Insight",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Lantern of Insight"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "shuffle",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Lantern of Insight"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Lantern of Insight: a tapped Lantern can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lantern of Insight",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lantern of Insight",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lantern of Insight"
+          ]
+        },
+        {
+          "noEvent": "shuffle"
+        }
+      ]
+    }
+  ]
+}

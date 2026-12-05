@@ -1,0 +1,167 @@
+{
+  "card": "75269a31-3819-4410-8bb7-10de16810a5e",
+  "name": "Howling Golem",
+  "tests": [
+    {
+      "name": "Howling Golem attacks: each player draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howling Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Howling Golem": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Howling Golem blocks seat 1's Grizzly Bears: each player draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howling Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Howling Golem",
+              "Grizzly Bears@1"
+            ]
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Howling Golem doesn't trigger when it stays home",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Howling Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

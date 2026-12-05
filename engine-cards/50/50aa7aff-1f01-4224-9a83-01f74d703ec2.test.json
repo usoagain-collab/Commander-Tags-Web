@@ -1,0 +1,162 @@
+{
+  "card": "50aa7aff-1f01-4224-9a83-01f74d703ec2",
+  "name": "Earthcraft",
+  "tests": [
+    {
+      "name": "Earthcraft: tap Grizzly Bears to untap a tapped Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Earthcraft",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Earthcraft",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Earthcraft: only basic lands are targets (Breeding Pool isn't); a summoning-sick creature can pay the cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Earthcraft",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Breeding Pool",
+                "tapped": true
+              },
+              "Trinket",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Earthcraft",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Breeding Pool",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Breeding Pool"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Earthcraft with no untapped creature: the cost can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Earthcraft",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Earthcraft",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    }
+  ]
+}

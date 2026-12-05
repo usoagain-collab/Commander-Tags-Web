@@ -1,0 +1,266 @@
+{
+  "card": "77cf4fb1-593f-4240-96d9-6ae9084baeac",
+  "name": "Thalisse, Reverent Medium",
+  "tests": [
+    {
+      "name": "Thalisse: two Goblins created this turn (Krenko's Command), two 1/1 white flying Spirits at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalisse, Reverent Medium",
+              "Mountain",
+              "Mountain"
+            ],
+            "hand": [
+              "Krenko's Command"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Krenko's Command"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit",
+            "Goblin"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Spirit",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Spirit",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thalisse: no tokens created this turn, no Spirits",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalisse, Reverent Medium"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Spirit"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Thalisse: a token the opponent created (Pongify on their Grizzly Bears gives them an Ape) doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalisse, Reverent Medium",
+              "Island"
+            ],
+            "hand": [
+              "Pongify"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Ape"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Spirit"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Spirit"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thalisse triggers at each end step: an Ape you created on the opponent's turn gives you a Spirit at their end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thalisse, Reverent Medium",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Pongify"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Pongify",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Ape"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit",
+            "Ape"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Spirit"
+          ]
+        }
+      ]
+    }
+  ]
+}

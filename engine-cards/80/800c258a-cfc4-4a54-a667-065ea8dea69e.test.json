@@ -1,0 +1,156 @@
+{
+  "card": "800c258a-cfc4-4a54-a667-065ea8dea69e",
+  "name": "Lightning Helix",
+  "tests": [
+    {
+      "name": "Lightning Helix to seat 1's face: 3 damage and you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Helix"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Helix"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Helix"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lightning Helix kills seat 1's Hill Giant and you still gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Helix"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Helix"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lightning Helix without white mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Helix"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Helix"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Helix"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

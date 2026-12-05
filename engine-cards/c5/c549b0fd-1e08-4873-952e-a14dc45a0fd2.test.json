@@ -1,0 +1,208 @@
+{
+  "card": "c549b0fd-1e08-4873-952e-a14dc45a0fd2",
+  "name": "Champion of Lambholt",
+  "tests": [
+    {
+      "name": "Champion of Lambholt: another creature of yours entering adds a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Champion of Lambholt",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Champion of Lambholt",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Champion of Lambholt",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Champion of Lambholt at power 3: a 1-power creature can't block your creature, a 3-power one can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Champion of Lambholt",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 1
+        },
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champion of Lambholt at power 1: equal power can block, 0 power can't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Champion of Lambholt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Champion of Lambholt": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Elvish Scout"
+          ],
+          "notChoices": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champion of Lambholt: an opponent's creature entering adds no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Champion of Lambholt"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Champion of Lambholt",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

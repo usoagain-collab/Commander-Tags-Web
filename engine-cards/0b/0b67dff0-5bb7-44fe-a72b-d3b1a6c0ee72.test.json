@@ -1,0 +1,151 @@
+{
+  "card": "0b67dff0-5bb7-44fe-a72b-d3b1a6c0ee72",
+  "name": "Infernal Plunge",
+  "tests": [
+    {
+      "name": "Infernal Plunge: sacrifice Grizzly Bears, add {R}{R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Infernal Plunge"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Infernal Plunge"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Infernal Plunge"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Infernal Plunge with no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Infernal Plunge"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Infernal Plunge"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Infernal Plunge"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Infernal Plunge is a sorcery: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Infernal Plunge"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Infernal Plunge"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

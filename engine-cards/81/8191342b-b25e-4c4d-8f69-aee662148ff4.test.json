@@ -1,0 +1,245 @@
+{
+  "card": "8191342b-b25e-4c4d-8f69-aee662148ff4",
+  "name": "Teysa, Orzhov Scion",
+  "tests": [
+    {
+      "name": "Teysa: sacrifice three Savannah Lions (white) to exile the opponent's Hill Giant; white Lions dying make no Spirits",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teysa, Orzhov Scion",
+              "Savannah Lions",
+              "Savannah Lions",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teysa, Orzhov Scion",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions",
+            "Savannah Lions",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Teysa, Orzhov Scion"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Teysa: with only two white creatures (Teysa and one Savannah Lions) the cost can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teysa, Orzhov Scion",
+              "Savannah Lions",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teysa, Orzhov Scion",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Teysa: your Zombie Thrall (black) dies to Lightning Bolt: a 1/1 white Spirit token with flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Teysa, Orzhov Scion",
+              "Zombie Thrall",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Spirit",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Spirit",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teysa: an opponent's black Zombie Thrall dying makes no Spirit",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Teysa, Orzhov Scion",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

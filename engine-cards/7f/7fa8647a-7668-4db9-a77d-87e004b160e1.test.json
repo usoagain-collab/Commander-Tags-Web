@@ -1,0 +1,130 @@
+{
+  "card": "7fa8647a-7668-4db9-a77d-87e004b160e1",
+  "name": "Biowaste Blob",
+  "tests": [
+    {
+      "name": "Biowaste Blob alone is 1/1 (it pumps itself, an Ooze); Grizzly Bears stays 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biowaste Blob",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Biowaste Blob",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Biowaste Blob with your commander (Lone Legend) on the battlefield: at your upkeep a token copy is made; each Blob is 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biowaste Blob",
+              {
+                "card": "Lone Legend",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Biowaste Blob",
+            "Lone Legend"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Biowaste Blob",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Biowaste Blob: commander in the command zone (not controlled) means no copy at upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Biowaste Blob"
+            ],
+            "command": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

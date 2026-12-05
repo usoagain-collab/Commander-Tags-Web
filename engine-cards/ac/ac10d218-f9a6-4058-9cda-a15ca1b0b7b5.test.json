@@ -1,0 +1,250 @@
+{
+  "card": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5",
+  "name": "Assassin's Trophy",
+  "tests": [
+    {
+      "name": "destroy; its controller may fetch a basic land onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Assassin's Trophy"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Assassin's Trophy"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Assassin's Trophy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "they may decline the search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Assassin's Trophy"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Assassin's Trophy"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "only an opponent's permanent, a land too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Assassin's Trophy"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Assassin's Trophy"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

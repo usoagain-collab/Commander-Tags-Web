@@ -1,0 +1,303 @@
+{
+  "card": "c1d6cce8-085f-42cb-8b0c-b6fbbf88b16a",
+  "name": "Goblin Engineer",
+  "tests": [
+    {
+      "name": "Goblin Engineer enters: search for an artifact card (Trinket) and put it into the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Engineer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Trinket",
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Engineer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Engineer enters: the search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Engineer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Engineer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Goblin Engineer {R},{T}, sacrifice Trinket: return Ruby Golem (mana value 3) from graveyard; Big Colossus (7) isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Engineer",
+              "Mountain",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Ruby Golem",
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Engineer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Big Colossus"
+          ]
+        },
+        {
+          "tapped": "Goblin Engineer"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Goblin Engineer: a tapped Engineer can't activate (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Goblin Engineer",
+                "tapped": true
+              },
+              "Mountain",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Goblin Engineer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Engineer: with no artifact to sacrifice the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Engineer",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Goblin Engineer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Goblin Engineer",
+          "is": false
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "card": "1ff9598a-0dac-4437-9450-fc8134fa3740",
+  "name": "Piper Wright, Publick Reporter",
+  "tests": [
+    {
+      "name": "Piper Wright with two +1/+1 counters deals 3 combat damage: investigate three times (3 Clues)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Piper Wright, Publick Reporter",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Piper Wright, Publick Reporter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Clue"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Piper Wright: sacrificing a Clue puts a +1/+1 counter on your Grizzly Bears (seat 1's Hill Giant isn't offered) and draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Piper Wright, Publick Reporter",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Piper Wright, Publick Reporter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Clue"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Clue",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Piper Wright, Publick Reporter"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ]
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Piper Wright blocked by Ornithopter deals no damage to a player: no Clue",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Piper Wright, Publick Reporter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Piper Wright, Publick Reporter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Ornithopter",
+              "Piper Wright, Publick Reporter"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

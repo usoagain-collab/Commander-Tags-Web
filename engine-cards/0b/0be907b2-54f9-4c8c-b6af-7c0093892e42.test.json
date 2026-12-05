@@ -1,0 +1,174 @@
+{
+  "card": "0be907b2-54f9-4c8c-b6af-7c0093892e42",
+  "name": "Curiosity Crafter",
+  "tests": [
+    {
+      "name": "Curiosity Crafter: a Goblin token (made by Krenko on the opponent's turn) deals combat damage: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Curiosity Crafter",
+              "Krenko, Mob Boss"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Krenko, Mob Boss",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Curiosity Crafter: nontoken Grizzly Bears and the Crafter itself dealing combat damage draw nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Curiosity Crafter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Curiosity Crafter": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "keywords": "Curiosity Crafter",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Curiosity Crafter: no maximum hand size, nine cards are kept at cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Curiosity Crafter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

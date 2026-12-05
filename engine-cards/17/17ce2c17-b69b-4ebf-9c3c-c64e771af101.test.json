@@ -1,0 +1,288 @@
+{
+  "card": "17ce2c17-b69b-4ebf-9c3c-c64e771af101",
+  "name": "Alesha, Who Laughs at Fate",
+  "tests": [
+    {
+      "name": "Alesha attacks: a +1/+1 counter on her (3/3), first strike damage 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Laughs at Fate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alesha, Who Laughs at Fate": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Alesha, Who Laughs at Fate",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Alesha, Who Laughs at Fate",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "keywords": "Alesha, Who Laughs at Fate",
+          "has": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alesha raid: at your end step, return a creature card with mana value up to her power (3): Goblin Raider yes, Hill Giant no",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Laughs at Fate"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Alesha, Who Laughs at Fate": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Alesha raid counts any attack: Grizzly Bears attacked alone, Alesha (2/2) returns Goblin Raider",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Laughs at Fate",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Goblin Raider"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Alesha, Who Laughs at Fate",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Alesha raid: no attack this turn, nothing returns at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Alesha, Who Laughs at Fate"
+            ],
+            "graveyard": [
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

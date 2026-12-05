@@ -1,0 +1,146 @@
+{
+  "card": "ca1dc6f0-3ec2-4f62-a08a-1395201bd93f",
+  "name": "Hardened Tactician",
+  "tests": [
+    {
+      "name": "Hardened Tactician: {1}, sacrifice a Grizzly Bears token: draw a card; the token is gone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hardened Tactician",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hardened Tactician",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Hardened Tactician: a nontoken Grizzly Bears can't be sacrificed, so the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hardened Tactician",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hardened Tactician",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hardened Tactician: an opponent's token can't be sacrificed (rolls back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hardened Tactician",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hardened Tactician",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

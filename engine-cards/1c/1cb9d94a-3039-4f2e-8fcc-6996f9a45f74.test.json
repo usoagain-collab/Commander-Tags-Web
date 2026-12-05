@@ -1,0 +1,154 @@
+{
+  "card": "1cb9d94a-3039-4f2e-8fcc-6996f9a45f74",
+  "name": "Izzet Boilerworks",
+  "tests": [
+    {
+      "name": "enters tapped, returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Izzet Boilerworks"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Izzet Boilerworks"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Izzet Boilerworks"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Plains",
+                "Izzet Boilerworks"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Izzet Boilerworks"
+          ],
+          "lacks": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Izzet Boilerworks"
+        }
+      ]
+    },
+    {
+      "name": "with no other land it returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Izzet Boilerworks"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Izzet Boilerworks"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Izzet Boilerworks"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "taps for {U}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Izzet Boilerworks"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Izzet Boilerworks"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "R": 1,
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

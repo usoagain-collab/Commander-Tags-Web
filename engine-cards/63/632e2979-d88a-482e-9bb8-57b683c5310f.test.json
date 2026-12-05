@@ -1,0 +1,282 @@
+{
+  "card": "632e2979-d88a-482e-9bb8-57b683c5310f",
+  "name": "Secret Tunnel",
+  "tests": [
+    {
+      "name": "Secret Tunnel taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Secret Tunnel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Secret Tunnel"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Secret Tunnel"
+        }
+      ]
+    },
+    {
+      "name": "Secret Tunnel: Elvish Scout and Llanowar Elves (both Elves) can't be blocked: the opponent's Tall Spider isn't asked to block, 2 damage goes through (the Islands are tapped first, so auto-pay leaves Llanowar Elves untapped)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Secret Tunnel",
+              "Elvish Scout",
+              "Llanowar Elves",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Secret Tunnel",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Elvish Scout",
+            "Llanowar Elves"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:1",
+            "Llanowar Elves": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Secret Tunnel: without the ability, the opponent's Tall Spider is asked to block Elvish Scout and Llanowar Elves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Secret Tunnel",
+              "Elvish Scout",
+              "Llanowar Elves",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:1",
+            "Llanowar Elves": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Secret Tunnel: Grizzly Bears and Hill Giant share no creature type, so they can't be the two targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Secret Tunnel",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Secret Tunnel",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "targets": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Secret Tunnel: only creatures you control; with one Grizzly Bears of yours (the opponent's Grizzly Bears doesn't count) it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Secret Tunnel",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Secret Tunnel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Secret Tunnel",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Secret Tunnel: a tapped Secret Tunnel can't activate its {4}, {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Secret Tunnel",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Secret Tunnel",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

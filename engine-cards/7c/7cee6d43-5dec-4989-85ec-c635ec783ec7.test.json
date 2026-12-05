@@ -1,0 +1,230 @@
+{
+  "card": "7cee6d43-5dec-4989-85ec-c635ec783ec7",
+  "name": "Sagu Wildling // Roost Seek",
+  "tests": [
+    {
+      "name": "Sagu Wildling cast for {4}{G}: a 3/3 flyer, you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sagu Wildling // Roost Seek"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sagu Wildling",
+          "face": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "chars": "Sagu Wildling",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Sagu Wildling",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roost Seek (Omen): finds Swamp (not Grizzly Bears) to hand, then the card is shuffled into the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sagu Wildling // Roost Seek"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sagu Wildling",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Sagu Wildling"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Roost Seek with no basic land in the library finds nothing; still shuffled in",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sagu Wildling // Roost Seek"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sagu Wildling",
+          "face": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Sagu Wildling"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Roost Seek is a sorcery: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sagu Wildling // Roost Seek"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Sagu Wildling",
+            "face": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sagu Wildling"
+          ]
+        }
+      ]
+    }
+  ]
+}

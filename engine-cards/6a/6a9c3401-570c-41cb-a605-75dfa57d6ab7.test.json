@@ -1,0 +1,182 @@
+{
+  "card": "6a9c3401-570c-41cb-a605-75dfa57d6ab7",
+  "name": "Relic of Progenitus",
+  "tests": [
+    {
+      "name": "Relic of Progenitus {T}: the opponent exiles a card of their choice from their graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Progenitus"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Relic of Progenitus",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Relic of Progenitus"
+        }
+      ]
+    },
+    {
+      "name": "Relic of Progenitus {1}, exile it: exile all graveyards, draw a card (works while tapped)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Relic of Progenitus",
+                "tapped": true
+              },
+              "Island"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Relic of Progenitus",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Relic of Progenitus",
+            "Savannah Lions",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Relic of Progenitus: the exile ability can't be paid without {1} (rolled back); a tapped Relic's {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Relic of Progenitus",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Relic of Progenitus",
+            "ability": 0
+          }
+        },
+        {
+          "activate": "Relic of Progenitus",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Relic of Progenitus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "70ea1a9d-ec52-4c11-8c4d-0d957e5491ad",
+  "name": "Suki, Courageous Rescuer",
+  "tests": [
+    {
+      "name": "Suki: other creatures you control get +1/+0 (Grizzly Bears 3/2), Suki stays 2/4, seat 1's Hill Giant unchanged",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Suki, Courageous Rescuer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Suki, Courageous Rescuer",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Suki: your Grizzly Bears dies on your turn, a 1/1 white Ally token (2/1 with Suki); Savannah Lions dying the same turn makes no second token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Suki, Courageous Rescuer",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ally"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Ally",
+          "power": 2,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Ally"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Suki: a Treasure (noncreature permanent) sacrificed for mana on your turn makes an Ally token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Suki, Courageous Rescuer",
+              "Treasure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "W"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ally"
+          ],
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Suki: your Grizzly Bears dying during seat 1's turn makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Suki, Courageous Rescuer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Ally"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

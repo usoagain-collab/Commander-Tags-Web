@@ -1,0 +1,200 @@
+{
+  "card": "b967fbb8-ddc8-485b-bd18-cbf3ef6b1bf8",
+  "name": "Gwaihir the Windlord",
+  "tests": [
+    {
+      "name": "Gwaihir costs {2} less after drawing two cards (Divination): four lands cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Divination",
+              "Gwaihir the Windlord"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Divination"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 3
+            }
+          ]
+        },
+        {
+          "cast": "Gwaihir the Windlord"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gwaihir the Windlord"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Gwaihir the Windlord"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gwaihir without drawing two cards this turn: four lands can't pay {4}{W}{U} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gwaihir the Windlord"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gwaihir the Windlord"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Gwaihir the Windlord"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Gwaihir with six lands at full cost; it has flying and vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gwaihir the Windlord"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Plains",
+              "Island",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gwaihir the Windlord"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gwaihir the Windlord"
+          ]
+        },
+        {
+          "keywords": "Gwaihir the Windlord",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gwaihir: your other Bird (Birds of Paradise) has vigilance; seat 1's Birds of Paradise and your Grizzly Bears don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gwaihir the Windlord",
+              "Birds of Paradise",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Birds of Paradise"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Birds of Paradise@0",
+          "has": [
+            "vigilance",
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Birds of Paradise@1",
+          "lacks": [
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

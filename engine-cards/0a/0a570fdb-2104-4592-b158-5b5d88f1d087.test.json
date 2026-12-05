@@ -1,0 +1,285 @@
+{
+  "card": "0a570fdb-2104-4592-b158-5b5d88f1d087",
+  "name": "Shadow Puppeteers",
+  "tests": [
+    {
+      "name": "Shadow Puppeteers enters: two 1/1 black flying Faerie Rogue tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shadow Puppeteers"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shadow Puppeteers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10,
+          "has": [
+            "Shadow Puppeteers",
+            "Faerie Rogue"
+          ]
+        },
+        {
+          "chars": "Faerie Rogue",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Faerie Rogue",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Shadow Puppeteers",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sky Drake (flying) attacks with Shadow Puppeteers out: you choose to make it a red Dragon 4/4; Grizzly Bears doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadow Puppeteers",
+              "Sky Drake",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Sky Drake",
+              "power": 4,
+              "toughness": 4,
+              "colors": [
+                "U",
+                "R"
+              ],
+              "subtypes": [
+                "Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Shadow Puppeteers' attack trigger declined: Sky Drake stays a 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadow Puppeteers",
+              "Sky Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "chars": "Sky Drake",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "U"
+          ],
+          "notSubtypes": [
+            "Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shadow Puppeteers ward {2}: the opponent's Murder is countered when they decline to pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadow Puppeteers"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Shadow Puppeteers"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Shadow Puppeteers"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "card": "c81195d4-19c6-4cac-b312-7f5c33dff962",
+  "name": "Iron Man, Armored Avenger",
+  "tests": [
+    {
+      "name": "Iron Man: drawing in your draw step puts a +1/+1 counter on target creature (your Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iron Man, Armored Avenger",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Iron Man, Armored Avenger"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Iron Man: the counter can go on seat 1's Hill Giant (any target creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iron Man, Armored Avenger"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Iron Man, Armored Avenger",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Iron Man attacks: attacking Grizzly Bears with a +1/+1 counter gains flying, attacking Hill Giant (unmodified) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iron Man, Armored Avenger",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Iron Man, Armored Avenger": "player:1",
+            "Grizzly Bears": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Iron Man, Armored Avenger",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iron Man attacks: an attacking Savannah Lions equipped with Gorgon's Head gains flying; a non-attacking modified Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iron Man, Armored Avenger",
+              "Savannah Lions",
+              {
+                "card": "Gorgon's Head",
+                "attachedTo": "Savannah Lions"
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Iron Man, Armored Avenger": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

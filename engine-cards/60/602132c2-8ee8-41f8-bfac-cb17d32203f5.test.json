@@ -1,0 +1,262 @@
+{
+  "card": "602132c2-8ee8-41f8-bfac-cb17d32203f5",
+  "name": "Savvy Hunter",
+  "tests": [
+    {
+      "name": "Savvy Hunter attacks: a Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Savvy Hunter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savvy Hunter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Savvy Hunter blocks Hill Giant: a Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Savvy Hunter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savvy Hunter",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savvy Hunter"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Savvy Hunter: sacrifice two Foods (from Witch's Oven) to draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Savvy Hunter",
+              "Witch's Oven",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Witch's Oven",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ],
+              "count": 4
+            }
+          ]
+        },
+        {
+          "activate": "Savvy Hunter",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Food",
+            "Food"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Savvy Hunter with only one Food can't draw: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Savvy Hunter",
+              "Witch's Oven",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Witch's Oven",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Savvy Hunter",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

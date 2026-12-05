@@ -1,0 +1,300 @@
+{
+  "card": "f8526a36-eb8f-457d-b532-e12b47622cfa",
+  "name": "Phyrexian Triniform",
+  "tests": [
+    {
+      "name": "Phyrexian Triniform dies (Murder): three 3/3 Phyrexian Golem artifact tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Phyrexian Triniform",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Phyrexian Triniform"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Phyrexian Triniform"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "chars": "Phyrexian Golem",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Triniform encore {12} with two opponents: two hasty 9/9 token copies, the card is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Phyrexian Triniform"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Triniform",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "has": [
+                "Phyrexian Triniform"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 14
+        },
+        {
+          "keywords": "Phyrexian Triniform",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Phyrexian Triniform",
+          "power": 9,
+          "toughness": 9
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Triniform encore token attacks, is sacrificed at the end step, and its death makes three Golems",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Phyrexian Triniform"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Triniform",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Phyrexian Triniform": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                31
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 15,
+          "lacks": [
+            "Phyrexian Triniform"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Phyrexian Triniform"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 4
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Triniform encore can't be paid with eleven lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Phyrexian Triniform"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Triniform",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Phyrexian Triniform"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "35b8fa77-4e85-418b-b335-cd1af127075c",
+  "name": "Fauna Shaman",
+  "tests": [
+    {
+      "name": "Fauna Shaman: {G}, {T}, discard Hill Giant (a creature card): find Grizzly Bears and put it in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Fauna Shaman",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fauna Shaman",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Fauna Shaman"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Fauna Shaman: no creature card in hand (only Forest), the discard can't be paid and the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Fauna Shaman",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fauna Shaman",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Fauna Shaman",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Fauna Shaman: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Fauna Shaman",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Fauna Shaman",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Fauna Shaman: no {G} (only an Island), the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Fauna Shaman",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fauna Shaman",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Fauna Shaman",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

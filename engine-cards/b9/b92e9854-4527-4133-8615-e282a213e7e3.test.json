@@ -1,0 +1,156 @@
+{
+  "card": "b92e9854-4527-4133-8615-e282a213e7e3",
+  "name": "Glimmervoid",
+  "tests": [
+    {
+      "name": "Glimmervoid taps for one mana of any color ({G})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glimmervoid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Glimmervoid",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Glimmervoid"
+        }
+      ]
+    },
+    {
+      "name": "Glimmervoid with no artifacts is sacrificed at the beginning of the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glimmervoid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Glimmervoid"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Glimmervoid stays while you control an artifact (Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glimmervoid",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glimmervoid",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Glimmervoid also checks at an opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glimmervoid"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Glimmervoid"
+          ]
+        }
+      ]
+    }
+  ]
+}

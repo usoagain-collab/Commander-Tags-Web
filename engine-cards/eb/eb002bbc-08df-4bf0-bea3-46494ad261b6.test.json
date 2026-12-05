@@ -1,0 +1,235 @@
+{
+  "card": "eb002bbc-08df-4bf0-bea3-46494ad261b6",
+  "name": "Turtle Lair",
+  "tests": [
+    {
+      "name": "Turtle Lair's first ability taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Turtle Lair"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Turtle Lair",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Turtle Lair"
+        }
+      ]
+    },
+    {
+      "name": "Turtle Lair's any-color mana ({U}) pays for a Ninja spell (Moon-Circuit Hacker)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Moon-Circuit Hacker"
+            ],
+            "battlefield": [
+              "Turtle Lair",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Turtle Lair",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Moon-Circuit Hacker"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Moon-Circuit Hacker"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Turtle Lair's any-color mana can't pay for a non-Ninja, non-Turtle spell (Elvish Scout)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Turtle Lair"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Turtle Lair",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Elvish Scout",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Turtle Lair {3},{T}: target Ninja (not Hill Giant) can't be blocked; the opponent can still block Hill Giant; a tapped Turtle Lair can't activate again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Turtle Lair",
+              "Island",
+              "Island",
+              "Island",
+              "Moon-Circuit Hacker",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Turtle Lair",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Moon-Circuit Hacker"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Moon-Circuit Hacker"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Turtle Lair",
+            "ability": 0
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Moon-Circuit Hacker": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Moon-Circuit Hacker@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hill Giant@0"
+            ]
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Turtle Lair"
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        }
+      ]
+    }
+  ]
+}

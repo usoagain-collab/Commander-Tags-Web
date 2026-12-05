@@ -1,0 +1,173 @@
+{
+  "card": "ec3d4466-547c-4e02-b1b5-a156ec4637e9",
+  "name": "Chrome Mox",
+  "tests": [
+    {
+      "name": "imprint a green card: taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chrome Mox",
+              "Grizzly Bears",
+              "Forest",
+              "Ornithopter",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chrome Mox"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Forest",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "mana": "Chrome Mox",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 3
+        }
+      ]
+    },
+    {
+      "name": "imprinted green card: no {R} (the only choice is taken at once)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chrome Mox",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chrome Mox"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "refused": {
+            "mana": "Chrome Mox",
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Chrome Mox",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "nothing imprinted: it makes no mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chrome Mox",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chrome Mox"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "refused": {
+            "mana": "Chrome Mox",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chrome Mox"
+          ]
+        }
+      ]
+    }
+  ]
+}

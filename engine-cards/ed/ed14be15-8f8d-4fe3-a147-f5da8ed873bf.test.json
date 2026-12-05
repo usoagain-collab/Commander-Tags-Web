@@ -1,0 +1,280 @@
+{
+  "card": "ed14be15-8f8d-4fe3-a147-f5da8ed873bf",
+  "name": "Conduit of Worlds",
+  "tests": [
+    {
+      "name": "Conduit of Worlds lets you play a land from your graveyard, but not a second land that turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Conduit of Worlds"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "playLand",
+                "card": "Forest"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Forest"
+          },
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conduit of Worlds {T}: cast a nonland permanent card from your graveyard; then no more spells this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Conduit of Worlds",
+              "Forest",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Conduit of Worlds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest",
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Conduit of Worlds"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Quick Thought"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Conduit of Worlds: after you've cast a spell this turn, the card can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Conduit of Worlds",
+              "Island",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Conduit of Worlds",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Conduit of Worlds"
+        }
+      ]
+    },
+    {
+      "name": "Conduit of Worlds: the {T} ability is refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Conduit of Worlds",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Conduit of Worlds",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conduit of Worlds: the {T} ability is sorcery speed (refused on an opponent's turn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conduit of Worlds",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Conduit of Worlds",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Conduit of Worlds",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

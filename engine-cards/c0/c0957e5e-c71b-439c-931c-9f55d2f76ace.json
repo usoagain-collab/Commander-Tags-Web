@@ -1,0 +1,154 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c0957e5e-c71b-439c-931c-9f55d2f76ace",
+  "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+  "oracleHash": "da0896021b3123c7",
+  "tokens": [
+    {
+      "id": "goblin",
+      "name": "Goblin Shaman",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Goblin",
+        "Shaman"
+      ],
+      "colors": [
+        "red"
+      ],
+      "pt": [
+        2,
+        2
+      ],
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "createToken": "Treasure"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "goblin"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 2
+                },
+                "prompt": "Discard up to two cards, then draw that many",
+                "as": "d"
+              }
+            },
+            {
+              "discard": {
+                "objects": "$d"
+              }
+            },
+            {
+              "draw": {
+                "amount": {
+                  "count": "$d"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "piece",
+          "piece": "sagaTransformChapter",
+          "chapter": 3
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{1}",
+            "tap"
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "other": true,
+                "not": {
+                  "supertype": "legendary"
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "copy": {
+                "object": "$t",
+                "except": {
+                  "abilities": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "as": "c"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "object": "$c"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

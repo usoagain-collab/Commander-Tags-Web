@@ -1,0 +1,109 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c53ba31a-ba27-4e17-9a92-311acb1cab29",
+  "name": "Myr Battlesphere",
+  "oracleHash": "d16466a0473a8edd",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "createToken": {
+                "token": "myr",
+                "count": 4
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self",
+            "as": {
+              "target": "defender"
+            }
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "subtype": "Myr",
+                  "controller": "you",
+                  "tapped": false
+                },
+                "count": {
+                  "min": 0
+                },
+                "prompt": "Tap any number of untapped Myr you control",
+                "as": "myr"
+              }
+            },
+            {
+              "tap": {
+                "objects": "$myr"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$myr"
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "continuous": {
+                    "affects": "self",
+                    "do": {
+                      "modifyPT": [
+                        {
+                          "count": "$myr"
+                        },
+                        0
+                      ]
+                    },
+                    "duration": "endOfTurn"
+                  }
+                },
+                {
+                  "dealDamage": {
+                    "amount": {
+                      "count": "$myr"
+                    },
+                    "to": "$defender"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "myr",
+      "name": "Myr",
+      "types": [
+        "artifact",
+        "creature"
+      ],
+      "subtypes": [
+        "Myr"
+      ],
+      "colors": [],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ],
+  "notes": "X is the number of Myr chosen and tapped; choosing none is declining the may."
+}

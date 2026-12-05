@@ -1,0 +1,154 @@
+{
+  "card": "0cc5aaa1-07bf-4872-ac72-303cef9fb143",
+  "name": "Dragon Mantle",
+  "tests": [
+    {
+      "name": "Dragon Mantle on Grizzly Bears: entering draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dragon Mantle"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dragon Mantle"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Dragon Mantle",
+          "to": "Grizzly Bears"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Dragon Mantle: enchanted Grizzly Bears pumps {R}: +1/+0 twice to 4/2, back to 2/2 next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Dragon Mantle",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Dragon Mantle's granted {R} ability can't be paid with an Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Grizzly Bears",
+              {
+                "card": "Dragon Mantle",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

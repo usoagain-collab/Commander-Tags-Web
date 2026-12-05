@@ -1,0 +1,311 @@
+{
+  "card": "db659cae-2078-423e-a6ed-63898dbab87f",
+  "name": "Twisted Landscape",
+  "tests": [
+    {
+      "name": "Twisted Landscape taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Twisted Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Twisted Landscape"
+        },
+        {
+          "mana": "Twisted Landscape",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Twisted Landscape"
+        }
+      ]
+    },
+    {
+      "name": "Twisted Landscape {T}, sacrifice: a basic Swamp onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Twisted Landscape"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Grizzly Bears",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twisted Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Twisted Landscape"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Swamp",
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Island",
+                "Plains",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Twisted Landscape: with no basic Swamp/Mountain/Forest in the library it finds nothing but is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Twisted Landscape"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twisted Landscape",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Twisted Landscape"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Twisted Landscape tapped: its sacrifice ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Twisted Landscape",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Twisted Landscape",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Twisted Landscape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Twisted Landscape cycling {B}{R}{G} from hand: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Twisted Landscape"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twisted Landscape",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Twisted Landscape"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Twisted Landscape cycling can't be paid without {G} (Swamp, Mountain, Mountain): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Twisted Landscape"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twisted Landscape",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Twisted Landscape"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

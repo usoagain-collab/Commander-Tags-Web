@@ -1,0 +1,263 @@
+{
+  "card": "d2766fd7-5cf9-4037-9f34-9ae3982c613a",
+  "name": "Wilson, Refined Grizzly",
+  "tests": [
+    {
+      "name": "Wilson can't be countered: the opponent's Counterspell resolves and Wilson still enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wilson, Refined Grizzly"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wilson, Refined Grizzly"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Wilson, Refined Grizzly"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wilson, Refined Grizzly"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wilson has reach, vigilance, trample and ward; attacking doesn't tap it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilson, Refined Grizzly"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Wilson, Refined Grizzly",
+              "has": [
+                "reach",
+                "vigilance",
+                "trample",
+                "ward"
+              ]
+            },
+            {
+              "chars": "Wilson, Refined Grizzly",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wilson, Refined Grizzly": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Wilson, Refined Grizzly",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wilson's ward {2}: the opponent's Lightning Bolt is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilson, Refined Grizzly"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Wilson, Refined Grizzly"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wilson, Refined Grizzly"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "damage": "Wilson, Refined Grizzly",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Wilson's ward {2}: the opponent pays {2} and Lightning Bolt kills Wilson",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wilson, Refined Grizzly"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Wilson, Refined Grizzly"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wilson, Refined Grizzly"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "card": "567a3fa7-5ca9-4812-b81d-4953c401c83d",
+  "name": "Steal Enchantment",
+  "tests": [
+    {
+      "name": "Steal Enchantment: you control the opponent's Charm Bauble it enchants",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Steal Enchantment"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Steal Enchantment"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Steal Enchantment",
+          "to": "Charm Bauble"
+        },
+        {
+          "chars": "Charm Bauble",
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Steal Enchantment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steal Enchantment enchants only enchantments: Grizzly Bears, Trinket and Forest aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Steal Enchantment"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Steal Enchantment"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Charm Bauble"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Trinket",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steal Enchantment destroyed by Disenchant: the Charm Bauble goes back to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Steal Enchantment",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Steal Enchantment"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Charm Bauble",
+              "controller": 0
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Steal Enchantment"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Charm Bauble",
+          "controller": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Steal Enchantment",
+            "Disenchant"
+          ]
+        }
+      ]
+    }
+  ]
+}

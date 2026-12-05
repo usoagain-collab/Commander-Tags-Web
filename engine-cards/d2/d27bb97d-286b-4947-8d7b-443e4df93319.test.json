@@ -1,0 +1,308 @@
+{
+  "card": "d27bb97d-286b-4947-8d7b-443e4df93319",
+  "name": "Nesting Grounds",
+  "tests": [
+    {
+      "name": "Nesting Grounds taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Grounds"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Nesting Grounds"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Nesting Grounds"
+        }
+      ]
+    },
+    {
+      "name": "Nesting Grounds: move a +1/+1 counter from your creature onto another of yours",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Grounds",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nesting Grounds",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Nesting Grounds"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Nesting Grounds: the second target can be an opponent's permanent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Grounds",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nesting Grounds",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4
+        }
+      ]
+    },
+    {
+      "name": "Nesting Grounds: the first target must be a permanent you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Grounds",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nesting Grounds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Nesting Grounds is sorcery speed: not in the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Grounds",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Nesting Grounds",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Nesting Grounds",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Nesting Grounds's move costs {1}: alone it can't be paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Grounds",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nesting Grounds",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Nesting Grounds",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

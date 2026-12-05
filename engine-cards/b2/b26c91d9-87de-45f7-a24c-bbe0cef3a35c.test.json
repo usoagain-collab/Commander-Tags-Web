@@ -1,0 +1,232 @@
+{
+  "card": "b26c91d9-87de-45f7-a24c-bbe0cef3a35c",
+  "name": "Silumgar, the Drifting Death",
+  "tests": [
+    {
+      "name": "Silumgar attacks: the defending player's creatures get -1/-1 (Savannah Lions dies, Hill Giant 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silumgar, the Drifting Death"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Silumgar, the Drifting Death": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Silumgar, the Drifting Death",
+          "power": 3,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Silumgar: another Dragon you control (Ancient Dragon) attacking also triggers",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silumgar, the Drifting Death",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silumgar: a non-Dragon (Grizzly Bears) attacking doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silumgar, the Drifting Death",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Silumgar has flying and hexproof: the opponent's Murder can target Grizzly Bears but not Silumgar",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silumgar, the Drifting Death",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Silumgar, the Drifting Death"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Silumgar, the Drifting Death"
+          ]
+        },
+        {
+          "keywords": "Silumgar, the Drifting Death",
+          "has": [
+            "flying",
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

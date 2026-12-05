@@ -1,0 +1,203 @@
+{
+  "card": "cffb615c-2de0-4c65-9d0b-08a649ba0695",
+  "name": "Sorin, Vengeful Bloodlord",
+  "tests": [
+    {
+      "name": "Sorin +2: 1 damage to seat 1; Sorin has lifelink on my turn so I gain 1; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sorin, Vengeful Bloodlord"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorin, Vengeful Bloodlord",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "counters": "Sorin, Vengeful Bloodlord",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Sorin: my Grizzly Bears has lifelink during my turn (attack: 42 / 38), not during seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sorin, Vengeful Bloodlord",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sorin -X with X=2: Grizzly Bears returns from my graveyard as a Vampire Bear; Hill Giant (4) isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sorin, Vengeful Bloodlord"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sorin, Vengeful Bloodlord",
+          "ability": 1
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Goblin Raider"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Vampire",
+            "Bear"
+          ]
+        },
+        {
+          "counters": "Sorin, Vengeful Bloodlord",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

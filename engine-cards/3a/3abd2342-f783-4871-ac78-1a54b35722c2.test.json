@@ -1,0 +1,175 @@
+{
+  "card": "3abd2342-f783-4871-ac78-1a54b35722c2",
+  "name": "Biosynthic Burst",
+  "tests": [
+    {
+      "name": "Biosynthic Burst on your tapped Grizzly Bears: +1/+1 counter, reach, trample, indestructible, untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Biosynthic Burst"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Biosynthic Burst"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "reach",
+            "trample",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biosynthic Burst: the keywords end at end of turn, the +1/+1 counter stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Biosynthic Burst"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Biosynthic Burst"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "reach",
+            "trample",
+            "indestructible"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Biosynthic Burst can't target a creature you don't control: with only seat 1's Hill Giant it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Biosynthic Burst"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Biosynthic Burst"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Biosynthic Burst"
+          ]
+        }
+      ]
+    }
+  ]
+}

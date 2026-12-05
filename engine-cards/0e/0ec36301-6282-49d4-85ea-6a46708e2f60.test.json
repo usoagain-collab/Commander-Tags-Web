@@ -1,0 +1,274 @@
+{
+  "card": "0ec36301-6282-49d4-85ea-6a46708e2f60",
+  "name": "Walk the Aeons",
+  "tests": [
+    {
+      "name": "Walk the Aeons without buyback targeting me: I take turn 2; Walk the Aeons goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk the Aeons"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk the Aeons"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Walk the Aeons"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Walk the Aeons with buyback: sacrifice three Islands, it returns to my hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk the Aeons"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk the Aeons"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Walk the Aeons"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Walk the Aeons targeting seat 1: seat 1 takes turns 2 and 3, then I take turn 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk the Aeons"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk the Aeons"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 1,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Walk the Aeons buyback with only two Islands (and five Swamps) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Walk the Aeons"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Walk the Aeons"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Walk the Aeons"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    }
+  ]
+}

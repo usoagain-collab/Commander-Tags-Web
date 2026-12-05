@@ -1,0 +1,149 @@
+{
+  "card": "0c367958-729e-416d-988b-098e90e7a1fd",
+  "name": "Ruby Medallion",
+  "tests": [
+    {
+      "name": "Red spells you cast cost {1} less",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Ruby Medallion",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "doesn't reduce colored mana: a one-mana spell still costs its color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Ruby Medallion"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hasty Runner"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hasty Runner"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "spells of another color cost full price",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Ruby Medallion",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's spells aren't reduced",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ruby Medallion"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

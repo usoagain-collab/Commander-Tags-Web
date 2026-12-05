@@ -1,0 +1,108 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "71cb48e2-2328-471c-a04a-7b6461f378f4",
+  "name": "Sarkhan, Dragon Ascendant",
+  "oracleHash": "2207051c80c60aab",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "anyOf": [
+                    {
+                      "subtype": "Dragon",
+                      "controller": "you"
+                    },
+                    {
+                      "zone": "hand",
+                      "owner": "you",
+                      "kind": "card",
+                      "subtype": "Dragon"
+                    }
+                  ]
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may behold a Dragon (choose a Dragon you control or a Dragon card in your hand to reveal)",
+                "as": "b"
+              }
+            },
+            {
+              "reveal": {
+                "objects": {
+                  "select": {
+                    "is": "$b",
+                    "zone": "hand"
+                  }
+                }
+              }
+            },
+            {
+              "if": "$b",
+              "then": [
+                {
+                  "createToken": "Treasure"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "subtype": "Dragon",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "self",
+                "do": {
+                  "addSubtypes": [
+                    "Dragon"
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "flying"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

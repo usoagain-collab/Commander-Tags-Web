@@ -1,0 +1,62 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8586169f-cb8c-4424-ba64-a7c1cc00680e",
+  "name": "Possibility Storm",
+  "oracleHash": "2e75ef44ce80c87a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "from": "hand",
+            "as": {
+              "spell": "sp",
+              "player": "p"
+            }
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "$sp"
+              }
+            },
+            {
+              "revealUntil": {
+                "player": "$p",
+                "exile": true,
+                "select": {
+                  "sharesCardType": "$sp"
+                },
+                "as": "hit",
+                "rest": "miss"
+              }
+            },
+            {
+              "castSpell": {
+                "objects": "$hit",
+                "player": "$p",
+                "free": true,
+                "prompt": "Cast that card without paying its mana cost?"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": [
+                  {
+                    "follow": "$sp",
+                    "to": "exile"
+                  },
+                  "$miss",
+                  "$hit"
+                ],
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

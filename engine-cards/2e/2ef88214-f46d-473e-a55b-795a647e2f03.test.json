@@ -1,0 +1,205 @@
+{
+  "card": "2ef88214-f46d-473e-a55b-795a647e2f03",
+  "name": "Echoing Deeps",
+  "tests": [
+    {
+      "name": "Echoing Deeps copies the Forest in your graveyard: enters tapped, a Forest Cave, taps for {G} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echoing Deeps"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Echoing Deeps"
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Echoing Deeps"
+            },
+            {
+              "chars": "Echoing Deeps",
+              "name": "Forest",
+              "types": [
+                "Land"
+              ],
+              "subtypes": [
+                "Forest",
+                "Cave"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Echoing Deeps",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Echoing Deeps"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Echoing Deeps not copying: enters untapped as itself and taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echoing Deeps"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Echoing Deeps"
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "tapped": "Echoing Deeps",
+              "is": false
+            },
+            {
+              "chars": "Echoing Deeps",
+              "name": "Echoing Deeps",
+              "subtypes": [
+                "Cave"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Echoing Deeps",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Echoing Deeps: any graveyard's land card is offered (opponent's Plains chosen); a creature card and a land on the battlefield aren't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echoing Deeps"
+            ],
+            "graveyard": [
+              "Swamp",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Echoing Deeps"
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp",
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains@1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Echoing Deeps",
+          "name": "Plains",
+          "subtypes": [
+            "Plains",
+            "Cave"
+          ],
+          "controller": 0
+        },
+        {
+          "tapped": "Echoing Deeps"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

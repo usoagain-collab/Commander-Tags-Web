@@ -1,0 +1,143 @@
+{
+  "card": "83d8eda7-b8d2-479a-b1ec-de56833a3182",
+  "name": "Praetor's Counsel",
+  "tests": [
+    {
+      "name": "Praetor's Counsel returns all three cards from my graveyard to my hand and exiles itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Praetor's Counsel"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Praetor's Counsel"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Island"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Praetor's Counsel"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Praetor's Counsel: no maximum hand size afterwards, ten cards kept at cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Praetor's Counsel",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Praetor's Counsel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 10
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 10,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

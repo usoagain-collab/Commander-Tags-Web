@@ -1,0 +1,251 @@
+{
+  "card": "e29bfd62-286f-4982-813f-7086573c333b",
+  "name": "Ossification",
+  "tests": [
+    {
+      "name": "Ossification enchants your basic Plains (not the opponent's Forest) and exiles the opponent's Hill Giant (not your Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ossification"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Hill Giant",
+              {
+                "card": "Liliana of the Veil",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ossification"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Liliana of the Veil"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "attached": "Ossification",
+          "to": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Ossification: exiles the opponent's planeswalker Liliana of the Veil",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ossification"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Liliana of the Veil",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ossification"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ossification leaves (Disenchant): the exiled Hill Giant returns under the opponent's control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ossification",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ossification"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Ossification"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ossification",
+            "Disenchant"
+          ]
+        }
+      ]
+    }
+  ]
+}

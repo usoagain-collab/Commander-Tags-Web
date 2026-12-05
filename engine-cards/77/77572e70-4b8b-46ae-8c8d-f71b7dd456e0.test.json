@@ -1,0 +1,211 @@
+{
+  "card": "77572e70-4b8b-46ae-8c8d-f71b7dd456e0",
+  "name": "Gwaihir, Greatest of the Eagles",
+  "tests": [
+    {
+      "name": "Gwaihir attacks: target attacking creature (Grizzly Bears) gains flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gwaihir, Greatest of the Eagles",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gwaihir, Greatest of the Eagles": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Gwaihir, Greatest of the Eagles"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Gwaihir, Greatest of the Eagles",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gwaihir: you gained 3 life this turn (Revitalize), so at the end step a 3/3 white flying Bird token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revitalize"
+            ],
+            "battlefield": [
+              "Gwaihir, Greatest of the Eagles",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revitalize"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Bird",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Bird",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gwaihir: no life gained, no Bird",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gwaihir, Greatest of the Eagles"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Gwaihir: 3 life gained on the opponent's turn makes a Bird at that turn's end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revitalize"
+            ],
+            "battlefield": [
+              "Gwaihir, Greatest of the Eagles",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Revitalize"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ]
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

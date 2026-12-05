@@ -1,0 +1,308 @@
+{
+  "card": "fffcb71f-e802-436e-917d-eaa6607ab74f",
+  "name": "Toralf, God of Fury // Toralf's Hammer",
+  "tests": [
+    {
+      "name": "Toralf, God of Fury: Lightning Bolt deals 3 to the opponent's Savannah Lions (toughness 1): 2 excess, Toralf deals 2 to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Toralf, God of Fury // Toralf's Hammer",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toralf, God of Fury: exactly lethal damage (3 to Hill Giant) has no excess; your own creature doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Toralf, God of Fury // Toralf's Hammer",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Toralf, God of Fury",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Toralf, God of Fury",
+          "power": 5,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Toralf's Hammer: equip {1}{R} to Lone Legend (legendary): 4/1; equip can't be paid with one Mountain",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Toralf, God of Fury // Toralf's Hammer",
+                "face": 1
+              },
+              "Lone Legend",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Toralf's Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Toralf's Hammer",
+          "to": "Lone Legend"
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 4,
+          "toughness": 1
+        },
+        {
+          "activations": "Lone Legend",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Toralf's Hammer equip {1}{R} with one Mountain rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Toralf, God of Fury // Toralf's Hammer",
+                "face": 1
+              },
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Toralf's Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Toralf's Hammer",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Toralf's Hammer on Grizzly Bears (not legendary: stays 2/2): {1}{R}, {T}, unattach: 3 damage to the opponent, the Hammer returns to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Toralf, God of Fury // Toralf's Hammer",
+                "face": 1,
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Toralf's Hammer"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Toralf's Hammer"
+          ]
+        }
+      ]
+    }
+  ]
+}

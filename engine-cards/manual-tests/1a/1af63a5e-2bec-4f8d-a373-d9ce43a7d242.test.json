@@ -1,0 +1,288 @@
+{
+  "card": "1af63a5e-2bec-4f8d-a373-d9ce43a7d242",
+  "name": "Gideon's Sacrifice",
+  "tests": [
+    {
+      "name": "Gideon's Sacrifice: choose Hill Giant; Lightning Bolt at you is dealt to Hill Giant instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gideon's Sacrifice",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gideon's Sacrifice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Tall Spider"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gideon's Sacrifice: choose Hill Giant; Shock at your Grizzly Bears is dealt to Hill Giant instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gideon's Sacrifice",
+              "Shock"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gideon's Sacrifice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gideon's Sacrifice: once the chosen Grizzly Bears is gone, damage to you is dealt normally",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gideon's Sacrifice",
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Mountain",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gideon's Sacrifice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Gideon's Sacrifice doesn't protect the opponent: Lightning Bolt at the opponent hits them",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gideon's Sacrifice",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Plains",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gideon's Sacrifice"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

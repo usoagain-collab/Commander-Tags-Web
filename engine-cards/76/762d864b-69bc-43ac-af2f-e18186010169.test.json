@@ -1,0 +1,188 @@
+{
+  "card": "762d864b-69bc-43ac-af2f-e18186010169",
+  "name": "Sliver Overlord",
+  "tests": [
+    {
+      "name": "Sliver Overlord {3}: search for a Sliver card (Galerider Sliver, not Grizzly Bears) to hand, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sliver Overlord",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Galerider Sliver",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sliver Overlord",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Galerider Sliver"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Galerider Sliver"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Galerider Sliver"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Sliver Overlord {3}: gain control of the opponent's Galerider Sliver (not Grizzly Bears); it lasts into the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sliver Overlord",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Galerider Sliver",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sliver Overlord",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Galerider Sliver"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Galerider Sliver"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Galerider Sliver",
+              "controller": 0
+            },
+            {
+              "keywords": "Sliver Overlord",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Galerider Sliver",
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Galerider Sliver"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sliver Overlord: the {3} search can't be paid with two Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sliver Overlord",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Galerider Sliver"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sliver Overlord",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

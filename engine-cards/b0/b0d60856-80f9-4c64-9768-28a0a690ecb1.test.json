@@ -1,0 +1,204 @@
+{
+  "card": "b0d60856-80f9-4c64-9768-28a0a690ecb1",
+  "name": "Twilight Drover",
+  "tests": [
+    {
+      "name": "Twilight Drover: an opponent's creature token dying gives it a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Twilight Drover",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Twilight Drover",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Twilight Drover",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Twilight Drover: a nontoken creature dying doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Twilight Drover",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Twilight Drover",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Twilight Drover {2}{W}, remove a counter: two 1/1 white flying Spirits",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Twilight Drover",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Twilight Drover",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Twilight Drover",
+              "kind": "+1/+1",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "chars": "Spirit",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Spirit",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Twilight Drover with no counter: the Spirit ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Twilight Drover",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Twilight Drover",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

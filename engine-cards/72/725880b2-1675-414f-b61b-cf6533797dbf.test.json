@@ -1,0 +1,253 @@
+{
+  "card": "725880b2-1675-414f-b61b-cf6533797dbf",
+  "name": "Animar, Soul of Elements",
+  "tests": [
+    {
+      "name": "Animar: casting Grizzly Bears (creature spell) puts a +1/+1 counter on Animar",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Animar, Soul of Elements",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Animar, Soul of Elements",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Animar, Soul of Elements",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Animar with 2 counters: Hill Giant ({3}{R}) costs {1}{R}, paid with two Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Animar, Soul of Elements",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Animar, Soul of Elements",
+          "kind": "+1/+1",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Animar with 3 counters reduces only generic mana: Grizzly Bears still needs {G}, rolled back with no lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Animar, Soul of Elements",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Animar, Soul of Elements",
+          "kind": "+1/+1",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Animar: a noncreature spell (Trinket) adds no counter and isn't cheaper",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Animar, Soul of Elements",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Animar, Soul of Elements",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Animar has protection from white: the opponent's Swords to Plowshares can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Animar, Soul of Elements"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Animar, Soul of Elements"
+          ]
+        },
+        {
+          "keywords": "Animar, Soul of Elements",
+          "has": [
+            "protection"
+          ]
+        }
+      ]
+    }
+  ]
+}

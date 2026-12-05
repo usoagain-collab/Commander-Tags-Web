@@ -10,7 +10,7 @@
 // Cards our database doesn't have yet are left out and logged; the next run adds them.
 import { createHash } from "node:crypto";
 import pg from "pg";
-import { isCollectorEdition, PRECON_TYPES, preconRows, type MtgjsonDeck, type MtgjsonDeckEntry, type PreconRow } from "../src/lib/deck/precons.ts";
+import { isCollectorEdition, PRECON_TYPES, preconRows, type MtgjsonDeck, type MtgjsonDeckEntry, type PreconRow } from "../src/core/deck/precons.ts";
 
 const MTGJSON = "https://mtgjson.com/api/v5";
 const USER_AGENT = "DeckGenome/0.1 (nightly precon import; https://deckgenome.com)";
@@ -148,11 +148,12 @@ try {
         collector: isCollectorEdition(entry.name),
         hash,
       };
+      // owner_id is reset on conflict too, so a precon always ends up under the Precons account (migration 0065).
       const { rows: saved } = await client.query<{ id: string }>(
         `insert into public.decks (owner_id, name, visibility, target_bracket, precon, cover_oracle_id)
          values ($1, $2, 'public', 2, $3, $4)
          on conflict ((precon->>'file')) where precon is not null
-         do update set name = excluded.name, precon = excluded.precon, cover_oracle_id = excluded.cover_oracle_id, visibility = 'public'
+         do update set owner_id = excluded.owner_id, name = excluded.name, precon = excluded.precon, cover_oracle_id = excluded.cover_oracle_id, visibility = 'public'
          returning id`,
         [owner, entry.name.slice(0, 120), precon, commander.oracle_id],
       );
@@ -189,6 +190,11 @@ try {
   const counts = { listed: list.length, checked: todo.length, written: changed.length, missing_cards: missingCards };
   await client.query("update public.import_runs set status = 'succeeded', finished_at = now(), counts = $2 where id = $1", [runId, counts]);
   console.log("Done:", counts);
+  // The precons page reads a list built here (refactor M1, migration 0069). A failure keeps yesterday's.
+  if (changed.length) {
+    await client.query("select public.refresh_prepared() as r").then((r) => console.log("Prepared data refreshed:", r.rows[0].r))
+      .catch((e) => console.log("Prepared data refresh skipped:", e instanceof Error ? e.message : e));
+  }
 } catch (err) {
   await client.query("rollback").catch(() => {});
   await client.query("update public.import_runs set status = 'failed', finished_at = now(), error = $2 where id = $1", [runId, String(err)]);

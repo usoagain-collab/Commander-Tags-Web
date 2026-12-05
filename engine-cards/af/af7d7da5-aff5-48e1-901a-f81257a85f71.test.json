@@ -1,0 +1,213 @@
+{
+  "card": "af7d7da5-aff5-48e1-901a-f81257a85f71",
+  "name": "The Walls of Ba Sing Se",
+  "tests": [
+    {
+      "name": "The Walls of Ba Sing Se: a 0/30 with defender for {8}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Walls of Ba Sing Se"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Walls of Ba Sing Se"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Walls of Ba Sing Se",
+          "power": 0,
+          "toughness": 30,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "The Walls of Ba Sing Se",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Walls of Ba Sing Se gives your other permanents indestructible (Grizzly Bears, Plains), not itself or the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Walls of Ba Sing Se",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "The Walls of Ba Sing Se",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant@1",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Walls of Ba Sing Se: Wrath of God destroys the Walls and the opponent's Hill Giant; your Grizzly Bears survives",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "The Walls of Ba Sing Se",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "The Walls of Ba Sing Se"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "The Walls of Ba Sing Se",
+            "Wrath of God"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Walls of Ba Sing Se has defender: it can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Walls of Ba Sing Se",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "The Walls of Ba Sing Se": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "The Walls of Ba Sing Se",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

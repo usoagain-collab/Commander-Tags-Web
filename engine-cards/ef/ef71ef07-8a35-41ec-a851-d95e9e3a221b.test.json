@@ -1,0 +1,256 @@
+{
+  "card": "ef71ef07-8a35-41ec-a851-d95e9e3a221b",
+  "name": "Bilbo's Gambit",
+  "tests": [
+    {
+      "name": "Bilbo's Gambit with the gift: the opponent gets a Treasure, Hill Giant returns to hand, and nobody can cast spells this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Bilbo's Gambit"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Bilbo's Gambit",
+          "seat": 1
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Bilbo's Gambit"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Bilbo's Gambit without the gift: Hill Giant returns to hand, no Treasure, and spells can still be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Bilbo's Gambit"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Bilbo's Gambit",
+          "seat": 1
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bilbo's Gambit with no spell on the stack: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bilbo's Gambit"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bilbo's Gambit"
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bilbo's Gambit"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

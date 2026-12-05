@@ -1,0 +1,278 @@
+{
+  "card": "6fdcb563-9279-4365-8a78-26e75fbfd917",
+  "name": "Gogo, Mysterious Mime",
+  "tests": [
+    {
+      "name": "Gogo copies Hill Giant at the beginning of combat: named Gogo, a 5/3 Giant with haste; Hill Giant 5/3 with haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gogo, Mysterious Mime",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Gogo, Mysterious Mime"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Gogo, Mysterious Mime",
+          "name": "Gogo, Mysterious Mime",
+          "power": 5,
+          "toughness": 3,
+          "subtypes": [
+            "Giant"
+          ],
+          "notSubtypes": [
+            "Wizard"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 3
+        },
+        {
+          "keywords": "Gogo, Mysterious Mime",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gogo: both creatures (summoning sick) gain haste and must attack; 10 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gogo, Mysterious Mime",
+                "sick": true
+              },
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Gogo, Mysterious Mime": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Gogo, Mysterious Mime": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gogo: declining leaves Gogo a 2/2 Wizard and Hill Giant a 3/3 with no haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gogo, Mysterious Mime",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Gogo, Mysterious Mime",
+          "power": 2,
+          "toughness": 2,
+          "subtypes": [
+            "Wizard"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gogo: no other creature you control (only the opponent's Hill Giant), nothing happens; no trigger on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gogo, Mysterious Mime"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Gogo, Mysterious Mime",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1,
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

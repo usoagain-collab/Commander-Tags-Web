@@ -1,0 +1,83 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ed14be15-8f8d-4fe3-a147-f5da8ed873bf",
+  "name": "Conduit of Worlds",
+  "oracleHash": "3165b131052f11ac",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "playLandsFromGraveyard"
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "type": [
+                  "artifact",
+                  "creature",
+                  "enchantment",
+                  "planeswalker",
+                  "battle"
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "castThisTurn": {}
+                  },
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "let": {
+                    "c": 0
+                  }
+                },
+                {
+                  "may": {
+                    "prompt": "Cast that card?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": "$t",
+                          "optional": false,
+                          "as": "c"
+                        }
+                      },
+                      {
+                        "if": "$c",
+                        "then": [
+                          {
+                            "ruleEffect": {
+                              "cantCastSpells": "you",
+                              "duration": "endOfTurn"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

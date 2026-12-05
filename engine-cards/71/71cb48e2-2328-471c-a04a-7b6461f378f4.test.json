@@ -1,0 +1,232 @@
+{
+  "card": "71cb48e2-2328-471c-a04a-7b6461f378f4",
+  "name": "Sarkhan, Dragon Ascendant",
+  "tests": [
+    {
+      "name": "Sarkhan enters, you behold Ancient Dragon in hand: create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sarkhan, Dragon Ascendant",
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sarkhan, Dragon Ascendant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan enters with no Dragon to behold: no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sarkhan, Dragon Ascendant",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sarkhan, Dragon Ascendant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "counters": "Sarkhan, Dragon Ascendant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan: Reckless Barbarian (a Dragon) enters: +1/+1 counter, Sarkhan is a flying Dragon until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckless Barbarian"
+            ],
+            "battlefield": [
+              "Sarkhan, Dragon Ascendant",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Barbarian"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Sarkhan, Dragon Ascendant",
+              "power": 3,
+              "toughness": 3,
+              "subtypes": [
+                "Dragon",
+                "Human",
+                "Druid"
+              ]
+            },
+            {
+              "keywords": "Sarkhan, Dragon Ascendant",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Sarkhan, Dragon Ascendant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Sarkhan, Dragon Ascendant",
+          "power": 3,
+          "toughness": 3,
+          "notSubtypes": [
+            "Dragon"
+          ]
+        },
+        {
+          "keywords": "Sarkhan, Dragon Ascendant",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan: a Dragon entering under seat 1's control doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sarkhan, Dragon Ascendant"
+            ]
+          },
+          {
+            "hand": [
+              "Reckless Barbarian"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Reckless Barbarian"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Sarkhan, Dragon Ascendant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

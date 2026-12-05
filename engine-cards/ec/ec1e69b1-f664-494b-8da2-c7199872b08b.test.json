@@ -1,0 +1,232 @@
+{
+  "card": "ec1e69b1-f664-494b-8da2-c7199872b08b",
+  "name": "Canopy Gargantuan",
+  "tests": [
+    {
+      "name": "Canopy Gargantuan: in your upkeep Grizzly Bears gets 2 counters and Tall Spider 3 (their toughness); not itself or the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canopy Gargantuan",
+              "Grizzly Bears",
+              "Tall Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Tall Spider",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Tall Spider",
+          "power": 4,
+          "toughness": 6
+        },
+        {
+          "counters": "Canopy Gargantuan",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Canopy Gargantuan has flying and ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canopy Gargantuan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Canopy Gargantuan",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        },
+        {
+          "chars": "Canopy Gargantuan",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Canopy Gargantuan ward {2}: the opponent declines to pay, Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canopy Gargantuan"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Canopy Gargantuan"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Canopy Gargantuan",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Canopy Gargantuan ward {2}: the opponent pays {2}, Lightning Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Canopy Gargantuan"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Canopy Gargantuan"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Canopy Gargantuan",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Canopy Gargantuan"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

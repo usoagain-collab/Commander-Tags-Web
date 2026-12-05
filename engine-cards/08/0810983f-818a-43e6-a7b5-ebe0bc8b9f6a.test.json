@@ -1,0 +1,176 @@
+{
+  "card": "0810983f-818a-43e6-a7b5-ebe0bc8b9f6a",
+  "name": "Wall of Reverence",
+  "tests": [
+    {
+      "name": "Wall of Reverence: at your end step, target Hill Giant: you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Reverence",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Wall of Reverence",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall of Reverence: you may decline the life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Reverence",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall of Reverence doesn't trigger at the opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Reverence"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall of Reverence has defender and flying: it can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wall of Reverence",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Wall of Reverence": "player:1"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Wall of Reverence",
+          "has": [
+            "defender",
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

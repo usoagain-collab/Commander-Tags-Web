@@ -1,0 +1,209 @@
+{
+  "card": "03ea5632-7d90-4390-8df7-686f63f6b1a3",
+  "name": "Rune of Sustenance",
+  "tests": [
+    {
+      "name": "Rune of Sustenance on Grizzly Bears: draw a card, Bears has lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rune of Sustenance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rune of Sustenance"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Rune of Sustenance",
+          "to": "Grizzly Bears"
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rune of Sustenance on Swiftfoot Boots: the equipped Grizzly Bears has lifelink and gains 2 when it deals combat damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rune of Sustenance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rune of Sustenance"
+        },
+        {
+          "targets": [
+            "Swiftfoot Boots"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Rune of Sustenance",
+          "to": "Swiftfoot Boots"
+        },
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Rune of Sustenance can enchant any permanent: on a Forest it still draws, and the creature gets no lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rune of Sustenance"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rune of Sustenance"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Rune of Sustenance",
+          "to": "Forest"
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

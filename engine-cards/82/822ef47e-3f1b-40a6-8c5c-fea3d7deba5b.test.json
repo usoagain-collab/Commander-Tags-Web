@@ -1,0 +1,274 @@
+{
+  "card": "822ef47e-3f1b-40a6-8c5c-fea3d7deba5b",
+  "name": "Single Combat",
+  "tests": [
+    {
+      "name": "Single Combat: seat 0 keeps Grizzly Bears, seat 1 keeps Hill Giant; the other creatures are sacrificed, Trinket and lands stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Single Combat"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ornithopter",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Single Combat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Single Combat"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket",
+            "Forest"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Single Combat: creature spells can't be cast this turn or during seat 1's turn, but instants can",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Single Combat",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Single Combat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Savannah Lions"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Single Combat's lock lasts through seat 0's next turn and ends after it: seat 1 casts Grizzly Bears on turn 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Single Combat",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Single Combat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Savannah Lions"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "number": 4
+          }
+        }
+      ]
+    }
+  ]
+}

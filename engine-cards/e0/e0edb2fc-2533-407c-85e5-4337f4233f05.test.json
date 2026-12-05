@@ -1,0 +1,267 @@
+{
+  "card": "e0edb2fc-2533-407c-85e5-4337f4233f05",
+  "name": "Kaya, Geist Hunter",
+  "tests": [
+    {
+      "name": "Kaya, Geist Hunter +1: your creatures gain deathtouch; +1/+1 counter on your Grizzly Bears token (Hill Giant, not a token, isn't a target); loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kaya, Geist Hunter",
+              "Hill Giant",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kaya, Geist Hunter",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "deathtouch"
+          ]
+        },
+        {
+          "counters": "Kaya, Geist Hunter",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Kaya, Geist Hunter +1: deathtouch lasts only until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kaya, Geist Hunter",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kaya, Geist Hunter",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kaya, Geist Hunter −2: Cackling Counterpart makes two token copies of Hill Giant instead of one; loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kaya, Geist Hunter",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Cackling Counterpart"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kaya, Geist Hunter",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Cackling Counterpart"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Kaya, Geist Hunter"
+          ],
+          "count": 7
+        },
+        {
+          "counters": "Kaya, Geist Hunter",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Kaya, Geist Hunter −6: Kaya (dead at 0 loyalty) and three other graveyard cards are exiled: four 1/1 flying Spirits",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kaya, Geist Hunter",
+                "counters": {
+                  "loyalty": 6
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kaya, Geist Hunter",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Spirit",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Spirit",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Kaya, Geist Hunter",
+            "Grizzly Bears",
+            "Island",
+            "Hill Giant"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

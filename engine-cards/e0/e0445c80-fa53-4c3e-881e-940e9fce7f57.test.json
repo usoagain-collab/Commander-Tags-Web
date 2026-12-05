@@ -1,0 +1,299 @@
+{
+  "card": "e0445c80-fa53-4c3e-881e-940e9fce7f57",
+  "name": "Braids, Arisen Nightmare",
+  "tests": [
+    {
+      "name": "end step: sacrifice an artifact; an opponent with no artifact loses 2 and you draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Braids, Arisen Nightmare",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "may",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "sacrifice",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "an opponent who sacrifices a permanent sharing a type loses nothing and you draw nothing (Hill Giant is the only one that shares a type, so it is sacrificed without a question)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Braids, Arisen Nightmare",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "declining to sacrifice does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Braids, Arisen Nightmare",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "three players: one sacrifices, one doesn't; only that one loses 2 and you draw one (Trinket is that player's only permanent sharing a type); with three players seat 0 drew in its first draw step (103.8a skips it only in two-player games), so the hand holds 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Braids, Arisen Nightmare",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Trinket@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "card": "6591a589-deb4-462f-a4f1-f6261f3433c3",
+  "name": "Exalted Flamer of Tzeentch",
+  "tests": [
+    {
+      "name": "Exalted Flamer: casting an instant deals 1 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Exalted Flamer of Tzeentch",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Exalted Flamer: casting a creature spell deals no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Exalted Flamer of Tzeentch",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exalted Flamer: at your upkeep an instant or sorcery card returns from your graveyard (not at an opponent's upkeep)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Exalted Flamer of Tzeentch"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

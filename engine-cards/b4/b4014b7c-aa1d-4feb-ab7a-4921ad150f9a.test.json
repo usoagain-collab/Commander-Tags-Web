@@ -1,0 +1,224 @@
+{
+  "card": "b4014b7c-aa1d-4feb-ab7a-4921ad150f9a",
+  "name": "Knights' Charge",
+  "tests": [
+    {
+      "name": "Knights' Charge: Knight of the White Orchid attacks, seat 1 loses 1 and you gain 1 (then 2 combat damage)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knights' Charge",
+              "Knight of the White Orchid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Knight of the White Orchid": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Knights' Charge: Grizzly Bears (not a Knight) attacking doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knights' Charge",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Knights' Charge: {6}{W}{B}, sacrifice it: both Knight cards return from your graveyard, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knights' Charge",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Knight of the White Orchid",
+              "Knight of the White Orchid",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Knights' Charge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Knight of the White Orchid"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears",
+            "Knights' Charge"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Knights' Charge"
+          ],
+          "lacks": [
+            "Knight of the White Orchid"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Knights' Charge's return ability without enough mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knights' Charge",
+              "Plains",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Knight of the White Orchid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Knights' Charge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Knights' Charge"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Knight of the White Orchid"
+          ]
+        }
+      ]
+    }
+  ]
+}

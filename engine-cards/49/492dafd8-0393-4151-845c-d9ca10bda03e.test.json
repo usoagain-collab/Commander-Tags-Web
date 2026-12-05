@@ -1,0 +1,190 @@
+{
+  "card": "492dafd8-0393-4151-845c-d9ca10bda03e",
+  "name": "Utopia Mycon",
+  "tests": [
+    {
+      "name": "Utopia Mycon gets a spore counter at the beginning of your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utopia Mycon"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Utopia Mycon",
+          "kind": "spore",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Utopia Mycon: remove three spore counters for a 1/1 green Saproling; sacrifice the Saproling for {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Utopia Mycon",
+                "counters": {
+                  "spore": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Utopia Mycon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Utopia Mycon",
+              "kind": "spore",
+              "is": 0
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Saproling",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "G"
+              ],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Utopia Mycon",
+          "ability": 0,
+          "color": "B",
+          "sacrifice": [
+            "Saproling"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Saproling"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Utopia Mycon with two spore counters can't make a Saproling",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Utopia Mycon",
+                "counters": {
+                  "spore": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Utopia Mycon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Utopia Mycon",
+          "kind": "spore",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Utopia Mycon's mana ability needs a Saproling: Grizzly Bears can't be sacrificed for it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utopia Mycon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Utopia Mycon",
+            "ability": 0,
+            "color": "G",
+            "sacrifice": [
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

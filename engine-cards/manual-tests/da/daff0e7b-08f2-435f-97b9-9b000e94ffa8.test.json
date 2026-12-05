@@ -1,0 +1,156 @@
+{
+  "card": "daff0e7b-08f2-435f-97b9-9b000e94ffa8",
+  "name": "Paradox Haze",
+  "tests": [
+    {
+      "name": "Paradox Haze on yourself: an extra upkeep step, so As Foretold gets two time counters; you still draw once",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Paradox Haze"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "As Foretold"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Paradox Haze"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "As Foretold",
+          "kind": "time",
+          "is": 2
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paradox Haze on the opponent: their As Foretold gets two time counters in their turn; nothing extra in yours",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Paradox Haze"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "As Foretold"
+            ]
+          },
+          {
+            "battlefield": [
+              "As Foretold"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Paradox Haze"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "As Foretold@1",
+              "kind": "time",
+              "is": 2
+            },
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "As Foretold@0",
+          "kind": "time",
+          "is": 1
+        },
+        {
+          "counters": "As Foretold@1",
+          "kind": "time",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

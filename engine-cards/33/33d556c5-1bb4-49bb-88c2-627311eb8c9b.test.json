@@ -1,0 +1,225 @@
+{
+  "card": "33d556c5-1bb4-49bb-88c2-627311eb8c9b",
+  "name": "Web of Life and Destiny",
+  "tests": [
+    {
+      "name": "Web of Life and Destiny: at beginning of combat, look at the top five and put Hill Giant onto the battlefield; the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Web of Life and Destiny"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest",
+              "Grizzly Bears",
+              "Swamp",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Island",
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "top": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "Web of Life and Destiny: choosing no creature puts all five on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Web of Life and Destiny"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest",
+              "Grizzly Bears",
+              "Swamp",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "top": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Web of Life and Destiny doesn't trigger on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Web of Life and Destiny"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest",
+              "Grizzly Bears",
+              "Swamp",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Island",
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Web of Life and Destiny convoke: four Forests and four Grizzly Bears pay {6}{G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Web of Life and Destiny"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Web of Life and Destiny"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Web of Life and Destiny"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

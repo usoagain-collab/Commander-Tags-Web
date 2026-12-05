@@ -1,0 +1,211 @@
+{
+  "card": "a85ee0cf-39ce-49f2-874a-f6f54ca1775f",
+  "name": "Attrition",
+  "tests": [
+    {
+      "name": "Attrition: {B}, sacrifice Grizzly Bears: destroy seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Attrition",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Attrition",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Attrition: black creatures (Zombie Thrall, Dusk Imp) aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Attrition",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Zombie Thrall",
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Attrition",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Zombie Thrall",
+            "Dusk Imp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Attrition with no creature to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Attrition",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Attrition",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Attrition without {B} (an Island): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Attrition",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Attrition",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

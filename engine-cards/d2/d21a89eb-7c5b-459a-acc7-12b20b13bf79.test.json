@@ -1,0 +1,212 @@
+{
+  "card": "d21a89eb-7c5b-459a-acc7-12b20b13bf79",
+  "name": "Strip Mine",
+  "tests": [
+    {
+      "name": "Strip Mine taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Strip Mine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Strip Mine"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Strip Mine"
+        }
+      ]
+    },
+    {
+      "name": "Strip Mine: sacrifice it to destroy an opponent's land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Strip Mine"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Strip Mine",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Strip Mine"
+              ]
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Strip Mine"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Strip Mine"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Strip Mine can destroy a land of your own",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Strip Mine",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Strip Mine",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Strip Mine",
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Strip Mine can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Strip Mine",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Strip Mine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Strip Mine"
+          ]
+        }
+      ]
+    }
+  ]
+}

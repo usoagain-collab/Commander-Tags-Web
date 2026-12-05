@@ -70,11 +70,30 @@ function sameText(a: string, b: string) {
 
 export type LinkPurpose = "answer" | "stop";
 
-export const signLink = (secret: string, purpose: LinkPurpose, userId: string) => hmac(secret, `checkin|${purpose}|${userId.toLowerCase()}`);
+/** The month before a YYYY-MM key. */
+export function previousMonth(m: string): string {
+  const [y, mo] = m.split("-").map(Number);
+  return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
+}
 
-export async function checkLink(secret: string | undefined, purpose: LinkPurpose, userId: unknown, token: unknown): Promise<string | null> {
+/**
+ * Answer links carry the month they were sent ("2026-11.<signature>") and work that month and the next, so an old
+ * email can't answer for someone forever (security tidy-up, Nov 20, 2026). Stop links never expire: unsubscribing
+ * must always work.
+ */
+export async function signLink(secret: string, purpose: LinkPurpose, userId: string, month = monthKey()): Promise<string> {
+  const id = userId.toLowerCase();
+  if (purpose === "stop") return hmac(secret, `checkin|stop|${id}`);
+  return `${month}.${await hmac(secret, `checkin|answer|${month}|${id}`)}`;
+}
+
+export async function checkLink(secret: string | undefined, purpose: LinkPurpose, userId: unknown, token: unknown, now = new Date()): Promise<string | null> {
   if (!secret || typeof userId !== "string" || !UUID.test(userId) || typeof token !== "string" || !token) return null;
-  return sameText(await signLink(secret, purpose, userId), token) ? userId.toLowerCase() : null;
+  if (purpose === "stop") return sameText(await signLink(secret, "stop", userId), token) ? userId.toLowerCase() : null;
+  const month = token.slice(0, 7);
+  const current = monthKey(now);
+  if (!isMonth(month) || token[7] !== "." || (month !== current && month !== previousMonth(current))) return null;
+  return sameText(await signLink(secret, "answer", userId, month), token) ? userId.toLowerCase() : null;
 }
 
 export function checkinSecret(env: Record<string, string | undefined> = process.env): string | undefined {
@@ -93,6 +112,8 @@ export async function checkinLinks(origin: string, secret: string, userId: strin
     answer: `${origin}/checkin?${q(answer)}`,
     stopPage: `${origin}/checkin/stop?${q(stop)}`,
     oneClick: `${origin}/api/checkin/stop?${q(stop)}`,
+    /** The email section of Settings (needs a sign-in; the stop page doesn't). */
+    settings: `${origin}/settings#email`,
   };
 }
 
@@ -117,7 +138,8 @@ export function buildCheckinEmail(opts: { name: string | null; month: string; li
     "Thanks for building with Deck Genome.",
     "David",
     "",
-    `Don't want these emails? Turn them off: ${opts.links.stopPage}`,
+    `Unsubscribe (no sign-in needed): ${opts.links.stopPage}`,
+    `Email settings on your profile: ${opts.links.settings}`,
   ];
   const html = [
     `<p>${esc(hi)}</p>`,
@@ -125,7 +147,7 @@ export function buildCheckinEmail(opts: { name: string | null; month: string; li
     `<ol>${QUESTIONS.map((q) => `<li>${esc(q.text)}</li>`).join("")}</ol>`,
     `<p><a href="${esc(opts.links.answer)}" style="display:inline-block;padding:10px 16px;background:#b8860b;color:#ffffff;text-decoration:none;border-radius:6px">Answer the 3 questions</a></p>`,
     "<p>Thanks for building with Deck Genome.<br>David</p>",
-    `<p style="font-size:12px;color:#666666">Don't want these emails? <a href="${esc(opts.links.stopPage)}">Turn them off</a>.</p>`,
+    `<p style="font-size:13px;color:#555555;border-top:1px solid #dddddd;padding-top:12px">Don't want these emails? <a href="${esc(opts.links.stopPage)}" style="color:#555555;font-weight:bold">Unsubscribe</a> (no sign-in needed) or change it in your <a href="${esc(opts.links.settings)}" style="color:#555555">email settings</a>.</p>`,
   ].join("\n");
   return {
     subject,

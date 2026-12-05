@@ -1,0 +1,312 @@
+{
+  "card": "49479778-c4c0-43ba-a7b7-45f00d067462",
+  "name": "Maze's End",
+  "tests": [
+    {
+      "name": "Maze's End enters tapped; on the next turn it taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maze's End"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Maze's End"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Maze's End"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Maze's End",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Maze's End"
+        }
+      ]
+    },
+    {
+      "name": "Maze's End: with nine different Guildgates out, fetching Simic Guildgate (the tenth name) wins the game",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze's End",
+              "Azorius Guildgate",
+              "Boros Guildgate",
+              "Dimir Guildgate",
+              "Golgari Guildgate",
+              "Gruul Guildgate",
+              "Izzet Guildgate",
+              "Orzhov Guildgate",
+              "Rakdos Guildgate",
+              "Selesnya Guildgate"
+            ],
+            "library": [
+              "Simic Guildgate",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maze's End",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Maze's End"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Simic Guildgate"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Simic Guildgate"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "Maze's End: a second Azorius Guildgate makes ten Gates but only nine names, so no win; Maze's End is back in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze's End",
+              "Azorius Guildgate",
+              "Boros Guildgate",
+              "Dimir Guildgate",
+              "Golgari Guildgate",
+              "Gruul Guildgate",
+              "Izzet Guildgate",
+              "Orzhov Guildgate",
+              "Rakdos Guildgate",
+              "Selesnya Guildgate"
+            ],
+            "library": [
+              "Azorius Guildgate",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maze's End",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Azorius Guildgate"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Maze's End"
+          ],
+          "count": 10
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Maze's End"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Maze's End: the search finds a Gate (Dimir Guildgate), not Grizzly Bears; the Gate enters tapped by its own text",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maze's End",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Dimir Guildgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maze's End",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dimir Guildgate"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dimir Guildgate"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dimir Guildgate"
+          ],
+          "lacks": [
+            "Maze's End"
+          ]
+        },
+        {
+          "tapped": "Dimir Guildgate"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Maze's End"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maze's End tapped: its {3}, {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Maze's End",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Dimir Guildgate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Maze's End",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

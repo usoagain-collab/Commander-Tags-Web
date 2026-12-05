@@ -1,0 +1,216 @@
+{
+  "card": "5d47e820-913f-441a-a6cc-37ab3181d79a",
+  "name": "Swift Reconfiguration",
+  "tests": [
+    {
+      "name": "Swift Reconfiguration on seat 1's Hill Giant: a Vehicle artifact with crew 5, no longer a creature (Trinket isn't a legal target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swift Reconfiguration"
+            ],
+            "battlefield": [
+              "Plains",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swift Reconfiguration"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swift Reconfiguration",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Vehicle"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "crew"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Swift Reconfiguration has flash: cast on seat 1's Grizzly Bears during seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swift Reconfiguration"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swift Reconfiguration"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swift Reconfiguration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Swift Reconfiguration: crewing my enchanted Hill Giant with Big Colossus (power 7) makes it a 3/3 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Swift Reconfiguration",
+                "attachedTo": "Hill Giant"
+              },
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hill Giant",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Big Colossus"
+        }
+      ]
+    },
+    {
+      "name": "Swift Reconfiguration: crew 5 can't be paid with only Grizzly Bears (power 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Swift Reconfiguration",
+                "attachedTo": "Hill Giant"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hill Giant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

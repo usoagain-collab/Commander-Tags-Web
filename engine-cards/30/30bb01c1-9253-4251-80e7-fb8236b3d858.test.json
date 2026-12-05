@@ -1,0 +1,278 @@
+{
+  "card": "30bb01c1-9253-4251-80e7-fb8236b3d858",
+  "name": "Chandra, Spark Hunter",
+  "tests": [
+    {
+      "name": "Chandra, Spark Hunter 0: a 3/2 Vehicle artifact token (not a creature); at beginning of combat it becomes a hasty artifact creature and attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Spark Hunter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Spark Hunter",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Vehicle",
+              "types": [
+                "Artifact"
+              ],
+              "notTypes": [
+                "Creature"
+              ],
+              "power": 3,
+              "toughness": 2
+            },
+            {
+              "counters": "Chandra, Spark Hunter",
+              "kind": "loyalty",
+              "is": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Vehicle"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Vehicle",
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            },
+            {
+              "keywords": "Vehicle",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vehicle": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Spark Hunter +2 choosing discard with an empty hand: nothing discarded, so no draw; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Spark Hunter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Spark Hunter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Chandra, Spark Hunter",
+          "kind": "loyalty",
+          "is": 6
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Spark Hunter +2: I sacrifice Trinket (keeping Ornithopter) and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Spark Hunter",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Spark Hunter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Chandra, Spark Hunter −7: emblem; Chandra dies at 0; my Trinket entering makes the emblem deal 3 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Chandra, Spark Hunter",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Spark Hunter",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Chandra, Spark Hunter"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

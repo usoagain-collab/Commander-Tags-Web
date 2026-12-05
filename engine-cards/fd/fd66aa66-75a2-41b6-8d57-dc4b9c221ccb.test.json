@@ -1,0 +1,208 @@
+{
+  "card": "fd66aa66-75a2-41b6-8d57-dc4b9c221ccb",
+  "name": "Spear of Heliod",
+  "tests": [
+    {
+      "name": "Spear of Heliod: your Grizzly Bears gets +1/+1, the opponent's doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spear of Heliod",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears@1",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Spear of Heliod {1}{W}{W},{T}: destroys the opponent's Hill Giant that dealt combat damage to you; their Grizzly Bears (no damage) isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spear of Heliod",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Spear of Heliod",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Spear of Heliod"
+        }
+      ]
+    },
+    {
+      "name": "Spear of Heliod: no creature dealt damage to you this turn, so the ability has no target (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spear of Heliod",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Spear of Heliod",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Spear of Heliod",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spear of Heliod: a tapped Spear can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Spear of Heliod",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Spear of Heliod",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

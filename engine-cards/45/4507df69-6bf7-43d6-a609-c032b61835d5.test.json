@@ -1,0 +1,221 @@
+{
+  "card": "4507df69-6bf7-43d6-a609-c032b61835d5",
+  "name": "Wight of the Reliquary",
+  "tests": [
+    {
+      "name": "Wight of the Reliquary gets +1/+1 per creature card in your graveyard (two), not the opponent's or lands; vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wight of the Reliquary"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Wight of the Reliquary",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Wight of the Reliquary",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wight: {T}, sacrifice another creature (Grizzly Bears): a land card (nonbasic Ash Barrens) onto the battlefield tapped, then shuffle; Wight grows",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wight of the Reliquary",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Hill Giant",
+              "Ash Barrens",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wight of the Reliquary",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Wight of the Reliquary"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Wight of the Reliquary"
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ash Barrens",
+                "Forest"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ash Barrens"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ash Barrens",
+            "Savannah Lions",
+            "Wight of the Reliquary"
+          ]
+        },
+        {
+          "tapped": "Ash Barrens"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "chars": "Wight of the Reliquary",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Wight with no other creature to sacrifice: the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wight of the Reliquary"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wight of the Reliquary",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Wight of the Reliquary",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wight of the Reliquary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Wight of the Reliquary can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wight of the Reliquary",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wight of the Reliquary",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "card": "ab0dfae5-b9d4-417b-8a0d-2525ae3a73b9",
+  "name": "Fiendish Duo",
+  "tests": [
+    {
+      "name": "Fiendish Duo: Lightning Bolt to the opponent deals 6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Fiendish Duo",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fiendish Duo: damage to you isn't doubled (opponent's Lightning Bolt deals 3), nor to creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fiendish Duo"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Shock"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Tall Spider"
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fiendish Duo doubles combat damage to the opponent: Grizzly Bears deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fiendish Duo",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

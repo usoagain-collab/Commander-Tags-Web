@@ -1,0 +1,231 @@
+{
+  "card": "3029df1d-d02a-4fed-8ab4-000a2096f823",
+  "name": "Return to Dust",
+  "tests": [
+    {
+      "name": "Return to Dust in your main phase: exiles target artifact and a second target enchantment",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Return to Dust"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Return to Dust"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Return to Dust"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Return to Dust in your main phase: the second target is optional (up to one)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Return to Dust"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Return to Dust"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Return to Dust cast on an opponent's turn: only one target, the other artifact stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Return to Dust"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Return to Dust"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "priority"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

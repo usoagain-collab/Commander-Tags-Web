@@ -1,0 +1,263 @@
+{
+  "card": "e84d146a-1c67-49df-b062-622794e45c42",
+  "name": "Zack Fair",
+  "tests": [
+    {
+      "name": "Zack Fair enters with a +1/+1 counter (a 1/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zack Fair"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zack Fair"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Zack Fair",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Zack Fair",
+          "power": 1,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Zack Fair: {1}, sacrifice: Grizzly Bears gains indestructible and gets Zack's +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zack Fair",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zack Fair",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Zack Fair"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zack Fair: the Equipment attached to Zack (Lightning Greaves) moves to the target creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zack Fair",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Lightning Greaves",
+                "attachedTo": "Zack Fair"
+              },
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zack Fair",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lightning Greaves",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Zack Fair targets only a creature you control (not the opponent's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zack Fair",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zack Fair",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zack Fair's ability can't be paid without {1}: rolled back, Zack stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zack Fair",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zack Fair",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zack Fair"
+          ]
+        }
+      ]
+    }
+  ]
+}

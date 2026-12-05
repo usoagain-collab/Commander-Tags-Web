@@ -1,0 +1,185 @@
+{
+  "card": "9c4fdd20-0396-40b7-8687-43b1035b6956",
+  "name": "Rosa, Resolute White Mage",
+  "tests": [
+    {
+      "name": "Rosa: at beginning of combat a +1/+1 counter and lifelink on Grizzly Bears, which attacks for 3: life 43 / 37",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rosa, Resolute White Mage",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Rosa, Resolute White Mage"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rosa: the counter stays, the lifelink ends at end of turn; Rosa has reach",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rosa, Resolute White Mage",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Rosa, Resolute White Mage",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rosa doesn't trigger at the opponent's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rosa, Resolute White Mage",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

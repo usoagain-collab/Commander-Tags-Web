@@ -1,0 +1,260 @@
+{
+  "card": "ee7ebbc1-2f9e-4867-a522-424869b6d772",
+  "name": "Combat Calligrapher",
+  "tests": [
+    {
+      "name": "Combat Calligrapher: you attack seat 1 with Grizzly Bears; you get a tapped 2/1 flying Inkling attacking seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Combat Calligrapher",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Inkling",
+              "power": 2,
+              "toughness": 1,
+              "colors": [
+                "W",
+                "B"
+              ],
+              "controller": 0
+            },
+            {
+              "tapped": "Inkling"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Inkling",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Combat Calligrapher",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Combat Calligrapher (seat 1's): attacking its controller makes no Inkling",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Combat Calligrapher"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Inkling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Combat Calligrapher (seat 2's): seat 0 attacks seat 1 and seat 0 creates the Inkling attacking seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {
+            "battlefield": [
+              "Combat Calligrapher"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Inkling"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Combat Calligrapher: seat 0's Inkling can't attack seat 2 (Calligrapher's controller) next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {
+            "battlefield": [
+              "Combat Calligrapher"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Inkling": "player:2"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "life": [
+            40,
+            36,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

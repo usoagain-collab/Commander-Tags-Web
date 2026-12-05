@@ -1,0 +1,189 @@
+{
+  "card": "2d3e6549-6cc6-434f-a189-ba3b55e64c34",
+  "name": "Rampaging Baloths",
+  "tests": [
+    {
+      "name": "landfall: a 4/4 green Beast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Rampaging Baloths"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Beast",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Beast"
+          ]
+        },
+        {
+          "keywords": "Rampaging Baloths",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an opponent's land doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rampaging Baloths"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "trample: excess damage goes through a blocker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rampaging Baloths"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rampaging Baloths": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Rampaging Baloths@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            2,
+            4
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 36,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

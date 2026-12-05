@@ -1,0 +1,120 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "88159872-d37d-4847-b048-e4a9af6437bd",
+  "name": "Barad-dûr",
+  "oracleHash": "65a54f72a31148d6",
+  "tokens": [
+    {
+      "id": "army",
+      "name": "Orc Army",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Orc",
+        "Army"
+      ],
+      "colors": [
+        "black"
+      ],
+      "pt": [
+        0,
+        0
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "entersTappedIf",
+          "if": {
+            "not": {
+              "exists": {
+                "type": "creature",
+                "supertype": "legendary",
+                "controller": "you"
+              }
+            }
+          }
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{B}"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{X}{X}{B}",
+            "tap"
+          ],
+          "if": {
+            "compare": [
+              {
+                "creaturesDied": true
+              },
+              ">=",
+              1
+            ]
+          },
+          "effect": [
+            {
+              "if": {
+                "not": {
+                  "exists": {
+                    "type": "creature",
+                    "subtype": "Army",
+                    "controller": "you",
+                    "zone": "battlefield"
+                  }
+                }
+              },
+              "then": [
+                {
+                  "createToken": {
+                    "token": "army"
+                  }
+                }
+              ]
+            },
+            {
+              "choose": {
+                "select": {
+                  "type": "creature",
+                  "subtype": "Army",
+                  "controller": "you",
+                  "zone": "battlefield"
+                },
+                "count": 1,
+                "prompt": "Choose an Army you control",
+                "as": "army"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "x": true
+                },
+                "on": "$army"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "$army",
+                "do": {
+                  "addSubtypes": [
+                    "Orc"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

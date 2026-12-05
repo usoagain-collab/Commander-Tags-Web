@@ -1,0 +1,174 @@
+{
+  "card": "6bcfe240-c165-49f2-a90a-be05c05498a1",
+  "name": "Undermine",
+  "tests": [
+    {
+      "name": "Undermine counters seat 0's Grizzly Bears and seat 0 loses 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Undermine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Undermine",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Undermine"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Undermine on your own spell: its controller (seat 0, the caster) loses 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Undermine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Undermine"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Undermine"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Undermine with no spell to target: rolled back, nobody loses life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Undermine"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Undermine",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

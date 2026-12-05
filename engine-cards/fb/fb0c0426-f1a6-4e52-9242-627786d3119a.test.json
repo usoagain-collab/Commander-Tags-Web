@@ -1,0 +1,266 @@
+{
+  "card": "fb0c0426-f1a6-4e52-9242-627786d3119a",
+  "name": "Voldaren Estate",
+  "tests": [
+    {
+      "name": "Voldaren Estate taps for {C} with no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voldaren Estate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Voldaren Estate",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voldaren Estate: pay 1 life for {B} that casts Marauding Blight-Priest, a Vampire",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Marauding Blight-Priest"
+            ],
+            "battlefield": [
+              "Voldaren Estate",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Voldaren Estate",
+          "ability": 1,
+          "color": "B"
+        },
+        {
+          "check": [
+            {
+              "life": [
+                39,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Marauding Blight-Priest"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Marauding Blight-Priest"
+          ]
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "pool": {
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voldaren Estate's Vampire-only mana can't cast Grizzly Bears: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Voldaren Estate",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Voldaren Estate",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voldaren Estate {5},{T}: create a Blood token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voldaren Estate",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Voldaren Estate",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blood"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Blood",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Blood"
+          ]
+        },
+        {
+          "tapped": "Voldaren Estate"
+        }
+      ]
+    },
+    {
+      "name": "Voldaren Estate's Blood ability costs {1} less with one Vampire (Marauding Blight-Priest): four Islands pay it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voldaren Estate",
+              "Marauding Blight-Priest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Voldaren Estate",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blood"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Voldaren Estate's Blood ability with no Vampire: four Islands can't pay {5}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voldaren Estate",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Voldaren Estate",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Blood"
+          ]
+        },
+        {
+          "tapped": "Voldaren Estate",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

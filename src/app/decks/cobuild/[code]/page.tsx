@@ -2,15 +2,15 @@
 // building it with them. Signed-out visitors are sent to sign in first and come back here.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { builderName, readCobuildInvite } from "@/lib/deck/cobuild";
+import { serverApi } from "@/api/server";
+import { builderName, readCobuildInvite } from "@/core/deck/cobuild";
 import { joinCobuild } from "../../actions";
 
 export const metadata = { title: "Build a deck together · Deck Genome" };
 
 export default async function CobuildInvitePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ error?: string }> }) {
-  const [{ code }, { error: problem }, supabase] = await Promise.all([params, searchParams, createClient()]);
-  const { data, error } = await supabase.rpc("cobuild_invite", { p_code: code.slice(0, 64) });
+  const [{ code }, { error: problem }, api] = await Promise.all([params, searchParams, serverApi()]);
+  const { data, error } = await api.cobuild.invite(code.slice(0, 64));
   const invite = error ? null : readCobuildInvite(data);
   if (invite?.joined) redirect(`/decks/${invite.deck_id}`);
 
@@ -36,7 +36,7 @@ export default async function CobuildInvitePage({ params, searchParams }: { para
           </p>
           <form action={joinCobuild} className="mt-6">
             <input type="hidden" name="code" value={code} />
-            <button className="btn btn-gold min-h-11 px-5">Start building</button>
+            <button className="btn btn-accent min-h-11 px-5">Start building</button>
           </form>
           {problem && (
             <p role="alert" className="mt-3 text-sm text-red-400">

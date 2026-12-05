@@ -1,0 +1,247 @@
+{
+  "card": "add500e1-8eeb-45d7-a10d-2fae2cc69233",
+  "name": "Soul of New Phyrexia",
+  "tests": [
+    {
+      "name": "Soul of New Phyrexia {5}: your permanents gain indestructible; Grizzly Bears survives Lightning Bolt, the opponent's Hill Giant doesn't gain it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul of New Phyrexia",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of New Phyrexia",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Soul of New Phyrexia",
+              "has": [
+                "indestructible",
+                "trample"
+              ]
+            },
+            {
+              "keywords": "Island",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Soul of New Phyrexia's indestructible ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul of New Phyrexia",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of New Phyrexia",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Soul of New Phyrexia",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soul of New Phyrexia from the graveyard: {5}, exile it: your permanents gain indestructible",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Soul of New Phyrexia"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of New Phyrexia",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Soul of New Phyrexia"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Soul of New Phyrexia"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soul of New Phyrexia's {5} can't be paid with four Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soul of New Phyrexia",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Soul of New Phyrexia",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "card": "c34c17c7-3827-49a2-be25-67f44fdfe150",
+  "name": "Strike It Rich",
+  "tests": [
+    {
+      "name": "Strike It Rich creates a Treasure, which taps and sacrifices for any color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Strike It Rich"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Strike It Rich"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Strike It Rich"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strike It Rich flashback {2}{R} from the graveyard, then exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Strike It Rich"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Strike It Rich",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Strike It Rich"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Strike It Rich flashback can't be paid with two Mountains",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Strike It Rich"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Strike It Rich",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Strike It Rich"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Strike It Rich flashback only from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Strike It Rich"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Strike It Rich",
+            "via": "flashback"
+          }
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

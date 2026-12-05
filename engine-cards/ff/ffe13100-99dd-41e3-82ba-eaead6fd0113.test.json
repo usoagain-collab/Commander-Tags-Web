@@ -1,0 +1,248 @@
+{
+  "card": "ffe13100-99dd-41e3-82ba-eaead6fd0113",
+  "name": "Rootcast Apprenticeship",
+  "tests": [
+    {
+      "name": "Rootcast Apprenticeship: the counters mode twice on Grizzly Bears (4 counters) and a Squirrel for you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rootcast Apprenticeship"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rootcast Apprenticeship"
+        },
+        {
+          "modes": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "chars": "Squirrel",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Squirrel"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Rootcast Apprenticeship: copy your Treasure token, the opponent gets a Squirrel and sacrifices their nontoken artifact (Trinket, not their Treasure token)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rootcast Apprenticeship"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rootcast Apprenticeship"
+        },
+        {
+          "modes": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Treasure@0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Treasure@0"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure",
+            "Squirrel"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Squirrel"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rootcast Apprenticeship: the token-copy mode with no token you control has no target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rootcast Apprenticeship"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rootcast Apprenticeship"
+        },
+        {
+          "modes": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rootcast Apprenticeship"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

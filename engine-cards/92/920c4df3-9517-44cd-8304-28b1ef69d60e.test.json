@@ -1,0 +1,306 @@
+{
+  "card": "920c4df3-9517-44cd-8304-28b1ef69d60e",
+  "name": "Colfenor's Urn",
+  "tests": [
+    {
+      "name": "Colfenor's Urn: your Big Colossus (toughness 7) dies to Murder, you may exile it: yes exiles it; with only one card exiled the Urn stays at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Colfenor's Urn",
+              "Big Colossus",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Colfenor's Urn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Colfenor's Urn: declining the may leaves Big Colossus in your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Colfenor's Urn",
+              "Big Colossus",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Murder"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Colfenor's Urn: no trigger for your Hill Giant (toughness 3) or for seat 1's Big Colossus going to seat 1's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Damnation"
+            ],
+            "battlefield": [
+              "Colfenor's Urn",
+              "Hill Giant",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Damnation"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Colfenor's Urn: three toughness-4+ creatures die to Damnation and are exiled; at the end step the Urn is sacrificed and all three return",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Damnation"
+            ],
+            "battlefield": [
+              "Colfenor's Urn",
+              "Big Colossus",
+              "Big Colossus",
+              "Ancient Dragon",
+              "Hill Giant",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Damnation"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Ancient Dragon"
+          ],
+          "lacks": [
+            "Colfenor's Urn"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Colfenor's Urn",
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

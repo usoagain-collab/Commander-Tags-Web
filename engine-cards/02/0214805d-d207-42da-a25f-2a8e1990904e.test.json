@@ -1,0 +1,161 @@
+{
+  "card": "0214805d-d207-42da-a25f-2a8e1990904e",
+  "name": "Justiciar's Portal",
+  "tests": [
+    {
+      "name": "Justiciar's Portal flickers your tapped Grizzly Bears with a +1/+1 counter: it returns untapped, without the counter, with first strike",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Justiciar's Portal"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Justiciar's Portal"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Justiciar's Portal targets only a creature you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Justiciar's Portal"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Justiciar's Portal"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Justiciar's Portal: the first strike ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Justiciar's Portal"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Justiciar's Portal"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "card": "1093fdb6-bd4f-46a8-92e3-5aa46b52bb4f",
+  "name": "Weathered Wayfarer",
+  "tests": [
+    {
+      "name": "Weathered Wayfarer ({W}, {T}): the opponent has 2 lands to your 1, so you find Seat of the Synod (a nonbasic land) and put it in hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Wayfarer",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Swamp",
+              "Seat of the Synod"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Weathered Wayfarer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp",
+                "Seat of the Synod"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Seat of the Synod"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Seat of the Synod"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Weathered Wayfarer"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Weathered Wayfarer: with equal land counts (1 and 1) the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Wayfarer",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Weathered Wayfarer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Weathered Wayfarer",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Weathered Wayfarer: one opponent of two (seat 2) has more lands, so it can be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Wayfarer",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Weathered Wayfarer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Weathered Wayfarer"
+        }
+      ]
+    },
+    {
+      "name": "Weathered Wayfarer: a tapped Wayfarer's {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Weathered Wayfarer",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Weathered Wayfarer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Weathered Wayfarer: with only an Island, the {W} can't be paid and the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Weathered Wayfarer",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Weathered Wayfarer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Weathered Wayfarer",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "card": "8a83ecee-092b-456c-803f-a9aaa17c4da9",
+  "name": "Exploration Broodship",
+  "tests": [
+    {
+      "name": "Exploration Broodship: station with Hill Giant (3 charge), then play two lands this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Exploration Broodship",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Exploration Broodship",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Exploration Broodship",
+              "kind": "charge",
+              "is": 3
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Exploration Broodship with 2 charge counters: the second land is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Exploration Broodship",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Island"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exploration Broodship: 7 counters it's not a creature; 8 counters it's a 4/4 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Exploration Broodship",
+                "counters": {
+                  "charge": 7
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Exploration Broodship",
+                "counters": {
+                  "charge": 8
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Exploration Broodship@0",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Exploration Broodship@0",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Exploration Broodship@1",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Exploration Broodship@1",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exploration Broodship at 8+: cast Grizzly Bears from the graveyard by sacrificing a Forest, once a turn (Elvish Scout then can't); Lightning Bolt never",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Elvish Scout",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Exploration Broodship",
+                "counters": {
+                  "charge": 8
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Lightning Bolt"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Exploration Broodship"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Elvish Scout"
+          },
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exploration Broodship with 3 counters: no casting Grizzly Bears from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Exploration Broodship",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "card": "08109241-690f-4d09-ad2f-1cddab9b3c64",
+  "name": "Mist-Syndicate Naga",
+  "tests": [
+    {
+      "name": "Mist-Syndicate Naga deals combat damage to a player: a token copy of it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mist-Syndicate Naga"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mist-Syndicate Naga": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mist-Syndicate Naga"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Mist-Syndicate Naga",
+          "power": 3,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Mist-Syndicate Naga ninjutsu {2}{U} swapping in for unblocked Grizzly Bears, then copies itself on damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mist-Syndicate Naga"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Mist-Syndicate Naga",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mist-Syndicate Naga"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mist-Syndicate Naga"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Mist-Syndicate Naga ninjutsu without {2}{U}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mist-Syndicate Naga"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "activate": "Mist-Syndicate Naga",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mist-Syndicate Naga"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mist-Syndicate Naga blocked by Hill Giant deals no damage to a player: no copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mist-Syndicate Naga"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mist-Syndicate Naga": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Mist-Syndicate Naga"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mist-Syndicate Naga"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

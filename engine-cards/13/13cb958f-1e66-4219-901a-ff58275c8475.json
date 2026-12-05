@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "13cb958f-1e66-4219-901a-ff58275c8475",
+  "name": "Brainstealer Dragon",
+  "oracleHash": "9a8328e981b5c27a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "ex": "allEx"
+                },
+                "do": [
+                  {
+                    "exile": {
+                      "objects": {
+                        "topOf": {
+                          "library": "$p",
+                          "count": 1
+                        }
+                      },
+                      "as": "ex"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$allEx",
+                "anyColor": true,
+                "duration": "forever"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "kind": "permanent",
+              "not": {
+                "type": "land"
+              },
+              "owner": "opponent"
+            },
+            "controller": "you",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": {
+                  "manaValue": "$o"
+                },
+                "player": {
+                  "ownerOf": "$o"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

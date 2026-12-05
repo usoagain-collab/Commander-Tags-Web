@@ -1,0 +1,265 @@
+{
+  "card": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b",
+  "name": "Bolas's Citadel",
+  "tests": [
+    {
+      "name": "{T}, sacrifice ten nonland permanents: each opponent loses 10",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bolas's Citadel",
+              "Island",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bolas's Citadel",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30,
+            30
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bolas's Citadel",
+            "Island"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "can't pay with nine nonland permanents (a land doesn't count): the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bolas's Citadel",
+              "Island",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bolas's Citadel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Bolas's Citadel",
+          "is": false
+        },
+        {
+          "event": "castRolledBack"
+        }
+      ]
+    },
+    {
+      "name": "cast the top card of the library by paying life equal to its mana value",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bolas's Citadel"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant",
+          "via": "lifeInstead"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "play a land from the top of the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bolas's Citadel"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "a spell from the top can't be cast for its mana cost: only for life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bolas's Citadel",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Hill Giant"
+          }
+        },
+        {
+          "cast": "Hill Giant",
+          "via": "lifeInstead"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "card": "de595f1b-3f7d-45e0-a31b-ed23e5d1ee48",
+  "name": "The Goose Mother",
+  "tests": [
+    {
+      "name": "The Goose Mother X=3: enters with three +1/+1 counters (5/5, flying) and makes two Food tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Goose Mother"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Goose Mother"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "The Goose Mother",
+              "kind": "+1/+1",
+              "is": 3
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Goose Mother",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "The Goose Mother",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "The Goose Mother X=1: half of 1 rounded up is one Food (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Goose Mother"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Goose Mother"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Goose Mother",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "The Goose Mother X=0: a 2/2 with no counters and no Food",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Goose Mother"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Goose Mother"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Goose Mother",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Goose Mother attacks: sacrifice a Food to draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Goose Mother"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Goose Mother"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Goose Mother": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Goose Mother attacks: declining to sacrifice the Food draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Goose Mother"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Goose Mother"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Goose Mother": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

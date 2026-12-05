@@ -1,0 +1,235 @@
+{
+  "card": "eb37496e-374f-41b9-bd52-f52f37bdac31",
+  "name": "Calamity, Galloping Inferno",
+  "tests": [
+    {
+      "name": "Calamity saddled by Grizzly Bears attacks: two tapped attacking token copies of Bears, 4 + 2 + 2 = 8 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calamity, Galloping Inferno",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Calamity, Galloping Inferno",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Calamity, Galloping Inferno": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 4
+            },
+            {
+              "event": "tokenCreated",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Calamity not saddled: haste lets it attack the turn it arrived, no tokens, 4 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Calamity, Galloping Inferno",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Calamity, Galloping Inferno": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Calamity saddled only by Lone Legend (legendary): attacking makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calamity, Galloping Inferno",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Calamity, Galloping Inferno",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Calamity, Galloping Inferno": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "tapped": "Lone Legend"
+        }
+      ]
+    },
+    {
+      "name": "Calamity saddle 1: Ornithopter (power 0) alone can't saddle it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Calamity, Galloping Inferno",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Calamity, Galloping Inferno",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

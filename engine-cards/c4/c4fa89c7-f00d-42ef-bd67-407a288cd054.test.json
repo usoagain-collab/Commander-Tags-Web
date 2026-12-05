@@ -1,0 +1,213 @@
+{
+  "card": "c4fa89c7-f00d-42ef-bd67-407a288cd054",
+  "name": "Step Through",
+  "tests": [
+    {
+      "name": "Step Through returns seat 1's Hill Giant and your Grizzly Bears to their owners' hands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Step Through"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Step Through"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Trinket",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Step Through"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Step Through wizardcycling {2}: discard it, find Snapcaster Mage (a Wizard), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Step Through"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Snapcaster Mage",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Step Through",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Step Through"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Snapcaster Mage"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Snapcaster Mage"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Snapcaster Mage"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Step Through wizardcycling can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Step Through"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Snapcaster Mage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Step Through",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Step Through"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

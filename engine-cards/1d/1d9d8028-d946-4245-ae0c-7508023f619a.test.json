@@ -1,0 +1,204 @@
+{
+  "card": "1d9d8028-d946-4245-ae0c-7508023f619a",
+  "name": "The Odd Acorn Gang",
+  "tests": [
+    {
+      "name": "The Odd Acorn Gang's granted {T}: Ravenous Squirrel (a Squirrel) gets +2/+2 and trample; Grizzly Bears isn't a Squirrel",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Odd Acorn Gang",
+              "Ravenous Squirrel",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Grizzly Bears",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "activate": "The Odd Acorn Gang",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ravenous Squirrel",
+                "The Odd Acorn Gang"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ravenous Squirrel"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ravenous Squirrel",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Ravenous Squirrel",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "tapped": "The Odd Acorn Gang"
+        },
+        {
+          "keywords": "The Odd Acorn Gang",
+          "has": [
+            "reach",
+            "menace",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Odd Acorn Gang's Squirrel ability is sorcery speed: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Odd Acorn Gang",
+              "Ravenous Squirrel"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "The Odd Acorn Gang",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The Odd Acorn Gang",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Odd Acorn Gang and Ravenous Squirrel both deal combat damage to the player: one card drawn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Odd Acorn Gang",
+              "Ravenous Squirrel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Odd Acorn Gang": "player:1",
+            "Ravenous Squirrel": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "The Odd Acorn Gang: Grizzly Bears (not a Squirrel) dealing combat damage draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Odd Acorn Gang",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

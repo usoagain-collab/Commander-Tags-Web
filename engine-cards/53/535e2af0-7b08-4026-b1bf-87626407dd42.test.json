@@ -1,0 +1,219 @@
+{
+  "card": "535e2af0-7b08-4026-b1bf-87626407dd42",
+  "name": "Archfiend of Ifnir",
+  "tests": [
+    {
+      "name": "Archfiend of Ifnir: cycling {2} from hand discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archfiend of Ifnir"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Archfiend of Ifnir",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Archfiend of Ifnir"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Archfiend of Ifnir's cycling needs {2}: with one Swamp it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archfiend of Ifnir"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Archfiend of Ifnir",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Archfiend of Ifnir"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "with Archfiend out, cycling Savai Triome triggers once: one -1/-1 counter on each opponent's creature (Savannah Lions dies), not yours",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savai Triome"
+            ],
+            "battlefield": [
+              "Archfiend of Ifnir",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Savai Triome",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "counters": "Archfiend of Ifnir",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "with Archfiend out, discarding to hand size in cleanup puts a -1/-1 counter on the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Archfiend of Ifnir"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "handSize": 7
+        }
+      ]
+    }
+  ]
+}

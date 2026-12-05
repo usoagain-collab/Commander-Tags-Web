@@ -1,0 +1,121 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9270eb03-4600-40cc-83a5-ea987d5d4978",
+  "name": "Gix's Command",
+  "oracleHash": "d3e2ac7dd94ce73a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "modes": {
+            "count": 2,
+            "options": [
+              {
+                "text": "Put two +1/+1 counters on up to one creature. It gains lifelink until end of turn.",
+                "effect": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "prompt": "Put two +1/+1 counters on up to one creature",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "addCounters": {
+                      "kind": "+1/+1",
+                      "amount": 2,
+                      "on": "$c"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "$c",
+                      "do": {
+                        "gainAbility": [
+                          {
+                            "keyword": "lifelink"
+                          }
+                        ]
+                      },
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Destroy each creature with power 2 or less.",
+                "effect": [
+                  {
+                    "destroy": {
+                      "select": {
+                        "type": "creature",
+                        "power": {
+                          "<=": 2
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Return up to two creature cards from your graveyard to your hand.",
+                "effect": [
+                  {
+                    "choose": {
+                      "select": {
+                        "zone": "graveyard",
+                        "owner": "you",
+                        "kind": "card",
+                        "type": "creature"
+                      },
+                      "count": {
+                        "min": 0,
+                        "max": 2
+                      },
+                      "prompt": "Return up to two creature cards from your graveyard to your hand",
+                      "as": "r"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$r",
+                      "to": "hand"
+                    }
+                  }
+                ]
+              },
+              {
+                "text": "Each opponent sacrifices a creature with the greatest power among creatures they control.",
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "players": "opponents",
+                      "select": {
+                        "type": "creature",
+                        "power": {
+                          ">=": {
+                            "greatestPower": {
+                              "type": "creature",
+                              "controller": "you"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

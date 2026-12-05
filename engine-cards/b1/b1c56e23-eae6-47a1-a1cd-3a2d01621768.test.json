@@ -1,0 +1,215 @@
+{
+  "card": "b1c56e23-eae6-47a1-a1cd-3a2d01621768",
+  "name": "Vona, Butcher of Magan",
+  "tests": [
+    {
+      "name": "Vona {T}, pay 7 life: destroy the opponent's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vona, Butcher of Magan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vona, Butcher of Magan",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "life": [
+            33,
+            40
+          ]
+        },
+        {
+          "tapped": "Vona, Butcher of Magan"
+        }
+      ]
+    },
+    {
+      "name": "Vona's ability targets nonland permanents only: Hill Giant yes, Forest no",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vona, Butcher of Magan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vona, Butcher of Magan",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vona's ability is refused while Vona is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vona, Butcher of Magan",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Vona, Butcher of Magan",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vona's ability is refused during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vona, Butcher of Magan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "seat": 0,
+          "refused": {
+            "activate": "Vona, Butcher of Magan",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vona attacks: lifelink gains 4, vigilance keeps her untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vona, Butcher of Magan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vona, Butcher of Magan": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "tapped": "Vona, Butcher of Magan",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

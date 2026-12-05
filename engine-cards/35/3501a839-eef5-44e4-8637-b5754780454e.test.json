@@ -1,0 +1,159 @@
+{
+  "card": "3501a839-eef5-44e4-8637-b5754780454e",
+  "name": "Expedite",
+  "tests": [
+    {
+      "name": "Expedite gives your summoning-sick Grizzly Bears haste (it attacks for 2) and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Expedite"
+            ],
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Expedite"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Expedite on the opponent's Hill Giant: it gains haste and you still draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Expedite"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Expedite"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Expedite needs a creature target: with none it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Expedite"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Expedite"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Expedite"
+          ]
+        }
+      ]
+    }
+  ]
+}

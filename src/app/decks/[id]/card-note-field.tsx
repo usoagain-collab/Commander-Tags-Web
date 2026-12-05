@@ -2,7 +2,7 @@
 
 // Card notes (V3): the note box in the card sheet. Saves when you leave the box; only you see it.
 import { useState } from "react";
-import { cleanNote, NOTE_MAX } from "@/lib/deck/card-notes";
+import { cleanNote, NOTE_MAX } from "@/core/deck/card-notes";
 
 export function CardNoteField({ note, onSave }: { note: string; onSave: (text: string) => Promise<string | null> }) {
   const [text, setText] = useState(note);

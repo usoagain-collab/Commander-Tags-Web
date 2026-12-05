@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { GenomeStrip } from "@/components/genome-strip";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Folder } from "@/lib/decks/folders";
+import type { Folder } from "@/core/decks/folders";
 import { moveDeckToFolder } from "./folder-actions";
 import { ManaSymbol } from "@/components/mana-cost";
 import { ArtCredit } from "@/components/art-credit";
-import { deleteDeck, renameDeck } from "./actions";
+import { deleteDeck, renameDeck, setDeckVisibility } from "./actions";
 import { useDeckDrop } from "./use-deck-drop";
 
 export type DeckTile = {
@@ -22,6 +23,8 @@ export type DeckTile = {
   identity: string[];
   /** Folders (V3): the deck's folder, or null for none. */
   folder_id?: string | null;
+  /** Who can open it: the tile's Public / Private switch. */
+  visibility?: "private" | "unlisted" | "public";
 };
 
 /** "3 days ago": easier to take in than a full date. */
@@ -44,19 +47,22 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
   const [moving, startMove] = useTransition();
   const [moveError, setMoveError] = useState<string | null>(null);
   const [renameNote, setRenameNote] = useState<string | null>(null);
+  const [visibility, setVisibility] = useState(deck.visibility ?? "private");
+  const [visError, setVisError] = useState<string | null>(null);
+  const [savingVis, startVis] = useTransition();
   const drop = useDeckDrop(deck.id);
   const pips = WUBRG.filter((c) => deck.identity.includes(c));
 
   return (
     <li
       {...drop.handlers}
-      className={`panel card-lift flex flex-col overflow-hidden ${drop.over ? "outline-2 outline-dashed outline-gold" : ""}`}
+      className={`panel card-lift flex flex-col overflow-hidden ${drop.over ? "outline-2 outline-dashed outline-accent" : ""}`}
     >
       <Link href={`/decks/${deck.id}`} className="relative block aspect-[16/8] overflow-hidden bg-panel-raised">
         {deck.art ? (
           <img src={deck.art} alt="" loading="lazy" className="h-full w-full object-cover object-[center_25%]" />
         ) : (
-          <span className="m-3 flex h-[calc(100%-1.5rem)] items-start justify-center rounded-lg border border-dashed border-gold/50 px-4 pt-3 text-center text-sm font-medium text-gold">
+          <span className="m-3 flex h-[calc(100%-1.5rem)] items-start justify-center rounded-lg border border-dashed border-accent/50 px-4 pt-3 text-center text-sm font-medium text-accent">
             + Choose a commander
           </span>
         )}
@@ -98,9 +104,58 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
         )}
       </div>
 
-      <span aria-hidden className="mx-4 mb-3 block h-1 overflow-hidden rounded-full bg-foreground/10">
-        <span className={`block h-full ${deck.card_count === 100 ? "bg-green-400" : "bg-gold"}`} style={{ width: `${Math.min(100, deck.card_count)}%` }} />
-      </span>
+      {/* Public / private in one tap (Nov 21, 2026). "Link only" (unlisted) is still picked under Share on the deck page;
+          from here a tap makes it public. Its own row, so it never squeezes Rename and Delete. */}
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={visibility === "public"}
+          disabled={savingVis}
+          onClick={() => {
+            const before = visibility;
+            const to = visibility === "public" ? "private" : "public";
+            setVisibility(to);
+            startVis(async () => {
+              const res = await setDeckVisibility(deck.id, to);
+              if ("error" in res) {
+                setVisibility(before);
+                setVisError(res.error);
+              } else setVisError(null);
+            });
+          }}
+          title={visibility === "public" ? "Anyone can find and open this deck. Tap to make it private." : "Tap to make this deck public, so others can find it in Browse."}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 ${
+            visibility === "public" ? "border-accent/60 bg-accent/15 text-accent" : "border-foreground/20 opacity-85 hover:bg-foreground/10"
+          }`}
+        >
+          <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors ${visibility === "public" ? "bg-accent" : "bg-foreground/25"}`}>
+            <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-background transition-[left] ${visibility === "public" ? "left-3.5" : "left-0.5"}`} />
+          </span>
+          {visibility === "public" ? "Public" : visibility === "unlisted" ? "Link only" : "Private"}
+        </button>
+        <span className="text-xs opacity-65">
+          {visibility === "public" ? "Shown in Browse" : visibility === "unlisted" ? "Only people with the link" : "Only you"}
+        </span>
+        {visError && <p role="alert" className="basis-full text-amber-400">{visError}</p>}
+      </div>
+
+      {/* Design refresh (option E): the progress bar as a 100-slot genome strip. Role colors would need each card's tags,
+          which this page doesn't load, so the stripes show how full the deck is. */}
+      <div aria-hidden className="mx-4 mb-3">
+        <GenomeStrip
+          height={6}
+          slots={100}
+          groups={[
+            {
+              key: "cards",
+              label: "Cards",
+              color: deck.card_count === 100 ? "var(--color-green-400)" : "var(--accent)",
+              count: Math.min(100, deck.card_count),
+            },
+          ]}
+        />
+      </div>
 
       {drop.status && (
         <p
@@ -136,7 +191,7 @@ export function DeckRow({ deck, folders }: { deck: DeckTile; folders?: Folder[] 
             autoFocus
             className="min-h-10 min-w-0 flex-1 rounded-lg border border-foreground/20 bg-transparent px-2"
           />
-          <button className="btn btn-gold">Save</button>
+          <button className="btn btn-accent">Save</button>
           <button type="button" onClick={() => { setMode("view"); setRenameNote(null); }} className="px-1 text-sm opacity-75">
             Cancel
           </button>

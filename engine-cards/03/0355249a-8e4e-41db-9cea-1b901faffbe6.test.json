@@ -1,0 +1,217 @@
+{
+  "card": "0355249a-8e4e-41db-9cea-1b901faffbe6",
+  "name": "Witch Enchanter // Witch-Blessed Meadow",
+  "tests": [
+    {
+      "name": "enters: destroy target artifact an opponent controls",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch Enchanter // Witch-Blessed Meadow"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witch Enchanter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Witch Enchanter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "only an opponent's artifact or enchantment can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch Enchanter // Witch-Blessed Meadow"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witch Enchanter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble@1"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Meadow: pay 3 life, untapped, taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch Enchanter // Witch-Blessed Meadow"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Witch Enchanter",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Witch Enchanter",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Witch Enchanter"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "chars": "Witch Enchanter",
+          "name": "Witch-Blessed Meadow",
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Meadow: don't pay, it enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch Enchanter // Witch-Blessed Meadow"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Witch Enchanter",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Witch Enchanter"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "card": "324889d6-c857-41ed-bb60-408809fc9964",
+  "name": "Bant Charm",
+  "tests": [
+    {
+      "name": "Bant Charm mode 1: destroy seat 1's Trinket; Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bant Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bant Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bant Charm mode 2: seat 1's Hill Giant goes to the bottom of seat 1's library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bant Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bant Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Hill Giant",
+          "seat": 1
+        },
+        {
+          "librarySize": 11,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bant Charm mode 3 counters seat 1's Lightning Bolt (an instant spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bant Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Bant Charm",
+          "seat": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Bant Charm mode 3 can't target a creature spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bant Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Bant Charm",
+          "seat": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bant Charm"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

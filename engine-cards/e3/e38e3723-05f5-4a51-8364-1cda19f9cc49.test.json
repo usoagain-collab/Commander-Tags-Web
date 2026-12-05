@@ -1,0 +1,241 @@
+{
+  "card": "e38e3723-05f5-4a51-8364-1cda19f9cc49",
+  "name": "Steelbane Hydra",
+  "tests": [
+    {
+      "name": "Steelbane Hydra cast with X=3 enters with three +1/+1 counters (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Steelbane Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Steelbane Hydra"
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Steelbane Hydra"
+          ]
+        },
+        {
+          "counters": "Steelbane Hydra",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Steelbane Hydra",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Steelbane Hydra cast with X=0 enters with no counters and dies as a 0/0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Steelbane Hydra"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Steelbane Hydra"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Steelbane Hydra"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Steelbane Hydra"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steelbane Hydra: {2}{G}, remove a counter destroys the opponent's Charm Bauble (enchantment); creatures aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Steelbane Hydra",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steelbane Hydra",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "check": [
+            {
+              "counters": "Steelbane Hydra",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Steelbane Hydra",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Steelbane Hydra removing its last counter dies as a cost, but the ability still destroys Trinket (artifact)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Steelbane Hydra",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steelbane Hydra",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Steelbane Hydra"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

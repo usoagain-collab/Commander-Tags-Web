@@ -1,0 +1,186 @@
+{
+  "card": "6c901ff4-15c3-468f-9a1b-4c69a7bbc31a",
+  "name": "Emperor Mihail II",
+  "tests": [
+    {
+      "name": "Emperor Mihail II: Harbinger of the Seas (Merfolk) is cast from the top of the library; paying {1} makes a 1/1 blue Merfolk token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emperor Mihail II",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Harbinger of the Seas",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harbinger of the Seas"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Harbinger of the Seas",
+            "Merfolk"
+          ]
+        },
+        {
+          "chars": "Merfolk",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "subtypes": [
+            "Merfolk"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Emperor Mihail II: declining to pay {1} makes no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harbinger of the Seas"
+            ],
+            "battlefield": [
+              "Emperor Mihail II",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harbinger of the Seas"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Merfolk"
+          ],
+          "has": [
+            "Harbinger of the Seas"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Emperor Mihail II: a non-Merfolk (Grizzly Bears) on top of the library can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emperor Mihail II",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Emperor Mihail II: casting a non-Merfolk (Grizzly Bears) from hand doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Emperor Mihail II",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

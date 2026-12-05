@@ -1,0 +1,396 @@
+{
+  "card": "144d0817-348c-4171-aa7e-3468b23cf97d",
+  "name": "See Double",
+  "tests": [
+    {
+      "name": "See Double, second mode: you create a token copy of seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "See Double"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "See Double"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Hill Giant@0",
+          "power": 3,
+          "toughness": 3,
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "See Double, first mode: copies your Giant Growth on Grizzly Bears (8/8 after both resolve)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth",
+              "See Double"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "See Double"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Giant Growth"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "See Double: both modes aren't allowed when seat 1 has only seven cards in its graveyard (your own eight don't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "See Double"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "See Double"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "See Double: with eight cards in seat 1's graveyard, choose both: copy Giant Growth and copy seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth",
+              "See Double"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "See Double"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Giant Growth"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "See Double can't be copied: Twincast targeting it makes no copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "See Double",
+              "Twincast"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "See Double"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "cast": "Twincast"
+        },
+        {
+          "targets": [
+            "See Double"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 7
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

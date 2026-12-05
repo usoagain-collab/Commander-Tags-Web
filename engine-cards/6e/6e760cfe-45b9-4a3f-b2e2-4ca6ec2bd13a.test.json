@@ -1,0 +1,347 @@
+{
+  "card": "6e760cfe-45b9-4a3f-b2e2-4ca6ec2bd13a",
+  "name": "Bone Shards",
+  "tests": [
+    {
+      "name": "Bone Shards: sacrifice Grizzly Bears (my only creature, hand otherwise empty) to destroy seat 1's Hill Giant; Trinket isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bone Shards"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bone Shards"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Bone Shards"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bone Shards with no creature: discard Island instead to destroy Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bone Shards",
+              "Island"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bone Shards"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Bone Shards"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Bone Shards with both a creature and a card in hand: I choose to discard Island, Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bone Shards",
+              "Island"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bone Shards"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Bone Shards"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bone Shards destroys a planeswalker (seat 1's Liliana)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bone Shards"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Liliana, Death's Majesty",
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bone Shards"
+        },
+        {
+          "targets": [
+            "Liliana, Death's Majesty"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Liliana, Death's Majesty"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Bone Shards with no creature to sacrifice and no card to discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bone Shards"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bone Shards"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bone Shards"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

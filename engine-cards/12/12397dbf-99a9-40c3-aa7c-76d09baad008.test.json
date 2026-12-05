@@ -1,0 +1,141 @@
+{
+  "card": "12397dbf-99a9-40c3-aa7c-76d09baad008",
+  "name": "Teacher's Pest",
+  "tests": [
+    {
+      "name": "Teacher's Pest attacks: you gain 1 life; it has menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teacher's Pest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Teacher's Pest": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "keywords": "Teacher's Pest",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teacher's Pest {B}{G} from your graveyard: returns to the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Teacher's Pest"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teacher's Pest",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Teacher's Pest"
+          ]
+        },
+        {
+          "tapped": "Teacher's Pest"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Teacher's Pest's graveyard ability with only a Swamp: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Teacher's Pest"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teacher's Pest",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Teacher's Pest"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

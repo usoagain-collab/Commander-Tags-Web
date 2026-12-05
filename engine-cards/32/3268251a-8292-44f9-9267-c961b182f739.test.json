@@ -1,0 +1,289 @@
+{
+  "card": "3268251a-8292-44f9-9267-c961b182f739",
+  "name": "Y'shtola, Night's Blessed",
+  "tests": [
+    {
+      "name": "Y'shtola: casting Commander's Sphere (noncreature, MV 3) deals 2 to each opponent and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Commander's Sphere"
+            ],
+            "battlefield": [
+              "Y'shtola, Night's Blessed",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Commander's Sphere"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Commander's Sphere"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Y'shtola: a creature spell (Hill Giant, MV 4) and a noncreature spell with MV 2 (Night's Whisper) don't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              "Y'shtola, Night's Blessed",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Y'shtola: the opponent lost 5 life this turn, so you draw at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Y'shtola, Night's Blessed",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Y'shtola: only 3 life lost this turn, no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Y'shtola, Night's Blessed",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Y'shtola: at the opponent's end step, after you lost 5 life, you draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Y'shtola, Night's Blessed"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "life": [
+            35,
+            40
+          ]
+        },
+        {
+          "keywords": "Y'shtola, Night's Blessed",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

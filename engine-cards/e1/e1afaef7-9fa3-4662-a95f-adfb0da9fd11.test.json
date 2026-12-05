@@ -1,0 +1,243 @@
+{
+  "card": "e1afaef7-9fa3-4662-a95f-adfb0da9fd11",
+  "name": "Bident of Thassa",
+  "tests": [
+    {
+      "name": "your creature deals combat damage to a player: you may draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bident of Thassa",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "the draw can be declined",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bident of Thassa",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "an opponent's creature hitting you doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bident of Thassa"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "{1}{U}, {T}: opponents' creatures must attack this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bident of Thassa",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Bident of Thassa",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Bident of Thassa"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

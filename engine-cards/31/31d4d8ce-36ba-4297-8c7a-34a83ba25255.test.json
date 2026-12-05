@@ -1,0 +1,298 @@
+{
+  "card": "31d4d8ce-36ba-4297-8c7a-34a83ba25255",
+  "name": "Nissa, Vital Force",
+  "tests": [
+    {
+      "name": "Nissa, Vital Force +1: untap your tapped Forest, it's a 5/5 Elemental creature land with haste; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa, Vital Force",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Vital Force",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest@0"
+              ],
+              "notChoices": [
+                "Forest@1",
+                "Nissa, Vital Force"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest@0",
+          "is": false
+        },
+        {
+          "chars": "Forest@0",
+          "power": 5,
+          "toughness": 5,
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "subtypes": [
+            "Elemental",
+            "Forest"
+          ]
+        },
+        {
+          "keywords": "Forest@0",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Forest@1",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Nissa, Vital Force",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Nissa, Vital Force +1: the Forest stays a creature through seat 1's turn and stops on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa, Vital Force",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Vital Force",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Forest",
+              "power": 5,
+              "types": [
+                "Creature",
+                "Land"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nissa, Vital Force −3: return a permanent card (Grizzly Bears or Forest, not Lightning Bolt) from your graveyard to hand; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nissa, Vital Force"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Vital Force",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest"
+              ],
+              "notChoices": [
+                "Lightning Bolt",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "counters": "Nissa, Vital Force",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Nissa, Vital Force −6 (loyalty 6): emblem; Nissa dies; playing a Forest then lets you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nissa, Vital Force",
+                "counters": {
+                  "loyalty": 6
+                }
+              }
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nissa, Vital Force",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Nissa, Vital Force"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

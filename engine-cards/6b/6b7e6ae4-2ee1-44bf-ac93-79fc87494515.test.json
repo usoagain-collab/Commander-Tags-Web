@@ -1,0 +1,180 @@
+{
+  "card": "6b7e6ae4-2ee1-44bf-ac93-79fc87494515",
+  "name": "Merrow Reejerey",
+  "tests": [
+    {
+      "name": "Merrow Reejerey gives other Merfolk you control +1/+1 (your Stonybrook Banneret 2/2); not itself, not Grizzly Bears, not seat 1's Banneret",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merrow Reejerey",
+              "Stonybrook Banneret",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Stonybrook Banneret"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Stonybrook Banneret@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Stonybrook Banneret@1",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Merrow Reejerey",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Merrow Reejerey: casting a Merfolk spell (Stonybrook Banneret) lets you tap seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merrow Reejerey",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Stonybrook Banneret"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stonybrook Banneret"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Merrow Reejerey: the Merfolk cast trigger can untap your Forest tapped to pay for it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merrow Reejerey",
+              "Island",
+              "Forest"
+            ],
+            "hand": [
+              "Stonybrook Banneret"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stonybrook Banneret"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Merrow Reejerey: casting a non-Merfolk spell (Grizzly Bears) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Merrow Reejerey",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

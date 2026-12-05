@@ -1,0 +1,210 @@
+{
+  "card": "4306a9e5-6845-4fd4-96ad-8888147612aa",
+  "name": "Jolted Awake",
+  "tests": [
+    {
+      "name": "Jolted Awake: two energy, pay {E}{E} for Grizzly Bears (MV 2), it returns to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jolted Awake"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jolted Awake"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jolted Awake"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Jolted Awake energy adds up: the first with no target gives {E}{E}, the second has {E}x4 to return Hill Giant (MV 4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jolted Awake",
+              "Jolted Awake"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jolted Awake"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Jolted Awake"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jolted Awake"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Jolted Awake cycling {2}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jolted Awake"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jolted Awake",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jolted Awake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jolted Awake cycling with one Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jolted Awake"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jolted Awake",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Jolted Awake"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

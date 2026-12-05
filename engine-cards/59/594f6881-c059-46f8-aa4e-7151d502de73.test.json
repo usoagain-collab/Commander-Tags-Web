@@ -1,0 +1,309 @@
+{
+  "card": "594f6881-c059-46f8-aa4e-7151d502de73",
+  "name": "Jace, Vryn's Prodigy // Jace, Telepath Unbound",
+  "tests": [
+    {
+      "name": "Jace, Vryn's Prodigy loots; with fewer than five cards in the graveyard it stays a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Jace, Vryn's Prodigy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Vryn's Prodigy",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Jace, Vryn's Prodigy"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "face": "Jace, Vryn's Prodigy",
+          "is": 0
+        },
+        {
+          "chars": "Jace, Vryn's Prodigy",
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jace, Vryn's Prodigy loots into a fifth graveyard card: exiled and returned as Jace, Telepath Unbound with 5 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Jace, Vryn's Prodigy"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Vryn's Prodigy",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "face": "Jace, Vryn's Prodigy",
+          "is": 1
+        },
+        {
+          "chars": "Jace, Vryn's Prodigy",
+          "types": [
+            "Planeswalker"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "counters": "Jace, Vryn's Prodigy",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Jace, Vryn's Prodigy's {T} ability is refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Vryn's Prodigy",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jace, Vryn's Prodigy"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Jace, Vryn's Prodigy's {T} ability is refused while summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Vryn's Prodigy",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jace, Vryn's Prodigy"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Jace, Telepath Unbound +1: Hill Giant gets -2/-0; \u22123 lets you cast Lightning Bolt from your graveyard, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Vryn's Prodigy",
+                "face": 1,
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Vryn's Prodigy",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Jace, Vryn's Prodigy",
+              "kind": "loyalty",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jace, Telepath Unbound +1: up to one target creature, Hill Giant becomes 1/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jace, Vryn's Prodigy",
+                "face": 1,
+                "counters": {
+                  "loyalty": 5
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jace, Vryn's Prodigy",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "counters": "Jace, Vryn's Prodigy",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "card": "cb905eb0-bb20-41c0-9695-0f5c71972561",
+  "name": "Chainer, Dementia Master",
+  "tests": [
+    {
+      "name": "Chainer {B}{B}{B}, pay 3 life: seat 1's Hill Giant from their graveyard onto your battlefield, a black Nightmare Giant, 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chainer, Dementia Master",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chainer, Dementia Master",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0,
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Giant",
+            "Nightmare"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "chars": "Chainer, Dementia Master",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Chainer targets only creature cards in graveyards (your Grizzly Bears and seat 1's Hill Giant, not Quick Thought)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chainer, Dementia Master",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chainer, Dementia Master",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chainer leaves the battlefield (Lightning Bolt): every Nightmare (the reanimated Hill Giant) is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Chainer, Dementia Master",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chainer, Dementia Master",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Chainer, Dementia Master"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Chainer, Dementia Master"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chainer's {B}{B}{B} can't be paid with two Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chainer, Dementia Master",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chainer, Dementia Master",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

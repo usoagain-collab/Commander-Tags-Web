@@ -1,0 +1,184 @@
+{
+  "card": "7b0d7e62-0287-454a-8702-b0bfa7b41245",
+  "name": "Minas Tirith",
+  "tests": [
+    {
+      "name": "enters untapped with a legendary creature, taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Minas Tirith"
+            ],
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Minas Tirith"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Minas Tirith",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Minas Tirith"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "enters tapped without a legendary creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Minas Tirith"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Minas Tirith"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Minas Tirith"
+          ]
+        },
+        {
+          "tapped": "Minas Tirith"
+        }
+      ]
+    },
+    {
+      "name": "can't draw without attacking with two creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minas Tirith",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Minas Tirith",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Minas Tirith",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "after attacking with two creatures, {1}{W},{T}: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minas Tirith",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Minas Tirith",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Minas Tirith"
+        }
+      ]
+    }
+  ]
+}

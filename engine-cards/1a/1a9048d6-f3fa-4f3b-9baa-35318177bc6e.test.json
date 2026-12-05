@@ -1,0 +1,327 @@
+{
+  "card": "1a9048d6-f3fa-4f3b-9baa-35318177bc6e",
+  "name": "Loran's Escape",
+  "tests": [
+    {
+      "name": "Loran's Escape on Grizzly Bears: hexproof and indestructible, scry Forest to the bottom; Wrath of God kills only seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loran's Escape",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loran's Escape"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "hexproof",
+                "indestructible"
+              ]
+            },
+            {
+              "top": [
+                "Mountain"
+              ]
+            },
+            {
+              "bottom": "Forest"
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loran's Escape targets artifacts and creatures (Trinket, Grizzly Bears, seat 1's Hill Giant), not Charm Bauble or Plains; Trinket gets both; scry keeps Island on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loran's Escape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loran's Escape"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Trinket",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Loran's Escape"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loran's Escape's hexproof: seat 1's Lightning Bolt can't target seat 0's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loran's Escape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loran's Escape"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ],
+              "choices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loran's Escape lasts until end of turn: on seat 1's turn Grizzly Bears has neither keyword",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Loran's Escape"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Loran's Escape"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Island"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

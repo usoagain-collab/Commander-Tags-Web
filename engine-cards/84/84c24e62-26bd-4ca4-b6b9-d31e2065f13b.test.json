@@ -1,0 +1,241 @@
+{
+  "card": "84c24e62-26bd-4ca4-b6b9-d31e2065f13b",
+  "name": "Carmen, Cruel Skymarcher",
+  "tests": [
+    {
+      "name": "Carmen: you sacrifice Grizzly Bears to Ashnod's Altar, Carmen gets a +1/+1 counter and you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carmen, Cruel Skymarcher",
+              "Ashnod's Altar",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Carmen, Cruel Skymarcher",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "chars": "Carmen, Cruel Skymarcher",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Carmen: an opponent's sacrifice triggers it too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carmen, Cruel Skymarcher"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ashnod's Altar",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Carmen, Cruel Skymarcher",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carmen: a creature dying to Murder isn't a sacrifice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Carmen, Cruel Skymarcher",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Carmen, Cruel Skymarcher",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carmen (power 3) attacks: returns Grizzly Bears (MV 2); Hill Giant (MV 4) isn't a choice, Sol Ring is",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Carmen, Cruel Skymarcher",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Carmen, Cruel Skymarcher": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Sol Ring"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Sol Ring"
+          ]
+        },
+        {
+          "keywords": "Carmen, Cruel Skymarcher",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

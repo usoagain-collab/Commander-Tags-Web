@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "96e6d220-87db-4dab-abaa-e80c9577d89a",
+  "name": "Gossip's Talent",
+  "oracleHash": "8688b40deb49c0a6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "surveil": 1
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 2,
+          "cost": "{1}{U}"
+        },
+        {
+          "kind": "triggered",
+          "level": 2,
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "attacking": true,
+                "power": {
+                  "<=": 3
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "ruleEffect": {
+                "cantBeBlocked": "$t",
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 3,
+          "cost": "{3}{U}"
+        },
+        {
+          "kind": "triggered",
+          "level": 3,
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature",
+              "controller": "you"
+            },
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "source": "c"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile it, then return it to the battlefield?",
+                "do": [
+                  {
+                    "exile": {
+                      "object": "$c",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "returnToBattlefield": {
+                      "objects": "$ex"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

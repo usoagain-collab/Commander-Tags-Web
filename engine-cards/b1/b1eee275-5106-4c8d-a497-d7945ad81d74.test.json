@@ -1,0 +1,201 @@
+{
+  "card": "b1eee275-5106-4c8d-a497-d7945ad81d74",
+  "name": "Samut, Voice of Dissent",
+  "tests": [
+    {
+      "name": "Samut, Voice of Dissent: double strike, vigilance, haste; your summoning-sick Grizzly Bears gets haste, the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Samut, Voice of Dissent",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Samut, Voice of Dissent",
+          "has": [
+            "flash",
+            "double strike",
+            "vigilance",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Samut, Voice of Dissent and a just-arrived Grizzly Bears attack: 6 + 2 damage, Samut stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Samut, Voice of Dissent",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Samut, Voice of Dissent": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "tapped": "Samut, Voice of Dissent",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Samut, Voice of Dissent has flash: cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Samut, Voice of Dissent"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Samut, Voice of Dissent",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Samut, Voice of Dissent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Samut, Voice of Dissent: {W},{T}: untap Grizzly Bears (Samut can't target itself)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Samut, Voice of Dissent",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Samut, Voice of Dissent",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Samut, Voice of Dissent"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Samut, Voice of Dissent"
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "card": "761021ce-4559-464e-aa03-85c2fe78e267",
+  "name": "Rishkar, Peema Renegade",
+  "tests": [
+    {
+      "name": "Rishkar enters: a +1/+1 counter on each of two target creatures (itself and Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rishkar, Peema Renegade"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rishkar, Peema Renegade"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Rishkar, Peema Renegade",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Rishkar, Peema Renegade"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Rishkar, Peema Renegade",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Rishkar: up to two, one target (an opponent's Hill Giant) is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rishkar, Peema Renegade"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rishkar, Peema Renegade"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Rishkar, Peema Renegade",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Rishkar: your creature with a counter taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rishkar, Peema Renegade",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Rishkar: a creature with no counter, or a summoning-sick one with a counter, can't tap for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rishkar, Peema Renegade",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "sick": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Hill Giant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

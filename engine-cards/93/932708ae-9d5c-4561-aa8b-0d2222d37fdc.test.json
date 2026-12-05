@@ -1,0 +1,248 @@
+{
+  "card": "932708ae-9d5c-4561-aa8b-0d2222d37fdc",
+  "name": "Darkness",
+  "tests": [
+    {
+      "name": "Darkness: seat 0's unblocked Hill Giant deals no combat damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Darkness"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Darkness"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Darkness"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darkness cast after blocks: Hill Giant (seat 0) and blocking Grizzly Bears (seat 1) deal no damage to each other",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Darkness"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hill Giant@0"
+            ]
+          ]
+        },
+        {
+          "cast": "Darkness"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darkness doesn't stop noncombat damage: seat 0's Lightning Bolt still deals 3 to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Darkness",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Darkness"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Darkness lasts only this turn: on seat 1's next turn its Grizzly Bears deal 2 to seat 0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Darkness"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Darkness"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "card": "04ddb495-e9b0-47bf-b892-c7ae7b87c10c",
+  "name": "Zariel, Archduke of Avernus",
+  "tests": [
+    {
+      "name": "Zariel +1: summoning-sick Grizzly Bears gets +1/+0 and haste and attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zariel, Archduke of Avernus",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zariel, Archduke of Avernus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "counters": "Zariel, Archduke of Avernus",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Zariel +1 lasts until end of turn: on seat 1's turn Grizzly Bears is 2/2 without haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zariel, Archduke of Avernus",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zariel, Archduke of Avernus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zariel 0: creates a 1/1 red Devil token, loyalty stays 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zariel, Archduke of Avernus",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zariel, Archduke of Avernus",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Devil",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Devil"
+          ]
+        },
+        {
+          "counters": "Zariel, Archduke of Avernus",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Zariel's Devil token dies to my Lightning Bolt and deals 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Zariel, Archduke of Avernus",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zariel, Archduke of Avernus",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Devil"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Devil"
+          ]
+        }
+      ]
+    }
+  ]
+}

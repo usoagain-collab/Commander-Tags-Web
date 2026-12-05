@@ -1,14 +1,14 @@
 // Playgroups (V3, migration 0062): your playgroups, and a box to make one. Friends join with an invite link.
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { readMyPlaygroups, PLAYGROUP_NAME_MAX } from "@/lib/playgroups/playgroups";
+import { serverApi } from "@/api/server";
+import { readMyPlaygroups, PLAYGROUP_NAME_MAX } from "@/core/playgroups/playgroups";
 import { createPlaygroup } from "./actions";
 
 export const metadata = { title: "Playgroups · Deck Genome" };
 
 export default async function PlaygroupsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const [supabase, params] = await Promise.all([createClient(), searchParams]);
-  const { data, error } = await supabase.rpc("my_playgroups");
+  const [api, params] = await Promise.all([serverApi(), searchParams]);
+  const { data, error } = await api.playgroups.mine();
   const groups = readMyPlaygroups(data);
 
   return (
@@ -31,7 +31,7 @@ export default async function PlaygroupsPage({ searchParams }: { searchParams: P
                 className="mt-1 min-h-11 rounded-md border border-foreground/20 bg-background px-3"
               />
             </label>
-            <button className="btn btn-gold min-h-11 px-4">Make it</button>
+            <button className="btn btn-accent min-h-11 px-4">Make it</button>
           </form>
           {params.error && (
             <p role="alert" className="mt-2 text-sm text-red-400">

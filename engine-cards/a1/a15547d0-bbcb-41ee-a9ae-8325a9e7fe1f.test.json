@@ -1,0 +1,225 @@
+{
+  "card": "a15547d0-bbcb-41ee-a9ae-8325a9e7fe1f",
+  "name": "Sire of Seven Deaths",
+  "tests": [
+    {
+      "name": "Sire of Seven Deaths has reach, first strike, vigilance, menace, trample, lifelink and ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sire of Seven Deaths"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Sire of Seven Deaths",
+          "has": [
+            "reach",
+            "first strike",
+            "vigilance",
+            "menace",
+            "trample",
+            "lifelink",
+            "ward"
+          ]
+        },
+        {
+          "chars": "Sire of Seven Deaths",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Sire of Seven Deaths attacks: stays untapped (vigilance) and gains 7 (lifelink)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sire of Seven Deaths"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sire of Seven Deaths": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sire of Seven Deaths",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            47,
+            33
+          ]
+        },
+        {
+          "tapped": "Sire of Seven Deaths",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sire of Seven Deaths' ward: the opponent pays 7 life and Lightning Bolt resolves",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sire of Seven Deaths"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Sire of Seven Deaths"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "damage": "Sire of Seven Deaths",
+          "is": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sire of Seven Deaths' ward: not paying 7 life counters Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sire of Seven Deaths"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Sire of Seven Deaths"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Sire of Seven Deaths",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "card": "8998d211-5ca6-41d2-bc64-f51f70bd41e5",
+  "name": "Vines of Vastwood",
+  "tests": [
+    {
+      "name": "Vines of Vastwood in response to seat 1's Lightning Bolt on seat 0's Grizzly Bears: the Bolt's target becomes illegal and it does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vines of Vastwood"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Vines of Vastwood",
+          "seat": 0
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vines of Vastwood kicked: Grizzly Bears gets +4/+4 (6/6) and seat 1's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vines of Vastwood"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vines of Vastwood"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vines of Vastwood unkicked: no +4/+4, and seat 0's own Lightning Bolt can still target the Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vines of Vastwood",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vines of Vastwood"
+        },
+        {
+          "yes": false
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "player:1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vines of Vastwood kicker can't be paid with one Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vines of Vastwood"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vines of Vastwood"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Vines of Vastwood"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

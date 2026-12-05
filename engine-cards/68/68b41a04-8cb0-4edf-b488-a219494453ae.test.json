@@ -1,0 +1,296 @@
+{
+  "card": "68b41a04-8cb0-4edf-b488-a219494453ae",
+  "name": "Varragoth, Bloodsky Sire",
+  "tests": [
+    {
+      "name": "Varragoth's boast is refused if it hasn't attacked this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varragoth, Bloodsky Sire",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Varragoth, Bloodsky Sire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Varragoth attacked: boast {1}{B}, you search for Hill Giant, shuffle and put it on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varragoth, Bloodsky Sire",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Varragoth, Bloodsky Sire": "player:1"
+          }
+        },
+        {
+          "activate": "Varragoth, Bloodsky Sire",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Varragoth's boast on the opponent: they search their own library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varragoth, Bloodsky Sire",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Varragoth, Bloodsky Sire": "player:1"
+          }
+        },
+        {
+          "activate": "Varragoth, Bloodsky Sire",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Island"
+          ],
+          "seat": 1
+        },
+        {
+          "librarySize": 3,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Varragoth's boast works only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varragoth, Bloodsky Sire",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Varragoth, Bloodsky Sire": "player:1"
+          }
+        },
+        {
+          "activate": "Varragoth, Bloodsky Sire",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Varragoth, Bloodsky Sire",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Varragoth's boast can't be paid with one Swamp (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Varragoth, Bloodsky Sire",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Varragoth, Bloodsky Sire": "player:1"
+          }
+        },
+        {
+          "activate": "Varragoth, Bloodsky Sire",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "card": "8b9119b0-9948-497f-aa92-2879d07bed1c",
+  "name": "Viridian Longbow",
+  "tests": [
+    {
+      "name": "Viridian Longbow: equipped Grizzly Bears taps to deal 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Viridian Longbow",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Viridian Longbow equip {3} onto Grizzly Bears, then Bears shoots seat 1's Savannah Lions (2/1), which dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Viridian Longbow",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viridian Longbow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Viridian Longbow",
+              "to": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "activate": "Grizzly Bears",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Viridian Longbow: a summoning-sick equipped Bears can't use {T}; equip with two Islands rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Viridian Longbow",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Grizzly Bears",
+            "ability": 0
+          }
+        },
+        {
+          "activate": "Viridian Longbow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Viridian Longbow",
+          "to": "Grizzly Bears"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

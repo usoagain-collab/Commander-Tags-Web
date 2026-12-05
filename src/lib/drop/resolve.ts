@@ -2,11 +2,11 @@
 
 // Turns a dropped card (see scryfall-drop.ts) into one of our CardSummary rows.
 // Exact ids go through Scryfall's API (one request) to get the oracle_id; a bare name uses our own lookup.
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CardSummary } from "@/lib/deck/model";
+import type { Api } from "@/api";
+import type { CardSummary } from "@/core/deck/model";
 import type { DropRef } from "./scryfall-drop";
-import type { ChosenPrinting } from "@/lib/deck/printing";
-import { oracleIdOf, toPrinting, type ScryfallPrint } from "@/lib/scryfall/printings";
+import type { ChosenPrinting } from "@/core/deck/printing";
+import { oracleIdOf, toPrinting, type ScryfallPrint } from "@/core/scryfall/printings";
 import { importCard } from "@/lib/scryfall/import-card";
 
 /** `printing`: the exact printing that was dragged, when the drop says which. */
@@ -28,12 +28,12 @@ async function printFromScryfall(ref: DropRef): Promise<ScryfallPrint | null> {
   }
 }
 
-export async function resolveDrop(ref: DropRef, supabase: SupabaseClient): Promise<Result> {
+export async function resolveDrop(ref: DropRef, api: Api): Promise<Result> {
   const print = await printFromScryfall(ref);
   const oracleId = print && oracleIdOf(print);
   if (oracleId) {
-    const { data } = await supabase.from("card_summaries").select("*").eq("oracle_id", oracleId).maybeSingle();
-    if (data) return { ok: true, card: data as CardSummary, printing: toPrinting(print!, false) };
+    const { data } = await api.cards.summary(oracleId);
+    if (data) return { ok: true, card: data as unknown as CardSummary, printing: toPrinting(print!, false) };
     // Not in our nightly data yet (a new spoiler): fetch it live when we know its printing (Phase 7b).
     if (ref.scryfallId) {
       const fetched = await importCard(ref.scryfallId);
@@ -42,8 +42,8 @@ export async function resolveDrop(ref: DropRef, supabase: SupabaseClient): Promi
     if (!ref.name) return { ok: false, reason: "That card isn't in our card data yet (it refreshes daily)." };
   }
   if (ref.name) {
-    const { data } = await supabase.rpc("resolve_card_names", { names: [ref.name] });
-    const hit = ((data ?? []) as { card: CardSummary }[])[0];
+    const { data } = await api.cards.resolveNames([ref.name]);
+    const hit = ((data ?? []) as unknown as { card: CardSummary }[])[0];
     if (hit) return { ok: true, card: hit.card };
     return { ok: false, reason: `Couldn't find a card called “${ref.name}”.` };
   }

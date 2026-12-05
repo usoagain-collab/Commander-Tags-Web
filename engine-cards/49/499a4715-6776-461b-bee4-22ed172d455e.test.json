@@ -1,0 +1,298 @@
+{
+  "card": "499a4715-6776-461b-bee4-22ed172d455e",
+  "name": "Winds of Abandon",
+  "tests": [
+    {
+      "name": "Winds of Abandon exiles the opponent's Hill Giant; they search for a basic land (Forest) and put it onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winds of Abandon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winds of Abandon"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest@1"
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Winds of Abandon: if the opponent's library has no basic land, the creature is still exiled and nothing enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winds of Abandon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winds of Abandon"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Winds of Abandon overloaded: the opponent's Hill Giant and Grizzly Bears are exiled and they search once for two basic lands (Forest, Swamp); your Savannah Lions stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winds of Abandon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Elvish Scout",
+              "Swamp",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winds of Abandon",
+          "via": "overload"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest@1"
+        },
+        {
+          "tapped": "Swamp@1"
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Winds of Abandon's overload {4}{W}{W} can't be paid with three Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Winds of Abandon"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Winds of Abandon",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Winds of Abandon"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "card": "3b1f8108-6911-49e9-8f78-f950bb58cb6c",
+  "name": "Hornet Queen",
+  "tests": [
+    {
+      "name": "Hornet Queen enters: four 1/1 green Insect tokens with flying and deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hornet Queen"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hornet Queen"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hornet Queen",
+            "Insect"
+          ],
+          "count": 12
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Insect"
+          ]
+        },
+        {
+          "keywords": "Insect",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Hornet Queen",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hornet Queen's deathtouch: it blocks the opponent's Big Colossus and both die",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hornet Queen"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hornet Queen",
+              "Big Colossus@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hornet Queen"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hornet Queen's flying: Grizzly Bears can't block it; Tall Spider (reach) blocks and dies to deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hornet Queen"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hornet Queen": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Hornet Queen@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Hornet Queen@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hornet Queen"
+          ]
+        },
+        {
+          "damage": "Hornet Queen",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

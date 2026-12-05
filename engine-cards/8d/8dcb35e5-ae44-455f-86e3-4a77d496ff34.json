@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8dcb35e5-ae44-455f-86e3-4a77d496ff34",
+  "name": "Spark Double",
+  "oracleHash": "ca737855ffe27476",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "may": {
+                "prompt": "Enter as a copy?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "anyOf": [
+                          {
+                            "type": "creature"
+                          },
+                          {
+                            "type": "planeswalker"
+                          }
+                        ],
+                        "controller": "you",
+                        "zone": "battlefield",
+                        "other": true
+                      },
+                      "prompt": "Choose what to copy",
+                      "as": "orig"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "self",
+                      "do": {
+                        "copyOf": {
+                          "of": "$orig",
+                          "except": {
+                            "legendary": false
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$orig",
+                        "type": "creature"
+                      }
+                    },
+                    "then": [
+                      {
+                        "enterWithCounters": {
+                          "kind": "+1/+1",
+                          "amount": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$orig",
+                        "type": "planeswalker"
+                      }
+                    },
+                    "then": [
+                      {
+                        "enterWithCounters": {
+                          "kind": "loyalty",
+                          "amount": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

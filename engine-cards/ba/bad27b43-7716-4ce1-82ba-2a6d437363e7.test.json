@@ -1,0 +1,232 @@
+{
+  "card": "bad27b43-7716-4ce1-82ba-2a6d437363e7",
+  "name": "The Mechanist, Aerial Artisan",
+  "tests": [
+    {
+      "name": "The Mechanist: casting Quick Thought (noncreature) creates a Clue token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "The Mechanist, Aerial Artisan",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Clue"
+          ]
+        },
+        {
+          "chars": "Clue",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Clue"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "The Mechanist: casting Grizzly Bears (a creature spell) creates nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "The Mechanist, Aerial Artisan",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Clue"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "The Mechanist {T}: your Treasure token becomes a 3/1 flying Construct artifact creature until end of turn (not Trinket, not seat 1's Treasure)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mechanist, Aerial Artisan",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Mechanist, Aerial Artisan",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Treasure@0"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Treasure@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Treasure@0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Treasure@0",
+              "power": 3,
+              "toughness": 1,
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "subtypes": [
+                "Construct"
+              ]
+            },
+            {
+              "keywords": "Treasure@0",
+              "has": [
+                "flying"
+              ]
+            },
+            {
+              "tapped": "The Mechanist, Aerial Artisan"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treasure@0",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Mechanist tapped: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Mechanist, Aerial Artisan",
+                "tapped": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Mechanist, Aerial Artisan",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treasure",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

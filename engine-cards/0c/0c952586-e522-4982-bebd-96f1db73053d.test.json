@@ -1,0 +1,242 @@
+{
+  "card": "0c952586-e522-4982-bebd-96f1db73053d",
+  "name": "Tourach, Dread Cantor",
+  "tests": [
+    {
+      "name": "Tourach kicked: the opponent discards two at random, and Tourach gets a counter for each",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tourach, Dread Cantor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tourach, Dread Cantor"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "counters": "Tourach, Dread Cantor",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Tourach, Dread Cantor",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Tourach unkicked: no discard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tourach, Dread Cantor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Forest",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tourach, Dread Cantor"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "counters": "Tourach, Dread Cantor",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Tourach's kicker {B}{B} can't be paid with only two Swamps: the kicked cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tourach, Dread Cantor"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tourach, Dread Cantor"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tourach, Dread Cantor"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tourach has protection from white: the opponent's Swords to Plowshares can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tourach, Dread Cantor"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Tourach, Dread Cantor"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tourach, Dread Cantor"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

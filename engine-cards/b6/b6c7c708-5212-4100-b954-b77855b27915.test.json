@@ -1,0 +1,259 @@
+{
+  "card": "b6c7c708-5212-4100-b954-b77855b27915",
+  "name": "Lupinflower Village",
+  "tests": [
+    {
+      "name": "Lupinflower Village {T}: add {C}; a tapped one can't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lupinflower Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lupinflower Village",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "mana": "Lupinflower Village",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lupinflower Village's {W} can't pay for Swords to Plowshares (rolled back), then pays for Savannah Lions (a creature spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Lupinflower Village"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lupinflower Village",
+          "ability": 1
+        },
+        {
+          "cast": "Swords to Plowshares",
+          "hold": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Swords to Plowshares"
+              ]
+            },
+            {
+              "pool": {
+                "W": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lupinflower Village {1}{W}, {T}, sacrifice: look at six, take Claim Jumper (a Rabbit; Birds of Paradise also offered), rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lupinflower Village",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Birds of Paradise",
+              "Hill Giant",
+              "Claim Jumper",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lupinflower Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Lupinflower Village"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Birds of Paradise",
+                "Claim Jumper"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Claim Jumper"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Claim Jumper"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lupinflower Village: no Bat, Bird, Mouse or Rabbit among the six; all six go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lupinflower Village",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Ornithopter",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lupinflower Village",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lupinflower Village"
+          ]
+        }
+      ]
+    }
+  ]
+}

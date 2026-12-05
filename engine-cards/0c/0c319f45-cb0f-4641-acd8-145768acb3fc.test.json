@@ -1,0 +1,183 @@
+{
+  "card": "0c319f45-cb0f-4641-acd8-145768acb3fc",
+  "name": "Sakura-Tribe Scout",
+  "tests": [
+    {
+      "name": "Sakura-Tribe Scout {T}: put Forest from your hand onto the battlefield; your land drop is still unused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sakura-Tribe Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sakura-Tribe Scout",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island",
+            "Sakura-Tribe Scout"
+          ]
+        },
+        {
+          "tapped": "Sakura-Tribe Scout"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Sakura-Tribe Scout: you may put no land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Sakura-Tribe Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sakura-Tribe Scout",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Sakura-Tribe Scout can't use its {T} ability while tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Sakura-Tribe Scout",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sakura-Tribe Scout",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Sakura-Tribe Scout can't use its {T} ability the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Sakura-Tribe Scout",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sakura-Tribe Scout",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Sakura-Tribe Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

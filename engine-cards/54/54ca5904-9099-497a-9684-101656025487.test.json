@@ -1,0 +1,295 @@
+{
+  "card": "54ca5904-9099-497a-9684-101656025487",
+  "name": "Terra, Magical Adept // Esper Terra",
+  "tests": [
+    {
+      "name": "Terra enters: mill five, put Charm Bauble (an enchantment) from among them into your hand; Rancor stays milled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terra, Magical Adept // Esper Terra"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Charm Bauble",
+              "Island",
+              "Rancor",
+              "Grizzly Bears",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terra, Magical Adept"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble",
+                "Rancor"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rancor",
+            "Grizzly Bears",
+            "Island"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terra enters with no enchantment among the five milled: nothing to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terra, Magical Adept // Esper Terra"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terra, Magical Adept"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Terra's Trance: exile and return transformed as Esper Terra (6/6 flying Saga); chapter I copies your Charm Bauble",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Magical Adept // Esper Terra",
+              "Charm Bauble",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terra, Magical Adept",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Terra, Magical Adept",
+              "is": 1
+            },
+            {
+              "counters": "Esper Terra",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "chars": "Esper Terra",
+              "power": 6,
+              "toughness": 6
+            },
+            {
+              "keywords": "Esper Terra",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Esper Terra",
+            "Charm Bauble"
+          ],
+          "count": 9
+        }
+      ]
+    },
+    {
+      "name": "Terra's Trance is sorcery speed: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Magical Adept // Esper Terra",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Terra, Magical Adept",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Terra, Magical Adept",
+          "is": 0
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Terra's Trance can't be paid with three lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terra, Magical Adept // Esper Terra",
+              "Mountain",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terra, Magical Adept",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "face": "Terra, Magical Adept",
+          "is": 0
+        },
+        {
+          "tapped": "Terra, Magical Adept",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

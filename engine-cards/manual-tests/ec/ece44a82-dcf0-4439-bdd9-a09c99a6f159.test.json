@@ -1,0 +1,238 @@
+{
+  "card": "ece44a82-dcf0-4439-bdd9-a09c99a6f159",
+  "name": "Double Major",
+  "tests": [
+    {
+      "name": "Double Major copies my Grizzly Bears spell: two Grizzly Bears enter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Double Major"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "cast": "Double Major"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Double Major"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Double Major copies my legendary Ancient Dragon: the copy isn't legendary, so both stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon",
+              "Double Major"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "cast": "Double Major"
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 10
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Ancient Dragon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Double Major can't target my instant spell (Quick Thought): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Double Major"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Double Major"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Double Major"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Double Major can't target an opponent's creature spell: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Double Major"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Double Major"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Double Major"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

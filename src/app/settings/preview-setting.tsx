@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import type { PreviewMode } from "@/lib/tags/layout-prefs";
 
 const OPTIONS: { value: PreviewMode; name: string; about: string }[] = [
-  { value: "float", name: "Floating", about: "Appears while your mouse is on a card, on the far side of the screen. The cards use the full width." },
-  { value: "docked", name: "Docked", about: "Always on the right, with tags you can click. Takes a column of its own." },
+  { value: "beside", name: "Next to the card", about: "Appears right beside the card your mouse is on. The cards use the full width." },
+  { value: "float", name: "Far side", about: "Appears while your mouse is on a card, on the far side of the screen. The cards use the full width." },
+  { value: "docked", name: "Docked", about: "A panel of its own with tags you can click, on the right unless you move it (Layout on the deck page)." },
   { value: "off", name: "Off", about: "No preview. The cards use the full width; click a card to see it and its tags." },
 ];
 
@@ -22,11 +23,7 @@ export function PreviewSetting({ userId, initial }: { userId: string; initial: P
     setMode(next);
     setMessage(null);
     // tag_view holds other choices too, so read the latest copy and change only this one.
-    const supabase = createClient();
-    const { data, error: readError } = await supabase.from("profiles").select("tag_view").eq("id", userId).single();
-    const { error } = readError
-      ? { error: readError }
-      : await supabase.from("profiles").update({ tag_view: { ...(data.tag_view as object | null), previewMode: next } }).eq("id", userId);
+    const { error } = await browserApi().profiles.setTagView(userId, { previewMode: next });
     if (error) {
       setMode(before);
       setMessage(`Couldn't save that: ${error.message}`);
@@ -43,8 +40,8 @@ export function PreviewSetting({ userId, initial }: { userId: string; initial: P
       <p className="mt-1 text-sm opacity-80">How the deck editor shows the card under your mouse. Phones open the card instead.</p>
       <div className="mt-3 space-y-2">
         {OPTIONS.map((o) => (
-          <label key={o.value} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${mode === o.value ? "border-gold" : ""}`}>
-            <input type="radio" name="preview" checked={mode === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-gold" />
+          <label key={o.value} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${mode === o.value ? "border-accent" : ""}`}>
+            <input type="radio" name="preview" checked={mode === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-accent" />
             <span>
               <span className="block font-medium">{o.name}</span>
               <span className="block text-sm opacity-80">{o.about}</span>

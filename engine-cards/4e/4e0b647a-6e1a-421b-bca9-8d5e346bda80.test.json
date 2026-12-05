@@ -1,0 +1,222 @@
+{
+  "card": "4e0b647a-6e1a-421b-bca9-8d5e346bda80",
+  "name": "Unearth",
+  "tests": [
+    {
+      "name": "Unearth returns a creature card with mana value 3 or less from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unearth"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Ruby Golem",
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unearth"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Slow Thought",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Unearth"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unearth with no legal target can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unearth"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unearth"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Unearth"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Unearth cycling {2}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unearth"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unearth",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Unearth"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Unearth cycling can't be paid with one land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unearth"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unearth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Unearth"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

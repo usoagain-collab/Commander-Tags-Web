@@ -1,0 +1,186 @@
+{
+  "card": "2f9263d7-916f-4535-95d2-888ab73cf339",
+  "name": "Luxior, Giada's Gift",
+  "tests": [
+    {
+      "name": "Luxior: equip planeswalker {1} onto Liliana of the Veil (3 loyalty): a 3/3 creature that isn't a planeswalker; Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luxior, Giada's Gift",
+              {
+                "card": "Liliana of the Veil",
+                "counters": {
+                  "loyalty": 3
+                }
+              },
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luxior, Giada's Gift",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Liliana of the Veil"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Luxior, Giada's Gift",
+          "to": "Liliana of the Veil"
+        },
+        {
+          "chars": "Liliana of the Veil",
+          "types": [
+            "Creature"
+          ],
+          "notTypes": [
+            "Planeswalker"
+          ],
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "counters": "Liliana of the Veil",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Luxior: equip {3} onto Grizzly Bears with two +1/+1 counters: 4/4 plus 2/2 = 6/6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luxior, Giada's Gift",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luxior, Giada's Gift",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Luxior, Giada's Gift",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Luxior: equipped creature with no counters gets nothing (Grizzly Bears stays 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Luxior, Giada's Gift",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Luxior: equip {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luxior, Giada's Gift",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luxior, Giada's Gift",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Luxior, Giada's Gift",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

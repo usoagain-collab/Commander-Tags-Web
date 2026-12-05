@@ -1,0 +1,273 @@
+{
+  "card": "3da5977a-36d4-4f32-ab9b-8b93809d818d",
+  "name": "Time Sieve",
+  "tests": [
+    {
+      "name": "Time Sieve: {T}, sacrifice five Trinkets: you take an extra turn after this one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Time Sieve",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Time Sieve",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Trinket"
+              ],
+              "count": 5
+            },
+            {
+              "tapped": "Time Sieve"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Time Sieve"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Time Sieve: it can be one of the five artifacts it sacrifices (602.2: tap and sacrifice it as costs)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Time Sieve",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Time Sieve",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Time Sieve",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Time Sieve",
+            "Trinket",
+            "Trinket",
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Time Sieve",
+            "Trinket"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Time Sieve: only four artifacts in all, the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Time Sieve",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Time Sieve",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Time Sieve",
+            "Trinket"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Time Sieve",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Time Sieve: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Time Sieve",
+                "tapped": true
+              },
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Time Sieve",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Time Sieve: without activating it, the next turn is seat 1's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Time Sieve",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 1,
+            "number": 2
+          }
+        }
+      ]
+    }
+  ]
+}

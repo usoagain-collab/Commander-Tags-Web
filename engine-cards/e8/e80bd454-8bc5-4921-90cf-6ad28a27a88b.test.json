@@ -1,0 +1,197 @@
+{
+  "card": "e80bd454-8bc5-4921-90cf-6ad28a27a88b",
+  "name": "Grasslands",
+  "tests": [
+    {
+      "name": "Grasslands enters tapped, so its ability can't be used that turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grasslands"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Grasslands"
+        },
+        {
+          "refused": {
+            "activate": "Grasslands",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grasslands"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grasslands"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grasslands: {T}, sacrifice finds a Forest or Plains card (Savannah counts; not Island or Grizzly Bears), untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grasslands"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Savannah",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grasslands",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grasslands"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah",
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Savannah",
+          "is": false
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Grasslands with no Forest or Plains in the library: finds nothing, still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grasslands"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grasslands",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grasslands"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Grasslands has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grasslands"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grasslands"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "manaAdded"
+        },
+        {
+          "tapped": "Grasslands",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

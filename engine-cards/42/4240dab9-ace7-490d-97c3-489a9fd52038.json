@@ -1,0 +1,86 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "4240dab9-ace7-490d-97c3-489a9fd52038",
+  "name": "Callidus Assassin",
+  "oracleHash": "c761d6646be4e93f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flash"
+        },
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "may": {
+                "prompt": "Enter tapped as a copy of a creature?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "zone": "battlefield"
+                      },
+                      "prompt": "Choose a creature to copy",
+                      "as": "orig"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "self",
+                      "do": {
+                        "copyOf": {
+                          "of": "$orig",
+                          "except": {
+                            "abilities": [
+                              {
+                                "kind": "triggered",
+                                "when": {
+                                  "event": "enters",
+                                  "object": "self"
+                                },
+                                "targets": [
+                                  {
+                                    "id": "t",
+                                    "select": {
+                                      "type": "creature",
+                                      "other": true,
+                                      "sameName": "self"
+                                    },
+                                    "count": {
+                                      "min": 0,
+                                      "max": 1
+                                    }
+                                  }
+                                ],
+                                "effect": [
+                                  {
+                                    "destroy": "$t"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "enterTapped": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

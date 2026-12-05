@@ -1,0 +1,251 @@
+{
+  "card": "0a85402a-e3be-4ebb-8001-9d9a20dde7e8",
+  "name": "Fungal Plots",
+  "tests": [
+    {
+      "name": "Fungal Plots: {1}{G}, exile Grizzly Bears (a creature card, not Slow Thought) from your graveyard: a 1/1 Saproling",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fungal Plots",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fungal Plots",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ]
+        },
+        {
+          "chars": "Saproling",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fungal Plots with no creature card in your graveyard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fungal Plots",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fungal Plots",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fungal Plots"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Fungal Plots: sacrifice two Saprolings: gain 2 life and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fungal Plots",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fungal Plots",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Fungal Plots",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Fungal Plots",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Saproling",
+            "Saproling"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Saproling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fungal Plots: with one Saproling, the sacrifice-two ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fungal Plots",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fungal Plots",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Fungal Plots",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

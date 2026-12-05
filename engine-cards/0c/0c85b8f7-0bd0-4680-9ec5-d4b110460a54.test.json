@@ -1,0 +1,182 @@
+{
+  "card": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54",
+  "name": "Fabled Passage",
+  "tests": [
+    {
+      "name": "fewer than four lands after: the land stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fabled Passage",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fabled Passage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Fabled Passage"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fabled Passage"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "life": 40,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "four or more lands after: untap that land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fabled Passage",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fabled Passage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "nonbasic lands with a basic type can't be found",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fabled Passage"
+            ],
+            "library": [
+              "Breeding Pool",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fabled Passage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Breeding Pool"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    }
+  ]
+}

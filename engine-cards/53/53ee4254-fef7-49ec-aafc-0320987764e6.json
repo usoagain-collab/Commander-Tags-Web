@@ -1,0 +1,100 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "53ee4254-fef7-49ec-aafc-0320987764e6",
+  "name": "Kynaios and Tiro of Meletis",
+  "oracleHash": "a26deb2241137548",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "draw": 1
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "didnt": "noLand"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "zone": "hand",
+                        "owner": "$p",
+                        "type": "land"
+                      },
+                      "player": "$p",
+                      "count": {
+                        "min": 0,
+                        "max": 1
+                      },
+                      "prompt": "You may put a land card from your hand onto the battlefield",
+                      "as": "l"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$l",
+                      "to": "battlefield",
+                      "underControlOf": "$p"
+                    }
+                  },
+                  {
+                    "let": {
+                      "didnt": {
+                        "test": {
+                          "and": [
+                            {
+                              "compare": [
+                                {
+                                  "count": "$l"
+                                },
+                                "==",
+                                0
+                              ]
+                            },
+                            {
+                              "not": {
+                                "samePlayer": [
+                                  "$p",
+                                  "you"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$noLand",
+                "as": "q",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 1,
+                      "player": "$q"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "card": "debce64a-18bd-42f5-9e85-158c2242e9e9",
+  "name": "Deepglow Skate",
+  "tests": [
+    {
+      "name": "Deepglow Skate doubles each kind of counter on the chosen permanents; an unchosen one keeps its counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deepglow Skate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2,
+                  "charge": 1
+                }
+              },
+              {
+                "card": "Trinket",
+                "counters": {
+                  "charge": 3
+                }
+              },
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deepglow Skate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 6
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Deepglow Skate can target the opponent's Goblin Raider: one -1/-1 counter becomes two and it dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deepglow Skate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Goblin Raider",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deepglow Skate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Goblin Raider@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deepglow Skate with no targets chosen: nothing changes",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deepglow Skate"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deepglow Skate"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Deepglow Skate"
+          ]
+        }
+      ]
+    }
+  ]
+}

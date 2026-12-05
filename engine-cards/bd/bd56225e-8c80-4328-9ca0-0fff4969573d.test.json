@@ -1,0 +1,188 @@
+{
+  "card": "bd56225e-8c80-4328-9ca0-0fff4969573d",
+  "name": "Battlemage's Bracers",
+  "tests": [
+    {
+      "name": "Battlemage's Bracers: summoning-sick Grizzly Bears equipped with it has haste and attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Battlemage's Bracers",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Battlemage's Bracers: pay {1} to copy Steel Hellkite's +1/+0 ability, 7/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Battlemage's Bracers",
+                "attachedTo": "Steel Hellkite"
+              },
+              "Steel Hellkite",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Steel Hellkite",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Steel Hellkite",
+          "power": 7,
+          "toughness": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Battlemage's Bracers: a mana ability (equipped Llanowar Elves tapping for {G}) isn't copied",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Battlemage's Bracers",
+                "attachedTo": "Llanowar Elves"
+              },
+              "Llanowar Elves",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Battlemage's Bracers equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Battlemage's Bracers",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Battlemage's Bracers",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Battlemage's Bracers",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

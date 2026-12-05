@@ -1,0 +1,158 @@
+{
+  "card": "c761f71c-785c-4533-a2b7-2da3667688b8",
+  "name": "Dunes of the Dead",
+  "tests": [
+    {
+      "name": "Dunes of the Dead taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dunes of the Dead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Dunes of the Dead"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Dunes of the Dead"
+        }
+      ]
+    },
+    {
+      "name": "Dunes of the Dead destroyed by Strip Mine: its controller (seat 1) gets a 2/2 black Zombie",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Strip Mine"
+            ]
+          },
+          {
+            "battlefield": [
+              "Dunes of the Dead"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Strip Mine",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Dunes of the Dead"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Dunes of the Dead"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Zombie"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Zombie"
+          ],
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Dunes of the Dead returned to hand by Dimir Aqueduct: no Zombie (not put into a graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dimir Aqueduct"
+            ],
+            "battlefield": [
+              "Dunes of the Dead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Dimir Aqueduct"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Dunes of the Dead"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dunes of the Dead"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

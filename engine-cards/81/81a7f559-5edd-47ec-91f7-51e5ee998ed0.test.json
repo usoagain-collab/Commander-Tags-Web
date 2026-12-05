@@ -1,0 +1,238 @@
+{
+  "card": "81a7f559-5edd-47ec-91f7-51e5ee998ed0",
+  "name": "Bloodforged Battle-Axe",
+  "tests": [
+    {
+      "name": "Bloodforged Battle-Axe: equipped Grizzly Bears (4/2) deals combat damage to the player: a token copy of the Axe is made",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Bloodforged Battle-Axe",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodforged Battle-Axe"
+          ],
+          "count": 3
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "attached": "Bloodforged Battle-Axe",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Bloodforged Battle-Axe: equip {2} attaches it to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodforged Battle-Axe",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bloodforged Battle-Axe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Bloodforged Battle-Axe",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Bloodforged Battle-Axe: equip {2} with one Mountain is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bloodforged Battle-Axe",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bloodforged Battle-Axe",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Bloodforged Battle-Axe",
+          "to": null
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Bloodforged Battle-Axe: blocked by Hill Giant, the equipped Grizzly Bears deals no damage to a player: no copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Bloodforged Battle-Axe",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodforged Battle-Axe"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

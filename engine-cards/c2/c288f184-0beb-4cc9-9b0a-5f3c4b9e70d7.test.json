@@ -1,0 +1,235 @@
+{
+  "card": "c288f184-0beb-4cc9-9b0a-5f3c4b9e70d7",
+  "name": "Eye of Nidhogg",
+  "tests": [
+    {
+      "name": "Eye of Nidhogg on seat 1's Grizzly Bears: a black 4/2 Dragon (no longer a Bear or green) with flying and deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eye of Nidhogg"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eye of Nidhogg"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Eye of Nidhogg",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Dragon"
+          ],
+          "notSubtypes": [
+            "Bear"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eye of Nidhogg sets base P/T: a +1/+1 counter still applies (5/3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eye of Nidhogg",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Eye of Nidhogg goads: seat 1's enchanted creature must attack, and not seat 0 when seat 2 can be attacked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eye of Nidhogg",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eye of Nidhogg returns to its owner's hand when the creature is exiled (Swords: seat 1 gains 4 from the 4/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              {
+                "card": "Eye of Nidhogg",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eye of Nidhogg"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            44
+          ]
+        }
+      ]
+    }
+  ]
+}

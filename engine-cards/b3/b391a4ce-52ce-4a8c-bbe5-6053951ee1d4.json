@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b391a4ce-52ce-4a8c-bbe5-6053951ee1d4",
+  "name": "Theater of Horrors",
+  "oracleHash": "7b2237e4f7feb840",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "move": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 1
+                  }
+                },
+                "to": "exile",
+                "link": "theater"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "if": {
+            "and": [
+              {
+                "isTurnOf": "you"
+              },
+              {
+                "compare": [
+                  {
+                    "lifeLost": "opponents"
+                  },
+                  ">=",
+                  1
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "permission": {
+                "from": "exile",
+                "linked": "theater",
+                "what": "cards"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{3}{R}",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "anyOf": [
+                  {
+                    "kind": "player",
+                    "player": "opponent"
+                  },
+                  {
+                    "type": "planeswalker"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

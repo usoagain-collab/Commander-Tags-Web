@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "920c4df3-9517-44cd-8304-28b1ef69d60e",
+  "name": "Colfenor's Urn",
+  "oracleHash": "61e033b9e6fe8785",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "toughness": {
+                ">=": 4
+              },
+              "owner": "you"
+            },
+            "as": {
+              "object": "c"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile it with Colfenor's Urn?",
+                "do": [
+                  {
+                    "move": {
+                      "object": {
+                        "follow": "$c",
+                        "to": "graveyard"
+                      },
+                      "to": "exile",
+                      "link": "urn"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end"
+          },
+          "if": {
+            "compare": [
+              {
+                "count": {
+                  "linked": "urn",
+                  "zone": "exile"
+                }
+              },
+              ">=",
+              3
+            ]
+          },
+          "effect": [
+            {
+              "sacrifice": {
+                "object": "self",
+                "as": "sac"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$sac"
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "returnToBattlefield": {
+                    "objects": {
+                      "select": {
+                        "linked": "urn",
+                        "zone": "exile"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

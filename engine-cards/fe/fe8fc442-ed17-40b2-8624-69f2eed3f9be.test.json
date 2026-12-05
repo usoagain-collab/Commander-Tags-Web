@@ -1,0 +1,192 @@
+{
+  "card": "fe8fc442-ed17-40b2-8624-69f2eed3f9be",
+  "name": "Nesting Dovehawk",
+  "tests": [
+    {
+      "name": "Nesting Dovehawk: at the beginning of combat it populates your Grizzly Bears token, and the new token puts a +1/+1 counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Dovehawk",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ],
+              "count": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nesting Dovehawk",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Nesting Dovehawk",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Nesting Dovehawk with no creature token: populate makes nothing (a nontoken Grizzly Bears isn't copied), no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nesting Dovehawk",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "counters": "Nesting Dovehawk",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Nesting Dovehawk: Dragon Fodder's two Goblin tokens give it two +1/+1 counters; flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dragon Fodder"
+            ],
+            "battlefield": [
+              "Nesting Dovehawk",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dragon Fodder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nesting Dovehawk",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "keywords": "Nesting Dovehawk",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nesting Dovehawk: a nontoken creature (Grizzly Bears) entering gives no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Nesting Dovehawk",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Nesting Dovehawk",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

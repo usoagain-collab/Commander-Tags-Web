@@ -1,0 +1,76 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "88929ea9-900f-4dbb-b16c-cf3bad4e410c",
+  "name": "Progenitor Mimic",
+  "oracleHash": "017b7aaf4033d55c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "may": {
+                "prompt": "Enter as a copy of a creature?",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "zone": "battlefield"
+                      },
+                      "prompt": "Choose a creature to copy",
+                      "as": "orig"
+                    }
+                  },
+                  {
+                    "continuous": {
+                      "affects": "self",
+                      "do": {
+                        "copyOf": {
+                          "of": "$orig",
+                          "except": {
+                            "abilities": [
+                              {
+                                "kind": "triggered",
+                                "when": {
+                                  "event": "beginStep",
+                                  "step": "upkeep",
+                                  "turnOf": "you"
+                                },
+                                "if": {
+                                  "not": {
+                                    "exists": {
+                                      "self": true,
+                                      "kind": "token"
+                                    }
+                                  }
+                                },
+                                "effect": [
+                                  {
+                                    "copy": {
+                                      "object": "self"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

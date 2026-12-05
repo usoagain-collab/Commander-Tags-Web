@@ -1,0 +1,247 @@
+{
+  "card": "19918740-f6e3-40cd-9848-3c7a852a6c2a",
+  "name": "The Raven Man",
+  "tests": [
+    {
+      "name": "The Raven Man {3}{B},{T}: the opponent discards Grizzly Bears; at your end step a 1/1 black flying Bird that can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Raven Man",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Raven Man",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Bird",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Bird"
+          ]
+        },
+        {
+          "keywords": "Bird",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "The Raven Man"
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "The Raven Man: no card discarded this turn, no Bird at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Raven Man"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "The Raven Man: the opponent discards to Tormenting Voice on their turn, so The Raven Man's controller gets a Bird at that end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Raven Man"
+            ]
+          },
+          {
+            "hand": [
+              "Tormenting Voice",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Tormenting Voice"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bird"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Bird"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Tormenting Voice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Raven Man: a tapped one can't make opponents discard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Raven Man",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Raven Man",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

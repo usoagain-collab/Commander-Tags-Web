@@ -1,0 +1,239 @@
+{
+  "card": "20535126-f811-4386-bdce-d73f30691724",
+  "name": "Smaug, Wicked Worm",
+  "tests": [
+    {
+      "name": "Smaug enters: the opponent controls two artifacts (Trinket, Ruby Golem), so two tapped Treasures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smaug, Wicked Worm"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Ruby Golem",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smaug, Wicked Worm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Smaug, Wicked Worm"
+          ],
+          "count": 8
+        },
+        {
+          "tapped": "Treasure"
+        },
+        {
+          "keywords": "Smaug, Wicked Worm",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smaug enters with the opponent controlling no artifacts: no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smaug, Wicked Worm"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smaug, Wicked Worm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Smaug: Lightning Bolt cast with Treasure mana: draw a card and lose 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Smaug, Wicked Worm",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "R"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            37
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Smaug: Lightning Bolt paid from a Mountain (Treasure unused): no trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Smaug, Wicked Worm",
+              "Mountain",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

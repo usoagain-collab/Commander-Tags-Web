@@ -1,0 +1,150 @@
+{
+  "card": "ffdad8fb-69ee-40d3-b2eb-b0aee0a5becc",
+  "name": "Test of Endurance",
+  "tests": [
+    {
+      "name": "Test of Endurance: at 50 life in your upkeep, you win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Test of Endurance"
+            ],
+            "life": 50
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "Test of Endurance: at 49 life it doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Test of Endurance"
+            ],
+            "life": 49
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Test of Endurance: life drops below 50 before it resolves (Lightning Bolt), so no win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Test of Endurance"
+            ],
+            "life": 51
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            48,
+            40
+          ]
+        },
+        {
+          "lost": []
+        },
+        {
+          "stack": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ]
+    }
+  ]
+}

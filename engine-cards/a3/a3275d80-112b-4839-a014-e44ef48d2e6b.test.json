@@ -1,0 +1,251 @@
+{
+  "card": "a3275d80-112b-4839-a014-e44ef48d2e6b",
+  "name": "Kishla Skimmer",
+  "tests": [
+    {
+      "name": "Kishla Skimmer: Reanimate takes Hill Giant out of your graveyard on your turn, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Kishla Skimmer",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Kishla Skimmer",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kishla Skimmer triggers only once each turn: a second Reanimate draws nothing more",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate",
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Kishla Skimmer",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kishla Skimmer: a card leaving the opponent's graveyard (your Reanimate on their Hill Giant) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Kishla Skimmer",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kishla Skimmer: during the opponent's turn, their Reanimate taking Hill Giant from your graveyard doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kishla Skimmer"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

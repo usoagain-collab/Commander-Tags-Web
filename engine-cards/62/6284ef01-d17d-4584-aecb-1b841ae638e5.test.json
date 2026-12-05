@@ -1,0 +1,180 @@
+{
+  "card": "6284ef01-d17d-4584-aecb-1b841ae638e5",
+  "name": "Deafening Silence",
+  "tests": [
+    {
+      "name": "Deafening Silence: a second noncreature spell (Quick Thought) in a turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Deafening Silence",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Deafening Silence counts itself: after casting it, Quick Thought is refused the same turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deafening Silence",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deafening Silence"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deafening Silence: creature spells are free to follow (Quick Thought, then Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Deafening Silence",
+              "Island",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deafening Silence is per player: seat 1 can still cast a Quick Thought after seat 0 cast one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Deafening Silence",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 2
+        }
+      ]
+    }
+  ]
+}

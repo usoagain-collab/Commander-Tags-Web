@@ -1,0 +1,291 @@
+{
+  "card": "81c70ae7-3c18-4c9b-8505-e4db9e0e6518",
+  "name": "Wishclaw Talisman",
+  "tests": [
+    {
+      "name": "Wishclaw Talisman enters with three wish counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wishclaw Talisman"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wishclaw Talisman"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Wishclaw Talisman",
+          "kind": "wish",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wishclaw Talisman"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wishclaw Talisman: tutor a card, then an opponent gains control of it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wishclaw Talisman",
+                "counters": {
+                  "wish": 3
+                }
+              },
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wishclaw Talisman",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Wishclaw Talisman",
+              "kind": "wish",
+              "is": 2
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "chars": "Wishclaw Talisman",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Wishclaw Talisman"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wishclaw Talisman: the new controller can use it on their turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wishclaw Talisman",
+                "counters": {
+                  "wish": 3
+                }
+              },
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wishclaw Talisman",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Wishclaw Talisman@1",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Wishclaw Talisman",
+          "controller": 0
+        },
+        {
+          "counters": "Wishclaw Talisman",
+          "kind": "wish",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Wishclaw Talisman: only during your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wishclaw Talisman",
+                "counters": {
+                  "wish": 3
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Wishclaw Talisman",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Wishclaw Talisman",
+          "kind": "wish",
+          "is": 3
+        },
+        {
+          "tapped": "Wishclaw Talisman",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Wishclaw Talisman with no wish counters can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wishclaw Talisman",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wishclaw Talisman",
+            "ability": 0
+          },
+          "match": "wish counter"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Wishclaw Talisman",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "chars": "Wishclaw Talisman",
+          "controller": 0
+        }
+      ]
+    }
+  ]
+}

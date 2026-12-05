@@ -1,0 +1,244 @@
+{
+  "card": "5e166b42-252e-4f34-9610-dcddc04a62ff",
+  "name": "Auron, Venerated Guardian",
+  "tests": [
+    {
+      "name": "Auron attacks: +1/+1 counter, then exile seat 1's Grizzly Bears (power 2 < 3); Hill Giant (power 3) isn't offered; vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Auron, Venerated Guardian"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Auron, Venerated Guardian": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Auron, Venerated Guardian",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Auron, Venerated Guardian"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Auron, Venerated Guardian",
+          "power": 3,
+          "toughness": 6
+        },
+        {
+          "tapped": "Auron, Venerated Guardian",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Auron leaves the battlefield: the exiled Grizzly Bears returns to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Auron, Venerated Guardian",
+              "Plains"
+            ],
+            "hand": [
+              "Swords to Plowshares"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Auron, Venerated Guardian": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Auron, Venerated Guardian"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Auron, Venerated Guardian"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auron with no creature of power less than 3 to exile: still gets the counter, nothing exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Auron, Venerated Guardian"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Auron, Venerated Guardian": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Auron, Venerated Guardian",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

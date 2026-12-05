@@ -1,0 +1,371 @@
+{
+  "card": "fe9f6825-597b-4d80-ab7c-f4ee4e824b6f",
+  "name": "Summon: Bahamut",
+  "tests": [
+    {
+      "name": "Summon: Bahamut: cast for {9}, a 9/9 flyer with 1 lore counter; chapter I destroys the opponent's Charm Bauble (lands aren't targets)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Bahamut"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Bahamut"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "counters": "Summon: Bahamut",
+          "kind": "lore",
+          "is": 1
+        },
+        {
+          "chars": "Summon: Bahamut",
+          "power": 9,
+          "toughness": 9,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "subtypes": [
+            "Saga",
+            "Dragon"
+          ]
+        },
+        {
+          "keywords": "Summon: Bahamut",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Bahamut chapter I is up to one target: choosing none destroys nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Bahamut"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Bahamut"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Bahamut"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Bahamut chapter II (second lore counter, next precombat main) destroys the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Bahamut",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Bahamut",
+              "kind": "lore",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Bahamut"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Bahamut chapter III draws two cards (plus the draw step's card)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Bahamut",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Bahamut",
+              "kind": "lore",
+              "is": 3
+            },
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Bahamut"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Bahamut chapter IV deals damage equal to the mana value of your other permanents (Sol Ring 1 + Trinket 1 + Ruby Golem 3 = 5; the opponent's Big Colossus doesn't count), then it's sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Bahamut",
+                "counters": {
+                  "lore": 3
+                }
+              },
+              "Sol Ring",
+              "Trinket",
+              "Ruby Golem",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Bahamut",
+              "kind": "lore",
+              "is": 4
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Summon: Bahamut"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Summon: Bahamut"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "card": "f496ff42-3644-494a-9f21-27f781ee880b",
+  "name": "Codsworth, Handy Helper",
+  "tests": [
+    {
+      "name": "Codsworth, Handy Helper taps for {W}{W}, which pays for Swiftfoot Boots (an Equipment spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swiftfoot Boots"
+            ],
+            "battlefield": [
+              "Codsworth, Handy Helper"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Codsworth, Handy Helper",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "W": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Swiftfoot Boots"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swiftfoot Boots"
+          ]
+        },
+        {
+          "tapped": "Codsworth, Handy Helper"
+        }
+      ]
+    },
+    {
+      "name": "Codsworth, Handy Helper's {W}{W} can't pay for Savannah Lions (not an Aura or Equipment): the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Codsworth, Handy Helper"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Codsworth, Handy Helper: {T} attaches your Swiftfoot Boots to your Grizzly Bears; a tapped Codsworth is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Codsworth, Handy Helper",
+              "Swiftfoot Boots",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Codsworth, Handy Helper",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Swiftfoot Boots"
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Swiftfoot Boots",
+              "to": "Grizzly Bears"
+            },
+            {
+              "tapped": "Codsworth, Handy Helper"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Codsworth, Handy Helper",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swiftfoot Boots",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Codsworth, Handy Helper gives your commander Grizzly Bears ward {2}: the opponent's Lightning Bolt is countered when they don't pay; Savannah Lions has no ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Codsworth, Handy Helper",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Savannah Lions",
+              "lacks": [
+                "ward"
+              ]
+            },
+            {
+              "keywords": "Codsworth, Handy Helper",
+              "lacks": [
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "card": "797c2b1c-c373-4735-b397-f561559c7c61",
+  "name": "Regal Behemoth",
+  "tests": [
+    {
+      "name": "Regal Behemoth enters: you become the monarch; a Forest then adds {G} plus one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regal Behemoth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regal Behemoth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "becameMonarch"
+            }
+          ]
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseColor"
+            }
+          ]
+        },
+        {
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Regal Behemoth: not the monarch (Behemoth was already there), a Forest adds only {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Regal Behemoth",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 0,
+            "B": 0,
+            "R": 0,
+            "W": 0
+          }
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Regal Behemoth: as the monarch you draw at your end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Regal Behemoth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Regal Behemoth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "keywords": "Regal Behemoth",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "card": "abaddcce-9039-4b4e-baf8-fdab304b5c52",
+  "name": "Sword of Hours",
+  "tests": [
+    {
+      "name": "Sword of Hours equip {2} onto Grizzly Bears; attacking puts a +1/+1 counter on it; its combat damage rolls a d12",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of Hours",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Hours",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "event": "dieRolled",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Sword of Hours: a 1/1 Elvish Scout with the counter (2/2) deals 2; a d12 above 2 doubles its +1/+1 counters to 2 (seed 1 rolls above 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sword of Hours",
+                "attachedTo": "Elvish Scout"
+              },
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ],
+        "seed": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "counters": "Elvish Scout",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Sword of Hours equip {2} with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of Hours",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Hours",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Sword of Hours",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

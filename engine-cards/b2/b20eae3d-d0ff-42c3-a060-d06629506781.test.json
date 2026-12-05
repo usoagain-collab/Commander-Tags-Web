@@ -1,0 +1,195 @@
+{
+  "card": "b20eae3d-d0ff-42c3-a060-d06629506781",
+  "name": "Inventory Management",
+  "tests": [
+    {
+      "name": "Inventory Management moves Rancor (from Grizzly Bears) and the unattached Skullclamp onto Hill Giant: 6/2 with trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inventory Management"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Skullclamp",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inventory Management"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Rancor",
+          "to": "Hill Giant"
+        },
+        {
+          "attached": "Skullclamp",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 6,
+          "toughness": 2
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Inventory Management has split second: seat 1 can't cast Quick Thought while it is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inventory Management"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Skullclamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inventory Management"
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Inventory Management: only creatures you control are offered (not seat 1's Savannah Lions)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inventory Management"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Skullclamp",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inventory Management"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Skullclamp",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

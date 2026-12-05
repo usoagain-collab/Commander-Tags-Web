@@ -1,0 +1,240 @@
+{
+  "card": "249fdd3e-376c-4ec2-a612-4353e0e61ee2",
+  "name": "The Seedcore",
+  "tests": [
+    {
+      "name": "The Seedcore's any-color mana ({G}) casts Venerated Rotpriest, a Phyrexian creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Venerated Rotpriest"
+            ],
+            "battlefield": [
+              "The Seedcore"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Seedcore",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Venerated Rotpriest"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Venerated Rotpriest"
+          ]
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Seedcore's any-color mana can't cast Elvish Scout (not Phyrexian): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "The Seedcore"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Seedcore",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Elvish Scout"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Seedcore corrupted ability refused while the opponent has no poison counters; its first mana ability still adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Seedcore",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Seedcore",
+            "ability": 0
+          }
+        },
+        {
+          "mana": "The Seedcore",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "The Seedcore corrupted: after three Prologue to Phyresis (3 poison), Elvish Scout (1/1) gets +2/+1; Grizzly Bears (2/2) isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Prologue to Phyresis",
+              "Prologue to Phyresis",
+              "Prologue to Phyresis"
+            ],
+            "battlefield": [
+              "The Seedcore",
+              "Elvish Scout",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Prologue to Phyresis",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Prologue to Phyresis",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Prologue to Phyresis",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "The Seedcore",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Elvish Scout",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "The Seedcore"
+        }
+      ]
+    }
+  ]
+}

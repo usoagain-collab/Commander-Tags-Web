@@ -3,56 +3,17 @@
 // Bracket targeting in the editor (Phase 5b): the header badge, the one place that says the deck is above its
 // target, and the Bracket panel it opens (target picker and every finding). Nothing is ever blocked.
 import { useState } from "react";
-import { bracketSections, estimateLabel, overTarget, type BracketEstimate, type Finding } from "@/lib/brackets/evaluate";
-import { BRACKETS, COMBO_TAG_NAMES, type BracketNumber } from "@/lib/brackets/rules";
-import type { CardSummary, DeckLine } from "@/lib/deck/model";
+import { bracketSections, estimateLabel, overTarget, type BracketEstimate, type Finding } from "@/core/brackets/evaluate";
+import { BRACKETS, COMBO_TAG_NAMES, type BracketNumber } from "@/core/brackets/rules";
+import type { CardSummary, DeckLine } from "@/core/deck/model";
 import { useCombosOneAway } from "@/lib/brackets/use-one-away";
 import { GlassOverlay } from "./glass-overlay";
-import { bandWords, type PowerEstimate } from "@/lib/brackets/power";
-import { SPEED, turnWords } from "@/lib/brackets/speed";
+import { bandWords, type PowerEstimate } from "@/core/brackets/power";
+import { SPEED, turnWords } from "@/core/brackets/speed";
+import { ExternalLink } from "@/components/icons/external-link";
+import { TriangleAlert } from "@/components/icons/triangle-alert";
 
-/** Below this many cards, "on target" says more than the cards can prove (stress test, Nov 2026). */
-export const BRACKET_VERDICT_MIN = 60;
-
-/** "Bracket 3 · cards 4+": target and estimate; amber when the cards go above the target. */
-export function BracketBadge({
-  target,
-  estimate,
-  size,
-  active,
-  onClick,
-}: {
-  target: BracketNumber;
-  estimate: BracketEstimate | null;
-  /** Cards in the deck (commander + mainboard). */
-  size: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  const over = estimate ? estimate.floor > target : false;
-  // Going over the target is news at any size; being on it only means something once most of the deck is in.
-  const verdict = !estimate ? "" : over ? `cards fit ${estimateLabel(estimate.floor)}` : size < BRACKET_VERDICT_MIN ? "too early to tell" : "on target";
-  const reasons = estimate ? overTarget(estimate, target).map((f) => f.label) : [];
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      title={over ? `Above your target:\n${reasons.join("\n")}\nClick for details.` : "Target bracket, and the bracket this deck's cards fit. Click for details."}
-      className={`min-h-9 rounded-lg border bg-background/65 px-3 text-sm backdrop-blur ${
-        active
-          ? "border-gold bg-gold text-gold-ink"
-          : over
-            ? "border-amber-500 bg-amber-400/15 text-amber-800 dark:text-amber-300"
-            : "border-foreground/20"
-      }`}
-    >
-      Bracket {target}
-      <span className="opacity-80">{verdict && ` · ${verdict}`}</span>
-      {over && <span aria-label="above target"> ⚠</span>}
-    </button>
-  );
-}
+export { BracketBadge, BRACKET_VERDICT_MIN, cardFlag } from "./bracket-badge";
 
 /** The whole screen under frosted glass: the target, then every card and combo behind the estimate. */
 export function BracketPanel({
@@ -112,7 +73,8 @@ export function BracketPanel({
               Bracket {target}: {BRACKETS[target - 1].name}
             </h2>
             <p className={`mt-1 text-base ${over ? "text-amber-300" : ""}`}>
-              {!estimate ? "Checking the cards…" : over ? `⚠ The cards fit ${estimateLabel(estimate.floor)}, above your target.` : `The cards fit ${estimateLabel(estimate.floor)}, within your target.`}
+              {over && estimate && <TriangleAlert size={16} aria-hidden className="mr-1.5 inline-block align-[-3px]" />}
+              {!estimate ? "Checking the cards…" : over ? `The cards fit ${estimateLabel(estimate.floor)}, above your target.` : `The cards fit ${estimateLabel(estimate.floor)}, within your target.`}
             </p>
             {reasons.length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-amber-300">
@@ -140,7 +102,7 @@ export function BracketPanel({
                 onClick={() => onTarget(b.n)}
                 title={b.blurb}
                 className={`min-h-11 rounded-lg border px-3 py-1.5 text-left ${
-                  target === b.n ? "border-gold bg-gold text-gold-ink" : "border-foreground/20 hover:bg-foreground/10"
+                  target === b.n ? "border-accent bg-accent text-accent-ink" : "border-foreground/20 hover:bg-foreground/10"
                 }`}
               >
                 <span className="font-semibold">{b.n}</span> {b.name}
@@ -206,7 +168,7 @@ export function BracketPanel({
                           rel="noreferrer"
                           className="mt-1 inline-block underline opacity-80 hover:opacity-100"
                         >
-                          How it works on Commander Spellbook ↗
+                          How it works on Commander Spellbook <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
                         </a>
                         {c.results.length > 0 && (
                           <ul className="mt-2 list-disc pl-4 opacity-85">
@@ -247,7 +209,7 @@ export function BracketPanel({
                         {c.results.slice(0, 2).join(" · ") || "Combo"} · Spellbook: {c.bracket_tag ? COMBO_TAG_NAMES[c.bracket_tag] ?? c.bracket_tag : "unrated"}
                       </p>
                       <a href={`https://commanderspellbook.com/combo/${c.id}/`} target="_blank" rel="noreferrer" className="underline opacity-80 hover:opacity-100">
-                        What else it needs ↗
+                        What else it needs <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
                       </a>
                     </div>
                   </li>
@@ -285,7 +247,7 @@ export function BracketPanel({
                           <li key={combo.id}>
                             with {lineOf.get(have)?.card.name ?? "a card in your deck"}: {combo.results.slice(0, 2).join(" · ") || "Combo"} ·{" "}
                             <a href={`https://commanderspellbook.com/combo/${combo.id}/`} target="_blank" rel="noreferrer" className="underline opacity-80 hover:opacity-100">
-                              How ↗
+                              How <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
                             </a>
                           </li>
                         ))}
@@ -354,7 +316,7 @@ function SectionHeading({ title, count, note, over }: { title: string; count: nu
         {title} <span className="tabular-nums opacity-70">({count})</span>
       </span>
       <span className={over ? "text-amber-300" : "opacity-70"}>
-        {over && "⚠ "}
+        {over && <TriangleAlert size={13} aria-hidden className="mr-1 inline-block align-[-2px]" />}
         {note}
       </span>
     </h3>
@@ -374,15 +336,6 @@ function CardButton({ line, onOpen }: { line: DeckLine; onOpen: (l: DeckLine) =>
 }
 
 const findingKey = (f: Finding) => (f.combo ? `combo:${f.combo.id}` : f.kind);
-
-/** Short words for a card's badge, e.g. "Game Changer" or "Combo with Thassa's Oracle". */
-export function cardFlag(f: Finding, oracleId: string, nameOf: (id: string) => string) {
-  if (f.kind === "game-changers") return "Game Changer";
-  if (f.kind === "mass-land-denial") return "Mass land denial";
-  if (f.kind === "extra-turns") return "Extra turn";
-  const other = f.cards.find((c) => c !== oracleId);
-  return `Combo with ${other ? nameOf(other) : "another card"}`;
-}
 
 /**
  * How it plays (v2): the points model behind "plays like N". Each part opens its cards, so the reason for the
@@ -441,7 +394,7 @@ function HowItPlays({
                 onClick={() => setOpen(open === p.key ? null : p.key)}
                 disabled={p.cards.length === 0}
                 aria-expanded={open === p.key}
-                className={`block w-full rounded-lg border px-3 py-2 text-left ${open === p.key ? "border-gold" : "border-foreground/15"} ${p.cards.length ? "hover:bg-foreground/5" : "cursor-default"}`}
+                className={`block w-full rounded-lg border px-3 py-2 text-left ${open === p.key ? "border-accent" : "border-foreground/15"} ${p.cards.length ? "hover:bg-foreground/5" : "cursor-default"}`}
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="font-medium">{p.label}</span>
@@ -450,7 +403,7 @@ function HowItPlays({
                   </span>
                 </span>
                 <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-foreground/10">
-                  <span className="block h-full rounded-full bg-gold" style={{ width: `${(p.points / p.max) * 100}%` }} />
+                  <span className="block h-full rounded-full bg-accent" style={{ width: `${(p.points / p.max) * 100}%` }} />
                 </span>
                 <span className="mt-1 block text-[13px] opacity-75">{p.detail}</span>
               </button>

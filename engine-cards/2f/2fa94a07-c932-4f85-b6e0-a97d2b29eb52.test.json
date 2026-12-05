@@ -1,0 +1,223 @@
+{
+  "card": "2fa94a07-c932-4f85-b6e0-a97d2b29eb52",
+  "name": "Electrostatic Field",
+  "tests": [
+    {
+      "name": "Electrostatic Field: casting Quick Thought (instant) deals 1 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Electrostatic Field",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Electrostatic Field: casting Slow Thought (sorcery) deals 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Electrostatic Field",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electrostatic Field: a creature spell (Grizzly Bears) and the opponent's Quick Thought don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Electrostatic Field",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electrostatic Field has defender: it isn't offered as an attacker, Grizzly Bears is",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Electrostatic Field",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Electrostatic Field"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {
+              "Electrostatic Field": "player:1"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Electrostatic Field",
+          "power": 0,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

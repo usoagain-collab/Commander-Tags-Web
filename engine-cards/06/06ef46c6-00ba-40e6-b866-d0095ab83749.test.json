@@ -1,0 +1,183 @@
+{
+  "card": "06ef46c6-00ba-40e6-b866-d0095ab83749",
+  "name": "Wave Goodbye",
+  "tests": [
+    {
+      "name": "Wave Goodbye returns each creature without a +1/+1 counter; Hill Giant with one stays, Trinket stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wave Goodbye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wave Goodbye"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wave Goodbye: a -1/-1 counter isn't a +1/+1 counter, so that Grizzly Bears is returned",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wave Goodbye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              {
+                "card": "Big Colossus",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wave Goodbye"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Wave Goodbye can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wave Goodbye"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wave Goodbye"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Wave Goodbye"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

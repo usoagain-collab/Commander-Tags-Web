@@ -1,0 +1,198 @@
+{
+  "card": "9043d8d5-b38a-406f-a44c-49f579c644f0",
+  "name": "Flood Plain",
+  "tests": [
+    {
+      "name": "Flood Plain enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flood Plain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Flood Plain"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Flood Plain"
+        }
+      ]
+    },
+    {
+      "name": "Flood Plain {T}, sacrifice: finds an Island (Plains or Island only) onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flood Plain"
+            ],
+            "library": [
+              "Forest",
+              "Swamp",
+              "Plains",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flood Plain",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Flood Plain"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Forest",
+                "Swamp",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Flood Plain"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Flood Plain can also find a Plains",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Flood Plain"
+            ],
+            "library": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Flood Plain",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "a tapped Flood Plain can't activate its search",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Flood Plain",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Flood Plain",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Flood Plain"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

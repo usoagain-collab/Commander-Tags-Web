@@ -1,0 +1,169 @@
+{
+  "card": "3ad69bfb-2e51-4fe9-8d2f-7d071a4f1c69",
+  "name": "Okina, Temple to the Grandfathers",
+  "tests": [
+    {
+      "name": "Okina taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Okina, Temple to the Grandfathers"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Okina, Temple to the Grandfathers",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Okina, Temple to the Grandfathers"
+        }
+      ]
+    },
+    {
+      "name": "Okina {G},{T}: Lone Legend gets +1/+1; nonlegendary Grizzly Bears isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Okina, Temple to the Grandfathers",
+              "Forest",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Okina, Temple to the Grandfathers",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend",
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Lone Legend",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Okina, Temple to the Grandfathers"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Okina's +1/+1 on Lone Legend ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Okina, Temple to the Grandfathers",
+              "Forest",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Okina, Temple to the Grandfathers",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Lone Legend",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "a tapped Okina can't pump",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Okina, Temple to the Grandfathers",
+                "tapped": true
+              },
+              "Forest",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Okina, Temple to the Grandfathers",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

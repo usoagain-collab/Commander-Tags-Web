@@ -1,0 +1,147 @@
+{
+  "card": "8a7183cc-161c-444d-a889-a17519c8061b",
+  "name": "Arcanis the Omnipotent",
+  "tests": [
+    {
+      "name": "Arcanis {T}: draw three cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arcanis the Omnipotent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcanis the Omnipotent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "tapped": "Arcanis the Omnipotent"
+        }
+      ]
+    },
+    {
+      "name": "Arcanis: summoning sick, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arcanis the Omnipotent",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Arcanis the Omnipotent",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Arcanis {2}{U}{U}: return Arcanis to its owner's hand (works while tapped)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Arcanis the Omnipotent",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcanis the Omnipotent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Arcanis the Omnipotent"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Arcanis the Omnipotent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arcanis: the return ability can't be paid with three Islands; rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arcanis the Omnipotent",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Arcanis the Omnipotent",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Arcanis the Omnipotent"
+          ]
+        }
+      ]
+    }
+  ]
+}

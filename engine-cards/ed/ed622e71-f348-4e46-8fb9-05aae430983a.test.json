@@ -1,0 +1,284 @@
+{
+  "card": "ed622e71-f348-4e46-8fb9-05aae430983a",
+  "name": "Ugin's Binding",
+  "tests": [
+    {
+      "name": "Ugin's Binding (devoid, colorless) returns seat 1's Hill Giant; not your Bears or seat 1's Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ugin's Binding"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Ugin's Binding",
+              "colors": []
+            }
+          ]
+        },
+        {
+          "cast": "Ugin's Binding"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ugin's Binding"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ugin's Binding in your graveyard: you cast Big Colossus (colorless, MV 7), exile Binding; every nonland permanent you don't control returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "graveyard": [
+              "Ugin's Binding"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Ugin's Binding"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ugin's Binding in your graveyard: declining keeps it there and returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "graveyard": [
+              "Ugin's Binding"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ugin's Binding"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ugin's Binding in your graveyard: a colored spell (Ancient Dragon, MV 6) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "graveyard": [
+              "Ugin's Binding"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ugin's Binding"
+          ]
+        }
+      ]
+    }
+  ]
+}

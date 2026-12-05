@@ -1,0 +1,209 @@
+{
+  "card": "fadf984c-c224-432a-87b9-b34f929b8409",
+  "name": "Temur Battlecrier",
+  "tests": [
+    {
+      "name": "Temur Battlecrier (power 4) makes Big Colossus cost {6}; Hill Giant (power 3) doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Temur Battlecrier",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Battlecrier with Hill Giant: five lands can't cast Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Temur Battlecrier",
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Battlecrier with Ancient Dragon (power 6): {2} less, Big Colossus for five lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Temur Battlecrier",
+              "Ancient Dragon",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Battlecrier on your turn: Battle Hymn costs {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Battle Hymn"
+            ],
+            "battlefield": [
+              "Temur Battlecrier",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Battle Hymn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Battle Hymn"
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Temur Battlecrier on an opponent's turn: no reduction, Battle Hymn can't be cast with one Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Battle Hymn"
+            ],
+            "battlefield": [
+              "Temur Battlecrier",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Battle Hymn"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Battle Hymn"
+          ]
+        }
+      ]
+    }
+  ]
+}

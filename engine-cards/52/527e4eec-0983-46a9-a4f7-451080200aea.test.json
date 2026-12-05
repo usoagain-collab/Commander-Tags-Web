@@ -1,0 +1,213 @@
+{
+  "card": "527e4eec-0983-46a9-a4f7-451080200aea",
+  "name": "Carnifex Demon",
+  "tests": [
+    {
+      "name": "Carnifex Demon enters with two -1/-1 counters: a 4/4 flier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Carnifex Demon"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Carnifex Demon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Carnifex Demon",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "chars": "Carnifex Demon",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Carnifex Demon",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carnifex Demon {B}, remove a -1/-1 counter: a -1/-1 counter on each other creature (both sides); Savannah Lions dies, the Demon grows to 5/5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Carnifex Demon",
+                "counters": {
+                  "-1/-1": 2
+                }
+              },
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Carnifex Demon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Carnifex Demon",
+              "kind": "-1/-1",
+              "is": 1
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Carnifex Demon",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Carnifex Demon",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Carnifex Demon with no -1/-1 counters can't pay the remove-a-counter cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Carnifex Demon",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Carnifex Demon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Carnifex Demon's ability needs {B}: with only an Island it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Carnifex Demon",
+                "counters": {
+                  "-1/-1": 2
+                }
+              },
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Carnifex Demon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Carnifex Demon",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "-1/-1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

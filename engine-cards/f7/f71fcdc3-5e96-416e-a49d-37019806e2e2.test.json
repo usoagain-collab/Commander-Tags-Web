@@ -1,0 +1,228 @@
+{
+  "card": "f71fcdc3-5e96-416e-a49d-37019806e2e2",
+  "name": "Lembas",
+  "tests": [
+    {
+      "name": "Lembas enters: scry 1 (Forest to the bottom), then draw Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lembas"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lembas"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "bottom": "Forest"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Lembas: scry 1 keeping Forest on top, then draw it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lembas"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lembas"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lembas: {2}, {T}, sacrifice: gain 3 life, and it's shuffled into your library from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lembas",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lembas",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Lembas"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Lembas"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lembas: one Island can't pay {2}, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lembas",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lembas",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lembas"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

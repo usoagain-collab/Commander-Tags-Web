@@ -1,0 +1,155 @@
+{
+  "card": "c11e84a1-dbda-429b-8cd6-fd0deaefc689",
+  "name": "Demand Answers",
+  "tests": [
+    {
+      "name": "discard a card, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Demand Answers",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Demand Answers"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Demand Answers"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "sacrifice an artifact, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Demand Answers"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Demand Answers"
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Demand Answers"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "no artifact and no other card in hand: the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Demand Answers"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Demand Answers"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Demand Answers"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

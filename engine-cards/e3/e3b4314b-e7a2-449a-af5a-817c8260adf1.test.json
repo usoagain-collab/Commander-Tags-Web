@@ -1,0 +1,236 @@
+{
+  "card": "e3b4314b-e7a2-449a-af5a-817c8260adf1",
+  "name": "Dinosaurs on a Spaceship",
+  "tests": [
+    {
+      "name": "Dinosaurs on a Spaceship suspend 4 for {3}{R}{W}: exiled with four time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dinosaurs on a Spaceship"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Dinosaurs on a Spaceship"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Dinosaurs on a Spaceship"
+          ]
+        },
+        {
+          "counters": "Dinosaurs on a Spaceship",
+          "kind": "time",
+          "is": 4
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Dinosaurs on a Spaceship suspend without {W}: refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dinosaurs on a Spaceship"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Dinosaurs on a Spaceship"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dinosaurs on a Spaceship"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dinosaurs on a Spaceship: a time counter removed in my upkeep makes a 2/2 red and white Dinosaur token with flying and haste",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Dinosaurs on a Spaceship",
+                "counters": {
+                  "time": 3
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Dinosaurs on a Spaceship",
+              "kind": "time",
+              "is": 2
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dinosaur"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Dinosaur",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "R",
+            "W"
+          ],
+          "subtypes": [
+            "Dinosaur"
+          ]
+        },
+        {
+          "keywords": "Dinosaur",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Dinosaurs on a Spaceship"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dinosaurs on a Spaceship: my other Dinosaur (Gigantosaurus) gets +1/+1, vigilance and trample; the opponent's doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dinosaurs on a Spaceship",
+              "Gigantosaurus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Gigantosaurus"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Gigantosaurus@0",
+          "power": 11,
+          "toughness": 11
+        },
+        {
+          "keywords": "Gigantosaurus@0",
+          "has": [
+            "vigilance",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Gigantosaurus@1",
+          "power": 10,
+          "toughness": 10
+        },
+        {
+          "keywords": "Gigantosaurus@1",
+          "lacks": [
+            "vigilance",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Dinosaurs on a Spaceship",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "keywords": "Dinosaurs on a Spaceship",
+          "has": [
+            "vigilance",
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

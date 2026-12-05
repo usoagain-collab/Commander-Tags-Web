@@ -1,0 +1,189 @@
+{
+  "card": "3969d1d6-0aed-4fa8-aa09-d9be50576fb4",
+  "name": "Geode Rager",
+  "tests": [
+    {
+      "name": "Geode Rager landfall goads seat 1's Hill Giant: it can't skip attacking on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Geode Rager"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geode Rager goad with 3 players: seat 1's goaded Hill Giant can't attack seat 0, attacks seat 2 for 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain"
+            ],
+            "battlefield": [
+              "Geode Rager"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hill Giant": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geode Rager has first strike; without a land entering, seat 1's Hill Giant isn't goaded",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Geode Rager"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Geode Rager",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "chars": "Geode Rager",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

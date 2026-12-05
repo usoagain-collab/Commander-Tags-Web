@@ -1,0 +1,259 @@
+{
+  "card": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e",
+  "name": "Mindslaver",
+  "tests": [
+    {
+      "name": "Mindslaver: {4}, {T}, sacrifice: seat 0 controls seat 1 during seat 1's next turn and casts seat 1's Grizzly Bears for them; seat 1 can't act",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mindslaver",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mindslaver",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mindslaver"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            },
+            {
+              "event": "playerControlled"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "pass": true
+          },
+          "seat": 1
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mindslaver: the control lasts one turn; on seat 1's following turn seat 1 decides again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mindslaver",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mindslaver",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "priority",
+          "seat": 1
+        },
+        {
+          "event": "playerControlEnded"
+        }
+      ]
+    },
+    {
+      "name": "Mindslaver: {4} can't be paid with three lands (rolled back, Mindslaver stays)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mindslaver",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mindslaver",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mindslaver"
+          ]
+        },
+        {
+          "tapped": "Mindslaver",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mindslaver: a tapped Mindslaver's {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mindslaver",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mindslaver",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mindslaver"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "card": "d9c2e674-11a9-47f0-8790-a53b62c43fe6",
+  "name": "Bedrock Tortoise",
+  "tests": [
+    {
+      "name": "Bedrock Tortoise: during your turn your creatures have hexproof; the opponent's Lightning Bolt can only target players",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bedrock Tortoise",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 1
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "player:0",
+            "player:1"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Bedrock Tortoise"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bedrock Tortoise: no hexproof on the opponent's turn; their Lightning Bolt kills Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bedrock Tortoise",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bedrock Tortoise"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bedrock Tortoise: Tortoise (0/6) deals 6, Tall Spider (1/3) deals 3, Grizzly Bears (2/2, not greater) deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bedrock Tortoise",
+              "Tall Spider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bedrock Tortoise": "player:1",
+            "Tall Spider": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bedrock Tortoise doesn't help the opponent: their attacking Tall Spider (1/3) deals 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bedrock Tortoise"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tall Spider": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

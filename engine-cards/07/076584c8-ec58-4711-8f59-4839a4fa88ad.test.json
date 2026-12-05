@@ -1,0 +1,315 @@
+{
+  "card": "076584c8-ec58-4711-8f59-4839a4fa88ad",
+  "name": "Battle at the Helvault",
+  "tests": [
+    {
+      "name": "Battle at the Helvault chapter I: exiles one non-Saga nonland permanent of each player (your Grizzly Bears, their Hill Giant); lands and the Saga aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Battle at the Helvault"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Battle at the Helvault"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains",
+                "Battle at the Helvault"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Battle at the Helvault",
+          "kind": "lore",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Battle at the Helvault: two targets controlled by the same player are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Battle at the Helvault"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Battle at the Helvault"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "targets": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Battle at the Helvault chapter II exiles Hill Giant; chapter III makes Avacyn, the Saga is sacrificed and Hill Giant returns to its owner",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Battle at the Helvault",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Avacyn"
+          ],
+          "lacks": [
+            "Battle at the Helvault"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Battle at the Helvault"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Battle at the Helvault chapter III: Avacyn is a legendary 8/8 white Angel token with flying, vigilance and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Battle at the Helvault",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Avacyn",
+          "power": 8,
+          "toughness": 8,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Angel"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        {
+          "keywords": "Avacyn",
+          "has": [
+            "flying",
+            "vigilance",
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Battle at the Helvault"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,8 +3,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { mergeTokens, type DeckToken } from "./token-merge";
+import { browserApi } from "@/api/browser";
+import { mergeTokens, type DeckToken } from "@/core/deck/token-merge";
 
 export type { DeckToken };
 
@@ -14,7 +14,7 @@ export const tokenImage = (printingId: string) =>
 
 /** The tokens the given cards make, re-asked a moment after the card list changes. */
 export function useDeckTokens(ids: string[]) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const key = useMemo(() => [...new Set(ids)].sort().join(","), [ids]);
   const [tokens, setTokens] = useState<DeckToken[] | null>(null);
   useEffect(() => {
@@ -24,13 +24,13 @@ export function useDeckTokens(ids: string[]) {
     }
     let live = true;
     const timer = setTimeout(async () => {
-      const { data, error } = await supabase.rpc("tokens_for", { p_ids: key.split(",") });
+      const { data, error } = await api.cards.tokens(key.split(","));
       if (live) setTokens(error ? [] : mergeTokens((data ?? []) as DeckToken[]));
     }, 300);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [key, supabase]);
+  }, [key, api]);
   return tokens;
 }

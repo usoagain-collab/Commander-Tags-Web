@@ -1,0 +1,161 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "15d5b198-edbe-40f3-87e2-d72f7f0c58ab",
+  "name": "Dance of the Dead",
+  "oracleHash": "294df67766c12447",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "enchant",
+          "select": {
+            "kind": "card",
+            "type": "creature",
+            "zone": "graveyard"
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "if": {
+            "exists": {
+              "is": "self",
+              "zone": "battlefield"
+            }
+          },
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "objects": {
+                  "attachedTo": "self"
+                },
+                "tapped": true,
+                "underControlOf": "you",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "removeAbility": [
+                    "enchant"
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "enchant",
+                      "select": {
+                        "is": "$r"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "attach": {
+                "object": "self",
+                "to": "$r"
+              }
+            },
+            {
+              "link": {
+                "name": "animated",
+                "objects": "$r"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "sacrifice": {
+                "select": {
+                  "linked": "animated",
+                  "zone": "battlefield"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "7c",
+                "affects": {
+                  "attachedTo": "self"
+                },
+                "do": {
+                  "modifyPT": [
+                    1,
+                    1
+                  ]
+                }
+              }
+            },
+            {
+              "ruleEffect": {
+                "doesntUntap": {
+                  "attachedTo": "self"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "as": {
+              "player": "p"
+            },
+            "onlyIf": {
+              "exists": {
+                "is": {
+                  "attachedTo": "self"
+                },
+                "controller": "$p"
+              }
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "$p",
+                "pay": "{1}{B}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "untap": {
+                    "objects": {
+                      "attachedTo": "self"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

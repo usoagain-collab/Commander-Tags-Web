@@ -1,0 +1,230 @@
+{
+  "card": "f1ecb3d7-5ea0-45b2-b1b0-d7ae304db2a1",
+  "name": "Archmage of Echoes",
+  "tests": [
+    {
+      "name": "Archmage of Echoes: casting Goblin Electromancer (a Wizard) copies it; the copy resolves into a second Goblin Electromancer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Electromancer"
+            ],
+            "battlefield": [
+              "Archmage of Echoes",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Electromancer"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Electromancer"
+          ],
+          "count": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Archmage of Echoes: Grizzly Bears (not a Faerie or Wizard) isn't copied",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Archmage of Echoes",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Archmage of Echoes: the opponent's Goblin Electromancer isn't copied",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Archmage of Echoes"
+            ]
+          },
+          {
+            "hand": [
+              "Goblin Electromancer"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Goblin Electromancer"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goblin Electromancer"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Archmage of Echoes has flying and ward {2}: the opponent's Swords to Plowshares is countered unless they pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Archmage of Echoes"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Archmage of Echoes@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Archmage of Echoes"
+          ]
+        },
+        {
+          "keywords": "Archmage of Echoes",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        }
+      ]
+    }
+  ]
+}

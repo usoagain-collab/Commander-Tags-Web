@@ -1,0 +1,238 @@
+{
+  "card": "8bf8e846-9d10-4dbc-a379-df37bb9fb6d4",
+  "name": "Temur Sabertooth",
+  "tests": [
+    {
+      "name": "Temur Sabertooth {1}{G}: return Grizzly Bears (another creature you control) to hand, Sabertooth gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temur Sabertooth",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Temur Sabertooth",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Temur Sabertooth"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "keywords": "Temur Sabertooth",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Sabertooth: declining to return a creature gives no indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temur Sabertooth",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Temur Sabertooth",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Temur Sabertooth",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Sabertooth's indestructible survives Murder",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temur Sabertooth",
+              "Grizzly Bears",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Temur Sabertooth",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Temur Sabertooth"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Temur Sabertooth"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temur Sabertooth's ability can't be paid with one Forest (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temur Sabertooth",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Temur Sabertooth",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

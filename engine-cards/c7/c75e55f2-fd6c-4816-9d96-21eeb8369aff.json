@@ -1,0 +1,109 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c75e55f2-fd6c-4816-9d96-21eeb8369aff",
+  "name": "The Scarab God",
+  "oracleHash": "15afcb43721c7f5b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "let": {
+                "n": {
+                  "count": {
+                    "subtype": "Zombie",
+                    "controller": "you",
+                    "zone": "battlefield"
+                  }
+                }
+              }
+            },
+            {
+              "loseLife": {
+                "amount": "$n",
+                "players": "opponents"
+              }
+            },
+            {
+              "scry": "$n"
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{2}{U}{B}",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "zone": "graveyard"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "copy": {
+                "objects": "$ex",
+                "except": {
+                  "power": 4,
+                  "toughness": 4,
+                  "colors": [
+                    "B"
+                  ],
+                  "creatureTypes": [
+                    "Zombie"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "was"
+            }
+          },
+          "effect": [
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "move": {
+                      "objects": {
+                        "follow": "$was",
+                        "to": "graveyard"
+                      },
+                      "to": "hand"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

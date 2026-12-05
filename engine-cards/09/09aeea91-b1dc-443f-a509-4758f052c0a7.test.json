@@ -1,0 +1,173 @@
+{
+  "card": "09aeea91-b1dc-443f-a509-4758f052c0a7",
+  "name": "Voltaic Key",
+  "tests": [
+    {
+      "name": "Voltaic Key {1},{T}: untaps the tapped Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voltaic Key",
+              "Island",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Voltaic Key",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Voltaic Key"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Voltaic Key targets artifacts only (any player's): Trinket and the opponent's Ornithopter, not a Forest or Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voltaic Key",
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Voltaic Key",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket",
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Forest",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voltaic Key tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Voltaic Key",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Voltaic Key",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Voltaic Key without mana for {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voltaic Key",
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Voltaic Key",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Voltaic Key",
+          "is": false
+        },
+        {
+          "tapped": "Trinket"
+        }
+      ]
+    }
+  ]
+}

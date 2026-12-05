@@ -1,0 +1,252 @@
+{
+  "card": "cce081eb-8820-415a-a7b2-3c5b9d4a2601",
+  "name": "Gala Greeters",
+  "tests": [
+    {
+      "name": "Gala Greeters: Grizzly Bears enters, mode 0 puts a +1/+1 counter on Gala Greeters; then Elvish Scout enters and mode 0 is refused, mode 2 gains 2 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Gala Greeters",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "modes": [
+              0
+            ]
+          }
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gala Greeters",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Gala Greeters",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 0
+        }
+      ]
+    },
+    {
+      "name": "Gala Greeters: mode 1 creates a tapped Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Gala Greeters",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "tapped": "Treasure"
+        },
+        {
+          "counters": "Gala Greeters",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gala Greeters entering itself doesn't trigger its alliance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gala Greeters"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gala Greeters"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "counters": "Gala Greeters",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gala Greeters: the opponent's Grizzly Bears entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gala Greeters"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Gala Greeters",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

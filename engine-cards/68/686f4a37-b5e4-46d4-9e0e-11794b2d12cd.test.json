@@ -1,0 +1,312 @@
+{
+  "card": "686f4a37-b5e4-46d4-9e0e-11794b2d12cd",
+  "name": "Golgari Grave-Troll",
+  "tests": [
+    {
+      "name": "Golgari Grave-Troll enters with a +1/+1 counter for each creature card in your graveyard (3; lands, instants and the opponent's cards don't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Golgari Grave-Troll"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Ornithopter",
+              "Forest",
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Golgari Grave-Troll"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Golgari Grave-Troll"
+          ]
+        },
+        {
+          "counters": "Golgari Grave-Troll",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Golgari Grave-Troll",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Golgari Grave-Troll: {1}, remove a +1/+1 counter: regenerate; Murder doesn't kill it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Golgari Grave-Troll",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Murder"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Golgari Grave-Troll",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "counters": "Golgari Grave-Troll",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Golgari Grave-Troll"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Golgari Grave-Troll"
+          ]
+        },
+        {
+          "tapped": "Golgari Grave-Troll"
+        },
+        {
+          "counters": "Golgari Grave-Troll",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ],
+          "lacks": [
+            "Golgari Grave-Troll"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golgari Grave-Troll regenerate can't be paid without {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Golgari Grave-Troll",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Golgari Grave-Troll",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Golgari Grave-Troll",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Golgari Grave-Troll dredge 6: instead of the draw, mill six and return it to hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Golgari Grave-Troll"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Mountain",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Golgari Grave-Troll"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Golgari Grave-Troll"
+          ],
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "count": 6
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Golgari Grave-Troll dredge 6 needs six cards in the library: with five the draw just happens",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Golgari Grave-Troll"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Golgari Grave-Troll"
+          ]
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    }
+  ]
+}

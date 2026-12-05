@@ -1,0 +1,203 @@
+{
+  "card": "845b40b1-dc09-44fa-9910-22544c1424ba",
+  "name": "Hazel of the Rootbloom",
+  "tests": [
+    {
+      "name": "Hazel of the Rootbloom: at your end step, copy your Grizzly Bears token (not a Squirrel): one more",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hazel of the Rootbloom",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Hazel of the Rootbloom: at your end step, a Squirrel token (Valley Rotcaller) is copied twice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hazel of the Rootbloom",
+              {
+                "card": "Valley Rotcaller",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Valley Rotcaller"
+              ],
+              "notChoices": [
+                "Hazel of the Rootbloom"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Valley Rotcaller"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Valley Rotcaller"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Hazel of the Rootbloom with no token: the end step trigger has no target and makes nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hazel of the Rootbloom",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Hazel of the Rootbloom: {T}, pay 2 life, tap two Grizzly Bears tokens: add {B}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hazel of the Rootbloom",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hazel of the Rootbloom",
+          "bundle": "{B}{G}"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "G": 1
+          }
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Hazel of the Rootbloom"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "card": "55bceb83-bbba-477f-98ce-6e0a80b91080",
+  "name": "Vizier of Many Faces",
+  "tests": [
+    {
+      "name": "Vizier of Many Faces enters as a copy of the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vizier of Many Faces"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vizier of Many Faces"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Vizier of Many Faces",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "controller": 0,
+          "colors": [
+            "R"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Vizier of Many Faces not copying anything is a 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vizier of Many Faces"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vizier of Many Faces"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Vizier of Many Faces"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Vizier of Many Faces embalm {3}{U}{U}: the token copies Hill Giant but is white, a Zombie, with no mana cost; the card is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Vizier of Many Faces"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vizier of Many Faces",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Vizier of Many Faces"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant@0",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Giant",
+            "Zombie"
+          ],
+          "manaValue": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Vizier of Many Faces"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "chars": "Hill Giant@1",
+          "colors": [
+            "R"
+          ],
+          "notSubtypes": [
+            "Zombie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vizier of Many Faces embalm can't be paid with four Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Vizier of Many Faces"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vizier of Many Faces",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Vizier of Many Faces"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

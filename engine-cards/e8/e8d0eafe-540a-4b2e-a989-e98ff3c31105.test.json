@@ -1,0 +1,237 @@
+{
+  "card": "e8d0eafe-540a-4b2e-a989-e98ff3c31105",
+  "name": "Take Up the Shield",
+  "tests": [
+    {
+      "name": "Take Up the Shield: Grizzly Bears gets a +1/+1 counter, lifelink and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink",
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Take Up the Shield"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Take Up the Shield: the 3/3 Bears attacks into Big Colossus, survives 7 damage (indestructible) and its 3 damage gains 3 life (lifelink)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 7
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Take Up the Shield: lifelink and indestructible end with the turn, the counter stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Take Up the Shield with no creature to target is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Take Up the Shield"
+          ]
+        }
+      ]
+    }
+  ]
+}

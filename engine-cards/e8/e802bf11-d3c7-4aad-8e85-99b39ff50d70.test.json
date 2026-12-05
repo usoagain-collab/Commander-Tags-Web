@@ -1,0 +1,284 @@
+{
+  "card": "e802bf11-d3c7-4aad-8e85-99b39ff50d70",
+  "name": "Gourmand's Talent",
+  "tests": [
+    {
+      "name": "Gourmand's Talent on your turn: Trinket is a Food; {2}, {T}, sacrifice it: you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gourmand's Talent",
+              "Trinket",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Trinket",
+              "subtypes": [
+                "Food"
+              ],
+              "types": [
+                "Artifact"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Trinket",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gourmand's Talent on seat 1's turn: your Trinket is no Food and has no ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gourmand's Talent",
+              "Trinket",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "notSubtypes": [
+            "Food"
+          ]
+        },
+        {
+          "activations": "Trinket",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Gourmand's Talent level 2: the first life gain this turn makes a 3/3 Raccoon, the second makes none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gourmand's Talent",
+              "Trinket",
+              "Trinket",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gourmand's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Trinket",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Trinket",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            46,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Raccoon",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature"
+          ],
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "name": "Gourmand's Talent level 3: the first life gain also puts a +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gourmand's Talent",
+              "Trinket",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gourmand's Talent",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Gourmand's Talent",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Trinket",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Raccoon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gourmand's Talent level 2 with two Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gourmand's Talent",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gourmand's Talent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "card": "d3d61a6a-7870-44df-92e5-513dac2c2c3e",
+  "name": "Ravenform",
+  "tests": [
+    {
+      "name": "Ravenform exiles seat 1's Hill Giant and seat 1 gets a 1/1 blue Bird with flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravenform"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ravenform"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Bird"
+          ],
+          "count": 1
+        },
+        {
+          "chars": "Bird",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "controller": 1
+        },
+        {
+          "keywords": "Bird",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Ravenform can exile an artifact (Trinket); it can't target a land or an enchantment",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravenform"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ravenform"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Bird",
+            "Charm Bauble",
+            "Forest"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Ravenform foretold for {2} on turn 1, then cast from exile for {U} on seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravenform"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Ravenform"
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Ravenform",
+              "is": true
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Ravenform",
+            "via": "foretell"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ravenform",
+          "via": "foretell"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Bird"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ravenform"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ravenform: foretelling needs {2}; with one Island it can't be done",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ravenform"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "foretell",
+            "card": "Ravenform"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ravenform"
+          ]
+        }
+      ]
+    }
+  ]
+}

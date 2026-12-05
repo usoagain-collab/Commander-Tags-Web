@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { GUEST_KEY, guestSavePayload, hasCards, readGuestDeck } from "@/lib/deck/guest-deck";
+import { GUEST_KEY, guestSavePayload, hasCards, readGuestDeck } from "@/core/deck/guest-deck";
 import { saveGuestDeck } from "./actions";
 
 export function SaveGuestDeck() {
@@ -39,7 +39,7 @@ export function SaveGuestDeck() {
         <>
           <p className="text-red-400">Couldn&rsquo;t save your deck: {error}</p>
           <p className="mt-2 text-sm opacity-80">It&rsquo;s still kept in this browser, so nothing is lost.</p>
-          <button type="button" className="btn btn-gold mt-4 min-h-11" onClick={() => window.location.reload()}>
+          <button type="button" className="btn btn-accent mt-4 min-h-11" onClick={() => window.location.reload()}>
             Try again
           </button>
         </>

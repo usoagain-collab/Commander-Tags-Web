@@ -1,0 +1,192 @@
+{
+  "card": "19bb51dd-2b93-45f0-927d-bbafddadd0a3",
+  "name": "Aura Mutation",
+  "tests": [
+    {
+      "name": "Aura Mutation destroys seat 1's Phyrexian Arena (mana value 3) and makes three 1/1 green Saprolings",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aura Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Phyrexian Arena",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aura Mutation"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Phyrexian Arena"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Phyrexian Arena"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Phyrexian Arena"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "chars": "Saproling",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Saproling"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Trinket"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aura Mutation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aura Mutation on my own Charm Bauble (mana value 1): one Saproling",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aura Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aura Mutation"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Aura Mutation"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Aura Mutation with no enchantment on the battlefield: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aura Mutation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aura Mutation"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Aura Mutation"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

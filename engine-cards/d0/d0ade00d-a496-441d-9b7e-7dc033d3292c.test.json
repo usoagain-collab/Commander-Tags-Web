@@ -1,0 +1,244 @@
+{
+  "card": "d0ade00d-a496-441d-9b7e-7dc033d3292c",
+  "name": "Titania, Protector of Argoth",
+  "tests": [
+    {
+      "name": "Titania enters: returns the Forest from your graveyard (the opponent's Swamp in their graveyard isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Titania, Protector of Argoth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Titania, Protector of Argoth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Titania, Protector of Argoth"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Titania with no land card in your graveyard: nothing returns",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Titania, Protector of Argoth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Titania, Protector of Argoth"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Titania: sacrificing Evolving Wilds makes a 5/3 green Elemental",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Titania, Protector of Argoth",
+              "Evolving Wilds"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elemental"
+          ]
+        },
+        {
+          "chars": "Elemental",
+          "power": 5,
+          "toughness": 3,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Titania: Strip Mine (yours, sacrificed) makes one Elemental; the opponent's destroyed Forest makes none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Titania, Protector of Argoth",
+              "Strip Mine"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Strip Mine",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Titania, Protector of Argoth",
+            "Elemental"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "card": "f78db9ad-d4a3-4e49-a76e-bd31124b7837",
+  "name": "Kagha, Shadow Archdruid",
+  "tests": [
+    {
+      "name": "Kagha attacks: gains deathtouch and mills Forest and Grizzly Bears; then I play the Forest from my graveyard, but can't also cast the Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kagha, Shadow Archdruid",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kagha, Shadow Archdruid": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Kagha, Shadow Archdruid",
+              "has": [
+                "deathtouch"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kagha: cast the milled Grizzly Bears from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kagha, Shadow Archdruid",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kagha, Shadow Archdruid": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Kagha: a Grizzly Bears that was in the graveyard before this turn can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kagha, Shadow Archdruid",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "keywords": "Kagha, Shadow Archdruid",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

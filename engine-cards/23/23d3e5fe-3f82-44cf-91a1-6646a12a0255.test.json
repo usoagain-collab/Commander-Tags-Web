@@ -1,0 +1,180 @@
+{
+  "card": "23d3e5fe-3f82-44cf-91a1-6646a12a0255",
+  "name": "Echo of Eons",
+  "tests": [
+    {
+      "name": "Echo of Eons: each player shuffles hand and graveyard into their library and draws seven",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Echo of Eons",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Echo of Eons"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7,
+          "seat": 0
+        },
+        {
+          "librarySize": 5,
+          "seat": 0
+        },
+        {
+          "handSize": 7,
+          "seat": 1
+        },
+        {
+          "librarySize": 5,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Echo of Eons"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Echo of Eons flashback {2}{U} from the graveyard: everyone draws seven, then Echo of Eons is exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Echo of Eons"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Echo of Eons",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Echo of Eons"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "handSize": 7,
+          "seat": 0
+        },
+        {
+          "librarySize": 3,
+          "seat": 0
+        },
+        {
+          "handSize": 7,
+          "seat": 1
+        },
+        {
+          "librarySize": 5,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Echo of Eons flashback with two Islands can't be paid: rolled back, stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Echo of Eons"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Echo of Eons",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Echo of Eons"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

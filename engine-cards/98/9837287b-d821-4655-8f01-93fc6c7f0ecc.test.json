@@ -1,0 +1,216 @@
+{
+  "card": "9837287b-d821-4655-8f01-93fc6c7f0ecc",
+  "name": "Nature's Will",
+  "tests": [
+    {
+      "name": "Nature's Will: Grizzly Bears deals combat damage to the opponent: their lands tap and yours untap",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nature's Will",
+              "Grizzly Bears",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Island@1"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Nature's Will: two creatures dealing damage at once trigger it once; still every opponent land is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nature's Will",
+              "Grizzly Bears",
+              "Savannah Lions",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Island@1"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Nature's Will: Grizzly Bears is blocked and deals no damage to a player, so nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nature's Will",
+              "Grizzly Bears",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Island@1",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

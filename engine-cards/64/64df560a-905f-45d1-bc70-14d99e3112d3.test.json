@@ -1,0 +1,299 @@
+{
+  "card": "64df560a-905f-45d1-bc70-14d99e3112d3",
+  "name": "Windcrag Siege",
+  "tests": [
+    {
+      "name": "Windcrag Siege, Jeskai: at the beginning of your upkeep, a 1/1 red Goblin with lifelink and haste until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Windcrag Siege"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Windcrag Siege"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin"
+              ]
+            },
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "types": [
+                "Creature"
+              ]
+            },
+            {
+              "keywords": "Goblin",
+              "has": [
+                "lifelink",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Goblin",
+          "lacks": [
+            "lifelink",
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Windcrag Siege, Mardu: Krenko, Tin Street Kingpin's attack trigger triggers twice (2 counters, 2 + 3 Goblins)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Windcrag Siege"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island",
+              "Krenko, Tin Street Kingpin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Windcrag Siege"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Krenko, Tin Street Kingpin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Krenko, Tin Street Kingpin",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 10
+        }
+      ]
+    },
+    {
+      "name": "Windcrag Siege, Jeskai: Krenko's attack trigger triggers only once (1 counter, 2 Goblins)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Windcrag Siege"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island",
+              "Krenko, Tin Street Kingpin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Windcrag Siege"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Krenko, Tin Street Kingpin": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Krenko, Tin Street Kingpin",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Windcrag Siege, Mardu: no Goblin at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Windcrag Siege"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Windcrag Siege"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Goblin"
+          ]
+        }
+      ]
+    }
+  ]
+}

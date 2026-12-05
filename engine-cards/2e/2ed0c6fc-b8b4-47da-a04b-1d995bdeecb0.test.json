@@ -1,0 +1,218 @@
+{
+  "card": "2ed0c6fc-b8b4-47da-a04b-1d995bdeecb0",
+  "name": "Strixhaven Stadium",
+  "tests": [
+    {
+      "name": "Strixhaven Stadium taps for {C} and gets a point counter; tapped, it's refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Strixhaven Stadium"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Strixhaven Stadium",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "mana": "Strixhaven Stadium",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "counters": "Strixhaven Stadium",
+          "kind": "point",
+          "is": 1
+        },
+        {
+          "tapped": "Strixhaven Stadium"
+        }
+      ]
+    },
+    {
+      "name": "Strixhaven Stadium at 9 point counters: Grizzly Bears deals combat damage to seat 1, the tenth counter makes seat 1 lose and all counters are removed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Strixhaven Stadium",
+                "counters": {
+                  "point": 9
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "counters": "Strixhaven Stadium",
+          "kind": "point",
+          "is": 0
+        },
+        {
+          "life": 40,
+          "seat": 2
+        }
+      ]
+    },
+    {
+      "name": "Strixhaven Stadium: seat 1's Hill Giant deals combat damage to you, one point counter is removed (3 to 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Strixhaven Stadium",
+                "counters": {
+                  "point": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Strixhaven Stadium",
+          "kind": "point",
+          "is": 2
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strixhaven Stadium: two of your creatures deal combat damage to seat 1, two point counters, nobody loses",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Strixhaven Stadium",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Strixhaven Stadium",
+          "kind": "point",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "lost": []
+        }
+      ]
+    }
+  ]
+}

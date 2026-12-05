@@ -1,0 +1,329 @@
+{
+  "card": "fd36cc16-d3d9-4c9d-9d28-bbe7e5459d75",
+  "name": "Wrexial, the Risen Deep",
+  "tests": [
+    {
+      "name": "Wrexial, the Risen Deep has islandwalk (the opponent's Grizzly Bears can't block); combat damage lets you cast the opponent's Slow Thought free, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrexial, the Risen Deep",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wrexial, the Risen Deep": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Wrexial, the Risen Deep@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Savannah Lions@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Slow Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wrexial, the Risen Deep swampwalk: a defending player with a Swamp can't block it either",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrexial, the Risen Deep",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wrexial, the Risen Deep": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Wrexial, the Risen Deep@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Savannah Lions@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wrexial, the Risen Deep against a player with only a Forest can be blocked: no damage to the player, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrexial, the Risen Deep"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wrexial, the Risen Deep": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Wrexial, the Risen Deep@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Slow Thought"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wrexial, the Risen Deep's trigger targets only instant or sorcery cards in the damaged player's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wrexial, the Risen Deep"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Slow Thought",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wrexial, the Risen Deep": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Slow Thought"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

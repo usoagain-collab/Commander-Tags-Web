@@ -1,0 +1,185 @@
+{
+  "card": "888e711a-1251-4704-8ef1-b4b98ec54b5a",
+  "name": "Nahiri's Lithoforming",
+  "tests": [
+    {
+      "name": "Nahiri's Lithoforming X=2: sacrifice two Forests, draw two, play three lands this turn (Plains enter tapped), a fourth is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nahiri's Lithoforming",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nahiri's Lithoforming"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "handSize": 6
+            }
+          ]
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Nahiri's Lithoforming"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "handSize": 3
+        }
+      ]
+    },
+    {
+      "name": "Nahiri's Lithoforming X=0: no sacrifice or draw, one land drop as usual and it enters tapped; next turn a Swamp enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nahiri's Lithoforming",
+              "Plains",
+              "Plains",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nahiri's Lithoforming"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Plains"
+            },
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Swamp"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Plains",
+            "Swamp"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

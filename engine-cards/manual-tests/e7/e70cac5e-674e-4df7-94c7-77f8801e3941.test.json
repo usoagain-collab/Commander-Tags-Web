@@ -1,0 +1,284 @@
+{
+  "card": "e70cac5e-674e-4df7-94c7-77f8801e3941",
+  "name": "Brutal Hordechief",
+  "tests": [
+    {
+      "name": "Brutal Hordechief: Grizzly Bears attacks, defending player loses 1 and you gain 1, then the Bears deal 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brutal Hordechief",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brutal Hordechief: two attackers trigger it twice (orderTriggers), 2 drain plus 5 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brutal Hordechief",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Brutal Hordechief": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brutal Hordechief with 3 players: only the defending player (seat 2) loses life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brutal Hordechief",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brutal Hordechief ability 0 ({3}{R/W}{R/W}): the opponent's Hill Giant must block; can't be activated with 4 lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brutal Hordechief",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brutal Hordechief",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": []
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brutal Hordechief ability 0 can't be paid with four Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brutal Hordechief",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brutal Hordechief",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

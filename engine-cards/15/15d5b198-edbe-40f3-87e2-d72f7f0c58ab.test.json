@@ -1,0 +1,320 @@
+{
+  "card": "15d5b198-edbe-40f3-87e2-d72f7f0c58ab",
+  "name": "Dance of the Dead",
+  "tests": [
+    {
+      "name": "Dance of the Dead returns the opponent's Hill Giant tapped under your control as a 4/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dance of the Dead"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dance of the Dead"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Dance of the Dead"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0,
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "attached": "Dance of the Dead",
+          "to": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dance of the Dead: the creature doesn't untap in your untap step; declining {1}{B} in upkeep keeps it tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dance of the Dead"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dance of the Dead"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            },
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Dance of the Dead: paying {1}{B} in your upkeep untaps the creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dance of the Dead"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dance of the Dead"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Dance of the Dead leaves the battlefield (Disenchant): the creature is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dance of the Dead",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dance of the Dead"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Dance of the Dead"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dance of the Dead",
+            "Disenchant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

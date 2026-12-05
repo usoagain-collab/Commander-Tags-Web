@@ -1,0 +1,127 @@
+{
+  "card": "d5e5cf55-eb9e-4f01-9056-791215411b27",
+  "name": "Dionus, Elvish Archdruid",
+  "tests": [
+    {
+      "name": "Dionus: an Elf tapped for mana on your turn untaps and gets a +1/+1 counter, once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dionus, Elvish Archdruid",
+              "Llanowar Elves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Llanowar Elves",
+              "is": false
+            },
+            {
+              "counters": "Llanowar Elves",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Llanowar Elves"
+        },
+        {
+          "counters": "Llanowar Elves",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "pool": {
+            "G": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dionus: Dionus (an Elf) attacking untaps and gets a counter; a non-Elf doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dionus, Elvish Archdruid",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Dionus, Elvish Archdruid": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Dionus, Elvish Archdruid",
+          "is": false
+        },
+        {
+          "counters": "Dionus, Elvish Archdruid",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

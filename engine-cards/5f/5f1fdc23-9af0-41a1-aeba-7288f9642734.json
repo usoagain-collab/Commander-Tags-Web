@@ -1,0 +1,138 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5f1fdc23-9af0-41a1-aeba-7288f9642734",
+  "name": "Mari, the Killing Quill",
+  "oracleHash": "97e952d468061228",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "controller": "opponent"
+            },
+            "as": {
+              "object": "c"
+            }
+          },
+          "effect": [
+            {
+              "move": {
+                "object": {
+                  "follow": "$c",
+                  "to": "graveyard"
+                },
+                "to": "exile",
+                "as": "ex"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "hit",
+                "amount": 1,
+                "on": "$ex"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "type": "creature",
+                  "subtype": [
+                    "Assassin",
+                    "Mercenary",
+                    "Rogue"
+                  ],
+                  "controller": "you"
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "deathtouch"
+                    },
+                    {
+                      "kind": "triggered",
+                      "when": {
+                        "event": "damage",
+                        "combat": true,
+                        "source": "self",
+                        "to": {
+                          "kind": "player"
+                        },
+                        "as": {
+                          "target": "p"
+                        }
+                      },
+                      "effect": [
+                        {
+                          "if": {
+                            "exists": {
+                              "zone": "exile",
+                              "kind": "card",
+                              "owner": "$p",
+                              "with": {
+                                "counter": "hit"
+                              }
+                            }
+                          },
+                          "then": [
+                            {
+                              "may": {
+                                "prompt": "Remove a hit counter from a card that player owns in exile?",
+                                "do": [
+                                  {
+                                    "choose": {
+                                      "select": {
+                                        "zone": "exile",
+                                        "kind": "card",
+                                        "owner": "$p",
+                                        "with": {
+                                          "counter": "hit"
+                                        }
+                                      },
+                                      "count": 1,
+                                      "prompt": "Choose a card that player owns in exile with a hit counter on it",
+                                      "as": "h"
+                                    }
+                                  },
+                                  {
+                                    "removeCounters": {
+                                      "kind": "hit",
+                                      "amount": 1,
+                                      "on": "$h"
+                                    }
+                                  },
+                                  {
+                                    "draw": 1
+                                  },
+                                  {
+                                    "createToken": {
+                                      "token": "Treasure",
+                                      "count": 2
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

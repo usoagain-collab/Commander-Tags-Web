@@ -1,0 +1,275 @@
+{
+  "card": "6587a463-a108-4854-b6d1-944e89b8c8a4",
+  "name": "Wooded Foothills",
+  "tests": [
+    {
+      "name": "pay 1 life, sacrifice: Mountain onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wooded Foothills"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wooded Foothills",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": 39,
+              "seat": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Wooded Foothills"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Mountain",
+                "Forest"
+              ],
+              "notChoices": [
+                "Swamp",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "lacks": [
+            "Wooded Foothills"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "finds a Forest card too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wooded Foothills"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wooded Foothills",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "nothing to find: the life and the land are still paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wooded Foothills"
+            ],
+            "library": [
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wooded Foothills",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wooded Foothills"
+          ]
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "{T} is part of the cost: an already tapped one can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wooded Foothills",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wooded Foothills",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wooded Foothills"
+          ]
+        },
+        {
+          "life": 40
+        }
+      ]
+    },
+    {
+      "name": "activating it taps it: it's in the graveyard and the life is paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wooded Foothills"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wooded Foothills",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Wooded Foothills"
+              ]
+            },
+            {
+              "life": 39
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wooded Foothills"
+          ]
+        }
+      ]
+    }
+  ]
+}

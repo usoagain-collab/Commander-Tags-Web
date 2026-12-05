@@ -1,0 +1,122 @@
+{
+  "card": "6a15599d-8b00-4e0f-ac0c-d05f07c1e50d",
+  "name": "Striking Sliver",
+  "tests": [
+    {
+      "name": "Striking Sliver gives your Slivers first strike (itself, Galerider Sliver), not Grizzly Bears or seat 1's Sentinel Sliver",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Striking Sliver",
+              "Galerider Sliver",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sentinel Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Striking Sliver",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Galerider Sliver",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Sentinel Sliver",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Striking Sliver (1/1 first strike) blocked by seat 1's Elvish Scout (1/1): the Scout dies first, Striking Sliver takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Striking Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Striking Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Elvish Scout",
+              "Striking Sliver"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Striking Sliver"
+          ]
+        },
+        {
+          "damage": "Striking Sliver",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

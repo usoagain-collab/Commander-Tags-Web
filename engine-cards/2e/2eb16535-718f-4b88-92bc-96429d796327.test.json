@@ -1,0 +1,237 @@
+{
+  "card": "2eb16535-718f-4b88-92bc-96429d796327",
+  "name": "Syr Ginger, the Meal Ender",
+  "tests": [
+    {
+      "name": "Syr Ginger: sacrificing your Treasure gives it a +1/+1 counter and you scry 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Syr Ginger, the Meal Ender",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Syr Ginger, the Meal Ender",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Syr Ginger, the Meal Ender",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Syr Ginger: the opponent's artifact (Ornithopter) dying doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Syr Ginger, the Meal Ender",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Syr Ginger, the Meal Ender",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Syr Ginger {2},{T}, sacrifice it: gain life equal to its power (5 with two counters)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Syr Ginger, the Meal Ender",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Syr Ginger, the Meal Ender",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            45,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Syr Ginger, the Meal Ender"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Syr Ginger has trample, hexproof and haste only while an opponent controls a planeswalker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Syr Ginger, the Meal Ender"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Chandra, Torch of Defiance",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Syr Ginger, the Meal Ender",
+          "has": [
+            "trample",
+            "hexproof",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Syr Ginger without an opposing planeswalker (only your own): no trample, hexproof or haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Syr Ginger, the Meal Ender",
+              {
+                "card": "Chandra, Torch of Defiance",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Syr Ginger, the Meal Ender",
+          "lacks": [
+            "trample",
+            "hexproof",
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "945eaa8b-0ba5-45a6-a02a-763e5bfe3af8",
+  "name": "Mirror March",
+  "oracleHash": "969b92b209ab9865",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "kind": "nontoken"
+            },
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "let": {
+                "n": 0
+              }
+            },
+            {
+              "repeat": {
+                "do": [
+                  {
+                    "flipCoin": {
+                      "as": "w"
+                    }
+                  },
+                  {
+                    "if": "$w",
+                    "then": [
+                      {
+                        "let": {
+                          "n": {
+                            "add": [
+                              "$n",
+                              1
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "until": {
+                  "not": "$w"
+                }
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$n",
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "copy": {
+                    "object": "$o",
+                    "count": "$n",
+                    "as": "toks"
+                  }
+                },
+                {
+                  "continuous": {
+                    "layer": "6",
+                    "affects": "$toks",
+                    "do": {
+                      "gainAbility": [
+                        {
+                          "keyword": "haste"
+                        }
+                      ]
+                    },
+                    "duration": "forever"
+                  }
+                },
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": "end"
+                    },
+                    "effect": [
+                      {
+                        "exile": {
+                          "objects": "$toks"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

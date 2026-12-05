@@ -1,0 +1,191 @@
+{
+  "card": "09ef446c-a13d-49d9-a94c-cd5f5a2d440b",
+  "name": "Displacer Kitten",
+  "tests": [
+    {
+      "name": "Displacer Kitten: a noncreature spell blinks your permanent: it returns untapped without counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Displacer Kitten",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Displacer Kitten: only a nonland permanent you control",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Displacer Kitten",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Displacer Kitten",
+            "Trinket"
+          ],
+          "notChoices": [
+            "Island",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Displacer Kitten: a creature spell doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Displacer Kitten",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Displacer Kitten: up to one, so no target is fine",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Displacer Kitten",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Displacer Kitten",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "4b1da9aa-a30c-44b8-a10e-f9dc3fe70b6f",
+  "name": "Urabrask // The Great Work",
+  "oracleHash": "e811387265518924",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "first strike"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "type": [
+                "instant",
+                "sorcery"
+              ]
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t"
+              }
+            },
+            {
+              "addMana": {
+                "mana": "{R}"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{R}",
+          "timing": "sorcery",
+          "if": {
+            "compare": [
+              {
+                "castThisTurn": {
+                  "types": [
+                    "instant",
+                    "sorcery"
+                  ]
+                }
+              },
+              ">=",
+              3
+            ]
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 3,
+                "to": {
+                  "union": [
+                    "$t",
+                    {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$t"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "Treasure",
+                "count": 3
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "ruleEffect": {
+                "permission": {
+                  "from": "graveyard",
+                  "what": "spells",
+                  "select": {
+                    "type": [
+                      "instant",
+                      "sorcery"
+                    ]
+                  },
+                  "anyOwner": true,
+                  "exileAfter": true
+                },
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

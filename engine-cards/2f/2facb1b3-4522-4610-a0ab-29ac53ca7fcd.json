@@ -1,0 +1,87 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2facb1b3-4522-4610-a0ab-29ac53ca7fcd",
+  "name": "Greenwarden of Murasa",
+  "oracleHash": "dbaf10b51aef6920",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "optional": true,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "move": {
+                "object": "$t",
+                "to": "hand"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile Greenwarden of Murasa from your graveyard?",
+                "do": [
+                  {
+                    "exile": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "if": "$ex",
+                    "then": [
+                      {
+                        "move": {
+                          "object": "$t",
+                          "to": "hand"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

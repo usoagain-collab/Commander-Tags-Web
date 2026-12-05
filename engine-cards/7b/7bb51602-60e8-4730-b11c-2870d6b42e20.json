@@ -1,0 +1,91 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7bb51602-60e8-4730-b11c-2870d6b42e20",
+  "name": "Azure Beastbinder",
+  "oracleHash": "8e830cf22ec012fa",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "vigilance"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "cantBlock": {
+                  "select": {
+                    "type": "creature",
+                    "power": {
+                      ">=": 2
+                    }
+                  }
+                },
+                "blocking": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "count": {
+                "min": 0,
+                "max": 1
+              },
+              "select": {
+                "type": [
+                  "artifact",
+                  "creature",
+                  "planeswalker"
+                ],
+                "controller": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "removeAllAbilities": true
+                },
+                "duration": "untilYourNextTurn"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$t",
+                  "type": "creature"
+                }
+              },
+              "then": [
+                {
+                  "continuous": {
+                    "affects": "$t",
+                    "do": {
+                      "setBasePT": [
+                        2,
+                        2
+                      ]
+                    },
+                    "duration": "untilYourNextTurn"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

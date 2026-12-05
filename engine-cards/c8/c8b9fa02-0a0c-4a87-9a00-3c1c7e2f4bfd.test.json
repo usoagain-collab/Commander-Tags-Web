@@ -1,0 +1,252 @@
+{
+  "card": "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd",
+  "name": "Warping Wail",
+  "tests": [
+    {
+      "name": "Warping Wail mode 1 exiles Ornithopter (toughness 2 but power 0); Elvish Scout is also a choice, Hill Giant isn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Warping Wail"
+            ],
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter",
+              "Elvish Scout",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Warping Wail"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter",
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Scout",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warping Wail mode 2 counters the opponent's sorcery Slow Thought",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ],
+            "hand": [
+              "Warping Wail"
+            ]
+          },
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Warping Wail"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Warping Wail"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warping Wail mode 3 makes a 1/1 colorless Eldrazi Scion that sacrifices itself for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Warping Wail"
+            ],
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Warping Wail"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Eldrazi Scion",
+              "power": 1,
+              "toughness": 1,
+              "colors": [],
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Eldrazi Scion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Scion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warping Wail's {C} can't be paid with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Warping Wail"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Warping Wail"
+        },
+        {
+          "modes": [
+            2
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Warping Wail"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Eldrazi Scion"
+          ]
+        }
+      ]
+    }
+  ]
+}

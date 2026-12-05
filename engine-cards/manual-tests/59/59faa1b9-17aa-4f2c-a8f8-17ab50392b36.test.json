@@ -1,0 +1,268 @@
+{
+  "card": "59faa1b9-17aa-4f2c-a8f8-17ab50392b36",
+  "name": "Barbarian Class",
+  "tests": [
+    {
+      "name": "Barbarian Class level 1, seed 5 (d20 rolls 14 then 16): Vexing Puzzlebox rolls two dice and keeps 16, so it gets 16 charge counters (14 without the Class)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barbarian Class",
+              "Vexing Puzzlebox"
+            ]
+          },
+          {}
+        ],
+        "seed": 5
+      },
+      "do": [
+        {
+          "mana": "Vexing Puzzlebox",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vexing Puzzlebox",
+          "kind": "charge",
+          "is": 16
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Barbarian Class level 1, seed 7 (rolls 1 then 2): the lower die is ignored, Vexing Puzzlebox gets 2 charge counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barbarian Class",
+              "Vexing Puzzlebox"
+            ]
+          },
+          {}
+        ],
+        "seed": 7
+      },
+      "do": [
+        {
+          "mana": "Vexing Puzzlebox",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vexing Puzzlebox",
+          "kind": "charge",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Barbarian Class level 2 ({1}{R}), seed 5: Ancient Copper Dragon hits, rolls 14 and 16 and keeps 16 (16 Treasures); the Class trigger gives the Dragon +2/+0 and menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barbarian Class",
+              "Ancient Copper Dragon",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "seed": 5
+      },
+      "do": [
+        {
+          "activate": "Barbarian Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Copper Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                34
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Ancient Copper Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ancient Copper Dragon",
+          "power": 8,
+          "toughness": 5
+        },
+        {
+          "keywords": "Ancient Copper Dragon",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 20
+        }
+      ]
+    },
+    {
+      "name": "Barbarian Class level 3 ({2}{R}): creatures you control have haste, so a summoning-sick Grizzly Bears attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barbarian Class",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Barbarian Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Barbarian Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Barbarian Class: level 3 can't be gained before level 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barbarian Class",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Barbarian Class",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "card": "10b8d4c7-7553-4d76-b643-d98b80701e13",
+  "name": "Gingerbrute",
+  "tests": [
+    {
+      "name": "Gingerbrute has haste: attacks the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gingerbrute",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gingerbrute": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gingerbrute's {1}: Grizzly Bears can't block it, Hasty Runner (haste) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gingerbrute",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hasty Runner"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gingerbrute",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gingerbrute": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Gingerbrute"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hasty Runner",
+              "Gingerbrute"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gingerbrute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gingerbrute without its {1} ability: Grizzly Bears can block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gingerbrute"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gingerbrute": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Gingerbrute"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Gingerbrute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gingerbrute: {2}, {T}, sacrifice it: gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gingerbrute",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gingerbrute",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Gingerbrute"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Gingerbrute's sacrifice ability needs {2}: with one Island it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gingerbrute",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gingerbrute",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gingerbrute"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gingerbrute tapped: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gingerbrute",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Gingerbrute",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gingerbrute"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

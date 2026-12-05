@@ -1,0 +1,258 @@
+{
+  "card": "01635d21-aeda-4754-9d94-68fcd0cd6556",
+  "name": "Quilled Greatwurm",
+  "tests": [
+    {
+      "name": "Quilled Greatwurm: my Grizzly Bears deals 2 combat damage on my turn and gets two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quilled Greatwurm",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Quilled Greatwurm",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Quilled Greatwurm: my Big Colossus blocking on the opponent's turn deals damage but gets no counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quilled Greatwurm",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Big Colossus",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Quilled Greatwurm has trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quilled Greatwurm"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Quilled Greatwurm",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Quilled Greatwurm",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Quilled Greatwurm cast from the graveyard by removing six +1/+1 counters from Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Quilled Greatwurm"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 6
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quilled Greatwurm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Quilled Greatwurm"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Quilled Greatwurm from the graveyard with only five counters around: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Quilled Greatwurm"
+            ],
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 5
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quilled Greatwurm"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quilled Greatwurm"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 5
+        }
+      ]
+    }
+  ]
+}

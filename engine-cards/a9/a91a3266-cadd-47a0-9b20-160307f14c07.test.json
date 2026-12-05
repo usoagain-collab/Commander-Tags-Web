@@ -1,0 +1,208 @@
+{
+  "card": "a91a3266-cadd-47a0-9b20-160307f14c07",
+  "name": "Archaeomancer",
+  "tests": [
+    {
+      "name": "Archaeomancer enters: returns target sorcery card from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archaeomancer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Slow Thought",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archaeomancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt",
+                "Slow Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island",
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt",
+            "Grizzly Bears",
+            "Island"
+          ],
+          "lacks": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archaeomancer returns an instant card (Lightning Bolt) too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archaeomancer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archaeomancer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Archaeomancer with only a creature and a land in your graveyard: no target, the trigger is removed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Archaeomancer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Archaeomancer"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Archaeomancer"
+          ]
+        }
+      ]
+    }
+  ]
+}

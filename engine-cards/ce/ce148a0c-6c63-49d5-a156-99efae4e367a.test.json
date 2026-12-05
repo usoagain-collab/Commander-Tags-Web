@@ -1,0 +1,174 @@
+{
+  "card": "ce148a0c-6c63-49d5-a156-99efae4e367a",
+  "name": "Vastwood Fortification // Vastwood Thicket",
+  "tests": [
+    {
+      "name": "Vastwood Fortification (front, {G}) puts a +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vastwood Fortification // Vastwood Thicket"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vastwood Fortification"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Vastwood Fortification"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vastwood Thicket (back face) is played as a land and enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vastwood Fortification // Vastwood Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Vastwood Thicket",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vastwood Thicket"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Vastwood Thicket"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Vastwood Thicket, after entering tapped, taps for {G} on seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vastwood Fortification // Vastwood Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Vastwood Thicket",
+          "face": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Vastwood Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Vastwood Thicket"
+        }
+      ]
+    },
+    {
+      "name": "Vastwood Fortification with no creature on the battlefield: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vastwood Fortification // Vastwood Thicket"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vastwood Fortification"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Vastwood Fortification // Vastwood Thicket"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

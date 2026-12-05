@@ -1,0 +1,242 @@
+{
+  "card": "aa9a45a5-0250-465b-962e-f2d45dea26f9",
+  "name": "Scroll of Isildur",
+  "tests": [
+    {
+      "name": "Scroll of Isildur chapter I: gain control of the opponent's Trinket; the Ring tempts you; destroying the Saga gives it back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scroll of Isildur",
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Scroll of Isildur"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Trinket",
+              "controller": 0
+            },
+            {
+              "event": "ringTempts"
+            }
+          ]
+        },
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Scroll of Isildur"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "controller": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scroll of Isildur"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scroll of Isildur chapter II: tap the opponent's Hill Giant and Grizzly Bears and put a stun counter on each",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scroll of Isildur",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Scroll of Isildur",
+              "kind": "lore",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Scroll of Isildur chapter III: draw one card per tapped creature the target opponent controls (2), then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scroll of Isildur",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Scroll of Isildur"
+          ]
+        }
+      ]
+    }
+  ]
+}

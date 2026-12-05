@@ -1,0 +1,258 @@
+{
+  "card": "9aa2f27b-4c00-44c1-8bc4-014350f05b6d",
+  "name": "Tromokratis",
+  "tests": [
+    {
+      "name": "Tromokratis not attacking has hexproof: seat 1's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tromokratis"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0"
+              ],
+              "notChoices": [
+                "Tromokratis"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tromokratis attacking loses hexproof: seat 1's Lightning Bolt deals it 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tromokratis"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tromokratis": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tromokratis"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Tromokratis"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Tromokratis",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Tromokratis can't be blocked by Grizzly Bears alone while Savannah Lions stays back; both together may block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tromokratis"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tromokratis": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Tromokratis"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Tromokratis"
+            ],
+            [
+              "Savannah Lions",
+              "Tromokratis"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Tromokratis",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Tromokratis unblocked deals 8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tromokratis"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Tromokratis": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    }
+  ]
+}

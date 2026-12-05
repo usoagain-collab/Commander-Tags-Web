@@ -1,0 +1,238 @@
+{
+  "card": "a7ac5d98-805e-4212-be94-333a0c0c44a7",
+  "name": "Brudiclad, Telchor Engineer",
+  "tests": [
+    {
+      "name": "Brudiclad: creature tokens you control have haste; nontoken creatures don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brudiclad, Telchor Engineer",
+              {
+                "card": "Grizzly Bears",
+                "token": true,
+                "sick": true
+              },
+              {
+                "card": "Hill Giant",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Brudiclad, Telchor Engineer",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brudiclad: at the beginning of combat on your turn, creates a token; declining the copy choice leaves it as it is",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brudiclad, Telchor Engineer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Brudiclad: choose the Hill Giant token, each other token (Grizzly Bears token and the new token) becomes a Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brudiclad, Telchor Engineer",
+              {
+                "card": "Hill Giant",
+                "token": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Brudiclad, Telchor Engineer"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4,
+          "has": [
+            "Brudiclad, Telchor Engineer",
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Giant"
+          ],
+          "notSubtypes": [
+            "Bear"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brudiclad: no token at the beginning of combat on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brudiclad, Telchor Engineer"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

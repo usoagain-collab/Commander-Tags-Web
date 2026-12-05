@@ -1,0 +1,250 @@
+{
+  "card": "3c307122-bc18-41f1-87d5-ae6b3ca9b8b9",
+  "name": "Timeline Culler",
+  "tests": [
+    {
+      "name": "Timeline Culler warped from hand for {B} and 2 life: has haste, exiled at the end step, cast from exile next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Timeline Culler"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Timeline Culler",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Timeline Culler"
+              ]
+            },
+            {
+              "keywords": "Timeline Culler",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Timeline Culler"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Timeline Culler"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Timeline Culler"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Timeline Culler warped from the graveyard: on the battlefield, then exiled at the end step",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Timeline Culler"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Timeline Culler",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Timeline Culler"
+              ]
+            },
+            {
+              "life": [
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Timeline Culler"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Timeline Culler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Timeline Culler can't be cast from the graveyard for its normal cost {B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Timeline Culler"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Timeline Culler"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Timeline Culler"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Timeline Culler's warp {B} can't be paid with no lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Timeline Culler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Timeline Culler",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Timeline Culler"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "card": "5bd06f9e-9a42-455d-ad26-24bc04e51c7c",
+  "name": "Formidable Speaker",
+  "tests": [
+    {
+      "name": "Formidable Speaker enters: discard Mountain, search for Hill Giant (a creature card) and put it in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Formidable Speaker",
+              "Island",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Formidable Speaker"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Formidable Speaker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Formidable Speaker enters: declining the discard means no search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Formidable Speaker",
+              "Island"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Formidable Speaker"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Formidable Speaker {1},{T}: untap another target permanent (the tapped Forest); Speaker itself isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Formidable Speaker",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Formidable Speaker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Formidable Speaker"
+              ]
+            },
+            {
+              "choices": [
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Formidable Speaker"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Formidable Speaker: a tapped Speaker can't use its {T} untap ability (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Formidable Speaker",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Formidable Speaker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Formidable Speaker: with no mana for {1}, the untap ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Formidable Speaker",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Formidable Speaker",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Formidable Speaker",
+          "is": false
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

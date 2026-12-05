@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f7f435bc-1716-4412-9505-a1f2f2d83d08",
+  "name": "Dragonhawk, Fate's Tempest",
+  "oracleHash": "7ed612b9a3004e6e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "look": {
+                "top": {
+                  "count": {
+                    "type": "creature",
+                    "controller": "you",
+                    "power": {
+                      ">=": 4
+                    }
+                  }
+                },
+                "as": "seen"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$seen",
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "duration": "untilYourNextEndStep"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end",
+                  "player": "you"
+                },
+                "effect": [
+                  {
+                    "forEach": {
+                      "player": "opponents",
+                      "as": "p",
+                      "do": [
+                        {
+                          "dealDamage": {
+                            "amount": {
+                              "times": [
+                                2,
+                                {
+                                  "count": {
+                                    "is": "$ex",
+                                    "zone": "exile"
+                                  }
+                                }
+                              ]
+                            },
+                            "to": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

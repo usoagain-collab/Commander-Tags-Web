@@ -3,8 +3,8 @@
 // (cards_with_wording, migration 0048). With --mirrors, counts every mirror phrase across all colors instead.
 // Run: npm run wording:check [names...]   (defaults to the 25 most played commanders)
 import pg from "pg";
-import { wordingPhrases } from "@/lib/search/wording";
-import { MIRRORS, wordingPlan } from "@/lib/search/wording-pairs";
+import { wordingPhrases } from "@/core/search/wording";
+import { MIRRORS, wordingPlan } from "@/core/search/wording-pairs";
 
 const client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } });
 await client.connect();

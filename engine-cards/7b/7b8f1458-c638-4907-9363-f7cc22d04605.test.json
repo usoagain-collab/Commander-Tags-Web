@@ -1,0 +1,219 @@
+{
+  "card": "7b8f1458-c638-4907-9363-f7cc22d04605",
+  "name": "Chameleon Colossus",
+  "tests": [
+    {
+      "name": "Chameleon Colossus {2}{G}{G}: +4/+4 (its power) to 8/8, then again to 16/16",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chameleon Colossus",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chameleon Colossus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Chameleon Colossus",
+              "power": 8,
+              "toughness": 8
+            }
+          ]
+        },
+        {
+          "activate": "Chameleon Colossus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Chameleon Colossus",
+          "power": 16,
+          "toughness": 16
+        }
+      ]
+    },
+    {
+      "name": "Chameleon Colossus's pump can't be paid with three Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chameleon Colossus",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chameleon Colossus",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Chameleon Colossus",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Chameleon Colossus is every creature type (changeling) and has protection from black: Doom Blade can't target it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chameleon Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Doom Blade"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Chameleon Colossus",
+              "subtypes": [
+                "Elf",
+                "Dinosaur",
+                "Zombie",
+                "Shapeshifter"
+              ]
+            },
+            {
+              "keywords": "Chameleon Colossus",
+              "has": [
+                "changeling",
+                "protection"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Doom Blade",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Chameleon Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chameleon Colossus (protection from black) can't be blocked by the black Zombie Thrall",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chameleon Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Chameleon Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Zombie Thrall",
+                "Chameleon Colossus"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Zombie Thrall"
+          ]
+        }
+      ]
+    }
+  ]
+}

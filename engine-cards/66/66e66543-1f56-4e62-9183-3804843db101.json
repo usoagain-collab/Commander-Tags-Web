@@ -1,0 +1,82 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "66e66543-1f56-4e62-9183-3804843db101",
+  "name": "Froghemoth",
+  "oracleHash": "2d68311cda01555f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "haste"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "target": "p",
+              "amount": "n"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "$p",
+                "kind": "card"
+              },
+              "count": {
+                "min": 0,
+                "max": "$n"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "count": {
+                    "is": "$ex",
+                    "type": "creature"
+                  }
+                },
+                "on": "self"
+              }
+            },
+            {
+              "gainLife": {
+                "amount": {
+                  "count": {
+                    "is": "$ex",
+                    "not": {
+                      "type": "creature"
+                    }
+                  }
+                },
+                "player": "you"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "card": "dd97e457-07eb-4918-b780-ae7ff42a37e7",
+  "name": "Abjure",
+  "tests": [
+    {
+      "name": "Abjure: sacrifice Blue Drake (a blue permanent) to counter seat 1's Grizzly Bears; Elvish Scout and Island aren't blue",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abjure"
+            ],
+            "battlefield": [
+              "Island",
+              "Blue Drake",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Abjure",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Blue Drake"
+              ],
+              "notChoices": [
+                "Elvish Scout",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Blue Drake"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blue Drake",
+            "Abjure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Abjure with no blue permanent (only an Island and Elvish Scout) can't be cast: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abjure"
+            ],
+            "battlefield": [
+              "Island",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Abjure",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Abjure"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout",
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

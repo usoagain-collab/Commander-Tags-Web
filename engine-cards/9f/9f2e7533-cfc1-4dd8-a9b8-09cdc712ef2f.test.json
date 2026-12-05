@@ -1,0 +1,195 @@
+{
+  "card": "9f2e7533-cfc1-4dd8-a9b8-09cdc712ef2f",
+  "name": "Hulking Raptor",
+  "tests": [
+    {
+      "name": "cast for {2}{G}{G}: a 5/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hulking Raptor"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hulking Raptor"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hulking Raptor",
+          "power": 5,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "has ward {2}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hulking Raptor"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Hulking Raptor",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "adds {G}{G} at the start of your first main phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hulking Raptor"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        }
+      ],
+      "do": [
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ]
+    },
+    {
+      "name": "ward {2}: an opponent's spell is countered unless they pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hulking Raptor"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hulking Raptor@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hulking Raptor"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ward doesn't trigger on your own spells",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Hulking Raptor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hulking Raptor"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 2
+        }
+      ]
+    }
+  ]
+}

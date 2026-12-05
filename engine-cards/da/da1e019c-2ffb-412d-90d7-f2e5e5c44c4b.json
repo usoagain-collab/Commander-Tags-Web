@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b",
+  "name": "Bloomvine Regent // Claim Territory",
+  "oracleHash": "fb5712d6be8a7950",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "anyOf": [
+                {
+                  "self": true
+                },
+                {
+                  "subtype": "Dragon",
+                  "controller": "you"
+                }
+              ]
+            }
+          },
+          "effect": [
+            {
+              "gainLife": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "supertype": "basic",
+                  "subtype": "Forest"
+                },
+                "max": 2,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "choose": {
+                "from": "$found",
+                "count": {
+                  "min": {
+                    "min": [
+                      1,
+                      {
+                        "count": "$found"
+                      }
+                    ]
+                  },
+                  "max": 1
+                },
+                "prompt": "Choose the Forest to put onto the battlefield tapped",
+                "as": "toField"
+              }
+            },
+            {
+              "move": {
+                "objects": "$toField",
+                "to": "battlefield",
+                "tapped": true
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "minus": [
+                    "$found",
+                    "$toField"
+                  ]
+                },
+                "to": "hand"
+              }
+            },
+            {
+              "move": {
+                "object": "self",
+                "to": "library"
+              }
+            },
+            {
+              "shuffle": {
+                "player": {
+                  "ownerOf": "self"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

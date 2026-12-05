@@ -1,0 +1,108 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e8473969-195f-41ee-a84d-463cc8c0ef02",
+  "name": "Klothys, God of Destiny",
+  "oracleHash": "e462d3b67c9eeb0d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "indestructible"
+        },
+        {
+          "kind": "static",
+          "if": {
+            "compare": [
+              {
+                "devotion": [
+                  "red",
+                  "green"
+                ]
+              },
+              "<",
+              7
+            ]
+          },
+          "effects": [
+            {
+              "continuous": {
+                "affects": "self",
+                "do": {
+                  "removeTypes": [
+                    "creature"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "main1",
+            "player": "you",
+            "nth": 1
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "kind": "card"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$ex",
+                  "zone": "exile",
+                  "type": "land"
+                }
+              },
+              "then": [
+                {
+                  "addMana": {
+                    "mana": {
+                      "oneOf": [
+                        "R",
+                        "G"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "gainLife": {
+                    "amount": 2
+                  }
+                },
+                {
+                  "dealDamage": {
+                    "amount": 2,
+                    "to": {
+                      "select": {
+                        "kind": "player",
+                        "player": "opponent"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

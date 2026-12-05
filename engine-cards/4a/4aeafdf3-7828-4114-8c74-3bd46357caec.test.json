@@ -1,0 +1,307 @@
+{
+  "card": "4aeafdf3-7828-4114-8c74-3bd46357caec",
+  "name": "Tezzeret the Seeker",
+  "tests": [
+    {
+      "name": "Tezzeret the Seeker +1: untaps tapped Sol Ring and Mind Stone (not Grizzly Bears); loyalty 4 to 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret the Seeker",
+              {
+                "card": "Sol Ring",
+                "tapped": true
+              },
+              {
+                "card": "Mind Stone",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret the Seeker",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring",
+                "Mind Stone"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring",
+            "Mind Stone"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sol Ring",
+          "is": false
+        },
+        {
+          "tapped": "Mind Stone",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "counters": "Tezzeret the Seeker",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret the Seeker +1 with no targets (up to two): loyalty still goes to 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret the Seeker",
+              {
+                "card": "Sol Ring",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret the Seeker",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tezzeret the Seeker",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "tapped": "Sol Ring"
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret the Seeker -2: finds Mind Stone (mana value 2) onto the battlefield; Sol Ring and Ornithopter offered, not Big Colossus or Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret the Seeker"
+            ],
+            "library": [
+              "Big Colossus",
+              "Sol Ring",
+              "Grizzly Bears",
+              "Mind Stone",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret the Seeker",
+          "ability": 1
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring",
+                "Mind Stone",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mind Stone"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "counters": "Tezzeret the Seeker",
+          "kind": "loyalty",
+          "is": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret the Seeker -5: Sol Ring and Trinket become 5/5 artifact creatures, Sol Ring attacks for 5; Tezzeret dies at 0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tezzeret the Seeker",
+                "counters": {
+                  "loyalty": 5
+                }
+              },
+              "Sol Ring",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret the Seeker",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Sol Ring",
+              "power": 5,
+              "toughness": 5,
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            },
+            {
+              "chars": "Trinket",
+              "power": 5,
+              "toughness": 5
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tezzeret the Seeker"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sol Ring": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret the Seeker -5 with 4 loyalty is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret the Seeker",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tezzeret the Seeker",
+            "ability": 2
+          },
+          "match": "loyalty"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tezzeret the Seeker",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "chars": "Sol Ring",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

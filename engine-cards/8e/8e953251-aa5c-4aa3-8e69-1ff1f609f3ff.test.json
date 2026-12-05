@@ -1,0 +1,193 @@
+{
+  "card": "8e953251-aa5c-4aa3-8e69-1ff1f609f3ff",
+  "name": "General's Enforcer",
+  "tests": [
+    {
+      "name": "General's Enforcer: your legendary Human (Vorel) has indestructible; Human Squire (not legendary) and the Enforcer don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "General's Enforcer",
+              "Vorel of the Hull Clade",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Vorel of the Hull Clade",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Human Squire",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "General's Enforcer",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "General's Enforcer {2}{W}{B}: exiles the opponent's Grizzly Bears card from the graveyard and makes a 1/1 white Human Soldier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "General's Enforcer",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "General's Enforcer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "chars": "Human Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Human",
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "General's Enforcer exiling Lightning Bolt (not a creature card) makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "General's Enforcer",
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "General's Enforcer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "General's Enforcer's ability without {B} rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "General's Enforcer",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "General's Enforcer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

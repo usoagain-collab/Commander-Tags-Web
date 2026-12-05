@@ -1,0 +1,267 @@
+{
+  "card": "678ef5e4-800d-4d3a-8761-2abaad70e0c9",
+  "name": "Envoy of the Ancestors",
+  "tests": [
+    {
+      "name": "Envoy of the Ancestors outlast {W}: a +1/+1 counter, tapped, and now it has lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Envoy of the Ancestors",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Envoy of the Ancestors",
+              "lacks": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Envoy of the Ancestors",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Envoy of the Ancestors",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Envoy of the Ancestors"
+        },
+        {
+          "chars": "Envoy of the Ancestors",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "keywords": "Envoy of the Ancestors",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Envoy of the Ancestors outlast: rolled back without {W} (only an Island)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Envoy of the Ancestors",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Envoy of the Ancestors",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Envoy of the Ancestors",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Envoy of the Ancestors",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Envoy of the Ancestors outlast: a tapped Envoy is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Envoy of the Ancestors",
+                "tapped": true
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Envoy of the Ancestors",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Envoy of the Ancestors",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Envoy of the Ancestors: outlast refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Envoy of the Ancestors",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Envoy of the Ancestors",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Envoy of the Ancestors: modified creatures you control (counter, Aura) have lifelink; unmodified and the opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Envoy of the Ancestors",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant",
+              {
+                "card": "Aqueous Form",
+                "attachedTo": "Hill Giant"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears@0",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@1",
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Envoy of the Ancestors",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Envoy of the Ancestors: a Grizzly Bears with a +1/+1 counter attacks, 3 damage and you gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Envoy of the Ancestors",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

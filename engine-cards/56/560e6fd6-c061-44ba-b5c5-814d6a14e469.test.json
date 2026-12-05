@@ -1,0 +1,164 @@
+{
+  "card": "560e6fd6-c061-44ba-b5c5-814d6a14e469",
+  "name": "Tyrant Guard",
+  "tests": [
+    {
+      "name": "Tyrant Guard cast with X=1: one +1/+1 counter (4/4), no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tyrant Guard"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tyrant Guard"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tyrant Guard",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Tyrant Guard",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tyrant Guard cast with X=5: five counters and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tyrant Guard"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tyrant Guard"
+        },
+        {
+          "x": 5
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tyrant Guard",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Tyrant Guard Shieldwall: sacrifice it; Grizzly Bears (with a counter) gains hexproof and indestructible, Hill Giant (no counters) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyrant Guard",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyrant Guard",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tyrant Guard"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

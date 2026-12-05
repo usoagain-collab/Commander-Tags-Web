@@ -1,0 +1,280 @@
+{
+  "card": "347a3622-4425-4ba4-821d-ef3d00beb058",
+  "name": "Press the Enemy",
+  "tests": [
+    {
+      "name": "Press the Enemy returns seat 1's Hill Giant (mana value 4), then I cast Quick Thought from my hand free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Press the Enemy",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Press the Enemy"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Press the Enemy",
+            "Quick Thought"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Press the Enemy targets only an opponent's spell or nonland permanent: not my Grizzly Bears or seat 1's Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Press the Enemy"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Press the Enemy"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant",
+            "Trinket"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Press the Enemy returns seat 1's Hill Giant spell from the stack to its hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Press the Enemy"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Press the Enemy",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Press the Enemy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Press the Enemy on Grizzly Bears (mana value 2): free cast offers Slow Thought (2), not Hero's Downfall (3) or creature Savannah Lions; I may decline",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Press the Enemy",
+              "Slow Thought",
+              "Hero's Downfall",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Press the Enemy"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Slow Thought"
+              ],
+              "notChoices": [
+                "Hero's Downfall",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought",
+            "Hero's Downfall",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

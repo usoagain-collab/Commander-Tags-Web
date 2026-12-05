@@ -1,0 +1,165 @@
+{
+  "card": "3640c29b-1534-4952-b297-619ade948431",
+  "name": "Roaming Throne",
+  "tests": [
+    {
+      "name": "a 4/4 artifact creature Golem with ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Roaming Throne"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Roaming Throne",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Golem"
+          ]
+        },
+        {
+          "keywords": "Roaming Throne",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ward {2}: an opponent's spell is countered unless they pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Roaming Throne"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Roaming Throne@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Roaming Throne"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ward paid: the spell resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Roaming Throne"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Roaming Throne@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Roaming Throne"
+          ]
+        },
+        {
+          "life": [
+            40,
+            44
+          ]
+        }
+      ]
+    }
+  ]
+}

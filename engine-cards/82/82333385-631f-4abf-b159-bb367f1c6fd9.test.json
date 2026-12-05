@@ -1,0 +1,195 @@
+{
+  "card": "82333385-631f-4abf-b159-bb367f1c6fd9",
+  "name": "Abandon Attachments",
+  "tests": [
+    {
+      "name": "Abandon Attachments: discard Grizzly Bears, draw Savannah Lions and Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandon Attachments",
+              "Grizzly Bears",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abandon Attachments"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Abandon Attachments"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Savannah Lions",
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Abandon Attachments: declining the discard draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandon Attachments",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abandon Attachments"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Abandon Attachments"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Abandon Attachments: the hybrid {U/R} is paid with red (two Mountains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandon Attachments",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abandon Attachments"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Abandon Attachments without blue or red mana (Forest, Plains) can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandon Attachments"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Abandon Attachments"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Abandon Attachments"
+          ]
+        }
+      ]
+    }
+  ]
+}

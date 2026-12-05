@@ -1,0 +1,309 @@
+{
+  "card": "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b",
+  "name": "The Ooze",
+  "tests": [
+    {
+      "name": "The Ooze's {T}: exile Grizzly Bears from the opponent's graveyard and create a Mutagen token (an artifact)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Ooze"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Ooze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mutagen",
+            "The Ooze"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Mutagen",
+          "types": [
+            "Artifact"
+          ]
+        },
+        {
+          "tapped": "The Ooze"
+        }
+      ]
+    },
+    {
+      "name": "The Ooze's Mutagen token: {1}, {T}, sacrifice it: a +1/+1 counter on Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Ooze",
+              "Savannah Lions",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Ooze",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Mutagen",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mutagen"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "The Ooze: your Grizzly Bears with two +1/+1 counters dies: two Mutagen tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "The Ooze",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mutagen",
+            "The Ooze"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Ooze: the opponent's creature with a counter, or your creature without one, dying makes no Mutagen",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder",
+              "Murder"
+            ],
+            "battlefield": [
+              "The Ooze",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Mutagen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Ooze: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Ooze",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Ooze",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

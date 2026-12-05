@@ -1,0 +1,245 @@
+{
+  "card": "22f1a4a4-c423-4d1c-8775-0ed604a9fa51",
+  "name": "Deathrite Shaman",
+  "tests": [
+    {
+      "name": "Deathrite Shaman: {T}, exile a land card from a graveyard, add one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deathrite Shaman"
+            ]
+          },
+          {
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deathrite Shaman",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Deathrite Shaman"
+        }
+      ]
+    },
+    {
+      "name": "Deathrite Shaman's first ability with no land card in any graveyard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deathrite Shaman"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deathrite Shaman",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Deathrite Shaman",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Deathrite Shaman: {B}, {T}, exile an instant or sorcery card, each opponent loses 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deathrite Shaman",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deathrite Shaman",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Deathrite Shaman: {G}, {T}, exile a creature card, you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deathrite Shaman",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deathrite Shaman",
+          "ability": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

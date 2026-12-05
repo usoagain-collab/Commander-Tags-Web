@@ -1,0 +1,199 @@
+{
+  "card": "e3a65df1-ba3a-4635-a321-8cab9a1f0740",
+  "name": "Vexilus Praetor",
+  "tests": [
+    {
+      "name": "Vexilus Praetor: your commander can't be targeted by the opponent's Bolt; your other creatures and their own commander can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vexilus Praetor",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              }
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Savannah Lions",
+            "Vexilus Praetor",
+            "Hill Giant",
+            "player:0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vexilus Praetor: your commander can't be blocked (protection from everything)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vexilus Praetor",
+              {
+                "card": "Grizzly Bears",
+                "commander": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vexilus Praetor has flash: cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vexilus Praetor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Vexilus Praetor",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vexilus Praetor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vexilus Praetor has vigilance: it attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vexilus Praetor"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vexilus Praetor": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Vexilus Praetor",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

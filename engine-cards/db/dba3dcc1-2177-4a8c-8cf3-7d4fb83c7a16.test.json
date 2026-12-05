@@ -1,0 +1,236 @@
+{
+  "card": "dba3dcc1-2177-4a8c-8cf3-7d4fb83c7a16",
+  "name": "Baloth Prime",
+  "tests": [
+    {
+      "name": "Baloth Prime enters tapped with six stun counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baloth Prime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baloth Prime"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Baloth Prime"
+        },
+        {
+          "counters": "Baloth Prime",
+          "kind": "stun",
+          "is": 6
+        },
+        {
+          "chars": "Baloth Prime",
+          "power": 10,
+          "toughness": 10
+        }
+      ]
+    },
+    {
+      "name": "Baloth Prime: {4}, sacrifice a Forest: gain 2; the sacrifice makes a tapped 4/4 Beast and 'untaps' Baloth, removing a stun counter instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Baloth Prime",
+                "tapped": true,
+                "counters": {
+                  "stun": 6
+                }
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Baloth Prime",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ]
+        },
+        {
+          "tapped": "Beast"
+        },
+        {
+          "chars": "Beast",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Baloth Prime"
+        },
+        {
+          "counters": "Baloth Prime",
+          "kind": "stun",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Baloth Prime with no stun counters untaps when you sacrifice a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Baloth Prime",
+                "tapped": true
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Baloth Prime",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Baloth Prime",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baloth Prime's {4} ability can't be paid with three lands left after the sacrifice (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baloth Prime",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Baloth Prime",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

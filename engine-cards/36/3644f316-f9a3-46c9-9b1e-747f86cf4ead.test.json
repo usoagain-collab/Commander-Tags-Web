@@ -1,0 +1,189 @@
+{
+  "card": "3644f316-f9a3-46c9-9b1e-747f86cf4ead",
+  "name": "Buried Ruin",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Buried Ruin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Buried Ruin"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "{2},{T}, sacrifice: return target artifact card from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Buried Ruin",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Buried Ruin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Buried Ruin",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "an artifact creature card counts as an artifact card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Buried Ruin",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Buried Ruin",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no artifact card in your graveyard: the activation can't be made (601.2c)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Buried Ruin",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Buried Ruin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Buried Ruin"
+          ]
+        },
+        {
+          "tapped": "Buried Ruin",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

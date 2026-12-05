@@ -1,0 +1,276 @@
+{
+  "card": "1049bc06-83de-4ed6-ae38-f259e5038a95",
+  "name": "Captivating Crew",
+  "tests": [
+    {
+      "name": "Captivating Crew steals the opponent's tapped Hill Giant: untapped, hasty, it attacks its owner",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captivating Crew",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Captivating Crew",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 0
+            },
+            {
+              "tapped": "Hill Giant",
+              "is": false
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant@1": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Captivating Crew: control returns at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captivating Crew",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Captivating Crew",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Captivating Crew targets only a creature an opponent controls (not your Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captivating Crew",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Captivating Crew",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Captivating Crew"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Captivating Crew is sorcery speed: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Captivating Crew",
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Captivating Crew",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Captivating Crew's {3}{R} can't be paid with three Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captivating Crew",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Captivating Crew",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

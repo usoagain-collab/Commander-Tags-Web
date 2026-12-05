@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5b90f8ed-84b2-4306-9dfa-b5654ea0e4cd",
+  "name": "Mercurial Spelldancer",
+  "oracleHash": "71e68f8c213922a4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "cantBeBlocked"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "not": {
+                "type": "creature"
+              }
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "oil",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            }
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "counters": {
+                      "on": "self",
+                      "kind": "oil"
+                    }
+                  },
+                  ">=",
+                  2
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Remove two oil counters to copy your next instant or sorcery spell this turn?",
+                    "do": [
+                      {
+                        "removeCounters": {
+                          "kind": "oil",
+                          "amount": 2,
+                          "on": "self"
+                        }
+                      },
+                      {
+                        "delayed": {
+                          "thisTurn": true,
+                          "once": true,
+                          "when": {
+                            "event": "cast",
+                            "by": "you",
+                            "object": {
+                              "type": [
+                                "instant",
+                                "sorcery"
+                              ]
+                            },
+                            "as": {
+                              "spell": "sp"
+                            }
+                          },
+                          "effect": [
+                            {
+                              "copy": {
+                                "object": "$sp",
+                                "as": "c"
+                              }
+                            },
+                            {
+                              "chooseNewTargets": {
+                                "object": "$c"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

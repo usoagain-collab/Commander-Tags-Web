@@ -1,0 +1,210 @@
+{
+  "card": "645ab3c7-ee1d-4dd0-811f-2dc7f7c7e792",
+  "name": "Grow from the Ashes",
+  "tests": [
+    {
+      "name": "Grow from the Ashes unkicked: one basic land onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grow from the Ashes"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grow from the Ashes"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Grow from the Ashes kicked: two basic lands onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grow from the Ashes"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grow from the Ashes"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Mountain"
+          ],
+          "count": 7
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grow from the Ashes: kicker {2} can't be paid with three lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grow from the Ashes"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grow from the Ashes"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grow from the Ashes"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

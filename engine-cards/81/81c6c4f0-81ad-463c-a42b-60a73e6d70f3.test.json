@@ -1,0 +1,265 @@
+{
+  "card": "81c6c4f0-81ad-463c-a42b-60a73e6d70f3",
+  "name": "Alexios, Deimos of Kosmos",
+  "tests": [
+    {
+      "name": "Alexios: at an opponent's upkeep, that player gains control of it, untaps it, puts a +1/+1 counter on it, and it gains haste; in a 2-player game it can't attack its owner, so it doesn't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Alexios, Deimos of Kosmos",
+                "tapped": true,
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Alexios, Deimos of Kosmos",
+              "controller": 1,
+              "power": 5,
+              "toughness": 5
+            },
+            {
+              "tapped": "Alexios, Deimos of Kosmos",
+              "is": false
+            },
+            {
+              "counters": "Alexios, Deimos of Kosmos",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "keywords": "Alexios, Deimos of Kosmos",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Alexios, Deimos of Kosmos",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Alexios, Deimos of Kosmos"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alexios under seat 1 must attack, not its owner seat 0: attacking no one or seat 0 is refused; it hits seat 2 for 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Alexios, Deimos of Kosmos",
+                "sick": true
+              }
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Alexios, Deimos of Kosmos": "player:0"
+            }
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Alexios, Deimos of Kosmos": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alexios can't be sacrificed: Diabolic Edict on its controller sacrifices nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diabolic Edict"
+            ],
+            "battlefield": [
+              {
+                "card": "Alexios, Deimos of Kosmos",
+                "sick": true
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Diabolic Edict"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Alexios, Deimos of Kosmos"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Diabolic Edict"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Alexios can't be sacrificed: Diabolic Edict takes Grizzly Bears instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Diabolic Edict"
+            ],
+            "battlefield": [
+              {
+                "card": "Alexios, Deimos of Kosmos",
+                "sick": true
+              },
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Diabolic Edict"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Alexios, Deimos of Kosmos"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Diabolic Edict"
+          ]
+        }
+      ]
+    }
+  ]
+}

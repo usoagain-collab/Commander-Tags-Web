@@ -1,0 +1,93 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "071f5b4b-6a1e-4dc3-9c08-b79713191811",
+  "name": "Rocco, Street Chef",
+  "oracleHash": "a36dbab54299c7a0",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "exile": {
+                      "objects": {
+                        "topOf": {
+                          "library": "$p",
+                          "count": 1
+                        }
+                      },
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "grantPermission": {
+                      "objects": "$ex",
+                      "player": "$p",
+                      "duration": "untilYourNextEndStep"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "playsLand",
+                "player": "any",
+                "object": {
+                  "movedThisTurn": {
+                    "from": "exile"
+                  }
+                }
+              },
+              {
+                "event": "cast",
+                "by": "any",
+                "from": "exile"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$t"
+              }
+            },
+            {
+              "createToken": {
+                "token": "Food",
+                "count": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

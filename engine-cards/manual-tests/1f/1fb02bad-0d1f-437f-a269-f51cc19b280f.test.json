@@ -1,0 +1,255 @@
+{
+  "card": "1fb02bad-0d1f-437f-a269-f51cc19b280f",
+  "name": "Havengul Lich",
+  "tests": [
+    {
+      "name": "Havengul Lich {1}: I cast the opponent's Grizzly Bears from their graveyard and control it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Havengul Lich",
+              "Island",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Havengul Lich",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Havengul Lich gains Viscera Seer's activated ability when I cast it this turn, until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Havengul Lich",
+              "Island",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Viscera Seer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "activations": "Havengul Lich",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Havengul Lich",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Viscera Seer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Viscera Seer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "activations": "Havengul Lich",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "activations": "Havengul Lich",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Viscera Seer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Havengul Lich targets only creature cards (not Lightning Bolt); without its ability Grizzly Bears can't be cast from a graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Havengul Lich",
+              "Island",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        },
+        {
+          "activate": "Havengul Lich",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Havengul Lich's permission lasts only this turn: next turn Grizzly Bears can't be cast from the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Havengul Lich",
+              "Island",
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Havengul Lich",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

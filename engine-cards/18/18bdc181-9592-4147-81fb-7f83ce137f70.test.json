@@ -1,0 +1,253 @@
+{
+  "card": "18bdc181-9592-4147-81fb-7f83ce137f70",
+  "name": "Ugin, the Ineffable",
+  "tests": [
+    {
+      "name": "Ugin, the Ineffable: Big Colossus (colorless, {7}) costs {2} less, cast with five Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Ugin, the Ineffable",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Ugin, the Ineffable doesn't reduce Hill Giant (red): {3}{R} can't be paid with three lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Ugin, the Ineffable",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ugin, the Ineffable +1: exiles the top card (Hill Giant), makes a 2/2 colorless Spirit; when Fire kills the Spirit, Hill Giant goes to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fire // Ice"
+            ],
+            "battlefield": [
+              "Ugin, the Ineffable",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ugin, the Ineffable",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "chars": "Spirit",
+              "power": 2,
+              "toughness": 2,
+              "colors": [],
+              "types": [
+                "Creature"
+              ]
+            },
+            {
+              "counters": "Ugin, the Ineffable",
+              "kind": "loyalty",
+              "is": 5
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "cast": "Fire",
+          "face": 0
+        },
+        {
+          "targets": [
+            "Spirit"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Spirit"
+          ]
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ugin, the Ineffable -3 destroys seat 1's Grizzly Bears; colorless Ornithopter, Trinket and Forest aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ugin, the Ineffable"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Ornithopter",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ugin, the Ineffable",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Ornithopter",
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Ugin, the Ineffable",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+{
+  "card": "895f23a2-55b7-4cc0-8939-2efaaf097e6f",
+  "name": "Solphim, Mayhem Dominus",
+  "tests": [
+    {
+      "name": "Solphim: your Lightning Bolt deals 6 to an opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Solphim, Mayhem Dominus",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solphim: your Lightning Bolt deals 6 to an opponent's Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Solphim, Mayhem Dominus",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Solphim: damage to you or your own creature isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Solphim, Mayhem Dominus",
+              "Mountain",
+              "Mountain",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Solphim: an opponent's Lightning Bolt to another opponent isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Solphim, Mayhem Dominus"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solphim: combat damage isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Solphim, Mayhem Dominus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Solphim, Mayhem Dominus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solphim: {1}{R/P}{R/P}, discard two: an indestructible counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Solphim, Mayhem Dominus",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Solphim, Mayhem Dominus",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Solphim, Mayhem Dominus",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "keywords": "Solphim, Mayhem Dominus",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Solphim: with one Mountain the two {R/P} are paid with 4 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Forest"
+            ],
+            "battlefield": [
+              "Solphim, Mayhem Dominus",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Solphim, Mayhem Dominus",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Island",
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Solphim, Mayhem Dominus",
+          "kind": "indestructible",
+          "is": 1
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solphim: only one card to discard, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Solphim, Mayhem Dominus",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Solphim, Mayhem Dominus",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "counters": "Solphim, Mayhem Dominus",
+          "kind": "indestructible",
+          "is": 0
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

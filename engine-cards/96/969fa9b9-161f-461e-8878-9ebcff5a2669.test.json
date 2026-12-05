@@ -1,0 +1,222 @@
+{
+  "card": "969fa9b9-161f-461e-8878-9ebcff5a2669",
+  "name": "Lulu, Stern Guardian",
+  "tests": [
+    {
+      "name": "Lulu: the opponent attacks you with Grizzly Bears and Savannah Lions; choose Lions, it gets a stun counter, Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lulu, Stern Guardian"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Lulu, Stern Guardian"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "stun",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Lulu: in a 3-player game seat 1 attacks seat 2, not you: no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lulu, Stern Guardian"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "stun",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lulu {3}{U}: proliferate the opponent's Grizzly Bears' stun counter (1 -> 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lulu, Stern Guardian",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "stun": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lulu, Stern Guardian",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "stun",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Lulu's proliferate with three Islands can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lulu, Stern Guardian",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "stun": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Lulu, Stern Guardian",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "stun",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

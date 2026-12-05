@@ -1,0 +1,241 @@
+{
+  "card": "f434e266-d9d6-4058-96ff-a1bd4029d8dc",
+  "name": "Imposter Mech",
+  "tests": [
+    {
+      "name": "Imposter Mech enters as a copy of the opponent's Hill Giant: a 3/3 Vehicle artifact named Hill Giant, not a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Imposter Mech"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Imposter Mech"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Imposter Mech",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Vehicle"
+          ],
+          "controller": 0
+        },
+        {
+          "keywords": "Imposter Mech",
+          "has": [
+            "crew"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Imposter Mech as a Hill Giant copy: crew 3 with Grizzly Bears and Savannah Lions makes it a 3/3 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Imposter Mech"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Imposter Mech"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "activate": "Imposter Mech",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Imposter Mech",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions"
+        }
+      ]
+    },
+    {
+      "name": "Imposter Mech declined to copy: a 3/1 Vehicle, not a creature until crewed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Imposter Mech"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Imposter Mech"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Imposter Mech"
+          ]
+        },
+        {
+          "chars": "Imposter Mech",
+          "name": "Imposter Mech",
+          "power": 3,
+          "toughness": 1,
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Vehicle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Imposter Mech: crew 3 needs total power 3; Grizzly Bears alone can't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Imposter Mech",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Imposter Mech",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { Avatar } from "@/components/avatar";
 import {
   cleanSeats,
@@ -21,12 +21,14 @@ import {
   SEATS_MAX,
   type Playgroup,
   type SeatDraft,
-} from "@/lib/playgroups/playgroups";
+} from "@/core/playgroups/playgroups";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { Trophy } from "@/components/icons/trophy";
 
 const emptySeat = (user_id = ""): SeatDraft => ({ user_id, guest: false, guest_name: "", deck_id: "", deck_name: "", won: false });
 
 export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDecks: { id: string; name: string }[] }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const router = useRouter();
   const [group, setGroup] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -35,7 +37,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
   const me = group.members.find((m) => m.me);
 
   async function reload() {
-    const { data } = await supabase.rpc("playgroup_view", { p_id: group.id });
+    const { data } = await api.playgroups.view(group.id);
     const next = readPlaygroup(data);
     if (next) setGroup(next);
     else router.push("/playgroups");
@@ -55,7 +57,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
     return true;
   }
 
-  const manage = (action: string, value?: string) => supabase.rpc("manage_playgroup", { p_id: group.id, p_action: action, p_value: value ?? null });
+  const manage = (action: string, value?: string) => api.playgroups.manage(group.id, action, value);
 
   const players = useMemo(() => playerStandings(group.games), [group.games]);
   const decks = useMemo(() => deckStandings(group.games).slice(0, 15), [group.games]);
@@ -72,7 +74,8 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <Link href="/playgroups" className="text-sm opacity-75 hover:underline">
-          ← Playgroups
+          <ChevronLeft size={14} aria-hidden className="inline-block align-[-2px]" />
+          Playgroups
         </Link>
         {renaming !== null ? (
           <form
@@ -90,7 +93,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
               onChange={(e) => setRenaming(e.target.value)}
               className="min-h-11 flex-1 rounded-md border border-foreground/20 bg-background px-3 text-lg"
             />
-            <button disabled={busy} className="btn btn-gold min-h-11 px-4">
+            <button disabled={busy} className="btn btn-accent min-h-11 px-4">
               Save
             </button>
             <button type="button" onClick={() => setRenaming(null)} className="btn min-h-11 px-4">
@@ -131,7 +134,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
                 setError("Couldn't copy. Select the link and copy it yourself.");
               }
             }}
-            className="btn btn-gold min-h-11 px-4"
+            className="btn btn-accent min-h-11 px-4"
           >
             {copied ? "Copied" : "Copy link"}
           </button>
@@ -149,7 +152,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
       </section>
 
       <LogGame group={group} myDecks={myDecks} myId={me?.user_id ?? ""} busy={busy} onLog={(played_on, text, seats) =>
-        act(() => supabase.rpc("log_playgroup_game", { p_group: group.id, p_played_on: played_on, p_note: text || null, p_players: seats }), "Couldn't save the game.", "Game saved.")
+        act(() => api.playgroups.logGame(group.id, played_on, text || null, seats), "Couldn't save the game.", "Game saved.")
       } />
 
       {group.games.length > 0 && (
@@ -224,7 +227,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => act(() => supabase.rpc("delete_playgroup_game", { p_id: g.id }).then((r) => ({ error: r.error ?? (r.data === true ? null : { message: "" }) })), "Couldn't delete that game.", "Game deleted.")}
+                      onClick={() => act(() => api.playgroups.deleteGame(g.id).then((r) => ({ error: r.error ?? (r.data === true ? null : { message: "" }) })), "Couldn't delete that game.", "Game deleted.")}
                       className="btn ml-auto min-h-9 px-3 text-xs"
                     >
                       Delete
@@ -234,7 +237,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   {g.players.map((p, i) => (
                     <li key={i} className={p.won ? "font-semibold" : "opacity-85"}>
-                      {p.won && "🏆 "}
+                      {p.won && <Trophy size={13} aria-label="Won" className="mr-1 inline-block align-[-2px] text-amber-500" />}
                       {p.name ?? p.guest_name}
                       {p.deck_name && <span className="font-normal opacity-70"> ({p.deck_name})</span>}
                     </li>
@@ -301,7 +304,7 @@ export function PlaygroupView({ initial, myDecks }: { initial: Playgroup; myDeck
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                const { data, error } = await supabase.rpc("leave_playgroup", { p_id: group.id });
+                const { data, error } = await api.playgroups.leave(group.id);
                 setBusy(false);
                 if (error || data !== true) return setError("Couldn't leave the playgroup.");
                 router.push("/playgroups");
@@ -340,7 +343,7 @@ function LogGame({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-gold min-h-11 px-5">
+      <button type="button" onClick={() => setOpen(true)} className="btn btn-accent min-h-11 px-5">
         Log a game
       </button>
     );
@@ -430,7 +433,7 @@ function LogGame({
                 />
               )}
               <label className="flex min-h-11 items-center gap-1">
-                <input type="checkbox" checked={s.won} onChange={(e) => set(i, { won: e.target.checked })} className="h-4 w-4 accent-gold" />
+                <input type="checkbox" checked={s.won} onChange={(e) => set(i, { won: e.target.checked })} className="h-4 w-4 accent-accent" />
                 Won
               </label>
             </li>
@@ -452,7 +455,7 @@ function LogGame({
         </p>
       )}
       <div className="flex gap-2">
-        <button disabled={busy} className="btn btn-gold min-h-11 px-5">
+        <button disabled={busy} className="btn btn-accent min-h-11 px-5">
           Save game
         </button>
         <button type="button" onClick={() => setOpen(false)} className="btn min-h-11 px-4">

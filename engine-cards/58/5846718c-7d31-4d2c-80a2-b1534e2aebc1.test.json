@@ -1,0 +1,248 @@
+{
+  "card": "5846718c-7d31-4d2c-80a2-b1534e2aebc1",
+  "name": "Summon: Shiva",
+  "tests": [
+    {
+      "name": "Summon: Shiva chapter I taps the opponent's Hill Giant and puts a stun counter on it; your Grizzly Bears can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Shiva"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Shiva"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Shiva",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Summon: Shiva"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Summon: Shiva",
+          "power": 4,
+          "toughness": 5,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Shiva chapter II taps and stuns the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Shiva",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Shiva",
+              "kind": "lore",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Shiva"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Shiva chapter III draws one card per tapped creature opponents control (2 stunned ones, not the untapped Lions), then the Saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Shiva",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true,
+                "counters": {
+                  "stun": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "stun": 1
+                }
+              },
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Shiva",
+              "kind": "lore",
+              "is": 3
+            },
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Summon: Shiva"
+          ]
+        }
+      ]
+    }
+  ]
+}

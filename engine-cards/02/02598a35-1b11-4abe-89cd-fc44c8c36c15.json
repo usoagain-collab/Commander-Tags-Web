@@ -1,0 +1,82 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "02598a35-1b11-4abe-89cd-fc44c8c36c15",
+  "name": "Winota, Joiner of Forces",
+  "oracleHash": "f557c8c17ff4b30f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "not": {
+                "subtype": "Human"
+              }
+            }
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 6,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature",
+                  "subtype": "Human"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a Human creature card onto the battlefield tapped and attacking",
+                "as": "h"
+              }
+            },
+            {
+              "move": {
+                "objects": "$h",
+                "to": "battlefield",
+                "tapped": true,
+                "attacking": true,
+                "as": "in"
+              }
+            },
+            {
+              "continuous": {
+                "affects": "$in",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "indestructible"
+                    }
+                  ]
+                },
+                "layer": "6",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$h"
+                  ]
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

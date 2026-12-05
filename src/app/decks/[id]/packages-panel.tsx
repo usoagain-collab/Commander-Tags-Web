@@ -2,11 +2,11 @@
 
 // Packages (V3): save a group of this deck's cards (picked cards, a role, or one of your tags) and add any saved
 // package to this deck in one go.
-import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
-import type { CardSummary } from "@/lib/deck/model";
-import { PACKAGE_NAME_MAX, packageFromLines, usePackages, type CardPackage, type PackageCard } from "@/lib/deck/packages";
+import { useState } from "react";
+import { browserApi } from "@/api/browser";
+import type { CardSummary } from "@/core/deck/model";
+import { PACKAGE_NAME_MAX, packageFromLines, type CardPackage, type PackageCard } from "@/core/deck/packages";
+import { usePackages } from "@/lib/deck/packages";
 import { Panel } from "./deck-text-panel";
 
 export type PackageSource = { key: string; label: string; lines: Parameters<typeof packageFromLines>[0] };
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const packages = usePackages(userId);
   const [source, setSource] = useState(sources[0]?.key ?? "");
   const [name, setName] = useState("");
@@ -38,7 +38,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
   const ensureCards = async (p: CardPackage) => {
     const missing = p.cards.map((c) => c.oracle_id).filter((id) => !all[id]);
     if (!missing.length) return all;
-    const found = await fetchSummaries(supabase, missing);
+    const found = await api.cards.summaries(missing);
     const got = Object.fromEntries(found.map((c) => [c.oracle_id, c]));
     setExtra((x) => ({ ...x, ...got }));
     return { ...all, ...got };
@@ -82,7 +82,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
       {packages.available && (
         <div className="space-y-5">
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Save cards from this deck</h3>
+            <h3 className="mb-2 text-xs font-semibold opacity-70">Save cards from this deck</h3>
             {sources.length === 0 ? (
               <p className="text-sm opacity-70">Add some cards first, or pick cards with Select.</p>
             ) : (
@@ -118,7 +118,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
                   aria-label="Package name"
                   className="min-h-11 min-w-0 flex-1 rounded-md border border-foreground/20 bg-transparent px-2"
                 />
-                <button className="btn btn-gold min-h-11" disabled={busy === "new" || !toSave.length}>
+                <button className="btn btn-accent min-h-11" disabled={busy === "new" || !toSave.length}>
                   {busy === "new" ? "Saving…" : "Save package"}
                 </button>
               </form>
@@ -126,7 +126,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
           </section>
 
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Your packages</h3>
+            <h3 className="mb-2 text-xs font-semibold opacity-70">Your packages</h3>
             {packages.list.length === 0 && <p className="text-sm opacity-70">None yet. Save one above, and it&rsquo;s ready for every deck.</p>}
             <ul className="space-y-2">
               {packages.list.map((p) => (
@@ -166,7 +166,7 @@ export function PackagesPanel({ userId, readOnly, sources, cards, onAdd, onClose
                           }}
                         >
                           <input name="name" defaultValue={p.name} maxLength={PACKAGE_NAME_MAX} required autoFocus aria-label="Package name" className="min-h-11 min-w-0 flex-1 rounded-md border border-foreground/20 bg-transparent px-2" />
-                          <button className="btn btn-gold min-h-11">Save</button>
+                          <button className="btn btn-accent min-h-11">Save</button>
                           <button type="button" className="min-h-11 px-2 opacity-75" onClick={() => setEditing(null)}>
                             Cancel
                           </button>

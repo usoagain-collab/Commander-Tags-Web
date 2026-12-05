@@ -1,0 +1,277 @@
+{
+  "card": "a7da9ec5-f82f-4a6d-9737-06a1556e2dd6",
+  "name": "Zurzoth, Chaos Rider",
+  "tests": [
+    {
+      "name": "Zurzoth: the opponent draws two on your turn (Sign in Blood), only the first makes a Devil",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              "Zurzoth, Chaos Rider",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devil"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Devil",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ]
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Zurzoth's Devil token dies (Lightning Bolt) and deals 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Zurzoth, Chaos Rider",
+              "Swamp",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Devil"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Devil"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Zurzoth: the opponent drawing in their own draw step makes no Devil",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zurzoth, Chaos Rider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Devil"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Zurzoth (a Devil) attacks: you and seat 1 each draw, then discard at random; seat 1's draw on your turn makes a Devil",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zurzoth, Chaos Rider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zurzoth, Chaos Rider": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devil"
+          ]
+        }
+      ]
+    }
+  ]
+}

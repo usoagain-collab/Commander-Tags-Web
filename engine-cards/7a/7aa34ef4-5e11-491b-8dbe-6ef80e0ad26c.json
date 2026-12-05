@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7aa34ef4-5e11-491b-8dbe-6ef80e0ad26c",
+  "name": "Disorienting Choice",
+  "oracleHash": "9694b394bddf9dcb",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "artifact",
+                  "enchantment"
+                ],
+                "controller": "opponent"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "minus": [
+                    {
+                      "playersInGame": true
+                    },
+                    1
+                  ]
+                }
+              },
+              "group": {
+                "distinct": "controller"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "forEach": {
+                "over": "$t",
+                "as": "c",
+                "do": [
+                  {
+                    "may": {
+                      "player": {
+                        "controllerOf": "$c"
+                      },
+                      "prompt": "Exile this permanent?",
+                      "do": [
+                        {
+                          "exile": "$c"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "let": {
+                "n": {
+                  "count": {
+                    "is": "$t",
+                    "zone": "battlefield"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$n",
+                  ">=",
+                  1
+                ]
+              },
+              "then": [
+                {
+                  "search": {
+                    "select": {
+                      "type": "land"
+                    },
+                    "min": 0,
+                    "max": "$n",
+                    "as": "found"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$found",
+                    "to": "battlefield",
+                    "tapped": true
+                  }
+                },
+                {
+                  "shuffle": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

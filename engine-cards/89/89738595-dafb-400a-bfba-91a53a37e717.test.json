@@ -1,0 +1,240 @@
+{
+  "card": "89738595-dafb-400a-bfba-91a53a37e717",
+  "name": "Grim Hireling",
+  "tests": [
+    {
+      "name": "Grim Hireling and Grizzly Bears both hit the opponent: the trigger happens once, two Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Hireling",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grim Hireling": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Grim Hireling",
+            "Grizzly Bears"
+          ],
+          "count": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Grim Hireling's ability with X=2: {B} from the Swamp, sacrifice two Treasures, Grizzly Bears gets -2/-2 and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Hireling",
+              "Swamp",
+              "Treasure",
+              "Treasure"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Hireling",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Treasure",
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grim Hireling",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Grim Hireling's ability with X=1: Hill Giant is 2/2 until end of turn, one Treasure left",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Hireling",
+              "Swamp",
+              "Treasure",
+              "Treasure"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Grim Hireling",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Treasure"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ],
+              "count": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Grim Hireling's ability only as a sorcery: not on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grim Hireling",
+              "Swamp",
+              "Treasure"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Grim Hireling",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ]
+    }
+  ]
+}

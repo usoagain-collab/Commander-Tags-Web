@@ -1,0 +1,199 @@
+{
+  "card": "f922f90a-b1a2-4630-9266-40726ca89f74",
+  "name": "Jungle Basin",
+  "tests": [
+    {
+      "name": "Jungle Basin enters tapped; returning an untapped Forest keeps it; next turn it taps for {C}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jungle Basin"
+            ],
+            "battlefield": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Jungle Basin"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Jungle Basin"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Jungle Basin",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Jungle Basin",
+                "Swamp"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Jungle Basin"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Jungle Basin"
+        }
+      ]
+    },
+    {
+      "name": "Jungle Basin: choosing no Forest sacrifices it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jungle Basin"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Jungle Basin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jungle Basin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Jungle Basin with only a tapped Forest: it is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jungle Basin"
+            ],
+            "battlefield": [
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Jungle Basin"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Jungle Basin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

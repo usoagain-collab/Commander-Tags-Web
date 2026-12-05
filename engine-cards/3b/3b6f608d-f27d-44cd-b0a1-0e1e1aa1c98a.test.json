@@ -1,0 +1,267 @@
+{
+  "card": "3b6f608d-f27d-44cd-b0a1-0e1e1aa1c98a",
+  "name": "On Wings of Gold",
+  "tests": [
+    {
+      "name": "On Wings of Gold: your Zombie Thrall and your token Hill Giant get +1/+1 and flying; your nontoken Grizzly Bears and seat 1's Zombie Thrall don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "On Wings of Gold",
+              "Zombie Thrall",
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Zombie Thrall@0",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Zombie Thrall@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Zombie Thrall@1",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "On Wings of Gold: Reanimate takes Grizzly Bears out of your graveyard, so you create a white Zombie token (1/1, shown 2/2 flying with the bonus)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "On Wings of Gold",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie"
+          ]
+        },
+        {
+          "keywords": "Zombie",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Zombie"
+          ],
+          "count": 4
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "On Wings of Gold: Bojuka Bog exiling three cards from your graveyard at once makes only one Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "battlefield": [
+              "On Wings of Gold"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "count": 3
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "On Wings of Gold: a card leaving seat 1's graveyard (Reanimate on their Hill Giant) makes no Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "On Wings of Gold",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Zombie"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

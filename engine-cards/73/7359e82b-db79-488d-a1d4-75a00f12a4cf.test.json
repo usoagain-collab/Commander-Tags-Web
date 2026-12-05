@@ -1,0 +1,389 @@
+{
+  "card": "7359e82b-db79-488d-a1d4-75a00f12a4cf",
+  "name": "Kaldra Compleat",
+  "tests": [
+    {
+      "name": "Kaldra Compleat's living weapon: a 0/0 black Phyrexian Germ token, equipped, becomes 5/5 with first strike, trample, indestructible and haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaldra Compleat"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kaldra Compleat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Kaldra Compleat",
+          "to": "Phyrexian Germ"
+        },
+        {
+          "chars": "Phyrexian Germ",
+          "power": 5,
+          "toughness": 5,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Germ",
+          "has": [
+            "first strike",
+            "trample",
+            "indestructible",
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Kaldra Compleat",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Kaldra Compleat: Wrath of God destroys Hill Giant but not the indestructible Kaldra or its equipped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Kaldra Compleat",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Kaldra Compleat"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "attached": "Kaldra Compleat",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Kaldra Compleat: equipped Grizzly Bears deals combat damage to blocking indestructible Hill Giant, which is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Kaldra Compleat",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Tamiyo's Safekeeping"
+            ],
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Tamiyo's Safekeeping",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Kaldra Compleat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kaldra Compleat: equip {7} moves it from the Germ to Grizzly Bears; the 0/0 Germ dies, Bears becomes 7/7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kaldra Compleat"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kaldra Compleat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Kaldra Compleat",
+              "to": "Phyrexian Germ"
+            }
+          ]
+        },
+        {
+          "activate": "Kaldra Compleat",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Kaldra Compleat",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Phyrexian Germ"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kaldra Compleat: equip {7} with six Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kaldra Compleat",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kaldra Compleat",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Kaldra Compleat",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

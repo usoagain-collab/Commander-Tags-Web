@@ -1,0 +1,158 @@
+{
+  "card": "bd47398d-da35-4a09-8754-771af91b14f4",
+  "name": "Manaweft Sliver",
+  "tests": [
+    {
+      "name": "Manaweft Sliver gives itself {T}: add one mana of any color (R)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Manaweft Sliver"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Manaweft Sliver",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Manaweft Sliver"
+        }
+      ]
+    },
+    {
+      "name": "Manaweft Sliver: Changeling Outcast (every creature type, so a Sliver) taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Manaweft Sliver",
+              "Changeling Outcast"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Changeling Outcast",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Changeling Outcast"
+        },
+        {
+          "tapped": "Manaweft Sliver",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Manaweft Sliver: the opponent's Changeling Outcast (a Sliver they control) gets no mana ability on their turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Manaweft Sliver"
+            ]
+          },
+          {
+            "battlefield": [
+              "Changeling Outcast"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Changeling Outcast",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          },
+          "seat": 1
+        },
+        {
+          "tapped": "Changeling Outcast",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Manaweft Sliver: summoning sick, it can't tap for mana; your Grizzly Bears (not a Sliver) has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Manaweft Sliver",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Manaweft Sliver",
+            "ability": 0,
+            "color": "G"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Manaweft Sliver",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

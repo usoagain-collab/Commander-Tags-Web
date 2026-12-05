@@ -1,0 +1,212 @@
+{
+  "card": "04120095-74a5-4284-bfba-aeb0b509dc84",
+  "name": "Brighthearth Banneret",
+  "tests": [
+    {
+      "name": "Brighthearth Banneret: Goblin Raider (a Warrior) costs {R}; Grizzly Bears still costs {1}{G} and can't be cast off one Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Brighthearth Banneret",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin Raider"
+              ]
+            },
+            {
+              "tapped": "Forest",
+              "is": false
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brighthearth Banneret: Yargle and Multani (an Elemental) costs {2}{B}{B}{G}, cast with five lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yargle and Multani"
+            ],
+            "battlefield": [
+              "Brighthearth Banneret",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yargle and Multani"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Yargle and Multani"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Brighthearth Banneret reinforce 1 from hand for {1}{R}: discard it, a +1/+1 counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brighthearth Banneret"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brighthearth Banneret",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Brighthearth Banneret"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Brighthearth Banneret's reinforce {1}{R} can't be paid with one Mountain (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Brighthearth Banneret"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Brighthearth Banneret",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Brighthearth Banneret"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

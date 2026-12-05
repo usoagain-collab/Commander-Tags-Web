@@ -1,0 +1,109 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a7ac5d98-805e-4212-be94-333a0c0c44a7",
+  "name": "Brudiclad, Telchor Engineer",
+  "oracleHash": "5d062466a0455be4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "type": "creature",
+                  "kind": "token",
+                  "controller": "you"
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": {
+                  "name": "Phyrexian Myr",
+                  "types": [
+                    "artifact",
+                    "creature"
+                  ],
+                  "subtypes": [
+                    "Phyrexian",
+                    "Myr"
+                  ],
+                  "colors": [
+                    "blue"
+                  ],
+                  "pt": [
+                    2,
+                    1
+                  ]
+                }
+              }
+            },
+            {
+              "may": {
+                "prompt": "Choose a token you control? Each other token you control becomes a copy of it.",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "kind": "token",
+                        "controller": "you"
+                      },
+                      "count": 1,
+                      "prompt": "Choose a token you control",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "if": "$c",
+                    "then": [
+                      {
+                        "continuous": {
+                          "layer": "1",
+                          "affects": {
+                            "minus": [
+                              {
+                                "select": {
+                                  "kind": "token",
+                                  "controller": "you"
+                                }
+                              },
+                              "$c"
+                            ]
+                          },
+                          "do": {
+                            "copyOf": "$c"
+                          },
+                          "duration": "forever"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

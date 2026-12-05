@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "61849685-b407-4ed0-aafc-ec3a003200b9",
+  "name": "Canoptek Wraith",
+  "oracleHash": "9a7090896ca1cfc4",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "cantBeBlocked"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": [
+                  "{3}",
+                  {
+                    "sacrifice": {
+                      "select": {
+                        "self": true
+                      }
+                    }
+                  }
+                ],
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "choose": {
+                    "select": {
+                      "type": "land",
+                      "controller": "you"
+                    },
+                    "count": 1,
+                    "prompt": "Choose a land you control",
+                    "as": "l"
+                  }
+                },
+                {
+                  "search": {
+                    "select": {
+                      "kind": "card",
+                      "supertype": "basic",
+                      "type": "land",
+                      "sameName": "$l"
+                    },
+                    "max": 2,
+                    "as": "found"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$found",
+                    "to": "battlefield",
+                    "tapped": true
+                  }
+                },
+                {
+                  "shuffle": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

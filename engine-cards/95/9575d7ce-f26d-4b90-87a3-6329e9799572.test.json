@@ -1,0 +1,197 @@
+{
+  "card": "9575d7ce-f26d-4b90-87a3-6329e9799572",
+  "name": "Abandoned Air Temple",
+  "tests": [
+    {
+      "name": "Abandoned Air Temple enters untapped when you control a basic land (Plains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandoned Air Temple"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Abandoned Air Temple"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Abandoned Air Temple",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Abandoned Air Temple enters tapped with only a nonbasic land (Strip Mine); the opponent's basic doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandoned Air Temple"
+            ],
+            "battlefield": [
+              "Strip Mine"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Abandoned Air Temple"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Abandoned Air Temple"
+        }
+      ]
+    },
+    {
+      "name": "Abandoned Air Temple entered tapped; next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Abandoned Air Temple"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Abandoned Air Temple"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Abandoned Air Temple",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Abandoned Air Temple"
+        }
+      ]
+    },
+    {
+      "name": "Abandoned Air Temple: {3}{W},{T} puts a +1/+1 counter on each creature you control only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abandoned Air Temple",
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abandoned Air Temple",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Abandoned Air Temple"
+        }
+      ]
+    },
+    {
+      "name": "Abandoned Air Temple: {3}{W} can't be paid without white mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Abandoned Air Temple",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Abandoned Air Temple",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Abandoned Air Temple",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

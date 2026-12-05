@@ -13,18 +13,21 @@ import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import pg from "pg";
 import { from as copyFrom } from "pg-copy-streams";
-import { fetchWithRetry } from "../src/lib/scryfall/fetch-retry.ts";
+import { fetchWithRetry } from "../src/core/scryfall/fetch-retry.ts";
 
 const USER_AGENT = "DeckGenome/0.1 (daily bulk import; https://deckgenome.com)";
 
 type BulkEntry = { type: string; download_uri?: string; jsonl_download_uri?: string; updated_at: string };
-type Face = { image_uris?: Record<string, string>; illustration_id?: string; artist?: string; type_line?: string; oracle_text?: string; mana_cost?: string };
+type Face = {
+  image_uris?: Record<string, string>; illustration_id?: string; artist?: string; type_line?: string; oracle_text?: string; mana_cost?: string;
+  name?: string; power?: string; toughness?: string; loyalty?: string; defense?: string; colors?: string[]; color_indicator?: string[];
+};
 type ScryfallCard = {
   oracle_id?: string; name: string; layout: string; mana_cost?: string; cmc?: number; type_line?: string;
   oracle_text?: string; color_identity?: string[]; legalities?: Record<string, string>; games?: string[];
   edhrec_rank?: number; prices?: { usd?: string | null; usd_foil?: string | null; usd_etched?: string | null }; image_uris?: Record<string, string>;
   illustration_id?: string; artist?: string; card_faces?: Face[]; game_changer?: boolean; produced_mana?: string[];
-  released_at?: string; id?: string; all_parts?: { id: string; component: string; name: string; type_line?: string }[];
+  released_at?: string; id?: string; power?: string; toughness?: string; loyalty?: string; defense?: string; colors?: string[]; color_indicator?: string[]; all_parts?: { id: string; component: string; name: string; type_line?: string }[];
 };
 type Tagging = { oracle_id?: string; illustration_id?: string; weight?: string; annotation?: string | null };
 type ScryfallTag = {
@@ -124,7 +127,8 @@ async function copyRows(client: pg.PoolClient | pg.Client, table: string, column
 
 // ---------- transform ----------
 
-const IMAGE_SIZES = ["small", "normal", "large", "art_crop", "png"];
+// Only these two sizes are read anywhere (card_summaries); the rest are built from the printing id (M1, migration 0069).
+const IMAGE_SIZES = ["normal", "art_crop"];
 
 function pickImages(uris: Record<string, string> | undefined) {
   if (!uris) return null;
@@ -149,7 +153,8 @@ function cardRow(c: ScryfallCard, cheapest: Map<string, number>): Cell[] {
     joinFaces(c, "type_line", " // ") ?? "",
     joinFaces(c, "oracle_text", "\n//\n"),
     pgArray(c.color_identity),
-    JSON.stringify(c.legalities ?? {}),
+    // Only Commander legality is read (commander_status, commander_legal); card details fetch the rest live.
+    JSON.stringify(c.legalities?.commander ? { commander: c.legalities.commander } : {}),
     pgArray(c.games),
     c.edhrec_rank ?? null,
     price ? Number(price) : null,
@@ -162,11 +167,45 @@ function cardRow(c: ScryfallCard, cheapest: Map<string, number>): Cell[] {
   ];
 }
 
+// Printed faces for the rules engine (PR 6, migration 0068): one row per face, or one row for a single-face card.
+// Split, flip and adventure cards keep their colors on the card, not the faces, so fall back to the card's.
+const FACE_COLUMNS = [
+  "oracle_id", "face_index", "name", "mana_cost", "type_line", "oracle_text", "power", "toughness", "loyalty", "defense", "colors", "color_indicator",
+];
+function faceRows(c: ScryfallCard): Cell[][] {
+  const faces: Face[] = c.card_faces?.length ? c.card_faces : [c];
+  return faces.map((f, i) => [
+    c.oracle_id,
+    i,
+    f.name ?? c.name,
+    f.mana_cost || null,
+    f.type_line ?? c.type_line ?? "",
+    f.oracle_text ?? "",
+    f.power ?? null,
+    f.toughness ?? null,
+    f.loyalty ?? null,
+    f.defense ?? null,
+    pgArray(f.colors ?? c.colors ?? []),
+    f.color_indicator ? pgArray(f.color_indicator) : null,
+  ]);
+}
+
 const CARD_COLUMNS = [
   "oracle_id", "name", "layout", "mana_cost", "mana_value", "type_line", "oracle_text", "color_identity",
   "legalities", "games", "edhrec_rank", "price_usd", "image_uris", "default_illustration_id",
   "game_changer", "produced_mana", "released_at", "artist",
 ];
+
+// Rebuilds card_pool, the precon list and the tag tree (refactor M1, migration 0069), after counts are recorded,
+// because the tag tree reads them. A failure leaves yesterday's prepared data and doesn't fail the import.
+async function refreshPrepared(client: pg.Client, log: (m: string) => void) {
+  try {
+    const r = await client.query("select public.refresh_prepared() as r");
+    log(`prepared data refreshed: ${JSON.stringify(r.rows[0].r)}`);
+  } catch (err) {
+    log(`prepared data refresh skipped: ${err instanceof Error ? err.message : err}`);
+  }
+}
 
 // ---------- main ----------
 
@@ -279,6 +318,9 @@ async function main() {
     log(`  cards upserted`);
 
     // DELETE (not TRUNCATE) so readers aren't locked out while the new data loads.
+    await client.query("delete from public.card_faces");
+    await copyRows(client, "public.card_faces", FACE_COLUMNS, cards.flatMap(faceRows));
+    log(`  card_faces loaded`);
     await client.query("delete from public.card_tokens");
     await client.query("delete from public.card_tags");
     await client.query("delete from public.illustration_tags");
@@ -342,11 +384,12 @@ async function main() {
       art_tags: artTags.length,
       tag_links: linkRows.length,
       card_tags: cardTagRows.length,
-      // The theme score's N (CLAUDE.md, Phase 3): read by oracle_tag_tree() so it needn't scan 700k rows.
+      // The theme score's N (docs/features/editor.md, Phase 3 plan): read by oracle_tag_tree() so it needn't scan 700k rows.
       tagged_cards: new Set(cardTagRows.map((r) => r[0])).size,
       tagged_illustrations: new Set(illusTagRows.map((r) => r[0])).size,
       illustration_tags: illusTagRows.length,
       card_tokens: tokenRows.length,
+      card_faces: cards.reduce((n, c) => n + (c.card_faces?.length || 1), 0),
       skipped,
       source_updated_at: { oracle_cards: entry("oracle_cards").updated_at, oracle_tags: entry("oracle_tags").updated_at, art_tags: entry("art_tags").updated_at },
       seconds: Math.round((Date.now() - t0) / 1000),
@@ -359,6 +402,7 @@ async function main() {
     // from its covering index (0043) and reads the 122 MB table instead, which times out on a cold database.
     // Autovacuum got there hours later, so do it now. A failure here doesn't fail the import.
     await client.query("vacuum (analyze) public.cards").catch((err) => log(`vacuum cards skipped: ${err instanceof Error ? err.message : err}`));
+    await refreshPrepared(client, log);
     log("Done.");
     console.log(JSON.stringify(counts, null, 2));
   } catch (err) {

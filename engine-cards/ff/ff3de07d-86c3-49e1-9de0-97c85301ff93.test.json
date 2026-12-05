@@ -1,0 +1,218 @@
+{
+  "card": "ff3de07d-86c3-49e1-9de0-97c85301ff93",
+  "name": "Parasitic Impetus",
+  "tests": [
+    {
+      "name": "Parasitic Impetus on the opponent's Hill Giant: 5/5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Parasitic Impetus"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Parasitic Impetus"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Parasitic Impetus",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Parasitic Impetus: the goaded Hill Giant must attack (declaring no attackers is refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Parasitic Impetus",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Parasitic Impetus: the enchanted Hill Giant attacks; its controller loses 2, you gain 2, then it deals 5 to you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Parasitic Impetus",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Parasitic Impetus on your own Grizzly Bears: when it attacks you are its controller, so you lose 2 and gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Parasitic Impetus",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

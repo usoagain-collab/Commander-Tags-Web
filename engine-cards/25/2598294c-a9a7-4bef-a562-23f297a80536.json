@@ -1,0 +1,80 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2598294c-a9a7-4bef-a562-23f297a80536",
+  "name": "Songbirds' Blessing",
+  "oracleHash": "6db342b22f39037d",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "enchant",
+          "select": {
+            "type": "creature"
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": {
+              "is": {
+                "attachedTo": "self"
+              }
+            }
+          },
+          "effect": [
+            {
+              "revealUntil": {
+                "select": {
+                  "kind": "card",
+                  "subtype": "Aura"
+                },
+                "as": "hit",
+                "rest": "others"
+              }
+            },
+            {
+              "if": "$hit",
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Put the revealed Aura onto the battlefield? (otherwise it goes to your hand)",
+                    "do": [
+                      {
+                        "move": {
+                          "objects": "$hit",
+                          "to": "battlefield"
+                        }
+                      }
+                    ],
+                    "as": "put"
+                  }
+                },
+                {
+                  "if": {
+                    "not": "$put"
+                  },
+                  "then": [
+                    {
+                      "move": {
+                        "objects": "$hit",
+                        "to": "hand"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": "$others",
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

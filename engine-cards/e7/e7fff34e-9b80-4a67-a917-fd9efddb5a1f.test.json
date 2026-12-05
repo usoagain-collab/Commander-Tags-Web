@@ -1,0 +1,192 @@
+{
+  "card": "e7fff34e-9b80-4a67-a917-fd9efddb5a1f",
+  "name": "Machinist's Arsenal",
+  "tests": [
+    {
+      "name": "Machinist's Arsenal job select: creates a 1/1 Hero token and attaches to it; Hero gets +2/+2 (one artifact) and is an Artificer",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Machinist's Arsenal"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Machinist's Arsenal"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Machinist's Arsenal",
+          "to": "Hero"
+        },
+        {
+          "chars": "Hero",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Hero",
+            "Artificer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Machinist's Arsenal counts only artifacts you control: Arsenal + two Trinkets = +6/+6 on Grizzly Bears (seat 1's Trinket doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Machinist's Arsenal",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 8,
+          "toughness": 8,
+          "subtypes": [
+            "Bear",
+            "Artificer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Machinist's Arsenal equip {4} moves it from Grizzly Bears to Hill Giant: Hill Giant 5/5 Artificer, Grizzly Bears back to 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Machinist's Arsenal",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Machinist's Arsenal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Machinist's Arsenal",
+          "to": "Hill Giant"
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5,
+          "subtypes": [
+            "Artificer"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2,
+          "notSubtypes": [
+            "Artificer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Machinist's Arsenal equip {4} can't be paid with three lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Machinist's Arsenal",
+              "Hill Giant",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Machinist's Arsenal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Machinist's Arsenal",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

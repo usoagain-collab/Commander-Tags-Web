@@ -1,0 +1,241 @@
+{
+  "card": "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24",
+  "name": "Urza's Bauble",
+  "tests": [
+    {
+      "name": "Urza's Bauble: {T}, sacrifice targeting seat 1; you draw at the next turn's (seat 1's) upkeep, not right away",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza's Bauble"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Urza's Bauble",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Urza's Bauble"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 0,
+              "seat": 0
+            },
+            {
+              "handSize": 1,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 2,
+          "seat": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Urza's Bauble: the delayed draw happens only once (none at your own following upkeep)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza's Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Urza's Bauble",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Urza's Bauble: costs {0}, cast with no lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urza's Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Urza's Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Urza's Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urza's Bauble: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Urza's Bauble",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Urza's Bauble",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Urza's Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

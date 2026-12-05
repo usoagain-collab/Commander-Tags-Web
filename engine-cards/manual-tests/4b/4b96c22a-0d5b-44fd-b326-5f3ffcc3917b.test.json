@@ -1,0 +1,237 @@
+{
+  "card": "4b96c22a-0d5b-44fd-b326-5f3ffcc3917b",
+  "name": "Deadpool, Trading Card",
+  "tests": [
+    {
+      "name": "Deadpool: at the beginning of your upkeep you lose 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deadpool, Trading Card"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deadpool: nothing on the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deadpool, Trading Card"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Deadpool: {3}, sacrifice it: each other player draws a card (you don't)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deadpool, Trading Card",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deadpool, Trading Card",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Deadpool, Trading Card"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Deadpool: the {3} can't be paid with two Islands, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Deadpool, Trading Card",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Deadpool, Trading Card",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Deadpool, Trading Card"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deadpool exchanges text boxes with the opponent's Grizzly Bears as it enters: now the Bears' controller loses 3 on their upkeep and Deadpool's controller doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deadpool, Trading Card"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Mountain",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deadpool, Trading Card"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

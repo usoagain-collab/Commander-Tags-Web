@@ -1,0 +1,219 @@
+{
+ "card": "1380f0cc-e875-46ec-a802-c6684bf3965c",
+ "name": "Protection Magic",
+ "tests": [
+  {
+   "name": "Protection Magic puts a shield counter on each of three target creatures (mine and seat 1's); Lightning Bolt on Grizzly Bears only removes the shield",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Protection Magic",
+       "Lightning Bolt"
+      ],
+      "battlefield": [
+       "Plains",
+       "Plains",
+       "Mountain",
+       "Grizzly Bears",
+       "Savannah Lions"
+      ]
+     },
+     {
+      "battlefield": [
+       "Hill Giant"
+      ]
+     }
+    ]
+   },
+   "do": [
+    {
+     "cast": "Protection Magic"
+    },
+    {
+     "targets": [
+      "Grizzly Bears",
+      "Savannah Lions",
+      "Hill Giant"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "check": [
+      {
+       "counters": "Grizzly Bears",
+       "kind": "shield",
+       "is": 1
+      },
+      {
+       "counters": "Savannah Lions",
+       "kind": "shield",
+       "is": 1
+      },
+      {
+       "counters": "Hill Giant",
+       "kind": "shield",
+       "is": 1
+      }
+     ]
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "damage": "Grizzly Bears",
+     "is": 0
+    },
+    {
+     "counters": "Grizzly Bears",
+     "kind": "shield",
+     "is": 0
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Protection Magic",
+      "Lightning Bolt"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protection Magic's shield counter stops Hero's Downfall destroying Grizzly Bears",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Protection Magic",
+       "Hero's Downfall"
+      ],
+      "battlefield": [
+       "Plains",
+       "Plains",
+       "Swamp",
+       "Swamp",
+       "Swamp",
+       "Grizzly Bears"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Protection Magic"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    },
+    {
+     "cast": "Hero's Downfall"
+    },
+    {
+     "targets": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "counters": "Grizzly Bears",
+     "kind": "shield",
+     "is": 0
+    }
+   ]
+  },
+  {
+   "name": "Protection Magic targets only creatures (Grizzly Bears, not Trinket or Plains) and may target none",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Protection Magic"
+      ],
+      "battlefield": [
+       "Plains",
+       "Plains",
+       "Grizzly Bears",
+       "Trinket"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Protection Magic"
+    },
+    {
+     "check": [
+      {
+       "choices": [
+        "Grizzly Bears"
+       ],
+       "notChoices": [
+        "Trinket",
+        "Plains"
+       ]
+      }
+     ]
+    },
+    {
+     "targets": []
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "counters": "Grizzly Bears",
+     "kind": "shield",
+     "is": 0
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Protection Magic"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,338 @@
+{
+  "card": "dab520d0-20b4-4273-ba6b-eb07f85ea433",
+  "name": "Marsh Flats",
+  "tests": [
+    {
+      "name": "pay 1 life, sacrifice: Plains onto the battlefield untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marsh Flats"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marsh Flats",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": 39,
+              "seat": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Marsh Flats"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Island",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "lacks": [
+            "Marsh Flats"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "finds a Swamp card too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marsh Flats"
+            ],
+            "library": [
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marsh Flats",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "nothing to find: the life and the land are still paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marsh Flats"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marsh Flats",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Marsh Flats"
+          ]
+        },
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "finds a nonbasic with the land type (Godless Shrine)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marsh Flats"
+            ],
+            "library": [
+              "Island",
+              "Godless Shrine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marsh Flats",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Godless Shrine"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Godless Shrine"
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Godless Shrine"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Godless Shrine"
+        },
+        {
+          "life": 39,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "{T} is part of the cost: an already tapped one can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Marsh Flats",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Marsh Flats",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Marsh Flats"
+          ]
+        },
+        {
+          "life": 40
+        }
+      ]
+    },
+    {
+      "name": "activating it taps it: it's in the graveyard and the life is paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Marsh Flats"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Marsh Flats",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Marsh Flats"
+              ]
+            },
+            {
+              "life": 39
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Marsh Flats"
+          ]
+        }
+      ]
+    }
+  ]
+}

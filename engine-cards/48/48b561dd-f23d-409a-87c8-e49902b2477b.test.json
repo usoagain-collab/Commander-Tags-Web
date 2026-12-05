@@ -1,0 +1,155 @@
+{
+  "card": "48b561dd-f23d-409a-87c8-e49902b2477b",
+  "name": "Traveler's Amulet",
+  "tests": [
+    {
+      "name": "Traveler's Amulet: {1}, sacrifice: a basic land (Forest; not Savannah or Grizzly Bears) to hand, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveler's Amulet",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Savannah",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Traveler's Amulet",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Savannah",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Traveler's Amulet"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Traveler's Amulet with no mana can't be paid: rolled back, it stays on the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveler's Amulet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Traveler's Amulet",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Traveler's Amulet"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Traveler's Amulet with no basic land in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Traveler's Amulet",
+              "Plains"
+            ],
+            "library": [
+              "Savannah",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Traveler's Amulet",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Traveler's Amulet"
+          ]
+        }
+      ]
+    }
+  ]
+}

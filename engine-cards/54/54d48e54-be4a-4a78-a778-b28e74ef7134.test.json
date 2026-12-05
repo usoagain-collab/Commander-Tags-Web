@@ -1,0 +1,214 @@
+{
+  "card": "54d48e54-be4a-4a78-a778-b28e74ef7134",
+  "name": "Containment Construct",
+  "tests": [
+    {
+      "name": "Containment Construct: a Forest discarded to Pirate's Pillage may be exiled, then played from exile this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pirate's Pillage",
+              "Forest"
+            ],
+            "battlefield": [
+              "Containment Construct",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pirate's Pillage"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Pirate's Pillage"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Containment Construct: declining leaves the discarded Forest in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pirate's Pillage",
+              "Forest"
+            ],
+            "battlefield": [
+              "Containment Construct",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pirate's Pillage"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Containment Construct: the exiled Forest can only be played that turn, not on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pirate's Pillage",
+              "Forest"
+            ],
+            "battlefield": [
+              "Containment Construct",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pirate's Pillage"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

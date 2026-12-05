@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FOLDER_NAME_MAX, NO_FOLDER, folderNameTaken, type Folder } from "@/lib/decks/folders";
+import { FOLDER_NAME_MAX, NO_FOLDER, folderNameTaken, type Folder } from "@/core/decks/folders";
 import { createFolder, deleteFolder, renameFolder } from "./folder-actions";
 
 type Props = { folders: Folder[]; counts: Record<string, number>; total: number; current: string | null; noFolder: boolean };
@@ -22,7 +22,7 @@ export function FolderBar({ folders, counts, total, current, noFolder }: Props) 
       key={href}
       href={href}
       aria-current={on ? "page" : undefined}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm ${on ? "border-gold bg-gold/15 font-medium" : "border-foreground/20 hover:border-foreground/40"}`}
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm ${on ? "border-accent bg-accent/15 font-medium" : "border-foreground/20 hover:border-foreground/40"}`}
     >
       {label}
       <span className="opacity-60">{n}</span>
@@ -78,7 +78,7 @@ export function FolderBar({ folders, counts, total, current, noFolder }: Props) 
             autoFocus
             className="min-h-11 min-w-0 flex-1 rounded-lg border border-foreground/20 bg-transparent px-3 sm:max-w-80"
           />
-          <button className="btn btn-gold min-h-11" disabled={pending}>
+          <button className="btn btn-accent min-h-11" disabled={pending}>
             {mode === "new" ? "Make folder" : "Save"}
           </button>
           <button type="button" onClick={() => { setMode("view"); setError(null); }} className="min-h-11 px-2 text-sm opacity-75">

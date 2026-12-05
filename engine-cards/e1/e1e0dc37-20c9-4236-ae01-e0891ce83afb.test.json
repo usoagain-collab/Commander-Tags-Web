@@ -1,0 +1,195 @@
+{
+  "card": "e1e0dc37-20c9-4236-ae01-e0891ce83afb",
+  "name": "Devilish Valet",
+  "tests": [
+    {
+      "name": "Devilish Valet alliance: Grizzly Bears enters, power 1 -> 2; Elvish Scout enters, 2 -> 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Devilish Valet",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Devilish Valet",
+              "power": 2,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Devilish Valet",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Devilish Valet has haste: cast it and attack the same turn for 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Devilish Valet"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Devilish Valet"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Devilish Valet": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "keywords": "Devilish Valet",
+          "has": [
+            "haste",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Devilish Valet: the opponent's creature entering doesn't double it; the doubling ends with the turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Devilish Valet",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Devilish Valet",
+              "power": 1
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Devilish Valet",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

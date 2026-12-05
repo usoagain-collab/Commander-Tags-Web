@@ -1,0 +1,230 @@
+{
+  "card": "e2962883-6daf-4a84-af73-917afc73092c",
+  "name": "Shorikai, Genesis Engine",
+  "tests": [
+    {
+      "name": "Shorikai {1},{T}: draw two (Forest, Grizzly Bears), discard Forest, create a 1/1 Pilot",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shorikai, Genesis Engine",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shorikai, Genesis Engine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pilot"
+          ]
+        },
+        {
+          "chars": "Pilot",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Shorikai, Genesis Engine"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Shorikai: a tapped Shorikai can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shorikai, Genesis Engine",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shorikai, Genesis Engine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Shorikai isn't a creature; crew 8 can't be paid by Hill Giant, Grizzly Bears and Elvish Scout (total 6)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shorikai, Genesis Engine",
+              "Hill Giant",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Shorikai, Genesis Engine",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Shorikai, Genesis Engine",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "chars": "Shorikai, Genesis Engine",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shorikai: the Pilot crews as power 3, so Hill Giant + Grizzly Bears + Pilot crew 8: Shorikai becomes an 8/8 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shorikai, Genesis Engine",
+              "Island",
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shorikai, Genesis Engine",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "activate": "Shorikai, Genesis Engine",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Pilot"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shorikai, Genesis Engine",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "tapped": "Pilot"
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

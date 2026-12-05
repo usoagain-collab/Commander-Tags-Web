@@ -1,0 +1,253 @@
+{
+  "card": "88159872-d37d-4847-b048-e4a9af6437bd",
+  "name": "Barad-dûr",
+  "tests": [
+    {
+      "name": "Barad-dûr enters untapped while you control a legendary creature (Ancient Dragon)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barad-dûr"
+            ],
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Barad-dûr"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barad-dûr",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Barad-dûr enters tapped with no legendary creature (Grizzly Bears only)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barad-dûr"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Barad-dûr"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barad-dûr"
+        }
+      ]
+    },
+    {
+      "name": "Barad-dûr enters tapped when only the opponent controls a legendary creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barad-dûr"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Barad-dûr"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barad-dûr"
+        }
+      ]
+    },
+    {
+      "name": "Barad-dûr entered tapped; on the next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Barad-dûr"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Barad-dûr"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Barad-dûr",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Barad-dûr"
+        }
+      ]
+    },
+    {
+      "name": "Barad-dûr after a creature died (Grizzly Bears sacrificed to Ashnod's Altar): X=1 amasses Orcs 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barad-dûr",
+              "Ashnod's Altar",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "pool": {
+                "C": 2
+              }
+            }
+          ]
+        },
+        {
+          "activate": "Barad-dûr",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "check": [
+            {
+              "tapped": "Barad-dûr"
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Orc Army",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Orc",
+            "Army"
+          ],
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Barad-dûr's amass ability can't be activated when no creature died this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barad-dûr",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Barad-dûr",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Barad-dûr",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

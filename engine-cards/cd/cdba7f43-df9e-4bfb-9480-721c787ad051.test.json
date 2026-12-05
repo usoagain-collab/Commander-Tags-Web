@@ -1,0 +1,208 @@
+{
+  "card": "cdba7f43-df9e-4bfb-9480-721c787ad051",
+  "name": "Final Vengeance",
+  "tests": [
+    {
+      "name": "Final Vengeance: sacrifice Charm Bauble (an enchantment), exile seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Final Vengeance"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Final Vengeance"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Final Vengeance"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Final Vengeance: a creature or enchantment can be sacrificed (Grizzly Bears, Charm Bauble), not Trinket or Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Final Vengeance"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Grizzly Bears",
+              "Charm Bauble",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Final Vengeance"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Final Vengeance with only Trinket to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Final Vengeance"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Final Vengeance"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Final Vengeance"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

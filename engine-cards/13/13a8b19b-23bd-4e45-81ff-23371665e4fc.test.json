@@ -1,0 +1,273 @@
+{
+  "card": "13a8b19b-23bd-4e45-81ff-23371665e4fc",
+  "name": "Requiem Monolith",
+  "tests": [
+    {
+      "name": "Requiem Monolith on your Hill Giant: you let it deal 1 damage, you draw 1 and lose 1; tapped, it can't be used again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Requiem Monolith",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Requiem Monolith",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Requiem Monolith",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Requiem Monolith"
+        }
+      ]
+    },
+    {
+      "name": "Requiem Monolith on seat 1's Hill Giant: seat 1 chooses the damage and seat 1 draws and loses life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Requiem Monolith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Requiem Monolith",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Hill Giant",
+          "is": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requiem Monolith: seat 1 declines the damage, but Lightning Bolt later makes seat 1 draw 3 and lose 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Requiem Monolith",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Requiem Monolith",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "damage": "Hill Giant",
+              "is": 0
+            },
+            {
+              "handSize": 0,
+              "seat": 1
+            },
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requiem Monolith is sorcery speed: refused during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Requiem Monolith"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Requiem Monolith",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Requiem Monolith",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

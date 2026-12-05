@@ -1,0 +1,204 @@
+{
+  "card": "fd809587-773c-47ec-8676-cefef6d1e38f",
+  "name": "Hall of Tagsin",
+  "tests": [
+    {
+      "name": "Hall of Tagsin: {T}: Add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Tagsin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of Tagsin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Hall of Tagsin"
+        }
+      ]
+    },
+    {
+      "name": "Hall of Tagsin: {1},{T}: one mana of any color (red), the {1} paid by tapping an Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Tagsin",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of Tagsin",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Hall of Tagsin"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Hall of Tagsin: {4},{T}: creates a tapped Powerstone artifact token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Tagsin",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hall of Tagsin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Hall of Tagsin"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Powerstone",
+            "Hall of Tagsin"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Powerstone"
+        },
+        {
+          "chars": "Powerstone",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Powerstone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hall of Tagsin: the Powerstone ability can't be paid with three Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Tagsin",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hall of Tagsin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Hall of Tagsin",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Powerstone"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hall of Tagsin: tapped, its Powerstone ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hall of Tagsin",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hall of Tagsin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

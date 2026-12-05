@@ -1,0 +1,271 @@
+{
+  "card": "fae36da0-bf9c-484f-b2fe-dd8ab2effc5c",
+  "name": "Virtue of Persistence // Locthwain Scorn",
+  "tests": [
+    {
+      "name": "Locthwain Scorn: Big Colossus gets -3/-3 (4/4), you gain 2 life, the card goes on an adventure in exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Virtue of Persistence // Locthwain Scorn"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Virtue of Persistence",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Virtue of Persistence"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Locthwain Scorn kills Grizzly Bears, then Virtue of Persistence is cast from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Virtue of Persistence // Locthwain Scorn"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Virtue of Persistence",
+          "face": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Virtue of Persistence",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Virtue of Persistence"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Persistence: at your upkeep the opponent's Hill Giant (not the Forest) returns from their graveyard under your control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Persistence"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ],
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Virtue of Persistence: no creature card in any graveyard, so nothing happens at upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Virtue of Persistence"
+            ],
+            "graveyard": [
+              "Quick Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

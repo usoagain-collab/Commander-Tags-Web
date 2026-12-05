@@ -3,13 +3,20 @@
 // Loads what the tag layer needs for a deck: the shared oracle tag tree (once per page, cached daily)
 // and each card's tags. The page sends the deck's tags with its first load (initial); cards added later get
 // their tags fetched as soon as they appear.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { TagTree, type TagTreePayload } from "./tree";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import { TagTree, tagTreeUrl, type TagTreePayload } from "@/core/tags/tree";
 
 export type ArtTag = [slug: string, label: string, size: number];
 /** What card_tags_for returns, plus the ids it was asked about. */
-export type InitialTags = { o: Record<string, string[]>; a: Record<string, ArtTag[]>; ids: string[] };
+export type InitialTags = {
+  o: Record<string, string[]>;
+  a: Record<string, ArtTag[]>;
+  ids: string[];
+  /** When the tag tree was last built (refactor M1): the tree is fetched under this version and kept for good. */
+  treeVersion?: string;
+};
+
 export type TagData = {
   tree: TagTree | null;
   oracleTags: Record<string, string[]>;
@@ -20,8 +27,8 @@ export type TagData = {
 };
 
 let treePromise: Promise<TagTree> | null = null;
-function loadTree(): Promise<TagTree> {
-  treePromise ??= fetch("/api/tag-tree")
+function loadTree(version?: string): Promise<TagTree> {
+  treePromise ??= fetch(tagTreeUrl(version))
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Tag tree: HTTP ${r.status}`))))
     .then((p: TagTreePayload) => new TagTree(p))
     .catch((e) => {
@@ -32,7 +39,7 @@ function loadTree(): Promise<TagTree> {
 }
 
 export function useTagData(oracleIds: string[], initial?: InitialTags): TagData {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [tree, setTree] = useState<TagTree | null>(null);
   const [oracleTags, setOracleTags] = useState<Record<string, string[]>>(() => initial?.o ?? {});
   const [artTags, setArtTags] = useState<Record<string, ArtTag[]>>(() => initial?.a ?? {});
@@ -41,9 +48,11 @@ export function useTagData(oracleIds: string[], initial?: InitialTags): TagData 
   const requested = useRef(new Set<string>(initial?.ids ?? []));
 
   useEffect(() => {
-    loadTree()
+    loadTree(initial?.treeVersion)
       .then(setTree)
       .catch((e: Error) => setError(e.message));
+    // The version only matters for the first fetch on the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fetch tags for any card we haven't asked about yet (the whole deck at first, then each new card).
@@ -55,7 +64,7 @@ export function useTagData(oracleIds: string[], initial?: InitialTags): TagData 
     (async () => {
       for (let i = 0; i < missing.length; i += 300) {
         const chunk = missing.slice(i, i + 300);
-        const { data, error } = await supabase.rpc("card_tags_for", { oracle_ids: chunk });
+        const { data, error } = await api.tags.forCards(chunk);
         if (error) {
           chunk.forEach((id) => requested.current.delete(id));
           setError(`Couldn't load card tags: ${error.message}`);
@@ -69,7 +78,7 @@ export function useTagData(oracleIds: string[], initial?: InitialTags): TagData 
     })();
     // `key` stands in for oracleIds so the effect runs only when the set of cards changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, supabase]);
+  }, [key, api]);
 
   return { tree, oracleTags, artTags, loaded, error };
 }

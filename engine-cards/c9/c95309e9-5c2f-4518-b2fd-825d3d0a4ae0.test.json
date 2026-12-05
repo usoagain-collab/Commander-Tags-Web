@@ -1,0 +1,309 @@
+{
+  "card": "c95309e9-5c2f-4518-b2fd-825d3d0a4ae0",
+  "name": "Sundering Eruption // Volcanic Fissure",
+  "tests": [
+    {
+      "name": "Sundering Eruption destroys target land; its controller searches for a basic land, tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sundering Eruption // Volcanic Fissure"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sundering Eruption"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sundering Eruption"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sundering Eruption: creatures without flying can't block this turn, flyers still can",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sundering Eruption // Volcanic Fissure"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Savannah Lions",
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sundering Eruption"
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "count": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sky Drake"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Volcanic Fissure: pay 3 life, enters untapped, taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sundering Eruption // Volcanic Fissure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sundering Eruption",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sundering Eruption",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Sundering Eruption"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "chars": "Sundering Eruption",
+          "name": "Volcanic Fissure",
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Volcanic Fissure: don't pay, enters tapped, taps for {R} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sundering Eruption // Volcanic Fissure"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sundering Eruption",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sundering Eruption"
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sundering Eruption"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    }
+  ]
+}

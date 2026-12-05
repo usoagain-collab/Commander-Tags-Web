@@ -4,10 +4,9 @@
 // Version history (step 3h). Lists the deck's saved versions (automatic ones at the start of each editing
 // session, the latest 10 kept; named ones you save), shows what changed, and restores one as a single
 // undoable edit. Restoring saves the current deck as a version first (apply_deck_changes, migration 0010).
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
-import { BOARD_LABELS, type CardSummary, type Plan } from "@/lib/deck/model";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import { BOARD_LABELS, type CardSummary, type Plan } from "@/core/deck/model";
 import {
   diffDecks,
   diffSummary,
@@ -19,9 +18,10 @@ import {
   type DeckState,
   type DiffLine,
   type VersionMeta,
-} from "@/lib/deck/versions";
+} from "@/core/deck/versions";
 import { ChangeTimeline } from "./change-timeline";
 import { Panel } from "./deck-text-panel";
+import { Star } from "@/components/icons/star";
 
 type Version = VersionMeta & { state: DeckState };
 
@@ -38,7 +38,7 @@ type Props = {
 };
 
 export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, onRestore, onClose }: Props) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -55,11 +55,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
     if (savedTick === null) return;
     let live = true;
     (async () => {
-      const { data, error } = await supabase
-        .from("deck_versions")
-        .select("id, created_at, kind, name, card_count, cards")
-        .eq("deck_id", deckId)
-        .order("created_at", { ascending: false });
+      const { data, error } = await api.decks.versions(deckId);
       if (!live) return;
       if (error) return setError(`Couldn't load versions: ${error.message}`);
       setVersions(((data ?? []) as (VersionMeta & { cards: unknown })[]).map(({ cards: raw, ...v }) => ({ ...v, state: readSnapshot(raw) })));
@@ -67,7 +63,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
     return () => {
       live = false;
     };
-  }, [supabase, deckId, savedTick, reload]);
+  }, [api, deckId, savedTick, reload]);
 
   // Names for cards that are in old versions but not in the deck any more.
   useEffect(() => {
@@ -77,10 +73,10 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
       .filter((id) => !cards[id] && !asked.current.has(id));
     if (!missing.length) return;
     for (const id of missing) asked.current.add(id);
-    fetchSummaries(supabase, missing)
+    api.cards.summaries(missing)
       .then((found) => setExtraCards((x) => ({ ...x, ...Object.fromEntries(found.map((c) => [c.oracle_id, c])) })))
       .catch((e: Error) => setError(e.message));
-  }, [versions, cards, supabase]);
+  }, [versions, cards, api]);
 
   const allCards = { ...extraCards, ...cards };
   const selected = versions?.find((v) => v.id === selectedId) ?? null;
@@ -94,7 +90,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
   async function saveVersion(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.rpc("snapshot_deck", { p_deck: deckId, p_kind: "manual", p_name: name.trim() || null });
+    const { error } = await api.decks.saveVersion(deckId, name.trim() || null);
     setBusy(false);
     if (error) return setError(`Couldn't save the version: ${error.message}`);
     setName("");
@@ -102,7 +98,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
   }
 
   async function remove(v: Version) {
-    const { error } = await supabase.from("deck_versions").delete().eq("id", v.id);
+    const { error } = await api.decks.deleteVersion(v.id);
     if (error) return setError(`Couldn't delete: ${error.message}`);
     setSelectedId(null);
     setConfirm(null);
@@ -128,7 +124,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
             aria-selected={tab === t}
             onClick={() => setTab(t)}
             className={`min-h-11 rounded-lg px-4 text-sm font-medium ${
-              tab === t ? "bg-gold text-gold-ink" : "border border-foreground/20 hover:bg-foreground/10"
+              tab === t ? "bg-accent text-accent-ink" : "border border-foreground/20 hover:bg-foreground/10"
             }`}
           >
             {t === "timeline" ? "Timeline" : "Saved versions"}
@@ -161,7 +157,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
           type="submit"
           disabled={busy || !canSnapshot}
           title={canSnapshot ? undefined : "Waiting for your last edits to save"}
-          className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-gold-ink disabled:opacity-50"
+          className="min-h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink disabled:opacity-50"
         >
           {busy ? "Saving…" : "Save version"}
         </button>
@@ -193,7 +189,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                     }`}
                   >
                     <span className="block font-medium">
-                      {v.kind === "manual" && <span aria-label="Named version">★ </span>}
+                      {v.kind === "manual" && <Star size={13} aria-label="Named version" fill="currentColor" className="mr-1 inline-block align-[-2px] text-accent" />}
                       {versionTitle(v)}
                     </span>
                     <span className="block text-xs opacity-60">
@@ -252,7 +248,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                       <button
                         type="button"
                         onClick={() => restore(selected)}
-                        className="min-h-11 flex-1 rounded-lg bg-gold px-3 font-medium text-gold-ink"
+                        className="min-h-11 flex-1 rounded-lg bg-accent px-3 font-medium text-accent-ink"
                       >
                         Restore
                       </button>
@@ -282,7 +278,7 @@ export function HistoryPanel({ deckId, current, cards, savedTick, canSnapshot, o
                     <button
                       type="button"
                       onClick={() => setConfirm("restore")}
-                      className="min-h-11 rounded-lg bg-gold px-4 font-medium text-gold-ink"
+                      className="min-h-11 rounded-lg bg-accent px-4 font-medium text-accent-ink"
                     >
                       Restore this version…
                     </button>
@@ -358,7 +354,7 @@ function DiffView({ diff, cards }: { diff: DeckDiff; cards: Record<string, CardS
 function DiffList({ title, tone, children }: { title: string; tone: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className={`mb-1 text-xs font-semibold uppercase tracking-wide ${tone}`}>{title}</h4>
+      <h4 className={`mb-1 text-xs font-semibold ${tone}`}>{title}</h4>
       <ul className="max-h-60 space-y-0.5 overflow-y-auto">{children}</ul>
     </div>
   );

@@ -1,0 +1,215 @@
+{
+  "card": "0f5ac364-447b-4c43-9aed-6098dc0bab82",
+  "name": "Daybreak Coronet",
+  "tests": [
+    {
+      "name": "Daybreak Coronet can enchant only a creature with another Aura (Grizzly Bears with Rancor, not Hill Giant): 7/5 with first strike, vigilance, lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Daybreak Coronet"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Hill Giant",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Daybreak Coronet"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Daybreak Coronet",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 7,
+          "toughness": 5
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike",
+            "vigilance",
+            "lifelink",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Daybreak Coronet with no Aura-wearing creature has no target: the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Daybreak Coronet"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Daybreak Coronet"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Daybreak Coronet"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Daybreak Coronet goes to the graveyard when the other Aura (Rancor) is destroyed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Daybreak Coronet",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Rancor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Daybreak Coronet"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Daybreak Coronet: enchanted Grizzly Bears attacks without tapping and its 7 damage gains you 7 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Rancor",
+                "attachedTo": "Grizzly Bears"
+              },
+              {
+                "card": "Daybreak Coronet",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            47,
+            33
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

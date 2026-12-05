@@ -1,0 +1,170 @@
+{
+  "card": "4976f08c-6f8e-42e4-9584-f04793518ddb",
+  "name": "Shield-Wall Sentinel",
+  "tests": [
+    {
+      "name": "Shield-Wall Sentinel enters: search for a creature card with defender (Wall of Omens), not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shield-Wall Sentinel"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Wall of Omens",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shield-Wall Sentinel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Wall of Omens"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Wall of Omens"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Wall of Omens"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "keywords": "Shield-Wall Sentinel",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shield-Wall Sentinel: I may decline to search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shield-Wall Sentinel"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Wall of Omens",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shield-Wall Sentinel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shield-Wall Sentinel has defender: not offered as an attacker",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shield-Wall Sentinel",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Shield-Wall Sentinel"
+          ]
+        }
+      ]
+    }
+  ]
+}

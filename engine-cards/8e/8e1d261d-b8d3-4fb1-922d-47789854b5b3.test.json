@@ -1,0 +1,213 @@
+{
+  "card": "8e1d261d-b8d3-4fb1-922d-47789854b5b3",
+  "name": "Giant Adephage",
+  "tests": [
+    {
+      "name": "Giant Adephage deals combat damage to a player: create a token copy of it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giant Adephage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Giant Adephage": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Giant Adephage"
+          ],
+          "count": 2
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Giant Adephage blocked by Grizzly Bears tramples 5 over and still copies itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giant Adephage"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Giant Adephage": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Giant Adephage@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            2,
+            5
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Giant Adephage blocked by Big Colossus deals no damage to the player: no copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Giant Adephage"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Giant Adephage": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Giant Adephage@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Giant Adephage"
+          ]
+        }
+      ]
+    }
+  ]
+}

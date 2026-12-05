@@ -1,0 +1,249 @@
+{
+  "card": "90379825-1894-4b79-bf72-445175e97ffb",
+  "name": "Ulvenwald Oddity // Ulvenwald Behemoth",
+  "tests": [
+    {
+      "name": "Ulvenwald Oddity has haste: cast it and attack the same turn for 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ulvenwald Oddity"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ulvenwald Oddity"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ulvenwald Oddity": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Ulvenwald Oddity",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulvenwald Oddity {5}{G}{G}: transforms into an 8/8 Behemoth; the summoning-sick Grizzly Bears becomes 3/3 with trample and haste and attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulvenwald Oddity",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ulvenwald Oddity",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Ulvenwald Oddity",
+              "is": 1
+            },
+            {
+              "chars": "Ulvenwald Oddity",
+              "name": "Ulvenwald Behemoth",
+              "power": 8,
+              "toughness": 8
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ulvenwald Oddity": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulvenwald Oddity's transform can't be paid with six Forests: rolled back, still the Oddity",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ulvenwald Oddity",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ulvenwald Oddity",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "face": "Ulvenwald Oddity",
+          "is": 0
+        },
+        {
+          "chars": "Ulvenwald Oddity",
+          "name": "Ulvenwald Oddity",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ulvenwald Behemoth pumps only other creatures you control: your Elvish Scout is 2/2 with trample, the opponent's Grizzly Bears stays 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ulvenwald Oddity",
+                "face": 1
+              },
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Elvish Scout",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Elvish Scout",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Ulvenwald Oddity",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    }
+  ]
+}

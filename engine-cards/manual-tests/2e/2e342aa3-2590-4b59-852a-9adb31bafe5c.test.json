@@ -1,0 +1,285 @@
+{
+  "card": "2e342aa3-2590-4b59-852a-9adb31bafe5c",
+  "name": "Noble Heritage",
+  "tests": [
+    {
+      "name": "Noble Heritage: commander Hill Giant enters, both players put two counters; you gain protection from seat 1, whose Lightning Bolt can't target you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Heritage",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "command": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "counters": "Hill Giant",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "player:0"
+              ],
+              "choices": [
+                "player:1"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Noble Heritage: when seat 1 declines, you get no protection from it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Heritage",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "command": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Noble Heritage: a Hill Giant that isn't a commander gets no ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Noble Heritage",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Noble Heritage: commander Hill Giant's upkeep trigger lets you put two counters on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Noble Heritage",
+              {
+                "card": "Hill Giant",
+                "commander": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

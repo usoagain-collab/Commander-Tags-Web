@@ -1,0 +1,233 @@
+{
+  "card": "d2ae893f-52af-4645-8712-d62fb78f901e",
+  "name": "Ondu Spiritdancer",
+  "tests": [
+    {
+      "name": "Ondu Spiritdancer: Charm Bauble entering may make a token copy of it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Ondu Spiritdancer",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 4
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "chars": "Charm Bauble",
+          "types": [
+            "Enchantment"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ondu Spiritdancer: the copy may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Ondu Spiritdancer",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 3
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Ondu Spiritdancer copies only once each turn: a second Charm Bauble gets no copy (the token copy entering triggers it again, and that does nothing)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble",
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Ondu Spiritdancer",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Ondu Spiritdancer: the opponent's Charm Bauble doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ondu Spiritdancer"
+            ]
+          },
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 2
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

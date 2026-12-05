@@ -1,0 +1,167 @@
+{
+  "card": "8d4dcab0-86e5-4ff8-a90f-78a062664e16",
+  "name": "Sapseep Forest",
+  "tests": [
+    {
+      "name": "Sapseep Forest enters tapped, then taps for {G} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sapseep Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sapseep Forest"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sapseep Forest"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sapseep Forest",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sapseep Forest with two green creatures: {G}, {T}: gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sapseep Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sapseep Forest",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "tapped": "Sapseep Forest"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Sapseep Forest with only one green permanent can't gain life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sapseep Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sapseep Forest",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sapseep Forest: a tapped Sapseep Forest can't use its life ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sapseep Forest",
+                "tapped": true
+              },
+              "Forest",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sapseep Forest",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

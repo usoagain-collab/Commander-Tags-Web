@@ -1,0 +1,232 @@
+{
+  "card": "54accd4a-b471-4ae5-b3b2-a5cec44023b7",
+  "name": "Rapacious Guest",
+  "tests": [
+    {
+      "name": "Rapacious Guest deals combat damage to a player: create a Food token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rapacious Guest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rapacious Guest": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "keywords": "Rapacious Guest",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rapacious Guest: sacrificing its Food (gain 3 life) puts a +1/+1 counter on the Guest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rapacious Guest",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rapacious Guest": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Rapacious Guest",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            43,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rapacious Guest leaves the battlefield with power 4 (two counters): target opponent loses 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rapacious Guest",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "hand": [
+              "Murder"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Rapacious Guest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rapacious Guest"
+          ]
+        }
+      ]
+    }
+  ]
+}

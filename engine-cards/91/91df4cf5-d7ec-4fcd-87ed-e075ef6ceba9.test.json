@@ -1,0 +1,273 @@
+{
+  "card": "91df4cf5-d7ec-4fcd-87ed-e075ef6ceba9",
+  "name": "The Deck of Many Things",
+  "tests": [
+    {
+      "name": "The Deck of Many Things: roll 13 (seed 1) minus 0 cards in hand = 13, draw two cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Deck of Many Things",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "seed": 1
+      },
+      "do": [
+        {
+          "activate": "The Deck of Many Things",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "tapped": "The Deck of Many Things"
+        }
+      ]
+    },
+    {
+      "name": "The Deck of Many Things: roll 13 (seed 1) minus 4 cards in hand = 9, return the only graveyard card (Hill Giant) to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "The Deck of Many Things",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ],
+        "seed": 1
+      },
+      "do": [
+        {
+          "activate": "The Deck of Many Things",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "The Deck of Many Things: roll 1 (seed 7) minus 1 card in hand = 0, discard the hand and nothing else happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "The Deck of Many Things",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "seed": 7
+      },
+      "do": [
+        {
+          "activate": "The Deck of Many Things",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "The Deck of Many Things: roll 20 (seed 36) takes seat 1's Hill Giant from its graveyard; when it dies its owner (seat 1) loses",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Deck of Many Things",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "seed": 36
+      },
+      "do": [
+        {
+          "activate": "The Deck of Many Things",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "The Deck of Many Things: {T} ability of a tapped Deck is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Deck of Many Things",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Deck of Many Things",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

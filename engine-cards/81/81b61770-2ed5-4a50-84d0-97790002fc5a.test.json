@@ -1,0 +1,189 @@
+{
+  "card": "81b61770-2ed5-4a50-84d0-97790002fc5a",
+  "name": "Song-Mad Treachery // Song-Mad Ruins",
+  "tests": [
+    {
+      "name": "Song-Mad Treachery: gain control of seat 1's tapped Hill Giant, untap it, it has haste and attacks seat 1 for 3; control returns next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song-Mad Treachery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Song-Mad Treachery"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "controller": 0
+            },
+            {
+              "tapped": "Hill Giant",
+              "is": false
+            },
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Song-Mad Ruins (back face) is played as a land and enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song-Mad Treachery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Song-Mad Treachery",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Song-Mad Ruins"
+          ]
+        },
+        {
+          "tapped": "Song-Mad Ruins"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Song-Mad Ruins taps for {R} on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Song-Mad Treachery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Song-Mad Treachery",
+          "face": 1
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Song-Mad Ruins",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Song-Mad Ruins"
+        }
+      ]
+    }
+  ]
+}

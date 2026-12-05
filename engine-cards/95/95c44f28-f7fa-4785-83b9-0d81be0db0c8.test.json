@@ -1,0 +1,260 @@
+{
+  "card": "95c44f28-f7fa-4785-83b9-0d81be0db0c8",
+  "name": "Volatile Fault",
+  "tests": [
+    {
+      "name": "Volatile Fault taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volatile Fault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Volatile Fault"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Volatile Fault"
+        }
+      ]
+    },
+    {
+      "name": "Volatile Fault destroys an opponent's nonbasic land; they may fetch a basic; you create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volatile Fault",
+              "Island",
+              "Azorius Guildgate"
+            ]
+          },
+          {
+            "battlefield": [
+              "Boros Guildgate",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volatile Fault",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Boros Guildgate"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Azorius Guildgate",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Boros Guildgate"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Volatile Fault"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Boros Guildgate"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Plains",
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Volatile Fault: the opponent declines the search, you still create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volatile Fault",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Boros Guildgate"
+            ],
+            "library": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volatile Fault",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Boros Guildgate"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Volatile Fault: an opponent with only basic lands is no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Volatile Fault",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Volatile Fault",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Volatile Fault"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

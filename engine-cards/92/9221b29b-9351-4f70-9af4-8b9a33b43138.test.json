@@ -1,0 +1,246 @@
+{
+  "card": "9221b29b-9351-4f70-9af4-8b9a33b43138",
+  "name": "Hedron Detonator",
+  "tests": [
+    {
+      "name": "Hedron Detonator: your Trinket entering deals 1 damage to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Hedron Detonator",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hedron Detonator: the opponent's artifact entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hedron Detonator"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hedron Detonator {T}, sacrifice two Trinkets: exile the top card (Mountain) and play it this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hedron Detonator",
+              "Trinket",
+              "Trinket"
+            ],
+            "library": [
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hedron Detonator",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Mountain"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Hedron Detonator"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hedron Detonator: with only one artifact the cost can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hedron Detonator",
+              "Trinket"
+            ],
+            "library": [
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hedron Detonator",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Hedron Detonator",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Hedron Detonator: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hedron Detonator",
+                "tapped": true
+              },
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hedron Detonator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

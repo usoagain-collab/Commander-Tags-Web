@@ -1,0 +1,123 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "467f756f-75db-4748-99d3-62651776adfe",
+  "name": "Lord Skitter's Butcher",
+  "oracleHash": "ed0eab9e5f81c173",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Create a 1/1 black Rat creature token with \"This token can't block.\"",
+                "effect": [
+                  {
+                    "createToken": "rat"
+                  }
+                ]
+              },
+              {
+                "text": "You may sacrifice another creature. If you do, scry 2, then draw a card.",
+                "effect": [
+                  {
+                    "if": {
+                      "exists": {
+                        "type": "creature",
+                        "controller": "you",
+                        "other": true
+                      }
+                    },
+                    "then": [
+                      {
+                        "may": {
+                          "prompt": "Sacrifice another creature to scry 2, then draw a card?",
+                          "do": [
+                            {
+                              "sacrifice": {
+                                "select": {
+                                  "type": "creature",
+                                  "controller": "you",
+                                  "other": true
+                                }
+                              }
+                            },
+                            {
+                              "scry": 2
+                            },
+                            {
+                              "draw": 1
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "Creatures you control gain menace until end of turn.",
+                "effect": [
+                  {
+                    "continuous": {
+                      "layer": "6",
+                      "affects": {
+                        "type": "creature",
+                        "controller": "you"
+                      },
+                      "duration": "endOfTurn",
+                      "do": {
+                        "gainAbility": [
+                          {
+                            "keyword": "menace"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "rat",
+      "name": "Rat",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Rat"
+      ],
+      "colors": [
+        "black"
+      ],
+      "pt": [
+        1,
+        1
+      ],
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "cantBlock": "self"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

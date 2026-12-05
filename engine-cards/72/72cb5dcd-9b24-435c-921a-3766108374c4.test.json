@@ -1,0 +1,261 @@
+{
+  "card": "72cb5dcd-9b24-435c-921a-3766108374c4",
+  "name": "Sanctum of Ugin",
+  "tests": [
+    {
+      "name": "Sanctum of Ugin: {T}: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sanctum of Ugin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sanctum of Ugin"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Sanctum of Ugin",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Ugin: casting Big Colossus (colorless, mana value 7): sacrifice it to find Ruby Golem; Grizzly Bears and Trinket aren't choices",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Sanctum of Ugin",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ruby Golem",
+              "Trinket",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Trinket",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sanctum of Ugin"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Ugin: declining keeps the land and searches nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Sanctum of Ugin",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ruby Golem",
+              "Trinket",
+              "Ornithopter",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sanctum of Ugin"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Ugin: a colorless spell with mana value 3 (Ruby Golem) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Sanctum of Ugin",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Ugin: an opponent's Big Colossus doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sanctum of Ugin"
+            ]
+          },
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sanctum of Ugin"
+          ]
+        }
+      ]
+    }
+  ]
+}

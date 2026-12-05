@@ -1,0 +1,319 @@
+{
+  "card": "991fd651-0cba-41ee-855a-d01a1a7c8f60",
+  "name": "Anikthea, Hand of Erebos",
+  "tests": [
+    {
+      "name": "Anikthea enters: exile Charm Bauble from my graveyard (not the Aura Rancor, not seat 1's) for a 3/3 black Zombie enchantment creature token with menace",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Anikthea, Hand of Erebos"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Rancor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Anikthea, Hand of Erebos"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Rancor",
+                "Charm Bauble@1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble",
+            "Anikthea, Hand of Erebos"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rancor"
+          ],
+          "lacks": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "chars": "Charm Bauble",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "subtypes": [
+            "Zombie"
+          ],
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Charm Bauble",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Anikthea, Hand of Erebos",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Anikthea attacks: up to one target, so it can choose none; only enchantment creatures get menace (Grizzly Bears doesn't)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Anikthea, Hand of Erebos",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Anikthea, Hand of Erebos": "player:1"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Anikthea attacks: exiles Charm Bauble from my graveyard and makes the 3/3 Zombie copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Anikthea, Hand of Erebos"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Anikthea, Hand of Erebos": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "chars": "Charm Bauble",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature",
+            "Enchantment"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Anikthea's menace: a single blocker (Grizzly Bears) is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Anikthea, Hand of Erebos"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Anikthea, Hand of Erebos": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Anikthea, Hand of Erebos@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

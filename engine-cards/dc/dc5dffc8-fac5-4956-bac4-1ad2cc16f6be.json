@@ -1,0 +1,76 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
+  "name": "Deflecting Palm",
+  "oracleHash": "fbf16ac0f4f8f459",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "anyOf": [
+                    {
+                      "zone": "battlefield"
+                    },
+                    {
+                      "zone": "stack"
+                    },
+                    {
+                      "zone": "command"
+                    },
+                    {
+                      "zone": "graveyard"
+                    },
+                    {
+                      "zone": "exile"
+                    }
+                  ]
+                },
+                "count": 1,
+                "prompt": "Choose a source",
+                "as": "src"
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "damage",
+                  "source": "$src",
+                  "to": "you"
+                },
+                "uses": 1,
+                "duration": "endOfTurn",
+                "with": [
+                  {
+                    "prevent": "all"
+                  },
+                  {
+                    "forEach": {
+                      "player": {
+                        "controllerOf": "$src"
+                      },
+                      "as": "p",
+                      "do": [
+                        {
+                          "dealDamage": {
+                            "amount": "$prevented",
+                            "to": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The source is chosen from objects that can be sources (609.7a): permanents, spells, emblems, and cards in graveyards or exile; hidden cards in hands and libraries aren't offered."
+}

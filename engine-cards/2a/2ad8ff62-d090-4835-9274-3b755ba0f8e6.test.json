@@ -1,0 +1,329 @@
+{
+  "card": "2ad8ff62-d090-4835-9274-3b755ba0f8e6",
+  "name": "Priest of Forgotten Gods",
+  "tests": [
+    {
+      "name": "Priest of Forgotten Gods: tap, sacrifice Grizzly Bears and Savannah Lions: the opponent loses 2 and sacrifices Hill Giant; you add {B}{B} and draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Priest of Forgotten Gods",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Forgotten Gods",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Priest of Forgotten Gods"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Priest of Forgotten Gods"
+        }
+      ]
+    },
+    {
+      "name": "Priest of Forgotten Gods with no target players: still {B}{B} and a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Priest of Forgotten Gods",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Forgotten Gods",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pool": {
+            "B": 2
+          }
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Priest of Forgotten Gods targets two opponents; each loses 2 and sacrifices a creature of their choice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Priest of Forgotten Gods",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Blue Drake"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Forgotten Gods",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1",
+            "player:2"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Blue Drake"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Blue Drake"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 2,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "pool": {
+            "B": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Priest of Forgotten Gods with only one other creature: the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Priest of Forgotten Gods",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Priest of Forgotten Gods",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Priest of Forgotten Gods",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Priest of Forgotten Gods needs {T}: refused while summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Priest of Forgotten Gods",
+                "sick": true
+              },
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Priest of Forgotten Gods",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

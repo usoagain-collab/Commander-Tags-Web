@@ -1,0 +1,174 @@
+{
+  "card": "9f8fe514-77ed-41b4-a6f3-c6f095bb97be",
+  "name": "Tranquil Thicket",
+  "tests": [
+    {
+      "name": "Tranquil Thicket enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tranquil Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Tranquil Thicket"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Tranquil Thicket"
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Thicket entered tapped; next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tranquil Thicket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Tranquil Thicket"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Tranquil Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Tranquil Thicket"
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Thicket cycling {G}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tranquil Thicket"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tranquil Thicket",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Tranquil Thicket"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Tranquil Thicket"
+          ]
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Tranquil Thicket cycling {G} can't be paid with an Island (wrong color)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tranquil Thicket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tranquil Thicket",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tranquil Thicket"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

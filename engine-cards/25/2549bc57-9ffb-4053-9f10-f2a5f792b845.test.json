@@ -1,0 +1,200 @@
+{
+  "card": "2549bc57-9ffb-4053-9f10-f2a5f792b845",
+  "name": "Myriad Landscape",
+  "tests": [
+    {
+      "name": "enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Myriad Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Myriad Landscape"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Myriad Landscape"
+        }
+      ]
+    },
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myriad Landscape"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Myriad Landscape"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "{2}, {T}, sacrifice: two basic lands sharing a type, tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myriad Landscape",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Myriad Landscape",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Myriad Landscape"
+              ]
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "lacks": [
+            "Myriad Landscape"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "up to two: two that don't share a land type are refused, one is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myriad Landscape",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Myriad Landscape",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Forest",
+              "Swamp"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

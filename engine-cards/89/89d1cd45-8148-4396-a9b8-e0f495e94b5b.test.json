@@ -1,0 +1,437 @@
+{
+  "card": "89d1cd45-8148-4396-a9b8-e0f495e94b5b",
+  "name": "Savage Beating",
+  "tests": [
+    {
+      "name": "Savage Beating can't be cast in your main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Beating"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Savage Beating"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savage Beating"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Savage Beating can't be cast during combat on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Beating"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Savage Beating"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savage Beating"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Savage Beating, double strike mode, after attackers are declared: Grizzly Bears deals 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Beating"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Savage Beating"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savage Beating, untap mode, in combat: Grizzly Bears untaps and attacks again in the additional combat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Beating"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "cast": "Savage Beating"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savage Beating entwined for {5}{R}{R} after attacking: double strike, then untap and a second combat (4 + 4 damage)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Beating"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Savage Beating"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Savage Beating entwined can't be paid with five Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Beating"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "cast": "Savage Beating"
+        },
+        {
+          "modes": [
+            0,
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savage Beating"
+          ]
+        }
+      ]
+    }
+  ]
+}

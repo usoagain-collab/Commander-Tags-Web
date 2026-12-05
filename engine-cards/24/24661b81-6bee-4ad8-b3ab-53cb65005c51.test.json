@@ -1,0 +1,246 @@
+{
+  "card": "24661b81-6bee-4ad8-b3ab-53cb65005c51",
+  "name": "Goblin Rabblemaster",
+  "tests": [
+    {
+      "name": "Goblin Rabblemaster at the beginning of combat on your turn: a 1/1 red Goblin token with haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Rabblemaster"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ]
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Goblin"
+          ]
+        },
+        {
+          "keywords": "Goblin",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Rabblemaster attacks with Goblin Raider and the token: +1/+0 for each other attacking Goblin (4/2), 7 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Rabblemaster",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Rabblemaster": "player:1",
+            "Goblin Raider": "player:1",
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Goblin Rabblemaster",
+              "power": 4,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Rabblemaster: other Goblins must attack (Rabblemaster alone is refused); Rabblemaster itself may stay home, no pump trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Rabblemaster",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Goblin Rabblemaster": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1",
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "tapped": "Goblin Rabblemaster",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Goblin Rabblemaster",
+          "power": 2
+        }
+      ]
+    },
+    {
+      "name": "Goblin Rabblemaster makes no token at the beginning of combat on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Goblin Rabblemaster"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Goblin"
+          ]
+        }
+      ]
+    }
+  ]
+}

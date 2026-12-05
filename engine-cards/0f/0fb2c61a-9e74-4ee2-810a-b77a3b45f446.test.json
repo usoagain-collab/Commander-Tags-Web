@@ -1,0 +1,194 @@
+{
+  "card": "0fb2c61a-9e74-4ee2-810a-b77a3b45f446",
+  "name": "Tomb Tyrant",
+  "tests": [
+    {
+      "name": "Tomb Tyrant: your Zombie Thrall is 3/3, the opponent's stays 2/2, Tomb Tyrant itself 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Tyrant",
+              "Zombie Thrall"
+            ]
+          },
+          {
+            "battlefield": [
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Zombie Thrall@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Zombie Thrall@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Tomb Tyrant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Tomb Tyrant: sacrifice Grizzly Bears, a Zombie Thrall (never Hill Giant) returns from 3 Zombie cards and gets +1/+1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Tyrant",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tomb Tyrant",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "chars": "Zombie Thrall",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Tomb Tyrant"
+        }
+      ]
+    },
+    {
+      "name": "Tomb Tyrant with only two Zombie creature cards (plus Hill Giant) in the graveyard: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Tyrant",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Tomb Tyrant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Tomb Tyrant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Tomb Tyrant on the opponent's turn: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tomb Tyrant",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Zombie Thrall",
+              "Zombie Thrall",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "seat": 0,
+          "refused": {
+            "activate": "Tomb Tyrant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

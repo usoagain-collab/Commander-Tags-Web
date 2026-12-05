@@ -1,0 +1,246 @@
+{
+  "card": "26a716b2-a2e2-405b-accd-df572416d8bf",
+  "name": "Rodolf Duskbringer",
+  "tests": [
+    {
+      "name": "Rodolf Duskbringer attacks: lifelink gains 4 and the gain makes it indestructible until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rodolf Duskbringer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rodolf Duskbringer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        },
+        {
+          "keywords": "Rodolf Duskbringer",
+          "has": [
+            "flying",
+            "deathtouch",
+            "lifelink",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rodolf Duskbringer: after gaining 4 this turn, pay {1}{W/B} at the end step to return Hill Giant (mana value 4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rodolf Duskbringer",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rodolf Duskbringer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rodolf Duskbringer: gaining only 2 (Swords on your Grizzly Bears), Hill Giant (mana value 4) isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Rodolf Duskbringer",
+              "Grizzly Bears",
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Rodolf Duskbringer",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

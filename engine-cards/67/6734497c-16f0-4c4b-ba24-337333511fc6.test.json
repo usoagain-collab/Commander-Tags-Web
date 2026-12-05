@@ -1,0 +1,244 @@
+{
+  "card": "6734497c-16f0-4c4b-ba24-337333511fc6",
+  "name": "Ezuri, Renegade Leader",
+  "tests": [
+    {
+      "name": "Ezuri {G}: regenerate Elvish Scout; Murder then taps it instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Ezuri, Renegade Leader",
+              "Elvish Scout",
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ezuri, Renegade Leader",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Ezuri, Renegade Leader"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "tapped": "Elvish Scout"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ],
+          "lacks": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ezuri's regenerate only targets other Elves: not Grizzly Bears or Ezuri",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ezuri, Renegade Leader",
+              "Elvish Scout",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ezuri, Renegade Leader",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Elvish Scout"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Ezuri, Renegade Leader"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ezuri {2}{G}{G}{G}: your Elves get +3/+3 and trample; Grizzly Bears and the opponent's Elf don't; it ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ezuri, Renegade Leader",
+              "Elvish Scout",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ezuri, Renegade Leader",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Ezuri, Renegade Leader",
+              "power": 5,
+              "toughness": 5
+            },
+            {
+              "chars": "Elvish Scout@0",
+              "power": 4,
+              "toughness": 4
+            },
+            {
+              "keywords": "Elvish Scout@0",
+              "has": [
+                "trample"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "trample"
+              ]
+            },
+            {
+              "chars": "Elvish Scout@1",
+              "power": 1,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ezuri, Renegade Leader",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Elvish Scout@0",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ezuri's pump can't be paid with four Forests",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ezuri, Renegade Leader",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ezuri, Renegade Leader",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Ezuri, Renegade Leader",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

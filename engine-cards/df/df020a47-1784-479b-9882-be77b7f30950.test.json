@@ -1,0 +1,322 @@
+{
+  "card": "df020a47-1784-479b-9882-be77b7f30950",
+  "name": "Highway Robbery",
+  "tests": [
+    {
+      "name": "Highway Robbery: discard Forest, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Highway Robbery",
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Highway Robbery"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Highway Robbery"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Highway Robbery: sacrifice a Mountain instead (empty hand), draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Highway Robbery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Highway Robbery"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain",
+            "Highway Robbery"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Highway Robbery: declining draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Highway Robbery",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Highway Robbery"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Highway Robbery plotted for {1}{R}, then cast free on a later turn: discard Forest, draw two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Highway Robbery",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "plot",
+          "card": "Highway Robbery"
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Highway Robbery"
+              ]
+            },
+            {
+              "tapped": "Mountain"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Highway Robbery",
+          "via": "free"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Highway Robbery"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Highway Robbery can't be plotted on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Highway Robbery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "special": "plot",
+            "card": "Highway Robbery"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Highway Robbery"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "card": "65ea7eb1-751b-4ecd-83cb-e9b6015ec194",
+  "name": "Soaring Lightbringer",
+  "tests": [
+    {
+      "name": "Soaring Lightbringer has flying and gives your other enchantment creature (Alseid) flying; Grizzly Bears and the opponent's Alseid don't get it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soaring Lightbringer",
+              "Alseid of Life's Bounty",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Alseid of Life's Bounty"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Soaring Lightbringer",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Alseid of Life's Bounty@0",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Alseid of Life's Bounty@1",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soaring Lightbringer: attacking a player with Grizzly Bears makes a tapped, attacking 1/1 white Glimmer enchantment creature token with flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soaring Lightbringer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Glimmer"
+            },
+            {
+              "chars": "Glimmer",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ],
+              "types": [
+                "Enchantment",
+                "Creature"
+              ],
+              "subtypes": [
+                "Glimmer"
+              ]
+            },
+            {
+              "keywords": "Glimmer",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glimmer"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Soaring Lightbringer: attacking two players makes a Glimmer attacking each of them",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soaring Lightbringer",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Soaring Lightbringer": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Glimmer"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Soaring Lightbringer: no attack, no Glimmer",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Soaring Lightbringer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

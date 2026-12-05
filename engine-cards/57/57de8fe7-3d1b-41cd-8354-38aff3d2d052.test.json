@@ -1,0 +1,174 @@
+{
+  "card": "57de8fe7-3d1b-41cd-8354-38aff3d2d052",
+  "name": "Vine Trellis",
+  "tests": [
+    {
+      "name": "Vine Trellis taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vine Trellis"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vine Trellis"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Vine Trellis"
+        },
+        {
+          "chars": "Vine Trellis",
+          "power": 0,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Vine Trellis has defender and can't attack (Grizzly Bears can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vine Trellis",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Vine Trellis"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {
+              "Vine Trellis": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "keywords": "Vine Trellis",
+          "has": [
+            "defender"
+          ]
+        },
+        {
+          "tapped": "Vine Trellis",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Vine Trellis can't tap for mana while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vine Trellis",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Vine Trellis"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vine Trellis can't tap for mana the turn it arrives (summoning sick)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vine Trellis",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Vine Trellis"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Vine Trellis",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

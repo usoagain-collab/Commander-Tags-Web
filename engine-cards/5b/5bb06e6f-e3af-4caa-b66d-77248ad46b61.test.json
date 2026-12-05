@@ -1,0 +1,297 @@
+{
+  "card": "5bb06e6f-e3af-4caa-b66d-77248ad46b61",
+  "name": "Lilypad Village",
+  "tests": [
+    {
+      "name": "Lilypad Village {T}: add {C} (mana ability 0)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lilypad Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lilypad Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Lilypad Village"
+        }
+      ]
+    },
+    {
+      "name": "Lilypad Village's {U} (mana ability 1) pays for Blue Drake, a creature spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "Lilypad Village",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lilypad Village",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Blue Drake"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lilypad Village's {U} can't be spent on Quick Thought (not a creature spell): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Lilypad Village"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lilypad Village",
+          "ability": 1
+        },
+        {
+          "cast": "Quick Thought",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lilypad Village {U},{T}: after Spore Frog (a Frog) entered this turn, surveil 2: Hill Giant to the graveyard, Grizzly Bears kept on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spore Frog"
+            ],
+            "battlefield": [
+              "Lilypad Village",
+              "Island",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spore Frog"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Lilypad Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Lilypad Village"
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Grizzly Bears"
+            ],
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Lilypad Village's surveil can't be activated when only Grizzly Bears (a Bear) entered this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Lilypad Village",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Lilypad Village",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Lilypad Village",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Lilypad Village: a tapped one can't add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lilypad Village",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Lilypad Village",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    }
+  ]
+}

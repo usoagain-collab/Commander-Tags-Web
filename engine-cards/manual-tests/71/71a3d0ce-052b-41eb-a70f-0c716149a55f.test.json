@@ -1,0 +1,196 @@
+{
+  "card": "71a3d0ce-052b-41eb-a70f-0c716149a55f",
+  "name": "Sigarda's Splendor",
+  "tests": [
+    {
+      "name": "Sigarda's Splendor notes 40; at your next upkeep life 40 is still >= 40, so you draw (plus the draw step)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sigarda's Splendor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sigarda's Splendor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigarda's Splendor: after dropping to 38 below the noted 40, the upkeep draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sigarda's Splendor"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sigarda's Splendor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Sigarda's Splendor: casting white Savannah Lions gains 1 life; green Grizzly Bears gains nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sigarda's Splendor",
+              "Plains",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

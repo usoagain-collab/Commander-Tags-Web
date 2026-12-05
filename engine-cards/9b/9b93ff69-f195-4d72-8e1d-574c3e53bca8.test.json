@@ -1,0 +1,204 @@
+{
+  "card": "9b93ff69-f195-4d72-8e1d-574c3e53bca8",
+  "name": "Sleep",
+  "tests": [
+    {
+      "name": "Sleep on seat 1: its creatures are tapped (not its Forest) and stay tapped through its next untap step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sleep"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sleep"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            },
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Forest@1",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Sleep: seat 1's creatures untap normally at its untap step after that",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sleep"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sleep"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "number": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sleep doesn't touch my own tapped Grizzly Bears: it untaps in my next untap step while seat 1's Hill Giant stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sleep"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sleep"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

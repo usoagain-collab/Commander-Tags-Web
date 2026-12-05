@@ -1,0 +1,329 @@
+{
+  "card": "29375a7a-af4e-46aa-8d1c-e8d22d3c0ea7",
+  "name": "Glóin, Dwarf Emissary",
+  "tests": [
+    {
+      "name": "Glóin: casting a historic spell (Trinket, an artifact) creates a Treasure; a second one that turn doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Glóin, Dwarf Emissary",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Glóin: a legendary spell (Lone Legend) is historic too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Glóin, Dwarf Emissary",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glóin: a nonhistoric spell (Grizzly Bears) makes no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Glóin, Dwarf Emissary",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glóin: {T}, sacrifice a Treasure: goad seat 1's Grizzly Bears; it must attack seat 0 on its next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glóin, Dwarf Emissary",
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glóin, Dwarf Emissary",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "choose": [
+            "Treasure"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Glóin, Dwarf Emissary"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glóin: the goad ability needs a Treasure to sacrifice (rolled back without one)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Glóin, Dwarf Emissary"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glóin, Dwarf Emissary",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Glóin, Dwarf Emissary",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Glóin: a tapped Glóin can't use its {T} goad ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Glóin, Dwarf Emissary",
+                "tapped": true
+              },
+              {
+                "card": "Treasure",
+                "token": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Glóin, Dwarf Emissary",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

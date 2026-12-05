@@ -1,0 +1,214 @@
+{
+  "card": "7a2e866b-9642-495e-b47f-5b13a24373cc",
+  "name": "Pirate's Pillage",
+  "tests": [
+    {
+      "name": "Pirate's Pillage: discard Hill Giant as a cost, draw two and create two Treasures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pirate's Pillage",
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pirate's Pillage"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Pirate's Pillage"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Treasure"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Pirate's Pillage with no other card in hand to discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pirate's Pillage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pirate's Pillage"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Pirate's Pillage"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A Treasure from Pirate's Pillage taps and sacrifices for one green mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pirate's Pillage",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pirate's Pillage"
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

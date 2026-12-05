@@ -1,0 +1,205 @@
+{
+  "card": "4ecb8653-db8c-468a-853d-420ff62a7a8a",
+  "name": "Will, Scion of Peace",
+  "tests": [
+    {
+      "name": "Will: after gaining 2 life (Swords to Plowshares on my Grizzly Bears), {T} makes Blue Drake ({1}{U}) cost {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "Will, Scion of Peace",
+              "Grizzly Bears",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Will, Scion of Peace",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Blue Drake"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        },
+        {
+          "tapped": "Will, Scion of Peace"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Will: a red spell (Goblin Raider) isn't cheaper; with only a Mountain it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Will, Scion of Peace",
+              "Grizzly Bears",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Will, Scion of Peace",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Goblin Raider"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Will: with no life gained this turn, Blue Drake still costs {1}{U} (rolled back with one Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blue Drake"
+            ],
+            "battlefield": [
+              "Will, Scion of Peace",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Will, Scion of Peace",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Blue Drake"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blue Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Will: tapped, its {T} ability is refused; it has vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Will, Scion of Peace",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Will, Scion of Peace",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Will, Scion of Peace",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

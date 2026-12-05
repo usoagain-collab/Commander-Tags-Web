@@ -1,0 +1,186 @@
+{
+  "card": "33300e69-29f6-41e4-92ab-82d8b018b217",
+  "name": "Emrakul, the World Anew",
+  "tests": [
+    {
+      "name": "Emrakul: casting it gains control of all creatures target player controls",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Emrakul, the World Anew"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Sol Ring",
+              "Sol Ring",
+              "Sol Ring",
+              "Sol Ring",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Emrakul, the World Anew"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "chars": "Trinket",
+          "controller": 1
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Emrakul has protection from spells: Murder can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Emrakul, the World Anew",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Emrakul, the World Anew"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Emrakul, the World Anew"
+          ]
+        },
+        {
+          "keywords": "Emrakul, the World Anew",
+          "has": [
+            "flying",
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emrakul leaves the battlefield: sacrifice all creatures you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Emrakul, the World Anew",
+              "Grizzly Bears",
+              "Altar of Dementia"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Altar of Dementia",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "choose": [
+            "Emrakul, the World Anew"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Emrakul, the World Anew",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

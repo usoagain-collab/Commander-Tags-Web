@@ -1,0 +1,271 @@
+{
+  "card": "1228bd6f-565d-4ad5-bd24-e5aa1ead5dee",
+  "name": "Herald of War",
+  "tests": [
+    {
+      "name": "Herald of War has flying; when it attacks it gets a +1/+1 counter (4/4) and deals 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herald of War"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Herald of War": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "keywords": "Herald of War",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Herald of War",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Herald of War",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herald of War with two +1/+1 counters: Laboratory Maniac (Human, {2}{U}) costs only {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Laboratory Maniac"
+            ],
+            "battlefield": [
+              {
+                "card": "Herald of War",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laboratory Maniac"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Laboratory Maniac"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Herald of War with one +1/+1 counter: Laboratory Maniac costs {1}{U} (two Islands)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Laboratory Maniac"
+            ],
+            "battlefield": [
+              {
+                "card": "Herald of War",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laboratory Maniac"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Laboratory Maniac"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herald of War with two +1/+1 counters: Angel of Vitality (Angel, {2}{W}) costs only {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Angel of Vitality"
+            ],
+            "battlefield": [
+              {
+                "card": "Herald of War",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Angel of Vitality"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel of Vitality"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herald of War with two counters doesn't reduce Grizzly Bears (a Bear): {1}{G} with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Herald of War",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herald of War with no counters: Laboratory Maniac still costs {2}{U} (one Island is rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Laboratory Maniac"
+            ],
+            "battlefield": [
+              "Herald of War",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Laboratory Maniac"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Laboratory Maniac"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "card": "36937483-30cb-449a-8028-75017a124922",
+  "name": "Boseiju, Who Shelters All",
+  "tests": [
+    {
+      "name": "Boseiju enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boseiju, Who Shelters All"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Boseiju, Who Shelters All"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Boseiju, Who Shelters All",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Boseiju: {T}, pay 2 life: add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boseiju, Who Shelters All"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Boseiju, Who Shelters All"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Boseiju, Who Shelters All",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Boseiju's mana spent on Murder (an instant): the opponent's Counterspell can't counter it, Grizzly Bears dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Boseiju, Who Shelters All",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Boseiju, Who Shelters All"
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Murder"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Murder"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Counterspell"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boseiju's mana spent on a creature spell (Ruby Golem) gives no protection: Counterspell counters it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Boseiju, Who Shelters All",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Boseiju, Who Shelters All"
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Boseiju tapped: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Boseiju, Who Shelters All",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Boseiju, Who Shelters All"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boseiju at 1 life can't pay 2 life (119.4): refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Boseiju, Who Shelters All"
+            ],
+            "life": 1
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Boseiju, Who Shelters All"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        },
+        {
+          "life": [
+            1,
+            40
+          ]
+        },
+        {
+          "tapped": "Boseiju, Who Shelters All",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

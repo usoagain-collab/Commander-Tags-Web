@@ -1,0 +1,198 @@
+{
+  "card": "f9d3b046-0b95-4103-a630-4b3fb88bb60b",
+  "name": "Delighted Halfling",
+  "tests": [
+    {
+      "name": "first ability: {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Delighted Halfling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Delighted Halfling",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Delighted Halfling"
+        }
+      ]
+    },
+    {
+      "name": "any color pays for a legendary spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Delighted Halfling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Delighted Halfling",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "that mana can't pay for a nonlegendary spell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Delighted Halfling"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Delighted Halfling",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "cast": "Elvish Scout",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a legendary spell cast with it can't be countered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Delighted Halfling"
+            ]
+          },
+          {
+            "hand": [
+              "Mana Leak"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Delighted Halfling",
+          "ability": 1,
+          "color": "W"
+        },
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Mana Leak",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "noEvent": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Mana Leak"
+          ]
+        }
+      ]
+    }
+  ]
+}

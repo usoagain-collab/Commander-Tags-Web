@@ -1,0 +1,234 @@
+{
+  "card": "e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71",
+  "name": "Kalitas, Traitor of Ghet",
+  "tests": [
+    {
+      "name": "Kalitas: seat 1's Grizzly Bears would die to your Lightning Bolt: exiled instead, you create a 2/2 black Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Kalitas, Traitor of Ghet",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ]
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kalitas: your own Grizzly Bears dies normally, no Zombie",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Kalitas, Traitor of Ghet",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kalitas {2}{B}, sacrifice Zombie Thrall (not Grizzly Bears, not Kalitas): two +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kalitas, Traitor of Ghet",
+              "Zombie Thrall",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kalitas, Traitor of Ghet",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Zombie Thrall"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Kalitas, Traitor of Ghet"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Kalitas, Traitor of Ghet",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Kalitas, Traitor of Ghet",
+          "power": 5,
+          "toughness": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kalitas has lifelink: attacking for 3 gains you 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kalitas, Traitor of Ghet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kalitas, Traitor of Ghet": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

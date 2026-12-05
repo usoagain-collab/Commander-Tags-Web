@@ -1,0 +1,217 @@
+{
+  "card": "b01649b8-b0b5-4cf6-aea7-291f3407859e",
+  "name": "Oviya, Automech Artisan",
+  "tests": [
+    {
+      "name": "Oviya: your Grizzly Bears attacking an opponent has trample (not before combat)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oviya, Automech Artisan",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Oviya, Automech Artisan",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oviya: the opponent's Grizzly Bears attacking you (not one of your opponents) has no trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oviya, Automech Artisan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oviya {G},{T}: put Ruby Golem (an artifact creature) from hand onto the battlefield with two +1/+1 counters; Trinket isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem",
+              "Grizzly Bears",
+              "Trinket"
+            ],
+            "battlefield": [
+              "Oviya, Automech Artisan",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oviya, Automech Artisan",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "counters": "Ruby Golem",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "tapped": "Oviya, Automech Artisan"
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Oviya {G},{T}: Grizzly Bears (not an artifact) enters with no counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oviya, Automech Artisan",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oviya, Automech Artisan",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

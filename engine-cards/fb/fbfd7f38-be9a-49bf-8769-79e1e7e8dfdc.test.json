@@ -1,0 +1,223 @@
+{
+  "card": "fbfd7f38-be9a-49bf-8769-79e1e7e8dfdc",
+  "name": "Combat Research",
+  "tests": [
+    {
+      "name": "Combat Research: enchanted Grizzly Bears deals combat damage to a player: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Combat Research",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Combat Research: blocked by Hill Giant, no damage to a player, no card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Combat Research",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Combat Research on a legendary creature: Lone Legend gets +1/+1 and ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lone Legend",
+              {
+                "card": "Combat Research",
+                "attachedTo": "Lone Legend"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Lone Legend",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Combat Research on nonlegendary Grizzly Bears: no bonus, no ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Combat Research",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Combat Research cast for {U} on Lone Legend",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Combat Research"
+            ],
+            "battlefield": [
+              "Island",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Combat Research"
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Combat Research",
+          "to": "Lone Legend"
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

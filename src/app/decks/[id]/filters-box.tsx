@@ -4,10 +4,12 @@
 // Search adds the syntax to the search box and searches. Same look, same fields, same buttons.
 import { useState, type ReactNode } from "react";
 import { FilterFields, type FilterField } from "./filter-fields";
-import { appendSyntax, filterSyntax, type FilterForm } from "@/lib/search/filters";
+import { appendSyntax, filterSyntax, type FilterForm } from "@/core/search/filters";
 
 export function FiltersBox(props: {
   fields: FilterField[];
+  /** Colors worth offering in the Colors row (see FilterFields). */
+  colorChoices?: string[];
   draft: FilterForm;
   onDraft: (next: FilterForm, immediate: boolean) => void;
   /** Suggested only: a box for any Scryfall syntax (Search has its own box for that). */
@@ -25,11 +27,12 @@ export function FiltersBox(props: {
   const built = appendSyntax(filterSyntax(props.draft), props.own?.value ?? "");
   const pending = props.applied === undefined ? !!built : built !== props.applied;
   return (
-    <div className="mt-3 rounded-lg border border-foreground/15">
+    <div className={`mt-3 rounded-lg border ${props.applied ? "border-accent" : "border-foreground/25"}`}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-sm">
         <span>
-          <span className="font-medium">Filters</span>
-          <span className="ml-2 opacity-60">{props.applied ? "on" : props.hint}</span>
+          <span aria-hidden className="mr-1.5">⚲</span>
+          <span className="font-semibold">Filters</span>
+          <span className={`ml-2 ${props.applied ? "text-accent" : "opacity-60"}`}>{props.applied ? "on" : props.hint}</span>
         </span>
         <span aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
@@ -41,7 +44,7 @@ export function FiltersBox(props: {
             props.onApply();
           }}
         >
-          <FilterFields value={props.draft} onChange={props.onDraft} fields={props.fields} />
+          <FilterFields value={props.draft} onChange={props.onDraft} fields={props.fields} colorChoices={props.colorChoices} />
           {props.own && (
             <label className="mt-3 grid gap-1 text-sm sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-center sm:gap-3">
               <span className="text-xs font-medium opacity-70 sm:text-sm">Your own filter</span>
@@ -56,7 +59,7 @@ export function FiltersBox(props: {
             </label>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="submit" disabled={!pending} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+            <button type="submit" disabled={!pending} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
               {props.applyLabel}
             </button>
             {(props.applied || built) && (

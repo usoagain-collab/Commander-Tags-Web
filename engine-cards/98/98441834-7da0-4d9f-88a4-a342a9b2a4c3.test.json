@@ -1,0 +1,269 @@
+{
+  "card": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
+  "name": "Crawling Sensation",
+  "tests": [
+    {
+      "name": "Crawling Sensation: upkeep mill two (Forest, Forest): one Insect, not two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Sensation"
+            ],
+            "library": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Crawling Sensation: milling two nonland cards (Grizzly Bears, Hill Giant) makes no Insect",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Sensation"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Insect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crawling Sensation: declining the upkeep mill leaves the library alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Sensation"
+            ],
+            "library": [
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Crawling Sensation: discarding lands to Faithless Looting makes an Insect only the first time this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Faithless Looting",
+              "Forest",
+              "Forest"
+            ],
+            "battlefield": [
+              "Crawling Sensation",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

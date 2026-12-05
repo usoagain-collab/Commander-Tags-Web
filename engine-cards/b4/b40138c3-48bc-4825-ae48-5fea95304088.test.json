@@ -1,0 +1,250 @@
+{
+  "card": "b40138c3-48bc-4825-ae48-5fea95304088",
+  "name": "Silver Shroud Costume",
+  "tests": [
+    {
+      "name": "Silver Shroud Costume enters attached to your Grizzly Bears (not the opponent's Hill Giant), which has shroud only until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Silver Shroud Costume"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Silver Shroud Costume"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Silver Shroud Costume",
+              "to": "Grizzly Bears"
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "shroud"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Silver Shroud Costume",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "shroud"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silver Shroud Costume has flash: cast in the opponent's main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Silver Shroud Costume"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Silver Shroud Costume",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Silver Shroud Costume",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Silver Shroud Costume equip {3} to Grizzly Bears: the opponent's Tall Spider can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silver Shroud Costume",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Silver Shroud Costume",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Silver Shroud Costume",
+              "to": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silver Shroud Costume equip {3} with two Islands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Silver Shroud Costume",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Silver Shroud Costume",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Silver Shroud Costume",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

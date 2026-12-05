@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
+import { refreshLook } from "@/lib/look/look-client";
 
 export const MAX_NAME = 40;
 
@@ -20,7 +21,7 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
     if (!trimmed || trimmed === saved) return;
     setBusy(true);
     setMessage(null);
-    const { error } = await createClient().from("profiles").update({ display_name: trimmed }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { display_name: trimmed });
     setBusy(false);
     if (error) {
       setMessage(`Couldn't save that: ${error.message}`);
@@ -28,6 +29,8 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
     }
     setSaved(trimmed);
     setText(trimmed);
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them before saying Saved.
+    await refreshLook();
     setMessage("Saved.");
     router.refresh();
   }
@@ -44,7 +47,7 @@ export function NameSetting({ userId, initial }: { userId: string; initial: stri
           aria-label="Your name"
           className="min-h-11 min-w-0 flex-1 rounded-lg border border-foreground/20 bg-transparent px-3"
         />
-        <button type="submit" disabled={busy || !trimmed || trimmed === saved} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+        <button type="submit" disabled={busy || !trimmed || trimmed === saved} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
           Save
         </button>
       </div>

@@ -1,0 +1,78 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "c48d844c-3976-4fa5-8e0d-3f0e535e7619",
+  "name": "Charming Prince",
+  "oracleHash": "5fd57358443388e8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "modes": {
+            "count": 1,
+            "options": [
+              {
+                "text": "Scry 2.",
+                "effect": [
+                  {
+                    "scry": 2
+                  }
+                ]
+              },
+              {
+                "text": "You gain 3 life.",
+                "effect": [
+                  {
+                    "gainLife": 3
+                  }
+                ]
+              },
+              {
+                "text": "Exile another target creature you own. Return it to the battlefield under your control at the beginning of the next end step.",
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature",
+                      "owner": "you",
+                      "other": true
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "exile": {
+                      "objects": "$t",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "delayed": {
+                      "when": {
+                        "event": "beginStep",
+                        "step": "end"
+                      },
+                      "effect": [
+                        {
+                          "returnToBattlefield": {
+                            "objects": "$ex",
+                            "underControlOf": "you"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "notes": "returnToBattlefield underControlOf you: the third mode returns the card under the Prince's controller's control."
+}

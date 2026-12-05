@@ -1,0 +1,251 @@
+{
+  "card": "41eec4e8-92d3-4f98-9346-3a3e3cc602ce",
+  "name": "City on Fire",
+  "tests": [
+    {
+      "name": "City on Fire: your Lightning Bolt deals 9 to the opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "City on Fire",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "City on Fire: your Grizzly Bears deals 6 to a blocking Tall Spider (dies); the Spider's 1 damage isn't tripled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "City on Fire",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "endCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "City on Fire: an opponent's Grizzly Bears hitting you deals the normal 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "City on Fire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "City on Fire: convoke, three Mountains plus five tapped Grizzly Bears pay {5}{R}{R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "City on Fire"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "City on Fire"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "City on Fire"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "City on Fire: three Mountains and four Grizzly Bears are one short, the cast is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "City on Fire"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "City on Fire"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "City on Fire"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

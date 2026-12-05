@@ -1,0 +1,341 @@
+{
+  "card": "48534bbf-06b6-46a0-8a86-b14f38caee58",
+  "name": "Sin, Unending Cataclysm",
+  "tests": [
+    {
+      "name": "Sin enters: removes all counters from Grizzly Bears (2), Hill Giant (1) and Charm Bauble (1), not the land Vivid Creek, and gets 8 +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sin, Unending Cataclysm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Vivid Creek",
+                "tapped": true,
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              {
+                "card": "Charm Bauble",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sin, Unending Cataclysm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Vivid Creek"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Sin, Unending Cataclysm",
+          "kind": "+1/+1",
+          "is": 8
+        },
+        {
+          "chars": "Sin, Unending Cataclysm",
+          "power": 13,
+          "toughness": 13
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 0
+        },
+        {
+          "counters": "Charm Bauble",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "counters": "Vivid Creek",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "keywords": "Sin, Unending Cataclysm",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sin enters choosing nothing: no counters removed, Sin is a 5/5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sin, Unending Cataclysm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sin, Unending Cataclysm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sin, Unending Cataclysm"
+          ]
+        },
+        {
+          "counters": "Sin, Unending Cataclysm",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Sin, Unending Cataclysm",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Sin dies with four +1/+1 counters: they go on Grizzly Bears and Sin is shuffled into its owner's library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Sin, Unending Cataclysm",
+                "counters": {
+                  "+1/+1": 4
+                }
+              },
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Sin, Unending Cataclysm"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Sin, Unending Cataclysm"
+          ],
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Sin, Unending Cataclysm"
+          ]
+        },
+        {
+          "librarySize": 11
+        }
+      ]
+    },
+    {
+      "name": "Sin dies with no other creature to target: its trigger has no target, so Sin stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Sin, Unending Cataclysm",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Sin, Unending Cataclysm"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sin, Unending Cataclysm",
+            "Murder"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

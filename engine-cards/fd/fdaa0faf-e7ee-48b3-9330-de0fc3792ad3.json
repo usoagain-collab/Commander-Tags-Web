@@ -1,0 +1,98 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "fdaa0faf-e7ee-48b3-9330-de0fc3792ad3",
+  "name": "Breath of Fury",
+  "oracleHash": "a8b3eeca8928c261",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "enchant",
+          "select": {
+            "type": "creature",
+            "controller": "you"
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "is": {
+                "attachedTo": "self"
+              }
+            },
+            "to": {
+              "kind": "player"
+            },
+            "as": {
+              "source": "c"
+            }
+          },
+          "effect": [
+            {
+              "sacrifice": {
+                "objects": "$c",
+                "as": "sac"
+              }
+            },
+            {
+              "choose": {
+                "select": {
+                  "type": "creature",
+                  "controller": "you"
+                },
+                "count": 1,
+                "prompt": "Choose a creature you control to attach this Aura to",
+                "as": "h"
+              }
+            },
+            {
+              "attach": {
+                "object": "self",
+                "to": "$h"
+              }
+            },
+            {
+              "if": {
+                "and": [
+                  {
+                    "compare": [
+                      {
+                        "count": "$sac"
+                      },
+                      ">=",
+                      1
+                    ]
+                  },
+                  {
+                    "exists": {
+                      "is": "self",
+                      "attachedTo": "$h"
+                    }
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "untap": {
+                    "select": {
+                      "type": "creature",
+                      "controller": "you"
+                    }
+                  }
+                },
+                {
+                  "additionalCombat": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "'If you do' needs both the sacrifice and the new attachment."
+}

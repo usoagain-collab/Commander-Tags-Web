@@ -1,0 +1,324 @@
+{
+  "card": "ddbe0d17-5cac-417c-afc0-e4aebae83205",
+  "name": "Restoration Magic",
+  "tests": [
+    {
+      "name": "Restoration Magic Cure ({0} tier): target permanent gains hexproof and indestructible, no life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Magic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Magic"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Restoration Magic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Magic Cura ({1} tier): target gains both, you gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Magic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Magic"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Restoration Magic Curaga ({3}{W} tier): your permanents gain both, you gain 6; ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Magic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Magic"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "hexproof",
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Trinket",
+              "has": [
+                "hexproof",
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "hexproof",
+                "indestructible"
+              ]
+            },
+            {
+              "life": [
+                46,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "life": [
+            46,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Magic Curaga can't be paid with only four Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Magic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Magic"
+        },
+        {
+          "modes": [
+            2
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Restoration Magic"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Restoration Magic Cura can't be paid with one Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Magic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Magic"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Restoration Magic"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

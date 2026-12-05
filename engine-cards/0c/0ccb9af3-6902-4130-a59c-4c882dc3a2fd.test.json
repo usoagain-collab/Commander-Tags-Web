@@ -1,0 +1,264 @@
+{
+  "card": "0ccb9af3-6902-4130-a59c-4c882dc3a2fd",
+  "name": "Legion Warboss",
+  "tests": [
+    {
+      "name": "Legion Warboss: at the beginning of combat a 1/1 red Goblin with haste is made; it must attack (Warboss alone is refused), and attacks for 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Warboss"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Goblin"
+              ],
+              "count": 2
+            },
+            {
+              "chars": "Goblin",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "subtypes": [
+                "Goblin"
+              ]
+            },
+            {
+              "keywords": "Goblin",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "attack": {
+              "Legion Warboss": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Legion Warboss",
+          "is": false
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Legion Warboss mentor: attacking with Grizzly Bears and the Goblin, only the Goblin (lesser power) can get the +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Warboss",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legion Warboss": "player:1",
+            "Grizzly Bears": "player:1",
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Goblin"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Legion Warboss"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Goblin"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Goblin",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "Goblin",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Legion Warboss doesn't make a Goblin at the beginning of combat on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Warboss"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Legion Warboss's Goblin loses haste at end of turn but stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion Warboss"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Goblin",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

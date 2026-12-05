@@ -1,0 +1,139 @@
+{
+  "card": "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be",
+  "name": "Changeling Outcast",
+  "tests": [
+    {
+      "name": "Changeling Outcast is every creature type",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Changeling Outcast"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Changeling Outcast",
+          "subtypes": [
+            "Elf",
+            "Goblin",
+            "Shapeshifter",
+            "Dragon"
+          ],
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Changeling Outcast can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Changeling Outcast",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "declareBlockers",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Changeling Outcast"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Changeling Outcast can't be blocked: it deals its damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Changeling Outcast"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Changeling Outcast": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Changeling Outcast"
+          ]
+        }
+      ]
+    }
+  ]
+}

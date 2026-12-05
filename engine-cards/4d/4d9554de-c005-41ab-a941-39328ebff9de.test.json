@@ -1,0 +1,173 @@
+{
+  "card": "4d9554de-c005-41ab-a941-39328ebff9de",
+  "name": "Relic of Legends",
+  "tests": [
+    {
+      "name": "Relic of Legends: {T}: add one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Legends"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Relic of Legends",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Relic of Legends"
+        }
+      ]
+    },
+    {
+      "name": "Relic of Legends: tap an untapped legendary creature you control for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Legends",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Relic of Legends",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Lone Legend"
+        },
+        {
+          "tapped": "Relic of Legends",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Relic of Legends: a summoning-sick legendary creature can be tapped for it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Legends",
+              {
+                "card": "Lone Legend",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Relic of Legends",
+          "ability": 1,
+          "color": "G"
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Lone Legend"
+        }
+      ]
+    },
+    {
+      "name": "Relic of Legends: no untapped legendary creature, the second ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Relic of Legends",
+              "Grizzly Bears",
+              {
+                "card": "Lone Legend",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Relic of Legends",
+          "ability": 1,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "manaAdded"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

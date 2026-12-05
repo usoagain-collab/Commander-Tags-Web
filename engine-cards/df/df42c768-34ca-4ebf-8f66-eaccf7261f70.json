@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "df42c768-34ca-4ebf-8f66-eaccf7261f70",
+  "name": "Firion, Wild Rose Warrior",
+  "oracleHash": "aab54d2ad2817222",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "type": "creature",
+                  "controller": "you",
+                  "is": {
+                    "attachedTo": {
+                      "select": {
+                        "subtype": "Equipment"
+                      }
+                    }
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "subtype": "Equipment",
+              "controller": "you",
+              "kind": "nontoken"
+            },
+            "as": {
+              "object": "e"
+            }
+          },
+          "effect": [
+            {
+              "copy": {
+                "object": "$e",
+                "except": {
+                  "abilities": [
+                    {
+                      "kind": "static",
+                      "effects": [
+                        {
+                          "costReduction": {
+                            "abilities": {
+                              "self": true
+                            },
+                            "equip": true,
+                            "amount": 2
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "as": "tok"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "upkeep"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$tok"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

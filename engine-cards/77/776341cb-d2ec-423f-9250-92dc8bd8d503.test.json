@@ -1,0 +1,185 @@
+{
+  "card": "776341cb-d2ec-423f-9250-92dc8bd8d503",
+  "name": "Bitter Triumph",
+  "tests": [
+    {
+      "name": "Bitter Triumph targets a creature or planeswalker, not an artifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bitter Triumph",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Jace, the Mind Sculptor",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bitter Triumph"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Jace, the Mind Sculptor"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bitter Triumph"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Bitter Triumph, discarding a card: destroy target creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bitter Triumph",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bitter Triumph"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Bitter Triumph"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bitter Triumph, paying 3 life: destroy target planeswalker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bitter Triumph"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jace, the Mind Sculptor"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bitter Triumph"
+        },
+        {
+          "targets": [
+            "Jace, the Mind Sculptor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Jace, the Mind Sculptor"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

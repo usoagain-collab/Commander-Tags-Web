@@ -1,0 +1,238 @@
+{
+  "card": "0e5b40dc-debf-48a1-8398-5ea00b5a5166",
+  "name": "Sazh Katzroy",
+  "tests": [
+    {
+      "name": "Sazh Katzroy enters: may find a Bird (Birds of Paradise) or basic land (Forest), not Grizzly Bears or Sky Drake",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sazh Katzroy"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Birds of Paradise",
+              "Forest",
+              "Sky Drake"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sazh Katzroy"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Birds of Paradise",
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Sky Drake"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Birds of Paradise"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Birds of Paradise"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        }
+      ]
+    },
+    {
+      "name": "Sazh Katzroy enters: the search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sazh Katzroy"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sazh Katzroy"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Sazh Katzroy attacks: Grizzly Bears with two +1/+1 counters gets one more, then doubled to six",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sazh Katzroy",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sazh Katzroy": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 6
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Sazh Katzroy attacks targeting himself (no counters): one counter, doubled to two; he deals 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sazh Katzroy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sazh Katzroy": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Sazh Katzroy"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Sazh Katzroy",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

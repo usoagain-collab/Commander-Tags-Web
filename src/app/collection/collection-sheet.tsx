@@ -2,16 +2,19 @@
 
 // One card in your collection (v2): every printing you own with its own count and finish, a way to add another
 // printing, and "Which printing?" for copies whose printing is unknown. Printings load live from Scryfall.
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { StorePriceList } from "@/components/store-prices";
 import { useEffect, useState } from "react";
 import { GlassOverlay } from "@/app/decks/[id]/glass-overlay";
-import { rowKey, rowUnitPrice, type Finish, type OwnedRow } from "@/lib/deck/collection";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import type { CardSummary } from "@/lib/deck/model";
-import { hasFoil, printingImage, type ChosenPrinting } from "@/lib/deck/printing";
-import type { OwnedTarget } from "@/lib/deck/use-collection";
-import { fetchPrintings } from "@/lib/scryfall/printings";
+import { rowKey, rowUnitPrice, type Finish, type OwnedRow } from "@/core/deck/collection";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
+import type { CardSummary } from "@/core/deck/model";
+import { hasFoil, printingImage, type ChosenPrinting } from "@/core/deck/printing";
+import type { OwnedTarget } from "@/core/deck/collection";
+import { fetchPrintings } from "@/core/scryfall/printings";
+import { locationName, planMove, type CollectionLocation } from "@/core/deck/locations";
+import { HowMany } from "./move-ui";
+import { Gem } from "@/components/icons/gem";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const FINISH_LABELS: Record<Finish, string> = { nonfoil: "Plain", foil: "Foil", etched: "Etched" };
@@ -23,13 +26,24 @@ type Props = {
   onClose: () => void;
   /** Where prices come from (Settings → Prices). */
   priceSource?: PriceSource;
+  /** Binders and boxes (migration 0067): each row says where it is and can move. Empty before the migration. */
+  locations?: CollectionLocation[];
+  /** Where new copies go: the binder open on the page, else Unsorted (null). */
+  addTo?: string | null;
+  /** Inside a binder: make this row's printing the binder's cover. */
+  onCover?: (row: OwnedRow) => void;
 };
 
-export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcgplayer" }: Props) {
+export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcgplayer", locations = [], addTo = null, onCover }: Props) {
   const cheapest = priceCard(card, priceSource).price_usd;
   const [picking, setPicking] = useState<null | { assign?: OwnedRow }>(rows.length === 0 ? {} : null);
   const [shown, setShown] = useState<string | null>(null);
-  const sorted = [...rows].sort((a, b) => Number(!a.printing_id) - Number(!b.printing_id) || b.quantity - a.quantity);
+  // Moving a pile of 2+ copies asks how many first (all by default).
+  const [askMove, setAskMove] = useState<{ row: OwnedRow; to: string | null } | null>(null);
+  // Rows in the binder that's open come first, then the rest; within each, known printings and bigger piles first.
+  const here = (r: OwnedRow) => (r.location_id ?? null) === addTo;
+  const sorted = [...rows].sort((a, b) => Number(!here(a)) - Number(!here(b)) || Number(!a.printing_id) - Number(!b.printing_id) || b.quantity - a.quantity);
+  const placeOf = (r: OwnedRow) => locations.find((l) => l.id === r.location_id)?.name ?? "Unsorted";
   const top = sorted.find((r) => rowKey(r) === shown) ?? sorted[0];
   const image = top?.printing_id ? printingImage(top.printing_id) : card.image_normal;
   const copies = rows.reduce((n, r) => n + r.quantity, 0);
@@ -46,7 +60,7 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
   };
 
   return (
-    <GlassOverlay label={`${card.name} in your collection`} paused={false} onClose={onClose}>
+    <GlassOverlay label={`${card.name} in your collection`} paused={!!askMove} onClose={onClose}>
       <div className="panel mx-auto max-w-4xl p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -64,9 +78,16 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
                 />
             </div>
           </div>
-          <button type="button" onClick={onClose} className="btn min-h-11 px-4">
-            Done
-          </button>
+          <div className="flex flex-wrap justify-end gap-2">
+            {onCover && top && (
+              <button type="button" onClick={() => onCover(top)} className="btn min-h-11 px-4">
+                Use as cover
+              </button>
+            )}
+            <button type="button" onClick={onClose} className="btn min-h-11 px-4">
+              Done
+            </button>
+          </div>
         </div>
 
         <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,260px)_1fr]">
@@ -84,6 +105,7 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
                     onQuantity={(q) => setQty(r, q)}
                     onFinish={(f) => move(r, { ...r, finish: f })}
                     onWhich={() => setPicking({ assign: r })}
+                    place={locations.length ? { name: placeOf(r), options: locations, onMove: (to) => (r.quantity > 1 ? setAskMove({ row: r, to }) : onSet(planMove(rows, r, to))) } : undefined}
                   />
                 ))}
               </ul>
@@ -102,10 +124,10 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
             assign={picking.assign}
             onCancel={rows.length ? () => setPicking(null) : undefined}
             onPick={(p, foil) => {
-              const target: OwnedTarget = { oracle_id: card.oracle_id, printing_id: p.id, finish: finishFor(p, foil), printing_info: infoOf(p) };
+              const target: OwnedTarget = { oracle_id: card.oracle_id, printing_id: p.id, finish: finishFor(p, foil), printing_info: infoOf(p), location_id: addTo };
               if (picking.assign) {
                 const from = picking.assign;
-                move(from, { ...target, finish: finishFor(p, from.finish !== "nonfoil") });
+                move(from, { ...target, finish: finishFor(p, from.finish !== "nonfoil"), location_id: from.location_id ?? null });
                 setPicking(null);
               } else {
                 const there = rows.find((r) => rowKey(r) === rowKey(target))?.quantity ?? 0;
@@ -116,6 +138,17 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
           />
         )}
       </div>
+      {askMove && (
+        <HowMany
+          toName={locationName(locations, askMove.to)}
+          lines={[{ key: "row", name: `${card.name}${askMove.row.printing_info ? ` · ${askMove.row.printing_info.set.toUpperCase()} #${askMove.row.printing_info.number}` : ""}`, image: null, max: askMove.row.quantity }]}
+          onCancel={() => setAskMove(null)}
+          onConfirm={(counts) => {
+            onSet(planMove(rows, askMove.row, askMove.to, counts.row));
+            setAskMove(null);
+          }}
+        />
+      )}
     </GlassOverlay>
   );
 }
@@ -128,8 +161,11 @@ function OwnedLine({
   onWhich,
   cheapest,
   priceSource,
+  place,
 }: {
   row: OwnedRow;
+  /** Which binder or box the copies are in, and a way to move them (asks how many when there are 2+). */
+  place?: { name: string; options: CollectionLocation[]; onMove: (to: string | null) => void };
   /** The card's cheapest price at the chosen store, and that store. */
   cheapest: number | null;
   priceSource: PriceSource;
@@ -156,11 +192,12 @@ function OwnedLine({
           <span className="block text-xs opacity-75">
             {p ? `${p.set.toUpperCase()} #${p.number} · ` : ""}
             {money(rowUnitPrice(row, cheapest, priceSource))} each
+            {place ? ` · ${place.name}` : ""}
           </span>
         </span>
       </button>
       {!row.printing_id && (
-        <button type="button" onClick={onWhich} className="min-h-10 rounded-md border border-gold px-2 text-xs text-gold">
+        <button type="button" onClick={onWhich} className="min-h-10 rounded-md border border-accent px-2 text-xs text-accent">
           Which printing?
         </button>
       )}
@@ -178,7 +215,24 @@ function OwnedLine({
           ))}
         </select>
       )}
-      {finishes.length === 1 && row.finish !== "nonfoil" && <span className="text-xs text-gold">✦ {FINISH_LABELS[row.finish]}</span>}
+      {finishes.length === 1 && row.finish !== "nonfoil" && <span className="text-xs text-accent"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />{FINISH_LABELS[row.finish]}</span>}
+      {place && (
+        <select
+          value=""
+          onChange={(e) => e.target.value && place.onMove(e.target.value === "-" ? null : e.target.value)}
+          aria-label={`Move these ${row.quantity} to another binder or box`}
+          className="min-h-10 max-w-[9rem] rounded-md border border-foreground/20 bg-background px-1 text-xs"
+        >
+          <option value="">Move to…</option>
+          {(row.location_id ? [{ id: "-", name: "Unsorted" }, ...place.options] : place.options)
+            .filter((o) => o.id !== row.location_id)
+            .map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+        </select>
+      )}
       <span className="flex items-center gap-1">
         <button type="button" aria-label={`One fewer, ${p?.set_name ?? "printing unknown"}`} onClick={() => onQuantity(row.quantity - 1)} className="min-h-10 min-w-10 rounded-md border border-foreground/20">
           −
@@ -231,8 +285,9 @@ function PrintingGrid({ card, assign, onPick, onCancel }: { card: CardSummary; a
           {assign ? `Which printing are your ${assign.quantity} unknown ${assign.quantity === 1 ? "copy" : "copies"}? Tap it.` : "Tap a printing to add a copy."}
         </p>
         {!assign && (
-          <button type="button" aria-pressed={foil} onClick={() => setFoil((f) => !f)} className={`min-h-11 rounded-lg border px-3 text-sm ${foil ? "border-gold text-gold" : "border-foreground/20"}`}>
-            ✦ Foil: {foil ? "on" : "off"}
+          <button type="button" aria-pressed={foil} onClick={() => setFoil((f) => !f)} className={`min-h-11 rounded-lg border px-3 text-sm ${foil ? "border-accent text-accent" : "border-foreground/20"}`}>
+            <Gem size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
+            Foil: {foil ? "on" : "off"}
           </button>
         )}
         {onCancel && (

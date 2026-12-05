@@ -1,0 +1,292 @@
+{
+  "card": "c90e2db7-6973-4243-9645-265fd3bc8546",
+  "name": "Fury of the Horde",
+  "tests": [
+    {
+      "name": "Fury of the Horde hard cast in main 2: Grizzly Bears, which attacked, untaps and attacks again in the additional combat, then an additional main phase",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fury of the Horde"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38
+              ]
+            },
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "cast": "Fury of the Horde"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1
+              }
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Fury of the Horde untaps only creatures that attacked: the already tapped Hill Giant stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fury of the Horde"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Fury of the Horde"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Fury of the Horde's alternative cost: exile two red cards (Goblin Raider, Hill Giant) from hand instead of paying mana; Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fury of the Horde",
+              "Goblin Raider",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fury of the Horde",
+          "via": "exileTwoRed"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Goblin Raider",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Goblin Raider",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fury of the Horde"
+          ]
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for exiling two red cards"
+    },
+    {
+      "name": "Fury of the Horde's alternative cost with only one other red card in hand is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fury of the Horde",
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fury of the Horde",
+          "via": "exileTwoRed"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Fury of the Horde",
+            "Goblin Raider",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "pending": "the alternative cost's `via` name is the writer's choice; set it to the script's name for exiling two red cards"
+    }
+  ]
+}

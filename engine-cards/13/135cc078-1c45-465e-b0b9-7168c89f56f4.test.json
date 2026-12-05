@@ -1,0 +1,186 @@
+{
+  "card": "135cc078-1c45-465e-b0b9-7168c89f56f4",
+  "name": "Lotho, Corrupt Shirriff",
+  "tests": [
+    {
+      "name": "your second spell: lose 1 life, create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Lotho, Corrupt Shirriff",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the third spell doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Charm Bauble",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Lotho, Corrupt Shirriff",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": 39,
+          "seat": 0
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "an opponent's second spell also triggers it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lotho, Corrupt Shirriff"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

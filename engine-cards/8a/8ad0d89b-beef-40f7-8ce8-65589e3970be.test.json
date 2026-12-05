@@ -1,0 +1,191 @@
+{
+  "card": "8ad0d89b-beef-40f7-8ce8-65589e3970be",
+  "name": "Walking Bulwark",
+  "tests": [
+    {
+      "name": "Walking Bulwark: {2} on a summoning-sick Wall of Blossoms (0/4 defender): it attacks this turn and deals 4 (its toughness)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Walking Bulwark",
+              {
+                "card": "Wall of Blossoms",
+                "sick": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Walking Bulwark",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Wall of Blossoms"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Wall of Blossoms",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wall of Blossoms": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "tapped": "Wall of Blossoms"
+        }
+      ]
+    },
+    {
+      "name": "Walking Bulwark: only a creature with defender can be targeted (itself and Wall of Blossoms, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Walking Bulwark",
+              "Wall of Blossoms",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Walking Bulwark",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Walking Bulwark",
+            "Wall of Blossoms"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Walking Bulwark: activate only as a sorcery, so not in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Walking Bulwark",
+              "Wall of Blossoms",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Walking Bulwark",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Wall of Blossoms",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Walking Bulwark: {2} can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Walking Bulwark",
+              "Wall of Blossoms",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Walking Bulwark",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Wall of Blossoms"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Wall of Blossoms",
+          "lacks": [
+            "haste"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

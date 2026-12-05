@@ -1,0 +1,230 @@
+{
+  "card": "241d00bf-3301-4385-b559-d50565603dcc",
+  "name": "Stonehoof Chieftain",
+  "tests": [
+    {
+      "name": "Stonehoof Chieftain: an 8/8 with trample and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehoof Chieftain"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Stonehoof Chieftain",
+          "has": [
+            "trample",
+            "indestructible"
+          ]
+        },
+        {
+          "chars": "Stonehoof Chieftain",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Stonehoof Chieftain: Grizzly Bears attacks, gains trample and indestructible, survives Hill Giant's block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehoof Chieftain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 3
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stonehoof Chieftain attacking alone doesn't trigger (another creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehoof Chieftain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stonehoof Chieftain": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stonehoof Chieftain: the opponent's attacking Grizzly Bears gains nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stonehoof Chieftain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample",
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

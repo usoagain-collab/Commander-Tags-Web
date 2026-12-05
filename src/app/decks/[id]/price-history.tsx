@@ -3,8 +3,8 @@
 // The deck's price over time (v2, Nov 11, 2026): one total per day from the nightly price import
 // (deck_price_history, migration 0053), in the viewer's chosen store, plus today's live total. Plain SVG.
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { historyLine, priceSourceLabel, type HistoryPoint, type PriceSource } from "@/lib/deck/store-prices";
+import { browserApi } from "@/api/browser";
+import { historyLine, priceSourceLabel, type HistoryPoint, type PriceSource } from "@/core/deck/store-prices";
 
 const usd = (n: number) => `$${n.toFixed(n >= 1000 ? 0 : 2)}`;
 const W = 600;
@@ -15,11 +15,8 @@ export function PriceHistory({ deckId, source, total }: { deckId: string; source
   const [rows, setRows] = useState<{ day: string; totals: Record<string, number> }[] | null>(null);
   useEffect(() => {
     let live = true;
-    createClient()
-      .from("deck_price_history")
-      .select("day, totals")
-      .eq("deck_id", deckId)
-      .order("day")
+    browserApi()
+      .decks.priceHistory(deckId)
       .then(({ data, error }) => {
         // Before migration 0053 the table doesn't exist; the section then just says the line starts soon.
         if (live) setRows(error ? [] : ((data ?? []) as { day: string; totals: Record<string, number> }[]));
@@ -68,8 +65,8 @@ export function PriceHistory({ deckId, source, total }: { deckId: string; source
             </span>
           </p>
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-36 w-full" role="img" aria-label={`Deck price from ${usd(first.total)} on ${first.day} to ${usd(last.total)} today`}>
-            <polyline fill="none" stroke="var(--gold)" strokeWidth={2.5} strokeLinejoin="round" points={xy.map(([x, y]) => `${x},${y}`).join(" ")} />
-            {xy.length <= 60 && xy.map(([x, y], i) => <circle key={points[i].day} cx={x} cy={y} r={3} fill="var(--gold)" />)}
+            <polyline fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" points={xy.map(([x, y]) => `${x},${y}`).join(" ")} />
+            {xy.length <= 60 && xy.map(([x, y], i) => <circle key={points[i].day} cx={x} cy={y} r={3} fill="var(--accent)" />)}
           </svg>
           <div className="flex justify-between text-xs tabular-nums opacity-60">
             <span>

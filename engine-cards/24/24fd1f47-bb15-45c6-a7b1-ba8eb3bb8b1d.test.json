@@ -1,0 +1,312 @@
+{
+  "card": "24fd1f47-bb15-45c6-a7b1-ba8eb3bb8b1d",
+  "name": "Vaan, Street Thief",
+  "tests": [
+    {
+      "name": "Vaan (a Scout) deals combat damage: exile seat 1's top card (Grizzly Bears); you don't cast it, so a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vaan, Street Thief"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vaan, Street Thief": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        },
+        {
+          "counters": "Vaan, Street Thief",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Vaan: you cast the exiled Grizzly Bears (seat 1's card), no Treasure, and Vaan gets a +1/+1 counter for casting a spell you don't own",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vaan, Street Thief",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vaan, Street Thief": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Grizzly Bears"
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "counters": "Vaan, Street Thief",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Vaan, Street Thief",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Vaan: Vaan and Elvish Scout (Scouts) both connect, but the trigger happens once (one card exiled, one Treasure)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vaan, Street Thief",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Vaan, Street Thief": "player:1",
+            "Elvish Scout": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "top": [
+            "Grizzly Bears"
+          ],
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Vaan: Grizzly Bears (not a Scout, Pirate or Rogue) dealing combat damage does nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vaan, Street Thief",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

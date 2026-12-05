@@ -1,0 +1,243 @@
+{
+  "card": "e0420f2c-d578-421e-ae75-e7dc5f70661a",
+  "name": "Mazirek, Kraul Death Priest",
+  "tests": [
+    {
+      "name": "Mazirek: you sacrifice Grizzly Bears to Viscera Seer, each creature you control (Mazirek, Viscera Seer) gets a +1/+1 counter, the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mazirek, Kraul Death Priest",
+              "Viscera Seer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mazirek, Kraul Death Priest",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Viscera Seer",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Mazirek: an opponent sacrificing their Savannah Lions also triggers it; their Viscera Seer gets no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mazirek, Kraul Death Priest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Viscera Seer",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Viscera Seer",
+          "seat": 1,
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mazirek, Kraul Death Priest",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Viscera Seer",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Mazirek: sacrificing a land (Evolving Wilds) counts as another permanent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mazirek, Kraul Death Priest",
+              "Evolving Wilds"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Evolving Wilds"
+              ]
+            },
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mazirek, Kraul Death Priest",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Mazirek: sacrificing Mazirek itself doesn't trigger it, and Grizzly Bears dying to Lightning Bolt isn't a sacrifice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mazirek, Kraul Death Priest",
+              "Viscera Seer",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Mazirek, Kraul Death Priest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "counters": "Viscera Seer",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mazirek, Kraul Death Priest"
+          ]
+        }
+      ]
+    }
+  ]
+}

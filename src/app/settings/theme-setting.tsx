@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { Theme } from "@/lib/supabase/profile";
+import { browserApi } from "@/api/browser";
+import { refreshLook } from "@/lib/look/look-client";
+import type { Theme } from "@/api/server";
 
 const OPTIONS: { value: Theme; name: string; about: string }[] = [
   { value: "dark", name: "Dark", about: "Near-black, so card art stands out." },
@@ -25,12 +26,14 @@ export function ThemeSetting({ userId, initial }: { userId: string; initial: The
     const before = theme;
     show(next);
     setMessage(null);
-    const { error } = await createClient().from("profiles").update({ theme: next }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { theme: next });
     if (error) {
       show(before);
       setMessage(`Couldn't save that: ${error.message}`);
       return;
     }
+    // The header reads its look from cookies (src/lib/look/look.ts), so rewrite them before saying Saved.
+    await refreshLook();
     setMessage("Saved.");
     router.refresh();
   }
@@ -40,8 +43,8 @@ export function ThemeSetting({ userId, initial }: { userId: string; initial: The
       <legend className="display text-xl">Appearance</legend>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {OPTIONS.map((o) => (
-          <label key={o.value} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${theme === o.value ? "border-gold" : ""}`}>
-            <input type="radio" name="theme" checked={theme === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-gold" />
+          <label key={o.value} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${theme === o.value ? "border-accent" : ""}`}>
+            <input type="radio" name="theme" checked={theme === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-accent" />
             <span>
               <span className="block font-medium">{o.name}</span>
               <span className="block text-sm opacity-80">{o.about}</span>

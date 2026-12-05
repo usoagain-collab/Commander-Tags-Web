@@ -1,0 +1,246 @@
+{
+  "card": "493b2820-c250-48bd-9f3c-e1b5639ee101",
+  "name": "Katilda, Dawnhart Martyr // Katilda's Rising Dawn",
+  "tests": [
+    {
+      "name": "Katilda counts itself (Spirit) and my Charm Bauble: 2/2; the opponent's Charm Bauble doesn't count; flying, lifelink, protection",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Katilda, Dawnhart Martyr",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Katilda, Dawnhart Martyr",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Katilda, Dawnhart Martyr",
+          "has": [
+            "flying",
+            "lifelink",
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Katilda alone (1/1) attacks: the opponent's Cliffhaven Vampire (a flying Vampire) can't block it (Sky Drake could); lifelink gains 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Katilda, Dawnhart Martyr"
+            ]
+          },
+          {
+            "battlefield": [
+              "Cliffhaven Vampire",
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Katilda, Dawnhart Martyr": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Cliffhaven Vampire",
+                "Katilda, Dawnhart Martyr"
+              ]
+            ]
+          }
+        },
+        {
+          "block": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Katilda's disturb: cast from the graveyard for {3}{W}{W} as Katilda's Rising Dawn on Grizzly Bears: +2/+2 (the Aura and Charm Bauble), flying, lifelink, protection",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Katilda, Dawnhart Martyr // Katilda's Rising Dawn"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Katilda, Dawnhart Martyr",
+          "via": "disturb"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Katilda's Rising Dawn",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "lifelink",
+            "protection"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Katilda's Rising Dawn would go to the graveyard when its creature dies: it's exiled instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Katilda, Dawnhart Martyr // Katilda's Rising Dawn",
+                "face": 1,
+                "attachedTo": "Grizzly Bears"
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Katilda's Rising Dawn"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Murder"
+          ],
+          "lacks": [
+            "Katilda's Rising Dawn"
+          ]
+        }
+      ]
+    }
+  ]
+}

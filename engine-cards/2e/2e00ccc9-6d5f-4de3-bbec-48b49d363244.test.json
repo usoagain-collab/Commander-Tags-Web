@@ -1,0 +1,232 @@
+{
+  "card": "2e00ccc9-6d5f-4de3-bbec-48b49d363244",
+  "name": "Preston, the Vanisher",
+  "tests": [
+    {
+      "name": "Preston: Hill Giant reanimated (not cast) gets a token copy; the original stays a 3/3 Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Preston, the Vanisher",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "subtypes": [
+            "Giant"
+          ]
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Preston: the token copy is a 0/1 white Illusion named Hill Giant (exile the original first to see it)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate",
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Preston, the Vanisher",
+              "Swamp",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Illusion"
+          ],
+          "notSubtypes": [
+            "Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Preston: a cast creature (Grizzly Bears) gets no copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Preston, the Vanisher",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Preston's exile ability can't be paid without five Illusions (rolled back after the target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Preston, the Vanisher",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Preston, the Vanisher",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "card": "7dce1e8c-5cfd-4626-9f23-7bb3f1b10c1e",
+  "name": "Eldritch Immunity",
+  "tests": [
+    {
+      "name": "Eldritch Immunity: your Grizzly Bears gains protection from each color, so the opponent's Lightning Bolt can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Immunity"
+            ],
+            "battlefield": [
+              "Mind Stone",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Immunity"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets",
+          "seat": 1
+        },
+        {
+          "notChoices": [
+            "Grizzly Bears"
+          ],
+          "choices": [
+            "player:0"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eldritch Immunity targets only a creature you control: the opponent's Hill Giant isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Immunity"
+            ],
+            "battlefield": [
+              "Mind Stone",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Immunity"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eldritch Immunity overloaded ({4}{C}): Grizzly Bears and Savannah Lions both gain protection, the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Immunity"
+            ],
+            "battlefield": [
+              "Mind Stone",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Immunity",
+          "via": "overload"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets",
+          "seat": 1
+        },
+        {
+          "notChoices": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "choices": [
+            "Hill Giant",
+            "player:0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eldritch Immunity's {C} can't be paid with an Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eldritch Immunity"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eldritch Immunity"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eldritch Immunity"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

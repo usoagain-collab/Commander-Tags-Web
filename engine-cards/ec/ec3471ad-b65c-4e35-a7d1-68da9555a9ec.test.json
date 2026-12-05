@@ -1,0 +1,229 @@
+{
+  "card": "ec3471ad-b65c-4e35-a7d1-68da9555a9ec",
+  "name": "Ethersworn Canonist",
+  "tests": [
+    {
+      "name": "Ethersworn Canonist: after Grizzly Bears, Quick Thought can't be cast; Ornithopter (artifact) still can",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Quick Thought",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Ethersworn Canonist",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Quick Thought"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Ornithopter"
+          },
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Ethersworn Canonist: artifact spells don't count; after Ornithopter you may still cast Grizzly Bears, then nothing nonartifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Quick Thought",
+              "Ornithopter"
+            ],
+            "battlefield": [
+              "Ethersworn Canonist",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Quick Thought"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ethersworn Canonist: a spell cast before it entered counts",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Ethersworn Canonist",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Ethersworn Canonist"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ethersworn Canonist"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Quick Thought"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ethersworn Canonist: your spell doesn't stop the opponent from casting one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Ethersworn Canonist",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Quick Thought"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

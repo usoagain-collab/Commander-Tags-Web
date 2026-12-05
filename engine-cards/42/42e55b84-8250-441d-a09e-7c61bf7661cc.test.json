@@ -1,0 +1,206 @@
+{
+  "card": "42e55b84-8250-441d-a09e-7c61bf7661cc",
+  "name": "Kratos, God of War",
+  "tests": [
+    {
+      "name": "Kratos gives all creatures haste: a summoning sick Grizzly Bears attacks for 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kratos, God of War",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Kratos, God of War",
+              "has": [
+                "double strike",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kratos: at your end step 2 damage to you for Kratos and Grizzly Bears that didn't attack; the opponent's creatures don't count",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kratos, God of War",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kratos attacks (double strike, 4 damage); only Grizzly Bears didn't attack: 1 damage to you at end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kratos, God of War",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kratos, God of War": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kratos: at the opponent's end step they take 2 for their two creatures that didn't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kratos, God of War"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

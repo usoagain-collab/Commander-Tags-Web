@@ -1,0 +1,250 @@
+{
+  "card": "5f0fa785-37ab-46a8-9ec0-6f8b29576d93",
+  "name": "Teferi, Temporal Pilgrim",
+  "tests": [
+    {
+      "name": "Teferi, Temporal Pilgrim 0: draw a card, and that draw puts a loyalty counter on Teferi (4 to 5)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Temporal Pilgrim"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Temporal Pilgrim",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teferi, Temporal Pilgrim",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Temporal Pilgrim −2: a 2/2 blue Spirit with vigilance; at your next draw step both Teferi and the Spirit grow",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Temporal Pilgrim"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Temporal Pilgrim",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Teferi, Temporal Pilgrim",
+              "kind": "loyalty",
+              "is": 2
+            },
+            {
+              "chars": "Spirit",
+              "power": 2,
+              "toughness": 2,
+              "colors": [
+                "U"
+              ]
+            },
+            {
+              "keywords": "Spirit",
+              "has": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teferi, Temporal Pilgrim",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "counters": "Spirit",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Spirit",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Temporal Pilgrim: seat 1 drawing a card doesn't add loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Temporal Pilgrim"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teferi, Temporal Pilgrim",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Temporal Pilgrim −12: seat 1 returns its Forest to hand, then shuffles Hill Giant, Grizzly Bears and Trinket into its library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Teferi, Temporal Pilgrim",
+                "counters": {
+                  "loyalty": 12
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Temporal Pilgrim",
+          "ability": 2
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 13,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Teferi, Temporal Pilgrim"
+          ]
+        }
+      ]
+    }
+  ]
+}

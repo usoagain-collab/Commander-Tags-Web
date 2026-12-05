@@ -1,0 +1,158 @@
+{
+  "card": "ce5f5ff9-13f7-41eb-ada0-7f73de42acef",
+  "name": "Short Bow",
+  "tests": [
+    {
+      "name": "Short Bow equip {1}: Grizzly Bears is 3/3 with reach and vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Short Bow",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Short Bow",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Short Bow",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "reach",
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Short Bow equip {1} with no mana rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Short Bow",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Short Bow",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Short Bow",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Short Bow: the equipped Grizzly Bears attacks without tapping",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Short Bow",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -4,34 +4,32 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { anonApi } from "@/api/anon";
 import { ArtCredit } from "@/components/art-credit";
 import { ManaSymbol } from "@/components/mana-cost";
-import { getCurrentUser } from "@/lib/supabase/user";
 import { createDeck } from "@/app/decks/actions";
 import { loadPublicDecks, type DeckTile } from "@/lib/browse/public-decks";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
+import { Plus } from "@/components/icons/plus";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const load = unstable_cache(
   async (id: string) => {
-    const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: card, error } = await supabase.from("card_summaries").select("*").eq("oracle_id", id).maybeSingle();
+    const api = anonApi();
+    const { data: card, error } = await api.cards.summary(id);
     if (error) throw new Error(error.message);
-    if (!card || !(card as CardSummary).can_be_commander) return null;
+    if (!card || !(card as unknown as CardSummary).can_be_commander) return null;
     const [tagRes, decks] = await Promise.all([
-      supabase.rpc("card_tags_for", { oracle_ids: [id] }),
-      loadPublicDecks(supabase, { colors: "", bracket: null, precons: true, page: 1 }, [id]),
+      api.tags.forCards([id]),
+      loadPublicDecks(api, { colors: "", bracket: null, precons: true, page: 1 }, [id]),
     ]);
     const slugs: string[] = (tagRes.data as { o?: Record<string, string[]> } | null)?.o?.[id] ?? [];
     const { data: tags } = slugs.length
-      ? await supabase.from("tags").select("slug, label, size").eq("kind", "oracle").in("slug", slugs)
+      ? await api.tags.oracleTagInfo(slugs)
       : { data: [] as { slug: string; label: string; size: number }[] };
     return {
-      card: card as CardSummary & { oracle_text?: string | null },
+      card: card as unknown as CardSummary & { oracle_text?: string | null },
       // Rarer tags say more about a card, so they come first.
       tags: ((tags ?? []) as { slug: string; label: string; size: number }[]).sort((a, b) => a.size - b.size).slice(0, 30),
       precons: decks.decks.filter((d) => d.precon),
@@ -42,6 +40,12 @@ const load = unstable_cache(
   ["commander-page"],
   { revalidate: 3600, tags: ["commanders"] },
 );
+
+// Each commander page is built on its first visit and kept an hour for everyone (refactor M2, Dec 1, 2026).
+export const revalidate = 3600;
+export async function generateStaticParams() {
+  return [];
+}
 
 async function get(id: string) {
   if (!UUID.test(id)) return null;
@@ -59,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function CommanderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [page, user] = await Promise.all([get(id), getCurrentUser()]);
+  const page = await get(id);
   if (!page) notFound();
   const { card } = page;
 
@@ -81,17 +85,19 @@ export default async function CommanderPage({ params }: { params: Promise<{ id: 
           </p>
 
           <div className="mt-4">
-            {user ? (
-              <form action={createDeck}>
-                <input type="hidden" name="name" value={`${card.name} deck`} />
-                <input type="hidden" name="commander" value={card.oracle_id} />
-                <button className="btn btn-gold min-h-11">✦ Build a deck with {card.name}</button>
-              </form>
-            ) : (
-              <Link href={`/login?next=${encodeURIComponent(`/commanders/${card.oracle_id}`)}`} className="btn btn-gold min-h-11">
-                ✦ Sign in to build with {card.name}
-              </Link>
-            )}
+            {/* Both buttons are in the cached page; CSS shows the one for a signed-in or signed-out visitor. */}
+            <form action={createDeck} className="auth-in">
+              <input type="hidden" name="name" value={`${card.name} deck`} />
+              <input type="hidden" name="commander" value={card.oracle_id} />
+              <button className="btn btn-accent min-h-11"><Plus size={16} aria-hidden />Build a deck with {card.name}</button>
+            </form>
+            <Link
+              href={`/login?next=${encodeURIComponent(`/commanders/${card.oracle_id}`)}`}
+              className="auth-out btn btn-accent min-h-11"
+            >
+              <Plus size={16} aria-hidden />
+              Sign in to build with {card.name}
+            </Link>
           </div>
 
           {page.tags.length > 0 && (
@@ -139,7 +145,7 @@ function DeckSection({ title, empty, decks, commanderId }: { title: string; empt
         <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {decks.map((d) => (
             <li key={d.id}>
-              <Link href={`/decks/${d.id}`} className="panel flex min-h-14 items-center justify-between gap-2 p-3 hover:border-gold">
+              <Link href={`/decks/${d.id}`} className="panel flex min-h-14 items-center justify-between gap-2 p-3 hover:border-accent">
                 <span className="font-medium">{d.name}</span>
                 <span className="shrink-0 text-xs opacity-70">
                   {partners(d, commanderId)}

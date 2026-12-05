@@ -1,0 +1,309 @@
+{
+  "card": "88f5d146-420b-417c-bcf1-fe0e78312a74",
+  "name": "Stensia Masquerade",
+  "tests": [
+    {
+      "name": "Stensia Masquerade: your attacking Hill Giant has first strike, kills blocking Grizzly Bears and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stensia Masquerade",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "first strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Hill Giant",
+              "has": [
+                "first strike"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "first strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stensia Masquerade: your Vampire (Legion Lieutenant) deals combat damage to seat 1 and gets a +1/+1 counter; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stensia Masquerade",
+              "Legion Lieutenant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legion Lieutenant": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "counters": "Legion Lieutenant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Stensia Masquerade madness: discarded to Thrill of Possibility and cast for {2}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility",
+              "Stensia Masquerade"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Thrill of Possibility"
+        },
+        {
+          "choose": [
+            "Stensia Masquerade"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Stensia Masquerade"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Stensia Masquerade"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thrill of Possibility"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Stensia Masquerade madness declined: it goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrill of Possibility",
+              "Stensia Masquerade"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "cast": "Thrill of Possibility"
+        },
+        {
+          "choose": [
+            "Stensia Masquerade"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Stensia Masquerade",
+            "Thrill of Possibility"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Stensia Masquerade"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "card": "e3afc704-220f-498f-9eaa-0821b17dc24c",
+  "name": "Sakura-Tribe Elder",
+  "tests": [
+    {
+      "name": "sacrifice: a basic land onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sakura-Tribe Elder"
+            ],
+            "library": [
+              "Breeding Pool",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sakura-Tribe Elder",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sakura-Tribe Elder"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Swamp"
+              ],
+              "notChoices": [
+                "Breeding Pool",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "no tap symbol: works the turn it arrives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sakura-Tribe Elder",
+                "sick": true
+              }
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sakura-Tribe Elder",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "no basic land: still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sakura-Tribe Elder"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Breeding Pool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sakura-Tribe Elder",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sakura-Tribe Elder"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

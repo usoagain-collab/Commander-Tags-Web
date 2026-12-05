@@ -1,0 +1,290 @@
+{
+  "card": "19cf5798-4600-4a66-b1c7-de77bde157d0",
+  "name": "Tablet of Discovery",
+  "tests": [
+    {
+      "name": "Tablet of Discovery mills Lightning Bolt, which can be cast from the graveyard this turn (Tablet's {R} pays)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tablet of Discovery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tablet of Discovery"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Lightning Bolt"
+              ]
+            },
+            {
+              "librarySize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "tapped": "Tablet of Discovery"
+        }
+      ]
+    },
+    {
+      "name": "Tablet of Discovery mills a Forest, which can be played from the graveyard this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tablet of Discovery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tablet of Discovery"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tablet of Discovery: the permission to play the milled Lightning Bolt ends with the turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tablet of Discovery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tablet of Discovery"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt"
+          },
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tablet of Discovery: {T}: Add {R}{R} can't pay for Goblin Raider (creature) but pays for Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Tablet of Discovery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tablet of Discovery",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Goblin Raider"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    }
+  ]
+}

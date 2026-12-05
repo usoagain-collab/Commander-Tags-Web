@@ -1,0 +1,163 @@
+{
+  "card": "df024c55-c008-48ec-a1a5-02ce336e3de6",
+  "name": "Fountain of Renewal",
+  "tests": [
+    {
+      "name": "Fountain of Renewal: at the beginning of your upkeep you gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fountain of Renewal"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fountain of Renewal: no trigger on the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fountain of Renewal"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fountain of Renewal {3}, sacrifice: draw Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fountain of Renewal",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fountain of Renewal",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fountain of Renewal"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Fountain of Renewal {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fountain of Renewal",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fountain of Renewal",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fountain of Renewal"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

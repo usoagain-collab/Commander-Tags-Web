@@ -1,0 +1,165 @@
+{
+  "card": "13da5255-2fc5-43a4-a44c-13a5d9ff77c3",
+  "name": "Temporal Extortion",
+  "tests": [
+    {
+      "name": "Temporal Extortion: nobody pays half their life, so you take an extra turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Temporal Extortion"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Temporal Extortion"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temporal Extortion: the opponent at 41 pays 21 (half rounded up), the spell is countered, no extra turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Temporal Extortion"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "life": 41
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Temporal Extortion"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Temporal Extortion"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            20
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "number": 2
+          }
+        },
+        {
+          "noEvent": "extraTurn"
+        }
+      ]
+    }
+  ]
+}

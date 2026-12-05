@@ -1,0 +1,211 @@
+{
+  "card": "dce202c7-fe8e-462a-858e-7a5a69bd5b6b",
+  "name": "Sudden Spoiling",
+  "tests": [
+    {
+      "name": "Sudden Spoiling on seat 1: Sky Drake loses flying and is 0/2; a Hill Giant with a +1/+1 counter is 1/3; seat 0's Grizzly Bears unchanged",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Spoiling"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake",
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sudden Spoiling"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Sky Drake",
+          "power": 0,
+          "toughness": 2
+        },
+        {
+          "keywords": "Sky Drake",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sudden Spoiling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sudden Spoiling lasts until end of turn: on seat 1's turn Sky Drake is 2/2 with flying again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Spoiling"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sudden Spoiling"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Sky Drake",
+              "power": 0,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Sky Drake",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Sky Drake",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sudden Spoiling has split second: seat 1 can't cast Quick Thought while it is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sudden Spoiling"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sudden Spoiling"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          },
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "chars": "Sky Drake",
+          "power": 0,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

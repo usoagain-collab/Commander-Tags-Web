@@ -1,0 +1,198 @@
+{
+  "card": "e2ab0f84-8402-472d-be66-9661b85e08fc",
+  "name": "Knight Paladin",
+  "tests": [
+    {
+      "name": "Knight Paladin enters: 4 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Knight Paladin"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Knight Paladin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Knight Paladin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Knight Paladin crewed by Elvish Scout attacks; trample pushes 4 past Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight Paladin",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Knight Paladin",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Knight Paladin",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Knight Paladin",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Knight Paladin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Knight Paladin"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Knight Paladin crew 1 can't be paid by Ornithopter (power 0)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight Paladin",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Knight Paladin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        },
+        {
+          "chars": "Knight Paladin",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

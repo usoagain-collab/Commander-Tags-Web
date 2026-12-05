@@ -1,0 +1,265 @@
+{
+  "card": "7a75d565-b0a7-46bf-94a0-c9255c8abd6d",
+  "name": "The Key to the Vault",
+  "tests": [
+    {
+      "name": "The Key to the Vault: equipped Grizzly Bears deals 2: look at two, exile Hill Giant and cast it free, Island to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "The Key to the Vault",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "bottom": "Island"
+        }
+      ]
+    },
+    {
+      "name": "The Key to the Vault: exile nothing; both looked-at cards go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "The Key to the Vault",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "choose": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "The Key to the Vault: equip {2}{U} attaches it to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Key to the Vault",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Key to the Vault",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "The Key to the Vault",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "The Key to the Vault: equip {2}{U} can't be paid with two Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Key to the Vault",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Key to the Vault",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "The Key to the Vault",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

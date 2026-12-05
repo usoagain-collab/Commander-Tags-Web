@@ -1,0 +1,78 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "31851cb6-0caf-4575-aa5e-41aeadccafc1",
+  "name": "Cait Sith, Fortune Teller",
+  "oracleHash": "1f2cdd0ea65839d2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "scry": 1
+            },
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "you",
+                    "count": 1
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "duration": "endOfTurn"
+              }
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "exists": {
+                    "is": "$ex",
+                    "zone": "exile"
+                  }
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "type": "creature",
+                      "controller": "you"
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "continuous": {
+                      "affects": "$t",
+                      "layer": "7c",
+                      "do": {
+                        "modifyPT": [
+                          {
+                            "manaValue": "$ex"
+                          },
+                          0
+                        ]
+                      },
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

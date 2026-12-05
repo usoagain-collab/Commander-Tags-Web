@@ -1,0 +1,162 @@
+{
+  "card": "e091718c-0c26-46d9-b694-f95effbac3e5",
+  "name": "Mina and Denn, Wildborn",
+  "tests": [
+    {
+      "name": "Mina and Denn: you may play two lands this turn, not three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Mina and Denn, Wildborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Mountain"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Mina and Denn: {R}{G}, return Island to hand: Grizzly Bears gains trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mina and Denn, Wildborn",
+              "Grizzly Bears",
+              "Mountain",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mina and Denn, Wildborn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Mina and Denn: the ability can't be paid without {R}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mina and Denn, Wildborn",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mina and Denn, Wildborn",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

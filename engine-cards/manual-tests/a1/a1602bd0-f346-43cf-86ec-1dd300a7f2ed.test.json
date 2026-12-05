@@ -1,0 +1,194 @@
+{
+  "card": "a1602bd0-f346-43cf-86ec-1dd300a7f2ed",
+  "name": "Thundermane Dragon",
+  "tests": [
+    {
+      "name": "Thundermane Dragon has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thundermane Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Thundermane Dragon",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thundermane Dragon: Ancient Dragon (power 6) cast from the top of the library gains haste and attacks for 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thundermane Dragon",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Ancient Dragon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Ancient Dragon"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Ancient Dragon",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Thundermane Dragon: Hill Giant (power 3) on top can't be cast, nor Ancient Dragon second from the top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thundermane Dragon",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Hill Giant"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Ancient Dragon"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thundermane Dragon: Ancient Dragon cast from the hand gets no haste",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Thundermane Dragon",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "keywords": "Ancient Dragon",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "card": "c9db5293-4866-46ec-9ae8-059d27bd50fc",
+  "name": "Entity Tracker",
+  "tests": [
+    {
+      "name": "Entity Tracker: my Charm Bauble (an enchantment) enters, I draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Entity Tracker",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 0
+        }
+      ]
+    },
+    {
+      "name": "Entity Tracker: an artifact (Trinket) entering draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Entity Tracker",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Entity Tracker: the opponent's enchantment entering draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Entity Tracker"
+            ]
+          },
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Entity Tracker: Dazzling Theater enters (draw 1), then unlocking Prop Room fully unlocks it (draw 1 more)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dazzling Theater // Prop Room"
+            ],
+            "battlefield": [
+              "Entity Tracker",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dazzling Theater"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "special": "unlockRoom",
+          "card": "Dazzling Theater",
+          "door": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Entity Tracker has flash: cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Entity Tracker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Entity Tracker"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Entity Tracker"
+          ]
+        }
+      ]
+    }
+  ]
+}

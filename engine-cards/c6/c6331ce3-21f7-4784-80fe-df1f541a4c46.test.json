@@ -1,0 +1,242 @@
+{
+  "card": "c6331ce3-21f7-4784-80fe-df1f541a4c46",
+  "name": "Sword of Forge and Frontier",
+  "tests": [
+    {
+      "name": "Sword of Forge and Frontier: equip {2}, Grizzly Bears gets +2/+2 and protection",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of Forge and Frontier",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Forge and Frontier",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Sword of Forge and Frontier",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "protection"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sword of Forge and Frontier: equipped Savannah Lions hits seat 1; the top two cards (Forest, Grizzly Bears) are exiled, you play the Forest as a second land and cast the Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "Savannah Lions",
+              {
+                "card": "Sword of Forge and Frontier",
+                "attachedTo": "Savannah Lions"
+              },
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                36
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Forest",
+                "Grizzly Bears"
+              ],
+              "count": 2
+            },
+            {
+              "librarySize": 2,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears",
+            "Island",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Sword of Forge and Frontier: red Goblin Raider and green Tall Spider can't block the equipped Savannah Lions, only the Human Squire",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Savannah Lions",
+              {
+                "card": "Sword of Forge and Frontier",
+                "attachedTo": "Savannah Lions"
+              },
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Savannah Lions": "player:1",
+            "Human Squire": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Human Squire",
+            "Goblin Raider",
+            "Tall Spider"
+          ],
+          "notChoices": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sword of Forge and Frontier: equip {2} can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sword of Forge and Frontier",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sword of Forge and Frontier",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Sword of Forge and Frontier",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

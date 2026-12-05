@@ -1,0 +1,203 @@
+{
+  "card": "fedbd40b-e3a5-449c-a8a3-b42e9da191a9",
+  "name": "Chromatic Star",
+  "tests": [
+    {
+      "name": "Chromatic Star: {1} (from an Island), {T}, sacrifice: add {G}; going to the graveyard draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chromatic Star",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Chromatic Star",
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1,
+                "U": 0
+              }
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Chromatic Star"
+              ]
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Star: any color (black)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chromatic Star",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Chromatic Star",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "W": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Star destroyed by the opponent's Disenchant: you still draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chromatic Star"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disenchant",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Chromatic Star"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Chromatic Star"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chromatic Star: tapped, its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Chromatic Star",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Chromatic Star",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chromatic Star"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

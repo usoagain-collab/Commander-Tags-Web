@@ -1,0 +1,331 @@
+{
+  "card": "7514e401-7aa1-405d-9f7a-312b4e630cc2",
+  "name": "Etali, Primal Conqueror // Etali, Primal Sickness",
+  "tests": [
+    {
+      "name": "Etali, Primal Conqueror enters: each player exiles until a nonland card; cast both free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Etali, Primal Conqueror // Etali, Primal Sickness"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Etali, Primal Conqueror"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Forest",
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Etali, Primal Conqueror",
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "count": 10
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Etali, Primal Conqueror: casting the exiled cards is optional",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Etali, Primal Conqueror // Etali, Primal Sickness"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Etali, Primal Conqueror"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Etali, Primal Conqueror"
+          ],
+          "count": 8
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Etali, Primal Conqueror: {9}{G/P} transforms it into an 11/11 trample indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Etali, Primal Conqueror // Etali, Primal Sickness",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Etali, Primal Conqueror",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Etali, Primal Conqueror",
+          "is": 1
+        },
+        {
+          "chars": "Etali, Primal Conqueror",
+          "name": "Etali, Primal Sickness",
+          "power": 11,
+          "toughness": 11
+        },
+        {
+          "keywords": "Etali, Primal Conqueror",
+          "has": [
+            "trample",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Etali, Primal Conqueror: the transform is sorcery speed only (refused with a spell on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Etali, Primal Conqueror // Etali, Primal Sickness",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Etali, Primal Conqueror",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Etali, Primal Conqueror",
+          "is": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Etali, Primal Sickness: combat damage to a player gives that many poison counters (11: they lose)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Etali, Primal Conqueror // Etali, Primal Sickness",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Etali, Primal Sickness": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            29
+          ]
+        },
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "winner": 0
+        }
+      ]
+    }
+  ]
+}

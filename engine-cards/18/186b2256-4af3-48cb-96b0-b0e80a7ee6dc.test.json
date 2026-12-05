@@ -1,0 +1,194 @@
+{
+  "card": "186b2256-4af3-48cb-96b0-b0e80a7ee6dc",
+  "name": "Oliphaunt",
+  "tests": [
+    {
+      "name": "Oliphaunt attacks: Grizzly Bears (another creature you control) gets +2/+0 and trample; Oliphaunt itself isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oliphaunt",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Oliphaunt": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Oliphaunt",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30
+          ]
+        },
+        {
+          "keywords": "Oliphaunt",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oliphaunt mountaincycling {1}: discard it, find a Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oliphaunt"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oliphaunt",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Oliphaunt"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Oliphaunt mountaincycling can't be paid with no mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oliphaunt"
+            ],
+            "library": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oliphaunt",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Oliphaunt"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

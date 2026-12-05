@@ -1,0 +1,163 @@
+{
+  "card": "2038138e-2e52-41e4-90fc-443fa054c5c0",
+  "name": "Shoot the Sheriff",
+  "tests": [
+    {
+      "name": "Shoot the Sheriff destroys seat 1's Grizzly Bears (a Bear isn't an outlaw)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shoot the Sheriff"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shoot the Sheriff"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shoot the Sheriff"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shoot the Sheriff can't target outlaws: Slither Blade (Rogue) and Royal Assassin (Assassin) aren't offered, nor Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shoot the Sheriff"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Slither Blade",
+              "Royal Assassin",
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shoot the Sheriff"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Slither Blade",
+                "Royal Assassin",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Slither Blade",
+            "Royal Assassin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shoot the Sheriff with only an outlaw (Slither Blade) on the table: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shoot the Sheriff"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Slither Blade"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shoot the Sheriff"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Shoot the Sheriff"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "card": "170a5dbc-6a43-4715-9501-178b1eb7b08c",
+  "name": "Helping Hand",
+  "tests": [
+    {
+      "name": "Helping Hand returns your Grizzly Bears tapped; Hill Giant (mana value 4) and seat 1's Savannah Lions aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Helping Hand"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Helping Hand"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Helping Hand"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Helping Hand: a mana value 3 creature card (Ruby Golem) is allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Helping Hand"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Helping Hand"
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Ruby Golem"
+        }
+      ]
+    },
+    {
+      "name": "Helping Hand with no small creature card in your graveyard rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Helping Hand"
+            ],
+            "battlefield": [
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Helping Hand"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Helping Hand"
+          ]
+        }
+      ]
+    }
+  ]
+}

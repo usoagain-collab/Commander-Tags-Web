@@ -1,0 +1,242 @@
+{
+  "card": "dc0593c2-ccb4-4648-a592-c5bcd121dc72",
+  "name": "Greater Good",
+  "tests": [
+    {
+      "name": "Greater Good: sacrifice a 3-power creature, draw three, then discard three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Greater Good",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Greater Good",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Greater Good"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 4
+            },
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Greater Good"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greater Good: power as it last existed, counters included (draws 4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Greater Good",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Greater Good",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 4
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 6
+        }
+      ]
+    },
+    {
+      "name": "Greater Good: a 0-power creature draws nothing, still discards (here the whole 2-card hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Greater Good",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Greater Good",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Hill Giant",
+            "Ornithopter"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Greater Good: no creature to sacrifice, the activation rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Greater Good",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Greater Good",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 // This first version reads the 300 most recently changed public decks that match the commander and bracket
 // filters, then filters colors and pages in memory. That is plenty while Deck Genome has hundreds of public
 // decks; past a few thousand it wants a database function and an index on decks (visibility, updated_at).
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Api } from "@/api";
 
 export const PAGE_SIZE = 48;
 const SCAN = 300;
@@ -74,9 +74,8 @@ export function browseHref(base: BrowseQuery, change: Partial<BrowseQuery>, path
 type Summary = { oracle_id: string; name: string; image_art_crop: string | null; artist: string | null; color_identity: string[] };
 
 /** Commanders whose name contains the words, for the search box (at most 40). */
-export async function commandersNamed(supabase: SupabaseClient, q: string): Promise<string[]> {
-  const pattern = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-  const { data, error } = await supabase.from("card_summaries").select("oracle_id").eq("can_be_commander", true).ilike("name", pattern).limit(40);
+export async function commandersNamed(api: Api, q: string): Promise<string[]> {
+  const { data, error } = await api.browse.commanderIdsNamed(q);
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => r.oracle_id as string);
 }
@@ -86,25 +85,13 @@ export async function commandersNamed(supabase: SupabaseClient, q: string): Prom
  * cards (null = any). Returns the page asked for and whether there is another.
  */
 export async function loadPublicDecks(
-  supabase: SupabaseClient,
+  api: Api,
   query: Pick<BrowseQuery, "colors" | "bracket" | "precons" | "page" | "help">,
   commanderIds: string[] | null,
 ): Promise<{ decks: DeckTile[]; more: boolean }> {
   if (commanderIds && commanderIds.length === 0) return { decks: [], more: false };
-  const read = (withHelp: boolean) => {
-    let req = supabase
-      .from("decks")
-      .select(`id, name, updated_at, target_bracket, precon,${withHelp ? " needs_help," : ""} deck_cards!inner(oracle_id)`)
-      .eq("visibility", "public")
-      .eq("deck_cards.board", "commander")
-      .order("updated_at", { ascending: false })
-      .limit(SCAN);
-    if (!query.precons) req = req.is("precon", null);
-    if (query.bracket) req = req.eq("target_bracket", query.bracket);
-    if (withHelp && query.help) req = req.eq("needs_help", true);
-    if (commanderIds) req = req.in("deck_cards.oracle_id", commanderIds);
-    return req;
-  };
+  const read = (withHelp: boolean) =>
+    api.browse.publicDecks({ limit: SCAN, precons: query.precons, bracket: query.bracket, help: !!query.help, withHelp, commanderIds });
   let { data, error } = await read(true);
   // Before migration 0060 there is no needs_help column: read without it, and Wants feedback finds nothing.
   if (error && /needs_help/.test(error.message)) {
@@ -119,24 +106,14 @@ export async function loadPublicDecks(
   // Every commander of these decks (a commander filter only returned the matching one), then their details.
   const cmd = new Map<string, string[]>();
   for (let i = 0; i < rows.length; i += 100) {
-    const { data: cr, error: ce } = await supabase
-      .from("deck_cards")
-      .select("deck_id, oracle_id")
-      .eq("board", "commander")
-      .in(
-        "deck_id",
-        rows.slice(i, i + 100).map((r) => r.id),
-      );
+    const { data: cr, error: ce } = await api.browse.commandersOf(rows.slice(i, i + 100).map((r) => r.id));
     if (ce) throw new Error(ce.message);
     for (const r of cr ?? []) cmd.set(r.deck_id as string, [...(cmd.get(r.deck_id as string) ?? []), r.oracle_id as string]);
   }
   const ids = [...new Set([...cmd.values()].flat())];
   const cards = new Map<string, Summary>();
   for (let i = 0; i < ids.length; i += 100) {
-    const { data: cs, error: se } = await supabase
-      .from("card_summaries")
-      .select("oracle_id, name, image_art_crop, artist, color_identity")
-      .in("oracle_id", ids.slice(i, i + 100));
+    const { data: cs, error: se } = await api.browse.tileCards(ids.slice(i, i + 100));
     if (se) throw new Error(se.message);
     for (const c of (cs ?? []) as Summary[]) cards.set(c.oracle_id, c);
   }

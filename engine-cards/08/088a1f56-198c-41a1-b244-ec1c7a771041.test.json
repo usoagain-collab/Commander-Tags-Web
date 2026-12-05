@@ -1,0 +1,234 @@
+{
+  "card": "088a1f56-198c-41a1-b244-ec1c7a771041",
+  "name": "Maul of the Skyclaves",
+  "tests": [
+    {
+      "name": "Maul of the Skyclaves enters and attaches to target Grizzly Bears (seat 1's Hill Giant isn't offered): 4/4 flying, first strike",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maul of the Skyclaves"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maul of the Skyclaves"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Maul of the Skyclaves",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maul of the Skyclaves with no creature to target: its enters trigger does nothing and it stays unattached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maul of the Skyclaves"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maul of the Skyclaves"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Maul of the Skyclaves"
+          ]
+        },
+        {
+          "attached": "Maul of the Skyclaves",
+          "to": null
+        },
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        }
+      ]
+    },
+    {
+      "name": "Maul of the Skyclaves: equip {2}{W}{W} moves it from Grizzly Bears to Savannah Lions (4/3 flying)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Maul of the Skyclaves",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maul of the Skyclaves",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Maul of the Skyclaves",
+          "to": "Savannah Lions"
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "flying",
+            "first strike"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Maul of the Skyclaves: equip with three Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Maul of the Skyclaves",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Maul of the Skyclaves",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Maul of the Skyclaves",
+          "to": null
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

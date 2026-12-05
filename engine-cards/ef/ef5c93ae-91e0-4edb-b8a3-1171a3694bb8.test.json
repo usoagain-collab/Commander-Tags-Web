@@ -1,0 +1,261 @@
+{
+  "card": "ef5c93ae-91e0-4edb-b8a3-1171a3694bb8",
+  "name": "River Kelpie",
+  "tests": [
+    {
+      "name": "River Kelpie: Hill Giant reanimated from your graveyard enters from a graveyard, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "River Kelpie",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "River Kelpie persist: it returns with a -1/-1 counter (2/2) and its own return from the graveyard draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "River Kelpie",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "River Kelpie"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "River Kelpie"
+          ]
+        },
+        {
+          "counters": "River Kelpie",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "River Kelpie",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "River Kelpie: the opponent casting Deep Analysis by flashback from their graveyard draws you a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "River Kelpie"
+            ]
+          },
+          {
+            "graveyard": [
+              "Deep Analysis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Deep Analysis",
+          "seat": 1,
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "River Kelpie with a -1/-1 counter dies for good (persist doesn't return it)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "River Kelpie",
+                "counters": {
+                  "-1/-1": 1
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "River Kelpie"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "River Kelpie"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "card": "ecd28e2a-e172-4f4c-8416-b9a0d97ee497",
+  "name": "Cloak of the Bat",
+  "tests": [
+    {
+      "name": "Cloak of the Bat equip {2} onto summoning-sick Grizzly Bears: haste lets it attack for 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              "Cloak of the Bat",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cloak of the Bat",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloak of the Bat: flying Grizzly Bears can be blocked by Tall Spider (reach) but not by Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Cloak of the Bat",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers"
+        },
+        {
+          "choices": [
+            "Tall Spider"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloak of the Bat equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloak of the Bat",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cloak of the Bat",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Cloak of the Bat",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

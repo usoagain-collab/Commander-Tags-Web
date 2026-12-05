@@ -1,0 +1,344 @@
+{
+  "card": "09619943-6aec-4080-ace5-a0c6ebb23f1c",
+  "name": "Najeela, the Blade-Blossom",
+  "tests": [
+    {
+      "name": "Najeela (a Warrior) attacks: yes, a 1/1 white Warrior token enters tapped and attacking (it doesn't trigger again); 4 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Najeela, the Blade-Blossom"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Najeela, the Blade-Blossom": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "tapped": "Warrior"
+            },
+            {
+              "chars": "Warrior",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ],
+              "subtypes": [
+                "Warrior"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Warrior"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Najeela: Grizzly Bears (not a Warrior) attacking doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Najeela, the Blade-Blossom",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Najeela: seat 1's Goblin Raider (a Warrior) attacks; Najeela's controller says yes and seat 1 gets the attacking Warrior token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Najeela, the Blade-Blossom"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:0"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 1,
+              "has": [
+                "Warrior"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "lacks": [
+                "Warrior"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Najeela's {W}{U}{B}{R}{G} ability is refused in the main phase (only during combat)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Najeela, the Blade-Blossom",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Najeela, the Blade-Blossom",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Najeela's {W}{U}{B}{R}{G} after attacking: Najeela untaps with trample, lifelink, haste, and an additional combat lets it attack again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Najeela, the Blade-Blossom",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Najeela, the Blade-Blossom": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "activate": "Najeela, the Blade-Blossom",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Najeela, the Blade-Blossom",
+              "is": false
+            },
+            {
+              "keywords": "Najeela, the Blade-Blossom",
+              "has": [
+                "trample",
+                "lifelink",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                43,
+                37
+              ]
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1
+              }
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Najeela, the Blade-Blossom": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            46,
+            34
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1
+          }
+        }
+      ]
+    }
+  ]
+}

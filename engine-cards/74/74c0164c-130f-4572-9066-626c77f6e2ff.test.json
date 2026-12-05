@@ -1,0 +1,217 @@
+{
+  "card": "74c0164c-130f-4572-9066-626c77f6e2ff",
+  "name": "Barrowgoyf",
+  "tests": [
+    {
+      "name": "Barrowgoyf with empty graveyards is 0/1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barrowgoyf"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Barrowgoyf",
+          "power": 0,
+          "toughness": 1
+        },
+        {
+          "keywords": "Barrowgoyf",
+          "has": [
+            "deathtouch",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Barrowgoyf counts card types across all graveyards: Ruby Golem (artifact creature), Lightning Bolt, and a second creature: 3/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barrowgoyf"
+            ],
+            "graveyard": [
+              "Ruby Golem",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Barrowgoyf",
+          "power": 3,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Barrowgoyf hits for 2: gain 2, mill 2, put Hill Giant (a creature card among them) into your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barrowgoyf"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Barrowgoyf": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Barrowgoyf: you may decline the mill, the library is untouched",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Barrowgoyf"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Barrowgoyf": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

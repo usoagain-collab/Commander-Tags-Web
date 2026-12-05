@@ -1,0 +1,152 @@
+{
+  "card": "44503105-3e13-408d-a44f-37d503c61d72",
+  "name": "Simic Signet",
+  "tests": [
+    {
+      "name": "Simic Signet: {1}, {T} adds {G}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simic Signet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Simic Signet"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Simic Signet"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Simic Signet: needs {1} from somewhere else",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Simic Signet"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Simic Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Simic Signet",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Simic Signet: its mana casts a {G} creature and a {U} instant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Simic Signet",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Simic Signet"
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Simic Signet: refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Simic Signet",
+                "tapped": true
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Simic Signet"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

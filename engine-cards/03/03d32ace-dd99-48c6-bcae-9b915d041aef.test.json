@@ -1,0 +1,207 @@
+{
+  "card": "03d32ace-dd99-48c6-bcae-9b915d041aef",
+  "name": "Freed from the Real",
+  "tests": [
+    {
+      "name": "Freed from the Real: {U} untaps the enchanted tapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Freed from the Real",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Freed from the Real",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Freed from the Real: {U} taps the opponent's enchanted Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              {
+                "card": "Freed from the Real",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Freed from the Real",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant@1"
+        }
+      ]
+    },
+    {
+      "name": "Freed from the Real: tap then untap the enchanted Grizzly Bears, two Islands spent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              {
+                "card": "Freed from the Real",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Freed from the Real",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "activate": "Freed from the Real",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Freed from the Real's untap ability without {U} (a Mountain only): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Freed from the Real",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Freed from the Real",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Freed from the Real can be cast on the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Freed from the Real"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Freed from the Real"
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Freed from the Real",
+          "to": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

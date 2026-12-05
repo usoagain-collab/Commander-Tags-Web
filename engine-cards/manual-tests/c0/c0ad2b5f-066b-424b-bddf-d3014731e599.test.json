@@ -1,0 +1,193 @@
+{
+  "card": "c0ad2b5f-066b-424b-bddf-d3014731e599",
+  "name": "The Celestus",
+  "tests": [
+    {
+      "name": "The Celestus {T}: one green mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Celestus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Celestus",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "The Celestus"
+        }
+      ]
+    },
+    {
+      "name": "The Celestus tapped: its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Celestus",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "The Celestus",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Celestus enters (it becomes day, no trigger); {3},{T} makes it night: gain 1, draw Island, discard Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Celestus",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Celestus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "The Celestus",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "The Celestus"
+        }
+      ]
+    },
+    {
+      "name": "The Celestus day/night ability is sorcery-speed: refused on seat 1's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Celestus",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "The Celestus",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The Celestus",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

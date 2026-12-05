@@ -1,0 +1,242 @@
+{
+  "card": "40362fe0-a1a9-4d76-8c35-eac474b91af5",
+  "name": "Mizzix's Mastery",
+  "tests": [
+    {
+      "name": "Mizzix's Mastery: exile a Lightning Bolt from your graveyard and cast a copy free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mizzix's Mastery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mizzix's Mastery"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt",
+            "Mizzix's Mastery"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Mizzix's Mastery targets only an instant or sorcery card in your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mizzix's Mastery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mizzix's Mastery"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mizzix's Mastery"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mizzix's Mastery overloaded: exiles each instant and sorcery, not creatures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mizzix's Mastery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mizzix's Mastery",
+          "via": "overload"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt",
+            "Mizzix's Mastery"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Mizzix's Mastery overload can't be paid with four lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mizzix's Mastery"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mizzix's Mastery",
+          "via": "overload"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Mizzix's Mastery"
+          ]
+        }
+      ]
+    }
+  ]
+}

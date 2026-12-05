@@ -1,0 +1,233 @@
+{
+  "card": "04ea21b3-084b-4746-9b49-99b6ef4f0885",
+  "name": "Thrumming Hivepool",
+  "tests": [
+    {
+      "name": "Thrumming Hivepool: not on seat 1's upkeep; on your upkeep two 1/1 colorless Sliver tokens with double strike and haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thrumming Hivepool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sliver"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Sliver",
+          "power": 1,
+          "toughness": 1,
+          "subtypes": [
+            "Sliver"
+          ],
+          "colors": [],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Sliver",
+          "has": [
+            "double strike",
+            "haste"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Thrumming Hivepool affinity for Slivers: with two Slivers it costs {4}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrumming Hivepool"
+            ],
+            "battlefield": [
+              "Galerider Sliver",
+              "Sentinel Sliver",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrumming Hivepool"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thrumming Hivepool"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Thrumming Hivepool with one Sliver costs {5}: four Islands can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrumming Hivepool"
+            ],
+            "battlefield": [
+              "Galerider Sliver",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrumming Hivepool"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Thrumming Hivepool"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thrumming Hivepool: your summoning-sick Sentinel Sliver has haste and double strike and deals 4; Grizzly Bears and seat 1's Galerider Sliver don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thrumming Hivepool",
+              {
+                "card": "Sentinel Sliver",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Galerider Sliver"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Sentinel Sliver",
+              "has": [
+                "double strike",
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "double strike",
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Galerider Sliver",
+              "lacks": [
+                "double strike",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sentinel Sliver": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

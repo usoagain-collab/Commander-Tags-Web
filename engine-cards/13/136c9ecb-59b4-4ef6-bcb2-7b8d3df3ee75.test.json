@@ -1,0 +1,169 @@
+{
+  "card": "136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75",
+  "name": "Razaketh, the Foulblooded",
+  "tests": [
+    {
+      "name": "Razaketh has flying and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Razaketh, the Foulblooded"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Razaketh, the Foulblooded",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Razaketh, the Foulblooded",
+          "power": 8,
+          "toughness": 8
+        }
+      ]
+    },
+    {
+      "name": "Razaketh: pay 2 life, sacrifice Grizzly Bears: search for Hill Giant into hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Razaketh, the Foulblooded",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Razaketh, the Foulblooded",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Razaketh, the Foulblooded"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Razaketh, the Foulblooded"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Razaketh can't sacrifice itself: with no other creature the ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Razaketh, the Foulblooded",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Razaketh, the Foulblooded",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Razaketh, the Foulblooded"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "card": "073169f2-da3a-4a93-8c01-b3fd8558d225",
+  "name": "Interplanar Beacon",
+  "tests": [
+    {
+      "name": "Interplanar Beacon taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Interplanar Beacon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Interplanar Beacon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Interplanar Beacon: {1},{T} adds {B}{R}, which with a Swamp casts Liliana of the Veil; casting the planeswalker gains 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Liliana of the Veil"
+            ],
+            "battlefield": [
+              "Interplanar Beacon",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Interplanar Beacon",
+          "ability": 1,
+          "bundle": "{B}{R}"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "B": 1,
+                "R": 1,
+                "U": 0
+              }
+            },
+            {
+              "tapped": "Interplanar Beacon"
+            }
+          ]
+        },
+        {
+          "cast": "Liliana of the Veil"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Liliana of the Veil"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "pool": {
+            "B": 0,
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Interplanar Beacon: its two colored mana can't pay for a non-planeswalker spell (Slow Thought): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Interplanar Beacon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Interplanar Beacon",
+          "ability": 1,
+          "bundle": "{B}{R}"
+        },
+        {
+          "cast": "Slow Thought"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Interplanar Beacon: casting a creature spell (Grizzly Bears) gains no life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Interplanar Beacon",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

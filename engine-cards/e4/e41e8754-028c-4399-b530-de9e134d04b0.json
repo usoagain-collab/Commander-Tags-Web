@@ -1,0 +1,199 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e41e8754-028c-4399-b530-de9e134d04b0",
+  "name": "The Legend of Kyoshi // Avatar Kyoshi",
+  "oracleHash": "2e4b0a6bf59c413b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "effect": [
+            {
+              "draw": {
+                "amount": {
+                  "greatestPower": {
+                    "type": "creature",
+                    "controller": "you"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "land",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "addTypes": [
+                    "creature"
+                  ],
+                  "setBasePT": [
+                    0,
+                    0
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "handSize": "you"
+                },
+                "on": "$t"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "to": "graveyard",
+                  "object": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$t",
+                        "to": "graveyard"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "to": "exile",
+                  "object": {
+                    "is": "$t"
+                  }
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "object": {
+                        "follow": "$t",
+                        "to": "exile"
+                      },
+                      "tapped": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "$t",
+                "do": {
+                  "addSubtypes": [
+                    "Island"
+                  ]
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "objects": "$ex",
+                "transformed": true,
+                "underControlOf": "you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "type": "land",
+                  "controller": "you"
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "trample"
+                    },
+                    {
+                      "keyword": "hexproof"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "anyColor": {
+              "greatestPower": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "notes": "Earthbend X is written out from its rules (as in Ba Sing Se): the land becomes a 0/0 creature with haste that's still a land, gets X +1/+1 counters, and returns tapped when it dies or is exiled; then it also becomes an Island."
+}

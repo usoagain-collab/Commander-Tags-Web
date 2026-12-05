@@ -1,0 +1,206 @@
+{
+  "card": "bfb6651c-e0b3-4dbd-b26a-3eeb690985fc",
+  "name": "Excalibur II",
+  "tests": [
+    {
+      "name": "Excalibur II: I gain 3 life from Lightning Helix, Excalibur gets a charge counter and the equipped Grizzly Bears is 3/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Helix"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Excalibur II",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Helix"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Excalibur II",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Excalibur II: an opponent gaining life (Swords to Plowshares on their Hill Giant) adds no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Excalibur II",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            43
+          ]
+        },
+        {
+          "counters": "Excalibur II",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Excalibur II: equip {3} onto Grizzly Bears with 2 charge counters makes it 4/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Excalibur II",
+                "counters": {
+                  "charge": 2
+                }
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Excalibur II",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Excalibur II",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Excalibur II: equip {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Excalibur II",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Excalibur II",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Excalibur II",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

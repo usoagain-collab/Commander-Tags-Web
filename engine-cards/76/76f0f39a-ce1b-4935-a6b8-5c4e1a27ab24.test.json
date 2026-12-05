@@ -1,0 +1,268 @@
+{
+  "card": "76f0f39a-ce1b-4935-a6b8-5c4e1a27ab24",
+  "name": "Rogue Class",
+  "tests": [
+    {
+      "name": "Rogue Class: Grizzly Bears deals combat damage to seat 1; seat 1's top card (Hill Giant) is exiled face down",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rogue Class",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rogue Class level 2 ({1}{U}{B}): your Grizzly Bears has menace, seat 1's doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rogue Class",
+              "Grizzly Bears",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rogue Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears@0",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@1",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rogue Class level 2 with only two lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rogue Class",
+              "Grizzly Bears",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rogue Class",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Rogue Class level 3: you cast seat 1's exiled Hill Giant with Islands and Swamps (mana as though any color)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rogue Class",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rogue Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Rogue Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Hill Giant@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

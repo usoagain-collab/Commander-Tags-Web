@@ -1,0 +1,207 @@
+{
+  "card": "a0c47ab6-dfb4-46ee-a3f7-9e1521b4bb4b",
+  "name": "Shalai, Voice of Plenty",
+  "tests": [
+    {
+      "name": "Shalai: an opponent's Lightning Bolt can't target Shalai's controller or Grizzly Bears, but can target Shalai itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Shalai, Voice of Plenty",
+                "player:1",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "player:0",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Shalai, Voice of Plenty"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Shalai, Voice of Plenty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Shalai: its controller can still target their own Grizzly Bears and themselves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "Grizzly Bears",
+                "Shalai, Voice of Plenty",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shalai's {4}{G}{G}: a +1/+1 counter on each creature its controller controls, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shalai, Voice of Plenty",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Shalai, Voice of Plenty",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Shalai, Voice of Plenty",
+          "power": 4,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Shalai's {4}{G}{G} with five Forests is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shalai, Voice of Plenty",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shalai, Voice of Plenty",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Shalai, Voice of Plenty",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

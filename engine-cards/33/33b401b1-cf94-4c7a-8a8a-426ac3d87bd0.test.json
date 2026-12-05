@@ -1,0 +1,258 @@
+{
+  "card": "33b401b1-cf94-4c7a-8a8a-426ac3d87bd0",
+  "name": "Baeloth Barrityl, Entertainer",
+  "tests": [
+    {
+      "name": "Baeloth goads the opponent's Elvish Scout (power 1 < 2): with three players it must attack, and not Baeloth's controller",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baeloth Barrityl, Entertainer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Elvish Scout": "player:0"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baeloth: the opponent's Grizzly Bears (power 2, not less than Baeloth's) isn't goaded and may stay home",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baeloth Barrityl, Entertainer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Baeloth: a goaded attacking Elvish Scout blocked by Baeloth dies, and you create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baeloth Barrityl, Entertainer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elvish Scout": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Baeloth Barrityl, Entertainer",
+              "Elvish Scout"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baeloth: an attacking creature that isn't goaded (Grizzly Bears) dying gives no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Baeloth Barrityl, Entertainer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Baeloth Barrityl, Entertainer",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

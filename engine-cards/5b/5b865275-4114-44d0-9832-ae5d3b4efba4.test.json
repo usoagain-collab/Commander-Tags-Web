@@ -1,0 +1,165 @@
+{
+  "card": "5b865275-4114-44d0-9832-ae5d3b4efba4",
+  "name": "Frog Butler",
+  "tests": [
+    {
+      "name": "Frog Butler taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Frog Butler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Frog Butler",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Frog Butler"
+        }
+      ]
+    },
+    {
+      "name": "Frog Butler tapped can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Frog Butler",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Frog Butler",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Frog Butler {2}: gains reach until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Frog Butler",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Frog Butler",
+              "lacks": [
+                "reach"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Frog Butler",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Frog Butler",
+              "has": [
+                "reach",
+                "deathtouch"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Frog Butler",
+          "lacks": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Frog Butler's {2} with one Forest and Frog Butler tapped is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Frog Butler",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Frog Butler",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Frog Butler",
+          "lacks": [
+            "reach"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

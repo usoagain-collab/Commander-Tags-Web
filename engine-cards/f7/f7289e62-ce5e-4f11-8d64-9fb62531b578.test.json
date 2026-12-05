@@ -1,0 +1,196 @@
+{
+  "card": "f7289e62-ce5e-4f11-8d64-9fb62531b578",
+  "name": "Obelisk Spider",
+  "tests": [
+    {
+      "name": "Obelisk Spider blocks Hill Giant: a -1/-1 counter on the Giant, then the opponent loses 1 and you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obelisk Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Obelisk Spider",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "life": [
+            41,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Obelisk Spider"
+          ]
+        },
+        {
+          "damage": "Obelisk Spider",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Obelisk Spider: your Black Sun's Zenith for 1 puts -1/-1 counters on two creatures, so the drain happens twice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Black Sun's Zenith"
+            ],
+            "battlefield": [
+              "Obelisk Spider",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Black Sun's Zenith"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "counters": "Obelisk Spider",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Obelisk Spider dealing combat damage to a player puts no counter and drains nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obelisk Spider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Obelisk Spider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

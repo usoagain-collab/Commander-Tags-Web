@@ -1,0 +1,245 @@
+{
+  "card": "67afcfef-3f0c-4823-b690-01732f28a005",
+  "name": "Revive the Shire",
+  "tests": [
+    {
+      "name": "Revive the Shire returns Grizzly Bears to hand and makes a Food",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revive the Shire"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revive the Shire"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Slow Thought",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought",
+            "Revive the Shire"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revive the Shire returns a land card (Plains)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revive the Shire"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revive the Shire"
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revive the Shire's Food: {2}, {T}, sacrifice it: gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revive the Shire"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revive the Shire"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revive the Shire with no permanent card in the graveyard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revive the Shire"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revive the Shire"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Revive the Shire"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

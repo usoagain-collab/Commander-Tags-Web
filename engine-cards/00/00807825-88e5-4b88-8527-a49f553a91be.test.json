@@ -1,0 +1,237 @@
+{
+  "card": "00807825-88e5-4b88-8527-a49f553a91be",
+  "name": "Witch's Mark",
+  "tests": [
+    {
+      "name": "Witch's Mark: discard Forest, draw two, and a Wicked Role on Grizzly Bears (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch's Mark",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witch's Mark"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Witch's Mark"
+          ]
+        },
+        {
+          "attached": "Wicked Role",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Wicked Role",
+          "types": [
+            "Enchantment"
+          ],
+          "subtypes": [
+            "Role"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Witch's Mark with no target and no discard: no Role is created and no cards drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch's Mark",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witch's Mark"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Wicked Role"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch's Mark: when Grizzly Bears dies, the Wicked Role goes to the graveyard and seat 1 loses 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Witch's Mark",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Witch's Mark"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Wicked Role"
+          ]
+        }
+      ]
+    }
+  ]
+}

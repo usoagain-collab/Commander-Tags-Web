@@ -6,8 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
-import { printingImage } from "@/lib/deck/printing";
+import { printingImage } from "@/core/deck/printing";
 import { ArtCredit } from "@/components/art-credit";
+import { Gem } from "@/components/icons/gem";
 
 export type PreconTile = {
   id: string;
@@ -68,10 +69,10 @@ export function PreconsView({ precons, failed }: { precons: PreconTile[]; failed
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by deck, commander, set or year…"
           aria-label="Search precons"
-          className="min-h-11 w-full rounded-md border border-foreground/20 bg-transparent px-3 sm:w-96"
+          className="min-h-11 w-full rounded-full border border-line bg-panel px-4 sm:w-96"
         />
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" checked={collector} onChange={(e) => setCollector(e.target.checked)} className="h-5 w-5 accent-gold" />
+          <input type="checkbox" checked={collector} onChange={(e) => setCollector(e.target.checked)} className="h-5 w-5 accent-accent" />
           Show Collector&apos;s Editions
         </label>
         <span className="text-sm opacity-70">{shown.length} decks</span>
@@ -79,7 +80,7 @@ export function PreconsView({ precons, failed }: { precons: PreconTile[]; failed
       {failed && (
         <div role="alert" className="panel mt-5 flex flex-wrap items-center gap-3 p-4">
           <p className="flex-1">The precon list is taking longer than usual to load. It usually works on a second try.</p>
-          <button type="button" className="btn btn-gold min-h-11" disabled={retrying} onClick={() => startRetry(() => router.refresh())}>
+          <button type="button" className="btn btn-accent min-h-11" disabled={retrying} onClick={() => startRetry(() => router.refresh())}>
             {retrying ? "Loading…" : "Try again"}
           </button>
         </div>
@@ -91,7 +92,7 @@ export function PreconsView({ precons, failed }: { precons: PreconTile[]; failed
           <section key={setName}>
             <h2 className="display mb-3 flex flex-wrap items-baseline gap-x-3 text-xl">
               {setName}
-              <span className="font-sans text-sm opacity-60">
+              <span className="text-xs font-semibold opacity-60">
                 {decks[0].precon.code} · {dateLabel(decks[0].precon.release)}
                 {decks[0].precon.release && decks[0].precon.release > today ? " · coming soon" : ""}
               </span>
@@ -123,10 +124,10 @@ function Tile({ precon: p }: { precon: PreconTile }) {
   const art = lead?.printing_id ? printingImage(lead.printing_id, "art_crop") : lead?.art;
   const colors = [...p.identity].sort((a, b) => COLOR_ORDER.indexOf(a) - COLOR_ORDER.indexOf(b));
   return (
-    <Link href={`/decks/${p.id}`} className="panel group block overflow-hidden transition hover:border-gold/60">
-      <span className="relative block aspect-[626/457] overflow-hidden bg-foreground/10">
+    <Link href={`/decks/${p.id}`} className="panel group block overflow-hidden transition hover:border-accent/60">
+      <span className="relative block aspect-[626/457] overflow-hidden rounded-t-[inherit] bg-foreground/10">
         {art && <img src={art} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />}
-        {p.precon.collector && <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-gold">✦ Collector&apos;s Edition</span>}
+        {p.precon.collector && <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-accent"><Gem size={12} aria-hidden className="mr-1 inline-block align-[-1px]" />Collector&apos;s Edition</span>}
         {p.precon.type === "MTGO Commander Deck" && (
           <span className="absolute right-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white" title="Sold on Magic Online only, never in paper">
             Magic Online only

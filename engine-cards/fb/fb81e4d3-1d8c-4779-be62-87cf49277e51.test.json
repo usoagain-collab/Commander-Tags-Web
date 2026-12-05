@@ -1,0 +1,356 @@
+{
+  "card": "fb81e4d3-1d8c-4779-be62-87cf49277e51",
+  "name": "Birgi, God of Storytelling // Harnfel, Horn of Bounty",
+  "tests": [
+    {
+      "name": "Birgi: casting a spell adds {R}, kept through the steps until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Birgi, God of Storytelling",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Birgi: an opponent's spell doesn't add mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Birgi, God of Storytelling"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Birgi: cast for {2}{R}, a 3/3 legendary God",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Birgi, God of Storytelling"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Birgi, God of Storytelling",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Birgi, God of Storytelling",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harnfel: discard a card to exile the top two; cast one of them this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Birgi, God of Storytelling",
+                "face": 1
+              },
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Harnfel, Horn of Bounty",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ]
+            },
+            {
+              "librarySize": 2
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Harnfel: the exiled cards can't be played on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              {
+                "card": "Birgi, God of Storytelling",
+                "face": 1
+              },
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Harnfel, Horn of Bounty",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harnfel: with no card to discard the ability rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Birgi, God of Storytelling",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Harnfel, Horn of Bounty",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

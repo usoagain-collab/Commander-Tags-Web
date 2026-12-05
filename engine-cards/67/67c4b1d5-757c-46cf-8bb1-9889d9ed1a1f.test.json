@@ -1,0 +1,184 @@
+{
+  "card": "67c4b1d5-757c-46cf-8bb1-9889d9ed1a1f",
+  "name": "Slaughter Pact",
+  "tests": [
+    {
+      "name": "Slaughter Pact destroys seat 1's Hill Giant for free; at your next upkeep you pay {2}{B} and stay in",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slaughter Pact"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slaughter Pact"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "tapped": "Swamp",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Slaughter Pact: declining to pay at your next upkeep loses the game",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slaughter Pact"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slaughter Pact"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slaughter Pact can't target the black Dusk Imp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slaughter Pact"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slaughter Pact"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Dusk Imp"
+          ]
+        }
+      ]
+    }
+  ]
+}

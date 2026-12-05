@@ -1,0 +1,75 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3c9faba7-f2d3-4978-be94-020dc8003dc0",
+  "name": "Intuition",
+  "oracleHash": "2754bcc3cbec936a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "o",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "kind": "card"
+                },
+                "max": 3,
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "choose": {
+                "from": "$found",
+                "player": "$o",
+                "count": {
+                  "min": {
+                    "min": [
+                      1,
+                      {
+                        "count": "$found"
+                      }
+                    ]
+                  },
+                  "max": 1
+                },
+                "prompt": "Choose the card that goes to their hand",
+                "as": "pick"
+              }
+            },
+            {
+              "move": {
+                "objects": "$pick",
+                "to": "hand"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "minus": [
+                    "$found",
+                    "$pick"
+                  ]
+                },
+                "to": "graveyard"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

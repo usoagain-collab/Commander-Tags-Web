@@ -1,0 +1,200 @@
+{
+  "card": "0e735ba6-7fd1-4d12-b20c-21525dc1e2b5",
+  "name": "Hanweir Battlements",
+  "tests": [
+    {
+      "name": "Hanweir Battlements taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hanweir Battlements"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hanweir Battlements"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "R": 0
+          }
+        },
+        {
+          "tapped": "Hanweir Battlements"
+        }
+      ]
+    },
+    {
+      "name": "Hanweir Battlements {R},{T}: a summoning-sick Grizzly Bears gains haste and attacks for 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hanweir Battlements",
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hanweir Battlements",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Hanweir Battlements"
+            },
+            {
+              "tapped": "Mountain"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hanweir Battlements' haste ability is refused while Hanweir Battlements is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hanweir Battlements",
+                "tapped": true
+              },
+              "Mountain",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hanweir Battlements",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hanweir Battlements' meld ability without Hanweir Garrison does nothing: the land stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hanweir Battlements",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hanweir Battlements",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hanweir Battlements",
+            "Grizzly Bears"
+          ],
+          "count": 7
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Hanweir Battlements"
+        }
+      ]
+    }
+  ]
+}

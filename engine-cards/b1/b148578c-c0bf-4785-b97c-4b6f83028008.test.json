@@ -1,0 +1,222 @@
+{
+  "card": "b148578c-c0bf-4785-b97c-4b6f83028008",
+  "name": "Platinum Angel",
+  "tests": [
+    {
+      "name": "Platinum Angel: a 4/4 flyer for {7}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Platinum Angel"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Platinum Angel"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Platinum Angel",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Platinum Angel",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Platinum Angel: at 0 life (Sign in Blood on yourself) you don't lose; after Murder kills the Angel, you lose",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood",
+              "Murder"
+            ],
+            "battlefield": [
+              "Platinum Angel",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                0,
+                40
+              ]
+            },
+            {
+              "lost": []
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Platinum Angel"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "winner": 1
+        }
+      ]
+    },
+    {
+      "name": "Platinum Angel: drawing from an empty library doesn't make you lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Platinum Angel"
+            ],
+            "library": []
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3,
+            "step": "main1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Platinum Angel: the opponent's Thassa's Oracle with an empty library can't win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Platinum Angel"
+            ]
+          },
+          {
+            "hand": [
+              "Thassa's Oracle"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": []
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Thassa's Oracle"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Thassa's Oracle"
+          ]
+        }
+      ]
+    }
+  ]
+}

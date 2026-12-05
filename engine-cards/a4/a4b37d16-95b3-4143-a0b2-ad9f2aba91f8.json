@@ -1,0 +1,188 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8",
+  "name": "Welcome to . . . // Jurassic Park",
+  "oracleHash": "8d04065af451cba6",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "artifact",
+                "not": {
+                  "type": "creature"
+                },
+                "controller": "opponent"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "minus": [
+                    {
+                      "playersInGame": true
+                    },
+                    1
+                  ]
+                }
+              },
+              "group": {
+                "distinct": "controller"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "affects": "$t",
+                "do": {
+                  "setTypes": [
+                    "artifact",
+                    "creature"
+                  ],
+                  "setCreatureTypes": [
+                    "Wall"
+                  ],
+                  "setBasePT": [
+                    0,
+                    4
+                  ],
+                  "gainAbility": [
+                    {
+                      "keyword": "defender"
+                    }
+                  ]
+                },
+                "duration": "whileYouControl"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "dino",
+                "as": "d"
+              }
+            },
+            {
+              "continuous": {
+                "affects": "$d",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "layer": "6",
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "destroy": {
+                "select": {
+                  "subtype": "Wall"
+                }
+              }
+            },
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": "you"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "grantEscape": {
+                  "select": {
+                    "subtype": "Dinosaur"
+                  },
+                  "exile": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": {
+            "oneOf": [
+              "G"
+            ],
+            "amount": {
+              "count": {
+                "subtype": "Dinosaur",
+                "controller": "you"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "dino",
+      "name": "Dinosaur",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Dinosaur"
+      ],
+      "colors": [
+        "green"
+      ],
+      "pt": [
+        3,
+        3
+      ],
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        }
+      ]
+    }
+  ]
+}

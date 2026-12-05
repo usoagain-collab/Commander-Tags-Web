@@ -1,0 +1,89 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "40f66e21-5b60-4e42-927d-65397e7ad544",
+  "name": "Citadel Siege",
+  "oracleHash": "1ef0462e867e1544",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "option": [
+                  "Khans",
+                  "Dragons"
+                ],
+                "prompt": "Choose Khans or Dragons",
+                "as": "mode"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "if": {
+            "chosenOption": "Khans"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 2,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "opponent",
+            "as": {
+              "player": "p"
+            }
+          },
+          "if": {
+            "chosenOption": "Dragons"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "$p"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "tap": "$t"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

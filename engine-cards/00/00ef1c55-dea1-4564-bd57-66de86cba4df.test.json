@@ -1,0 +1,227 @@
+{
+  "card": "00ef1c55-dea1-4564-bd57-66de86cba4df",
+  "name": "Selesnya Sanctuary",
+  "tests": [
+    {
+      "name": "Selesnya Sanctuary enters tapped and returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selesnya Sanctuary"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Selesnya Sanctuary"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Selesnya Sanctuary"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Forest",
+                "Selesnya Sanctuary"
+              ]
+            },
+            {
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Selesnya Sanctuary"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Selesnya Sanctuary"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Sanctuary with no other land of yours returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selesnya Sanctuary"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Selesnya Sanctuary"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Selesnya Sanctuary"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Sanctuary taps for {G}{W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Selesnya Sanctuary"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Selesnya Sanctuary"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Selesnya Sanctuary"
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Sanctuary entered tapped: next turn it taps for {G}{W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Selesnya Sanctuary"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Selesnya Sanctuary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Selesnya Sanctuary"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Selesnya Sanctuary"
+        }
+      ]
+    }
+  ]
+}

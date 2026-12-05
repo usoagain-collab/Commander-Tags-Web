@@ -1,0 +1,220 @@
+{
+  "card": "9ebc0144-fc45-4de7-b3d8-ef8cf2e211ae",
+  "name": "Sharding Sphinx",
+  "tests": [
+    {
+      "name": "Sharding Sphinx: it and Ruby Golem (artifact creatures) hit seat 1, two Thopters; Grizzly Bears (not an artifact) makes none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sharding Sphinx",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sharding Sphinx": "player:1",
+            "Ruby Golem": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thopter"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Thopter",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Thopter",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sharding Sphinx: declining the may makes no Thopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sharding Sphinx"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sharding Sphinx": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Sharding Sphinx: Ruby Golem blocked by Hill Giant deals no damage to a player, so no trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sharding Sphinx",
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Ruby Golem@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

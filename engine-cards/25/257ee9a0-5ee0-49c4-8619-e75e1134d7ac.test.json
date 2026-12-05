@@ -1,0 +1,185 @@
+{
+  "card": "257ee9a0-5ee0-49c4-8619-e75e1134d7ac",
+  "name": "Oboro Breezecaller",
+  "tests": [
+    {
+      "name": "Oboro Breezecaller: {2}, return tapped Plains to hand: untap target Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oboro Breezecaller",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oboro Breezecaller",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "keywords": "Oboro Breezecaller",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oboro Breezecaller can untap an opponent's land (target land)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oboro Breezecaller",
+              "Island",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oboro Breezecaller",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oboro Breezecaller's {2} with no untapped mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oboro Breezecaller",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Oboro Breezecaller",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    }
+  ]
+}

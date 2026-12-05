@@ -1,0 +1,242 @@
+{
+  "card": "4f6e2e47-34df-4bf3-a546-e06b42840167",
+  "name": "Divine Resilience",
+  "tests": [
+    {
+      "name": "Divine Resilience unkicked: your Grizzly Bears gains indestructible; seat 1's Hill Giant isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Divine Resilience"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divine Resilience"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Divine Resilience"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Divine Resilience unkicked takes only one target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Divine Resilience"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divine Resilience"
+        },
+        {
+          "yes": false
+        },
+        {
+          "refused": {
+            "targets": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Divine Resilience kicked: Grizzly Bears and Savannah Lions both gain indestructible and survive a Wrath of God",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Divine Resilience",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divine Resilience"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Divine Resilience kicked with one Plains can't pay {2}{W} more: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Divine Resilience"
+            ],
+            "battlefield": [
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Divine Resilience"
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Divine Resilience"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

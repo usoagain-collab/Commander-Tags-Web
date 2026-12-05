@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f4a9d567-513b-487e-afed-c6e6513a7862",
+  "name": "Sokrates, Athenian Teacher",
+  "oracleHash": "5cc1d26ba1c0f733",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "defender"
+        },
+        {
+          "kind": "static",
+          "if": {
+            "exists": {
+              "is": "self",
+              "tapped": false
+            }
+          },
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "hexproof"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "duration": "endOfTurn",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "kind": "replacement",
+                      "replaces": {
+                        "event": "damage",
+                        "source": "self",
+                        "combat": true,
+                        "to": {
+                          "kind": "player"
+                        },
+                        "as": {
+                          "target": "p"
+                        }
+                      },
+                      "with": [
+                        {
+                          "prevent": "all"
+                        },
+                        {
+                          "draw": {
+                            "amount": {
+                              "halfDown": "$prevented"
+                            },
+                            "player": {
+                              "controllerOf": "self"
+                            }
+                          }
+                        },
+                        {
+                          "draw": {
+                            "amount": {
+                              "halfDown": "$prevented"
+                            },
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

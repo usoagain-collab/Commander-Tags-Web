@@ -1,0 +1,198 @@
+{
+  "card": "3dfb0c0a-b68f-43b9-8475-28d0192fc4ed",
+  "name": "Gemrazer",
+  "tests": [
+    {
+      "name": "Gemrazer cast normally for {3}{G}: a 4/4 with reach and trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemrazer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gemrazer"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gemrazer"
+          ]
+        },
+        {
+          "chars": "Gemrazer",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Gemrazer",
+          "has": [
+            "reach",
+            "trample"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Gemrazer can't be cast normally with three lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemrazer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gemrazer"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Gemrazer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gemrazer cast normally doesn't mutate: the opponent's Trinket stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemrazer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gemrazer"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gemrazer mutated onto Grizzly Bears for {1}{G}{G}: the mutate trigger destroys the opponent's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gemrazer"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gemrazer",
+          "via": "mutate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "keywords": "Gemrazer",
+          "has": [
+            "reach",
+            "trample"
+          ]
+        }
+      ],
+      "pending": "mutate (702.140) isn't in the engine"
+    }
+  ]
+}

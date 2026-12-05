@@ -1,0 +1,193 @@
+{
+  "card": "1daba4f6-2a7d-426a-97d1-0298a7100c45",
+  "name": "Decoction Module",
+  "tests": [
+    {
+      "name": "Decoction Module {4}, {T}: return your Grizzly Bears to hand (not the opponent's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Decoction Module",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Decoction Module",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Decoction Module"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Decoction Module: your Grizzly Bears entering gives an energy counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Decoction Module",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "counters"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Decoction Module: the opponent's Grizzly Bears entering gives nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Decoction Module"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "counters"
+        }
+      ]
+    },
+    {
+      "name": "Decoction Module, tapped, can't use {4}, {T}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Decoction Module",
+                "tapped": true
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Decoction Module",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

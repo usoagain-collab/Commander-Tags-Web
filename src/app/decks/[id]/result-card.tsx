@@ -4,8 +4,12 @@
 // One result tile (the image and name open the card sheet; the buttons sit under the image, never on it),
 // one grid, and the "Showing" line that says in words what the list below is.
 import type { ReactNode } from "react";
-import type { Board, CardSummary } from "@/lib/deck/model";
-import { statusLabel } from "@/lib/deck/model";
+import { statusLabel } from "@/core/deck/model";
+import { StatusBadge } from "./status-badge";
+import type { Board, CardSummary } from "@/core/deck/model";
+import { Eye } from "@/components/icons/eye";
+import { Heart } from "@/components/icons/heart";
+import { X } from "@/components/icons/x";
 
 /** The grid every result list uses: two columns on phones, as many 170 px columns as fit above that. */
 export const RESULT_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4";
@@ -46,7 +50,7 @@ export function ResultCard({
   const rank = card ? (card.edhrec_rank ? `EDHREC #${card.edhrec_rank.toLocaleString()}` : "unranked") : null;
   return (
     <li data-preview-card className="relative flex flex-col gap-2" onMouseEnter={onPreview}>
-      {best && <span className="pointer-events-none absolute -left-1 top-3 z-10 rounded-r-md bg-gold px-2 py-0.5 text-xs font-bold text-gold-ink shadow-lg">Best match</span>}
+      {best && <span className="pointer-events-none absolute -left-1 top-3 z-10 rounded-r-md bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink shadow-lg">Best match</span>}
       <button
         type="button"
         onClick={card ? onOpen : undefined}
@@ -82,7 +86,7 @@ export function ResultCard({
       {children && <div className="min-w-0 text-sm">{children}</div>}
       {card ? (
         <div className="mt-auto grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => onAdd("main")} title={`Add ${name} to the mainboard`} className="btn btn-gold min-h-11 whitespace-nowrap px-1">
+          <button type="button" onClick={() => onAdd("main")} title={`Add ${name} to the mainboard`} className="btn btn-accent min-h-11 whitespace-nowrap px-1">
             + Main
           </button>
           <button
@@ -102,9 +106,9 @@ export function ResultCard({
                   aria-pressed={wish.on}
                   aria-label={wish.on ? `Take ${name} off your wish list` : `Add ${name} to your wish list`}
                   title={wish.on ? "On your wish list" : "Add to your wish list"}
-                  className={`min-h-10 rounded-lg border px-3 text-sm hover:bg-foreground/10 ${wish.on ? "border-gold text-gold" : "border-foreground/20"}`}
+                  className={`min-h-10 rounded-lg border px-3 text-sm hover:bg-foreground/10 ${wish.on ? "border-accent text-accent" : "border-foreground/20"}`}
                 >
-                  {wish.on ? "♥" : "♡"}
+                  <Heart size={16} aria-hidden fill={wish.on ? "currentColor" : "none"} className="inline-block align-[-3px]" />
                   {!dismiss && <span className="ml-1.5">{wish.on ? "On your wish list" : "Wish list"}</span>}
                 </button>
               )}
@@ -142,7 +146,7 @@ export function HiddenNote({ reasons, children }: { reasons: HiddenReason[]; chi
         {reasons.map((r) => (
           <li key={r.text} className="flex min-h-10 flex-wrap items-center gap-x-3">
             <span className="min-w-0 flex-1">
-              <span aria-hidden>👁 </span>
+              <Eye size={14} aria-hidden className="mr-1.5 inline-block align-[-2px] opacity-70" />
               {r.text}
             </span>
             {r.action && (
@@ -172,23 +176,11 @@ export function ShowingChip({ label, detail, onClear, clearLabel }: { label: Rea
       </p>
       {onClear && (
         <button type="button" onClick={onClear} aria-label={clearLabel ?? "Clear"} title={clearLabel} className="min-h-10 min-w-10 shrink-0 rounded-lg opacity-70 hover:bg-foreground/10 hover:opacity-100">
-          ✕
+          <X size={16} className="mx-auto" />
         </button>
       )}
     </div>
   );
 }
 
-/** "Banned" or "Preview" on a card that isn't Commander-legal (yet). */
-export function StatusBadge({ card, className = "" }: { card: CardSummary; className?: string }) {
-  const label = statusLabel(card);
-  if (!label) return null;
-  return (
-    <span
-      title={label === "Banned" ? "Banned in Commander" : "Not released yet: legal in Commander from its release day"}
-      className={`rounded px-1.5 py-0.5 text-xs font-semibold ${label === "Banned" ? "bg-red-700 text-white" : "bg-sky-600 text-white"} ${className}`}
-    >
-      {label}
-    </span>
-  );
-}
+export { StatusBadge };

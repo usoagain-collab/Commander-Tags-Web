@@ -1,0 +1,268 @@
+{
+  "card": "0b59099f-2172-4eab-9c0d-7048e6771018",
+  "name": "Mighty Servant of Leuk-o",
+  "tests": [
+    {
+      "name": "Mighty Servant of Leuk-o crewed by exactly two creatures (Hill Giant + Savannah Lions): attacks for 6 and its controller draws two",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mighty Servant of Leuk-o",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mighty Servant of Leuk-o",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "chars": "Mighty Servant of Leuk-o",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mighty Servant of Leuk-o": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Savannah Lions"
+        }
+      ]
+    },
+    {
+      "name": "Mighty Servant of Leuk-o crewed by three creatures: no draw ability, combat damage draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mighty Servant of Leuk-o",
+              "Hill Giant",
+              "Savannah Lions",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mighty Servant of Leuk-o",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Savannah Lions",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mighty Servant of Leuk-o": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "keywords": "Mighty Servant of Leuk-o",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mighty Servant of Leuk-o crew 4: Hill Giant (power 3) alone can't crew it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mighty Servant of Leuk-o",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mighty Servant of Leuk-o",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "chars": "Mighty Servant of Leuk-o",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mighty Servant of Leuk-o ward (discard a card): the opponent declines, Vandalblast is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mighty Servant of Leuk-o"
+            ]
+          },
+          {
+            "hand": [
+              "Vandalblast",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Vandalblast"
+        },
+        {
+          "targets": [
+            "Mighty Servant of Leuk-o"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mighty Servant of Leuk-o"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Vandalblast"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

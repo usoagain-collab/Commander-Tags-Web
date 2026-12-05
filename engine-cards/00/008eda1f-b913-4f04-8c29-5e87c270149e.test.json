@@ -1,0 +1,203 @@
+{
+  "card": "008eda1f-b913-4f04-8c29-5e87c270149e",
+  "name": "Tinybones, Trinket Thief",
+  "tests": [
+    {
+      "name": "Tinybones: {4}{B}{B}: the opponent with no cards in hand loses 10 life, the one holding a card doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinybones, Trinket Thief",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {},
+          {
+            "hand": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tinybones, Trinket Thief",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tinybones: the opponent discarded (Duress took Quick Thought), so at your end step you draw a card and lose 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinybones, Trinket Thief",
+              "Swamp"
+            ],
+            "hand": [
+              "Duress"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Duress"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Quick Thought"
+              ]
+            },
+            {
+              "handSize": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tinybones: no opponent discarded this turn, so no end step trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinybones, Trinket Thief"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tinybones' ability can't be paid with five Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tinybones, Trinket Thief",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tinybones, Trinket Thief",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

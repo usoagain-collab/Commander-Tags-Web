@@ -1,0 +1,209 @@
+{
+  "card": "c739e180-2f14-41ed-8e7e-50b7df985f35",
+  "name": "Rabbit Battery",
+  "tests": [
+    {
+      "name": "Rabbit Battery reconfigure {R}: attached to a summoning-sick Grizzly Bears (3/3, haste), which attacks; Rabbit Battery isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rabbit Battery",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rabbit Battery",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Rabbit Battery",
+              "to": "Grizzly Bears"
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "chars": "Rabbit Battery",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rabbit Battery reconfigure with no {R}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rabbit Battery",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rabbit Battery",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Rabbit Battery",
+          "to": null
+        },
+        {
+          "chars": "Rabbit Battery",
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rabbit Battery reconfigure is sorcery speed: refused in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rabbit Battery",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Rabbit Battery",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Rabbit Battery",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Rabbit Battery has haste itself: attacks the turn it arrives for 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rabbit Battery",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rabbit Battery": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

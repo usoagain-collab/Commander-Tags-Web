@@ -1,0 +1,255 @@
+{
+  "card": "12c98c1e-7e02-473d-b494-ad8a0731fe82",
+  "name": "Lagomos, Hand of Hatred",
+  "tests": [
+    {
+      "name": "Lagomos: at beginning of combat a 2/1 red Elemental with trample and haste; it is sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lagomos, Hand of Hatred"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Elemental"
+              ]
+            },
+            {
+              "chars": "Elemental",
+              "power": 2,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ]
+            },
+            {
+              "keywords": "Elemental",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Elemental"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Lagomos's Elemental has haste: it attacks the turn it is made",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lagomos, Hand of Hatred"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Elemental": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lagomos's tutor is refused when fewer than five creatures died this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lagomos, Hand of Hatred"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lagomos, Hand of Hatred",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Lagomos: after Toxic Deluge (X=2) kills five Grizzly Bears, {T}: search for Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toxic Deluge"
+            ],
+            "battlefield": [
+              "Lagomos, Hand of Hatred",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toxic Deluge"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "count": 5
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Lagomos, Hand of Hatred"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Lagomos, Hand of Hatred",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "tapped": "Lagomos, Hand of Hatred"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    }
+  ]
+}

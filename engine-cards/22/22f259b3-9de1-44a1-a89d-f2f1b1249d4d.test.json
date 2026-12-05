@@ -1,0 +1,292 @@
+{
+  "card": "22f259b3-9de1-44a1-a89d-f2f1b1249d4d",
+  "name": "Opera Love Song",
+  "tests": [
+    {
+      "name": "Opera Love Song mode 1: exile Forest and Grizzly Bears from the top; play the Forest and cast the Bears from exile this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opera Love Song"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opera Love Song"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Forest",
+                "Grizzly Bears"
+              ],
+              "count": 2
+            },
+            {
+              "librarySize": 3
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Opera Love Song"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Opera Love Song mode 1: the exiled cards can't be played after your next end step (refused on your next turn)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opera Love Song"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opera Love Song"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Opera Love Song mode 2: two target creatures (your Grizzly Bears, seat 1's Hill Giant) each get +2/+0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opera Love Song"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opera Love Song"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 5,
+          "toughness": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Opera Love Song mode 2 with one target: Savannah Lions is 4/1 this turn and 2/1 again on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opera Love Song"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opera Love Song"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Savannah Lions",
+              "power": 4,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    }
+  ]
+}

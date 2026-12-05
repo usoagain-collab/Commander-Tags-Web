@@ -1,0 +1,181 @@
+{
+  "card": "394c6de5-7957-4a0b-a6b9-ee0c707cd022",
+  "name": "Forgotten Cave",
+  "tests": [
+    {
+      "name": "Forgotten Cave enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forgotten Cave"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forgotten Cave"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forgotten Cave"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forgotten Cave"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forgotten Cave entered tapped: next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forgotten Cave"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forgotten Cave"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Forgotten Cave"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Forgotten Cave"
+        }
+      ]
+    },
+    {
+      "name": "Forgotten Cave cycling {R}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forgotten Cave"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Forgotten Cave",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forgotten Cave"
+              ]
+            },
+            {
+              "tapped": "Mountain"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Forgotten Cave cycling can't be paid without {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forgotten Cave"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Forgotten Cave",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forgotten Cave"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

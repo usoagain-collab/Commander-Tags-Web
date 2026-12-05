@@ -1,0 +1,140 @@
+{
+  "card": "66e37011-f3d2-41ed-8e09-7bba9464e8c3",
+  "name": "Coretapper",
+  "tests": [
+    {
+      "name": "Coretapper {T}: a charge counter on target artifact (Trinket); Grizzly Bears can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Coretapper",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Coretapper",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "tapped": "Coretapper"
+        }
+      ]
+    },
+    {
+      "name": "Coretapper sacrificed: two charge counters on Trinket, even while summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Coretapper",
+                "sick": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Coretapper",
+            "ability": 0
+          }
+        },
+        {
+          "activate": "Coretapper",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Coretapper"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coretapper: a tapped Coretapper can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Coretapper",
+                "tapped": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Coretapper",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

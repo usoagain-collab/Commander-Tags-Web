@@ -1,0 +1,244 @@
+{
+  "card": "5b90f8ed-84b2-4306-9dfa-b5654ea0e4cd",
+  "name": "Mercurial Spelldancer",
+  "tests": [
+    {
+      "name": "Mercurial Spelldancer can't be blocked: Grizzly Bears can't block it, it deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mercurial Spelldancer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mercurial Spelldancer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Mercurial Spelldancer"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mercurial Spelldancer: Quick Thought (noncreature) puts an oil counter on it; Grizzly Bears (creature) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mercurial Spelldancer",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Mercurial Spelldancer",
+              "kind": "oil",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mercurial Spelldancer",
+          "kind": "oil",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Mercurial Spelldancer deals combat damage, you remove two oil counters: your next sorcery (Night's Whisper) is copied (its oil trigger fires too)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Night's Whisper"
+            ],
+            "battlefield": [
+              {
+                "card": "Mercurial Spelldancer",
+                "counters": {
+                  "oil": 2
+                }
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mercurial Spelldancer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Mercurial Spelldancer",
+              "kind": "oil",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Night's Whisper"
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            36,
+            38
+          ]
+        },
+        {
+          "handSize": 4,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "card": "3dc43ffe-f6b0-4cdc-86b3-01c0f41df0ae",
+  "name": "Temmet, Naktamun's Will",
+  "tests": [
+    {
+      "name": "Temmet: when Zombie Thrall attacks, draw then discard; the draw gives Zombies +1/+1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Temmet, Naktamun's Will",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Zombie Thrall": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Zombie Thrall",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Temmet, Naktamun's Will",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Temmet: drawing in your draw step gives Zombies +1/+1 until end of turn only",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temmet, Naktamun's Will",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Zombie Thrall",
+              "power": 3,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Zombie Thrall",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Temmet has vigilance and menace; an opponent drawing doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Temmet, Naktamun's Will",
+              "Zombie Thrall"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Zombie Thrall",
+          "power": 2
+        },
+        {
+          "keywords": "Temmet, Naktamun's Will",
+          "has": [
+            "vigilance",
+            "menace"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

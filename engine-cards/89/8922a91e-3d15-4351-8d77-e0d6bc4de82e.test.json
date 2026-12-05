@@ -1,0 +1,276 @@
+{
+  "card": "8922a91e-3d15-4351-8d77-e0d6bc4de82e",
+  "name": "Olivia, Crimson Bride",
+  "tests": [
+    {
+      "name": "Olivia (haste) attacks: Hill Giant returns from your graveyard tapped and attacking; 6 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Olivia, Crimson Bride",
+                "sick": true
+              }
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Olivia, Crimson Bride": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "keywords": "Olivia, Crimson Bride",
+          "has": [
+            "flying",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Olivia: only creature cards in your graveyard are targets",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Crimson Bride"
+            ],
+            "graveyard": [
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Olivia, Crimson Bride": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Olivia leaves (sacrificed to Ashnod's Altar): with no legendary Vampire, the returned Hill Giant is exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Crimson Bride",
+              "Ashnod's Altar"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Olivia, Crimson Bride": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Olivia, Crimson Bride"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Olivia, Crimson Bride"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Olivia leaves but you still control Bartolomé del Presidio (a legendary Vampire): Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Olivia, Crimson Bride",
+              "Bartolomé del Presidio"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Olivia, Crimson Bride": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Bartolomé del Presidio",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Olivia, Crimson Bride"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Olivia, Crimson Bride"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Bartolomé del Presidio",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

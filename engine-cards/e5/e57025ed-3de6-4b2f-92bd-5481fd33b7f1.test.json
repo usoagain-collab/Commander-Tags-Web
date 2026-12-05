@@ -1,0 +1,222 @@
+{
+  "card": "e57025ed-3de6-4b2f-92bd-5481fd33b7f1",
+  "name": "Digsite Engineer",
+  "tests": [
+    {
+      "name": "Digsite Engineer: casting Trinket and paying {2} makes a Construct, 1/1 while Trinket is on the stack and 2/2 once Trinket resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Digsite Engineer",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "chars": "Construct",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Artifact",
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Construct",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Construct",
+            "Trinket"
+          ],
+          "count": 6
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Digsite Engineer: declining to pay makes no Construct",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Digsite Engineer",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Construct"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Digsite Engineer: Grizzly Bears (not an artifact) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Digsite Engineer",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Construct"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Digsite Engineer: the opponent's artifact spell doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Digsite Engineer"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

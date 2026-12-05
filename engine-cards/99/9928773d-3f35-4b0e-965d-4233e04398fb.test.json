@@ -1,0 +1,151 @@
+{
+  "card": "9928773d-3f35-4b0e-965d-4233e04398fb",
+  "name": "Hermitic Herbalist",
+  "tests": [
+    {
+      "name": "Hermitic Herbalist {T}: add one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hermitic Herbalist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hermitic Herbalist",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Hermitic Herbalist"
+        }
+      ]
+    },
+    {
+      "name": "Hermitic Herbalist {T}: two mana ({U}{U}) pays for Energybending, a Lesson; it draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Energybending"
+            ],
+            "battlefield": [
+              "Hermitic Herbalist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hermitic Herbalist",
+          "ability": 1,
+          "bundle": "{U}{U}"
+        },
+        {
+          "cast": "Energybending"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Energybending"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hermitic Herbalist's two Lesson-only mana can't pay for Grizzly Bears: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hermitic Herbalist"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hermitic Herbalist",
+          "ability": 1,
+          "bundle": "{G}{G}"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hermitic Herbalist summoning sick: its {T} mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hermitic Herbalist",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Hermitic Herbalist",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hermitic Herbalist",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

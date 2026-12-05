@@ -1,0 +1,192 @@
+{
+  "card": "872bebff-720d-459b-8f86-fb9129a8d1fb",
+  "name": "Svyelun of Sea and Sky",
+  "tests": [
+    {
+      "name": "Svyelun attacks: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svyelun of Sea and Sky"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Svyelun of Sea and Sky": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Svyelun has indestructible with two other Merfolk, not with one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svyelun of Sea and Sky",
+              "Triton Shorestalker"
+            ],
+            "hand": [
+              "Mist-Cloaked Herald"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Svyelun of Sea and Sky",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Svyelun of Sea and Sky",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Svyelun with Triton Shorestalker and Mist-Cloaked Herald has indestructible; the Merfolk have ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svyelun of Sea and Sky",
+              "Triton Shorestalker",
+              "Mist-Cloaked Herald"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Svyelun of Sea and Sky",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Triton Shorestalker",
+          "has": [
+            "ward"
+          ]
+        },
+        {
+          "keywords": "Mist-Cloaked Herald",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Svyelun gives other Merfolk ward {1}: seat 1's Lightning Bolt on Triton Shorestalker is countered unless paid; Svyelun itself has no ward",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svyelun of Sea and Sky",
+              "Triton Shorestalker"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Triton Shorestalker"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Triton Shorestalker"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Svyelun of Sea and Sky",
+          "lacks": [
+            "ward"
+          ]
+        }
+      ]
+    }
+  ]
+}

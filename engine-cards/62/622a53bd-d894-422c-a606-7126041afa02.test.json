@@ -1,0 +1,262 @@
+{
+  "card": "622a53bd-d894-422c-a606-7126041afa02",
+  "name": "Fomori Vault",
+  "tests": [
+    {
+      "name": "Fomori Vault taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fomori Vault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Fomori Vault"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fomori Vault with two artifacts (Trinket, Ornithopter): discard Forest, look at two, Grizzly Bears to hand, Hill Giant to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Fomori Vault",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket",
+              "Ornithopter"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fomori Vault",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "bottom": "Hill Giant"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Fomori Vault with no artifacts looks at no cards: the Forest is still discarded and nothing comes to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Fomori Vault",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fomori Vault",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Fomori Vault with an empty hand can't pay its discard cost: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fomori Vault",
+              "Island",
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Fomori Vault",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Fomori Vault",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Fomori Vault: a tapped Vault can't use its look ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Fomori Vault",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Fomori Vault",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "card": "21f45043-5419-4019-8b6c-e5294bd5f549",
+  "name": "Acidic Slime",
+  "tests": [
+    {
+      "name": "Acidic Slime enters and destroys the opponent's Charm Bauble (artifact, enchantment or land; not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Acidic Slime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Acidic Slime"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Charm Bauble",
+                "Trinket",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Swamp",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Acidic Slime destroys the opponent's Swamp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Acidic Slime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Acidic Slime"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Swamp"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Acidic Slime: the trigger is mandatory; with no opponent permanents it must destroy one of your Forests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Acidic Slime"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Acidic Slime"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Acidic Slime has deathtouch: blocked by Big Colossus, it destroys the Colossus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Acidic Slime"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Acidic Slime": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Acidic Slime"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Acidic Slime"
+          ]
+        },
+        {
+          "keywords": "Acidic Slime",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "card": "fc50e254-71bc-46b3-93e6-c6eb820a3473",
+  "name": "Bloatfly Swarm",
+  "tests": [
+    {
+      "name": "Bloatfly Swarm enters with five +1/+1 counters: a 5/5 flier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloatfly Swarm"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloatfly Swarm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Bloatfly Swarm",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "chars": "Bloatfly Swarm",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Bloatfly Swarm",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lightning Bolt on Bloatfly Swarm (5 counters): damage prevented, 3 counters removed, each player gets 3 rad counters (seat 1 mills 3 nonland at its main phase, loses 3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Bloatfly Swarm",
+                "counters": {
+                  "+1/+1": 5
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Bloatfly Swarm"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Bloatfly Swarm",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "damage": "Bloatfly Swarm",
+              "is": 0
+            },
+            {
+              "chars": "Bloatfly Swarm",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions"
+          ],
+          "count": 3
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloatfly Swarm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lightning Bolt on Bloatfly Swarm with two counters: both removed (only 2 rad counters each), it dies as a 0/0",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Bloatfly Swarm",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Bloatfly Swarm"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Bloatfly Swarm"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

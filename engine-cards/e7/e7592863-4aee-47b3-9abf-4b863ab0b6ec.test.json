@@ -1,0 +1,254 @@
+{
+  "card": "e7592863-4aee-47b3-9abf-4b863ab0b6ec",
+  "name": "Azorius Charm",
+  "tests": [
+    {
+      "name": "Azorius Charm draw mode: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Azorius Charm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Azorius Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Azorius Charm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Azorius Charm: seat 1's attacking Hill Giant goes on top of seat 1's library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Azorius Charm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Azorius Charm",
+          "seat": 0
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ],
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Azorius Charm: a creature that isn't attacking or blocking isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Azorius Charm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Azorius Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Azorius Charm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Azorius Charm lifelink mode: my Grizzly Bears gains lifelink and attacking gains me 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Azorius Charm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Azorius Charm"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "lifelink"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

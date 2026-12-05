@@ -1,0 +1,356 @@
+{
+  "card": "57b86d5c-3269-44bc-a838-3c5439d820d9",
+  "name": "Mirrorpool",
+  "tests": [
+    {
+      "name": "Mirrorpool enters tapped; next turn taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mirrorpool"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mirrorpool"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mirrorpool",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Mirrorpool"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Mirrorpool",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Mirrorpool: {2}{C}, {T}, sacrifice: copies your Giant Growth (keeping Grizzly Bears as the new target), which ends up 8/8",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Mirrorpool",
+              "Sol Ring",
+              "Island",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "activate": "Mirrorpool",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Giant Growth"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mirrorpool"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Giant Growth",
+            "Mirrorpool"
+          ],
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Mirrorpool: can't copy an opponent's spell (only spells you control): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrorpool",
+              "Sol Ring",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Mirrorpool",
+          "ability": 0,
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mirrorpool"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Mirrorpool: {4}{C}, {T}, sacrifice: a token copy of your Hill Giant (the opponent's Grizzly Bears isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrorpool",
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirrorpool",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mirrorpool"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirrorpool: four Islands make no {C}, so {4}{C} can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirrorpool",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirrorpool",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mirrorpool"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Mirrorpool tapped: the token ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mirrorpool",
+                "tapped": true
+              },
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mirrorpool",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

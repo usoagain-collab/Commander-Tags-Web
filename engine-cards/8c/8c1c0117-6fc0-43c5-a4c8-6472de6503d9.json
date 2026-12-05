@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8c1c0117-6fc0-43c5-a4c8-6472de6503d9",
+  "name": "Toph, Hardheaded Teacher",
+  "oracleHash": "003cad4eb7d4060e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Discard a card?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "d"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$d"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "move": {
+                          "objects": "$t",
+                          "to": "hand"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "card",
+                "zone": "graveyard",
+                "owner": "you",
+                "type": [
+                  "instant",
+                  "sorcery"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "as": {
+              "spell": "s"
+            }
+          },
+          "effect": [
+            {
+              "earthbend": {
+                "object": "$l",
+                "amount": 1
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$s",
+                  "subtype": "Lesson",
+                  "lki": true
+                }
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": 1,
+                    "on": "$l"
+                  }
+                }
+              ]
+            }
+          ],
+          "targets": [
+            {
+              "id": "l",
+              "select": {
+                "type": "land",
+                "controller": "you"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

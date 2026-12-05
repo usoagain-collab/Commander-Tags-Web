@@ -1,0 +1,353 @@
+{
+  "card": "3a2bb47d-228d-499e-a34b-9e10d99e9b2c",
+  "name": "Fog Bank",
+  "tests": [
+    {
+      "name": "Fog Bank has defender and flying, 0/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fog Bank"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Fog Bank",
+          "has": [
+            "defender",
+            "flying"
+          ]
+        },
+        {
+          "chars": "Fog Bank",
+          "power": 0,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Fog Bank (with a +1/+1 counter) blocks Hill Giant: no combat damage to or from Fog Bank",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Fog Bank",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Fog Bank",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Fog Bank",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fog Bank"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fog Bank blocks Big Colossus (7/7) and survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fog Bank"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Fog Bank",
+              "Big Colossus"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fog Bank"
+          ]
+        },
+        {
+          "damage": "Fog Bank",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fog Bank can block the flying Sky Drake",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fog Bank"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Fog Bank",
+              "Sky Drake"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Fog Bank"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Sky Drake"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fog Bank can't attack (defender); Grizzly Bears can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Fog Bank",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Fog Bank": "player:1"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Fog Bank",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Fog Bank: noncombat damage isn't prevented, Lightning Bolt kills it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Fog Bank",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Fog Bank"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Fog Bank",
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

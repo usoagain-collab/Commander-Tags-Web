@@ -1,0 +1,294 @@
+{
+  "card": "1b704798-0c69-4c18-ac7e-42933ce90028",
+  "name": "Pest Infestation",
+  "tests": [
+    {
+      "name": "Pest Infestation X=2: destroys seat 1's Trinket and Charm Bauble, you create four 1/1 black and green Pests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pest Infestation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pest Infestation"
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pest"
+          ],
+          "count": 9
+        },
+        {
+          "chars": "Pest",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B",
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Pest Infestation X=1 with zero targets chosen (up to X): Trinket stays, two Pests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pest Infestation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pest Infestation"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pest"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Pest Infestation: two Pests killed by Fire each gain you 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pest Infestation",
+              "Fire // Ice"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pest Infestation"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Fire",
+          "face": 0
+        },
+        {
+          "targets": [
+            "Pest",
+            "Pest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Pest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pest Infestation X=2 ({X}{X}{G} = 5) can't be paid with four Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Pest Infestation"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Pest Infestation"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Pest Infestation"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 export function NewPasswordForm() {
   const [password, setPassword] = useState("");
@@ -19,7 +19,7 @@ export function NewPasswordForm() {
     }
     setBusy(true);
     setError(null);
-    const { error } = await createClient().auth.updateUser({ password });
+    const { error } = await browserApi().auth.setPassword(password);
     setBusy(false);
     if (error) setError(error.message);
     else setDone(true);
@@ -44,7 +44,7 @@ export function NewPasswordForm() {
         <input type="password" required minLength={8} value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" className={field} />
       </label>
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <button type="submit" disabled={busy} className="btn btn-gold min-h-11 disabled:opacity-60">
+      <button type="submit" disabled={busy} className="btn btn-accent min-h-11 disabled:opacity-60">
         {busy ? "Saving…" : "Save password"}
       </button>
     </form>

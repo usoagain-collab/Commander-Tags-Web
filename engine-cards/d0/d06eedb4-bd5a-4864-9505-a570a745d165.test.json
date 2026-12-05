@@ -1,0 +1,262 @@
+{
+ "card": "d06eedb4-bd5a-4864-9505-a570a745d165",
+ "name": "Apex of Power",
+ "tests": [
+  {
+   "name": "Apex of Power from hand: exiles the top seven, adds ten green mana, and I cast Grizzly Bears from among them",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Apex of Power"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain"
+      ],
+      "library": [
+       "Grizzly Bears",
+       "Hill Giant",
+       "Forest",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Apex of Power"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "color": "G"
+    },
+    {
+     "check": [
+      {
+       "pool": {
+        "G": 10
+       }
+      },
+      {
+       "zone": "exile",
+       "count": 7
+      },
+      {
+       "librarySize": 3
+      }
+     ]
+    },
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "resolve": true
+    }
+   ],
+   "expect": [
+    {
+     "zone": "battlefield",
+     "seat": 0,
+     "has": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "pool": {
+      "G": 8
+     }
+    },
+    {
+     "zone": "exile",
+     "has": [
+      "Hill Giant",
+      "Forest"
+     ],
+     "count": 6
+    },
+    {
+     "zone": "graveyard",
+     "seat": 0,
+     "has": [
+      "Apex of Power"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Apex of Power lets me cast spells only: the exiled Forest can't be played as a land",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Apex of Power"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain"
+      ],
+      "library": [
+       "Forest",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Apex of Power"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "color": "R"
+    },
+    {
+     "refused": {
+      "play": "Forest"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "zone": "exile",
+     "has": [
+      "Forest"
+     ]
+    },
+    {
+     "pool": {
+      "R": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "Apex of Power's permission ends with the turn: on seat 1's turn I can't cast the exiled Lightning Bolt",
+   "setup": {
+    "seats": [
+     {
+      "hand": [
+       "Apex of Power"
+      ],
+      "battlefield": [
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain",
+       "Mountain"
+      ],
+      "library": [
+       "Lightning Bolt",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island",
+       "Island"
+      ]
+     },
+     {}
+    ]
+   },
+   "do": [
+    {
+     "cast": "Apex of Power"
+    },
+    {
+     "resolve": true
+    },
+    {
+     "color": "R"
+    },
+    {
+     "check": [
+      {
+       "legal": {
+        "kind": "cast",
+        "card": "Lightning Bolt"
+       },
+       "is": true
+      }
+     ]
+    },
+    {
+     "passTo": {
+      "seat": 1,
+      "step": "upkeep"
+     }
+    },
+    {
+     "pass": true
+    },
+    {
+     "check": [
+      {
+       "decision": "priority",
+       "seat": 0
+      }
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "legal": {
+      "kind": "cast",
+      "card": "Lightning Bolt"
+     },
+     "is": false
+    },
+    {
+     "zone": "exile",
+     "has": [
+      "Lightning Bolt"
+     ]
+    }
+   ]
+  }
+ ]
+}

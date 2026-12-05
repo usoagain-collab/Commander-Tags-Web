@@ -1,0 +1,265 @@
+{
+  "card": "210d1077-6e60-4f06-a8a4-10b842979ac5",
+  "name": "Halo Forager",
+  "tests": [
+    {
+      "name": "Halo Forager enters, pay X=1: cast seat 1's Lightning Bolt from their graveyard free at seat 1; the Bolt is exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Halo Forager"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Divination"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Halo Forager"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "x": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Divination"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Divination"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Halo Forager enters, pay X=3: cast your own Divination from your graveyard free, draw two; it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Halo Forager"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Divination",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Halo Forager"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "x": 3
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Divination"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Divination"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Halo Forager enters, decline to pay: nothing is cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Halo Forager"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Halo Forager"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "x": 1
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "keywords": "Halo Forager",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

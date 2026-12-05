@@ -1,0 +1,221 @@
+{
+  "card": "5e15ff93-99a0-4000-918e-4bd2c257188d",
+  "name": "Combat Celebrant",
+  "tests": [
+    {
+      "name": "Combat Celebrant exerted as it attacks: untaps your other creatures and you get an additional combat phase",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Combat Celebrant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Combat Celebrant": "player:1",
+            "Grizzly Bears": "player:1"
+          },
+          "exert": [
+            "Combat Celebrant"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1
+              }
+            },
+            {
+              "life": [
+                40,
+                34
+              ]
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            },
+            {
+              "tapped": "Combat Celebrant"
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "turn": {
+            "number": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Combat Celebrant exerted doesn't untap during your next untap step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Combat Celebrant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Combat Celebrant": "player:1"
+          },
+          "exert": [
+            "Combat Celebrant"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        },
+        {
+          "tapped": "Combat Celebrant"
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Combat Celebrant not exerted: other attackers stay tapped and it untaps normally next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Combat Celebrant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Combat Celebrant": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Grizzly Bears"
+            },
+            {
+              "life": [
+                40,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Combat Celebrant",
+          "is": false
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

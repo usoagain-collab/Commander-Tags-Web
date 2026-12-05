@@ -1,0 +1,190 @@
+{
+  "card": "09a70ae8-3859-4a09-901d-dce063fa3b5f",
+  "name": "Wasteland",
+  "tests": [
+    {
+      "name": "Wasteland taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wasteland"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Wasteland"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Wasteland"
+        }
+      ]
+    },
+    {
+      "name": "Wasteland: sacrifice it to destroy the opponent's nonbasic Tundra; their basic Island isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wasteland"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tundra",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wasteland",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tundra"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Tundra"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Wasteland"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tundra"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Tundra"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Wasteland: with only basic lands around, Wasteland itself (nonbasic) is the only target; the Forest, Plains and Island aren't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wasteland",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wasteland",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Wasteland"
+              ],
+              "notChoices": [
+                "Forest",
+                "Plains",
+                "Island"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wasteland: a tapped Wasteland can't use its sacrifice ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wasteland",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Tundra"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wasteland",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Tundra"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "card": "91f34686-cb96-49c0-b4a7-49dd1fd076e2",
+  "name": "Sea Gate Wreckage",
+  "tests": [
+    {
+      "name": "Sea Gate Wreckage taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sea Gate Wreckage"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sea Gate Wreckage"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sea Gate Wreckage {2}{C},{T} with an empty hand: draw a card (Sol Ring pays {C}{C}, Island {1})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sea Gate Wreckage",
+              "Sol Ring",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sea Gate Wreckage",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Sea Gate Wreckage"
+        },
+        {
+          "tapped": "Sol Ring"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Sea Gate Wreckage's draw is refused with a card in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sea Gate Wreckage",
+              "Sol Ring",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Sea Gate Wreckage",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Sea Gate Wreckage",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sea Gate Wreckage's draw needs {C}: three Islands can't pay it, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sea Gate Wreckage",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sea Gate Wreckage",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Sea Gate Wreckage",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

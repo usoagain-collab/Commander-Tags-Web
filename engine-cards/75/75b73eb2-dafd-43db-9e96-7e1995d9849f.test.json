@@ -1,0 +1,140 @@
+{
+  "card": "75b73eb2-dafd-43db-9e96-7e1995d9849f",
+  "name": "Song of Creation",
+  "tests": [
+    {
+      "name": "Song of Creation: play two lands this turn, not three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Plains",
+              "Island"
+            ],
+            "battlefield": [
+              "Song of Creation"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Plains"
+        },
+        {
+          "refused": {
+            "play": "Island"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 3
+        },
+        {
+          "event": "landPlayed",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Song of Creation: casting Quick Thought draws two cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Song of Creation",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Song of Creation: at your end step, discard your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Song of Creation"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

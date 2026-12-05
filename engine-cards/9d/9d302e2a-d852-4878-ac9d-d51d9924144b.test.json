@@ -1,0 +1,226 @@
+{
+  "card": "9d302e2a-d852-4878-ac9d-d51d9924144b",
+  "name": "Red XIII, Proud Warrior",
+  "tests": [
+    {
+      "name": "Red XIII has vigilance and trample; Grizzly Bears with a +1/+1 counter gains both, plain Hill Giant and the opponent's modified Bears don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Red XIII, Proud Warrior",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Red XIII, Proud Warrior",
+          "has": [
+            "vigilance",
+            "trample"
+          ]
+        },
+        {
+          "chars": "Red XIII, Proud Warrior",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance",
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "vigilance",
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "vigilance",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Red XIII: Hill Giant equipped with Lightning Greaves is modified and gains vigilance and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Red XIII, Proud Warrior",
+              "Hill Giant",
+              {
+                "card": "Lightning Greaves",
+                "attachedTo": "Hill Giant"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "vigilance",
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Red XIII enters: return Rancor (an Aura card) from your graveyard to your hand; Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Red XIII, Proud Warrior"
+            ],
+            "graveyard": [
+              "Rancor",
+              "Lightning Greaves",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Red XIII, Proud Warrior"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Rancor",
+                "Lightning Greaves"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Rancor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rancor"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Rancor"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Red XIII enters with no Aura or Equipment card in the graveyard: nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Red XIII, Proud Warrior"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Red XIII, Proud Warrior"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Red XIII, Proud Warrior"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "4baa6145-216e-476b-b178-aaaa1e633701",
+  "name": "Tempt with Discovery",
+  "oracleHash": "d270ecb1100e4396",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "type": "land"
+                },
+                "as": "first"
+              }
+            },
+            {
+              "move": {
+                "objects": "$first",
+                "to": "battlefield"
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "opp",
+                "collect": {
+                  "took": "tempted"
+                },
+                "do": [
+                  {
+                    "may": {
+                      "player": "$opp",
+                      "prompt": "Search your library for a land card and put it onto the battlefield?",
+                      "as": "took",
+                      "do": [
+                        {
+                          "search": {
+                            "player": "$opp",
+                            "select": {
+                              "type": "land"
+                            },
+                            "as": "theirs"
+                          }
+                        },
+                        {
+                          "move": {
+                            "objects": "$theirs",
+                            "to": "battlefield",
+                            "underControlOf": "$opp"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "repeat": {
+                "times": "$tempted",
+                "do": [
+                  {
+                    "search": {
+                      "select": {
+                        "type": "land"
+                      },
+                      "as": "more"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$more",
+                      "to": "battlefield"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "shuffle": "you"
+            },
+            {
+              "forEach": {
+                "player": "$tempted",
+                "as": "searcher",
+                "do": [
+                  {
+                    "shuffle": "$searcher"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

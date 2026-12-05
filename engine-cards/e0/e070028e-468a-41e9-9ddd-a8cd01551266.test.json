@@ -1,0 +1,181 @@
+{
+  "card": "e070028e-468a-41e9-9ddd-a8cd01551266",
+  "name": "Myr Galvanizer",
+  "tests": [
+    {
+      "name": "Myr Galvanizer: your Iron Myr gets +1/+1 (2/2), Galvanizer itself and Grizzly Bears don't; seat 1's Iron Myr doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myr Galvanizer",
+              "Iron Myr",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Iron Myr"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Iron Myr@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Myr Galvanizer",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Iron Myr@1",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Myr Galvanizer {1},{T}: untaps your tapped Iron Myr and Gold Myr, not seat 1's Silver Myr",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myr Galvanizer",
+              "Island",
+              {
+                "card": "Iron Myr",
+                "tapped": true
+              },
+              {
+                "card": "Gold Myr",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Silver Myr",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Myr Galvanizer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Myr Galvanizer"
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Iron Myr",
+          "is": false
+        },
+        {
+          "tapped": "Gold Myr",
+          "is": false
+        },
+        {
+          "tapped": "Silver Myr",
+          "is": true
+        },
+        {
+          "tapped": "Myr Galvanizer",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Myr Galvanizer: {1} can't be paid with no mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myr Galvanizer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Myr Galvanizer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Myr Galvanizer",
+              "is": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Myr Galvanizer tapped: {1},{T} is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Myr Galvanizer",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Iron Myr",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Myr Galvanizer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Iron Myr"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

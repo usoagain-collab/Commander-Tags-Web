@@ -1,0 +1,370 @@
+{
+  "card": "37a18736-5fe2-4897-809b-013497bdd890",
+  "name": "Past in Flames",
+  "tests": [
+    {
+      "name": "Past in Flames: Lightning Bolt in your graveyard gains flashback {R}; cast it for 3 to the opponent, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Past in Flames"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Past in Flames"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Lightning Bolt",
+                "via": "flashback"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Past in Flames"
+          ],
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Past in Flames: creature cards (Grizzly Bears) don't gain flashback, nor do the opponent's graveyard spells",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Past in Flames"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Past in Flames"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt",
+            "via": "flashback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Past in Flames' own flashback {4}{R}: cast from the graveyard, exiled, and Lightning Bolt gains flashback",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Past in Flames",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Past in Flames",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Past in Flames"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Past in Flames",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Past in Flames flashback with only four Mountains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Past in Flames"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Past in Flames",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Past in Flames"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Past in Flames lasts until end of turn: on the opponent's turn Lightning Bolt has no flashback",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Past in Flames"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Past in Flames"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt",
+            "via": "flashback"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Past in Flames: a card put into your graveyard after it resolves does not gain flashback (611.2c)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Past in Flames",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Past in Flames"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt",
+            "Past in Flames"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt",
+            "via": "flashback"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

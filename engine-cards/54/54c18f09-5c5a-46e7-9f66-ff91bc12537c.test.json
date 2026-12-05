@@ -1,0 +1,242 @@
+{
+  "card": "54c18f09-5c5a-46e7-9f66-ff91bc12537c",
+  "name": "Unctus, Grand Metatect",
+  "tests": [
+    {
+      "name": "Unctus: Blue Drake attacking becomes tapped, so it draws Hill Giant then discards Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Unctus, Grand Metatect",
+              "Blue Drake"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blue Drake": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unctus's {U/P} makes Grizzly Bears a blue artifact (3/3 with Unctus's bonus) until end of turn; the opponent's Hill Giant isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unctus, Grand Metatect",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unctus, Grand Metatect",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "colors": [
+                "G",
+                "U"
+              ],
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "notTypes": [
+            "Artifact"
+          ],
+          "colors": [
+            "G"
+          ],
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Unctus's {U/P} paid with 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unctus, Grand Metatect",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Unctus, Grand Metatect",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ],
+          "hold": true
+        },
+        {
+          "pay": "auto",
+          "life": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unctus's ability is sorcery speed: refused at the beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Unctus, Grand Metatect",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Unctus, Grand Metatect",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

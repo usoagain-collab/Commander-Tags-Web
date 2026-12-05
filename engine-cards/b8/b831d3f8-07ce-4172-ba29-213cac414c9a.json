@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "b831d3f8-07ce-4172-ba29-213cac414c9a",
+  "name": "Deadly Brew",
+  "oracleHash": "dae16db8bc3f400e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "sacrifice": {
+                "players": "each",
+                "select": {
+                  "type": [
+                    "creature",
+                    "planeswalker"
+                  ]
+                },
+                "none": "cant",
+                "as": "sac"
+              }
+            },
+            {
+              "if": {
+                "not": {
+                  "anyPlayer": {
+                    "players": "$cant",
+                    "as": "q",
+                    "if": {
+                      "samePlayer": [
+                        "$q",
+                        "you"
+                      ]
+                    }
+                  }
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Return another permanent card from your graveyard to your hand?",
+                    "do": [
+                      {
+                        "choose": {
+                          "select": {
+                            "zone": "graveyard",
+                            "owner": "you",
+                            "kind": "card",
+                            "type": [
+                              "artifact",
+                              "battle",
+                              "creature",
+                              "enchantment",
+                              "land",
+                              "planeswalker"
+                            ],
+                            "not": {
+                              "is": "$sac"
+                            }
+                          },
+                          "count": 1,
+                          "prompt": "Choose a permanent card to return to your hand",
+                          "as": "pick"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$pick",
+                          "to": "hand"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

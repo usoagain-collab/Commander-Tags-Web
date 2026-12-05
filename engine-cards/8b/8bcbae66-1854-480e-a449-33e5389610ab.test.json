@@ -1,0 +1,213 @@
+{
+  "card": "8bcbae66-1854-480e-a449-33e5389610ab",
+  "name": "Sapling Nursery",
+  "tests": [
+    {
+      "name": "Sapling Nursery affinity for Forests: with six Forests it costs {G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sapling Nursery"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sapling Nursery"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sapling Nursery"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sapling Nursery affinity counts only Forests: two Forests and three Islands can't pay {4}{G}{G} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sapling Nursery"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sapling Nursery"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sapling Nursery"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Sapling Nursery landfall: playing Forest creates a 3/4 green Treefolk with reach; an opponent's land doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Sapling Nursery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Treefolk",
+          "power": 3,
+          "toughness": 4,
+          "colors": [
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Treefolk"
+          ]
+        },
+        {
+          "keywords": "Treefolk",
+          "has": [
+            "reach"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Sapling Nursery {1}{G}, exile it: Treefolk and Forests you control gain indestructible, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Sapling Nursery",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Sapling Nursery",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Sapling Nursery"
+          ]
+        },
+        {
+          "keywords": "Treefolk",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Forest@0",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Forest@1",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

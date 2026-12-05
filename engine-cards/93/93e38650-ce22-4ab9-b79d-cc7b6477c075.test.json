@@ -1,0 +1,179 @@
+{
+  "card": "93e38650-ce22-4ab9-b79d-cc7b6477c075",
+  "name": "The Gold Saucer",
+  "tests": [
+    {
+      "name": "The Gold Saucer {T}: adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Gold Saucer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Gold Saucer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "The Gold Saucer"
+        }
+      ]
+    },
+    {
+      "name": "The Gold Saucer {3}, {T}, sacrifice two artifacts (Trinket, Ruby Golem): draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Gold Saucer",
+              "Trinket",
+              "Ruby Golem",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Gold Saucer",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket",
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "The Gold Saucer"
+        }
+      ]
+    },
+    {
+      "name": "The Gold Saucer: with only one artifact, the draw ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Gold Saucer",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Gold Saucer",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "The Gold Saucer",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Gold Saucer {2}, {T}: the coin-flip ability resolves (cost paid; no card drawn)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Gold Saucer",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Gold Saucer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "The Gold Saucer"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

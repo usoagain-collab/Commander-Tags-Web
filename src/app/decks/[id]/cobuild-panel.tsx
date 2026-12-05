@@ -4,7 +4,7 @@
 // sees who builds it, and can take someone out or turn the link off. A co-builder sees who builds it and can leave.
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { builderName, cobuildLink, COBUILDERS_MAX } from "@/lib/deck/cobuild";
+import { builderName, cobuildLink, COBUILDERS_MAX } from "@/core/deck/cobuild";
 import { useCobuild } from "@/lib/deck/use-cobuild";
 import { Panel } from "./deck-text-panel";
 
@@ -99,7 +99,7 @@ export function CobuildPanel({
                           setCopied(true);
                           setTimeout(() => setCopied(false), 1500);
                         }}
-                        className="min-h-11 rounded-lg bg-gold px-4 font-medium text-gold-ink"
+                        className="min-h-11 rounded-lg bg-accent px-4 font-medium text-accent-ink"
                       >
                         {copied ? "Copied" : "Copy link"}
                       </button>
@@ -116,7 +116,7 @@ export function CobuildPanel({
                     <p className="text-xs opacity-60">A new link stops the old one working. People already building keep their place.</p>
                   </>
                 ) : (
-                  <button type="button" disabled={busy || full} onClick={() => act(cobuild.newLink)} className="btn btn-gold min-h-11 px-4">
+                  <button type="button" disabled={busy || full} onClick={() => act(cobuild.newLink)} className="btn btn-accent min-h-11 px-4">
                     {full ? `${COBUILDERS_MAX} co-builders already` : "Make an invite link"}
                   </button>
                 )}

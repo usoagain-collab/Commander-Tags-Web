@@ -1,0 +1,189 @@
+{
+  "card": "ce723db6-2a80-42a5-a176-cd322b4e1e27",
+  "name": "Back in Town",
+  "tests": [
+    {
+      "name": "Back in Town X=2 returns Merfolk Looter (Rogue) and Royal Assassin; Grizzly Bears and the opponent's Slither Blade aren't choices",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Back in Town"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Merfolk Looter",
+              "Royal Assassin",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Slither Blade"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Back in Town"
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Merfolk Looter",
+                "Royal Assassin"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Slither Blade"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Merfolk Looter",
+            "Royal Assassin"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Merfolk Looter",
+            "Royal Assassin"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Back in Town"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Slither Blade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Back in Town X=0 returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Back in Town"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Merfolk Looter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Back in Town"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Merfolk Looter",
+            "Back in Town"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Back in Town X=2 with only one outlaw card in the graveyard: rolled back (X targets are needed)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Back in Town"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Merfolk Looter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Back in Town"
+        },
+        {
+          "x": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Back in Town"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Merfolk Looter"
+          ]
+        }
+      ]
+    }
+  ]
+}

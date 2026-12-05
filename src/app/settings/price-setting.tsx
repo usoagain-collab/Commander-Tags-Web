@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PRICE_SOURCES, type PriceSource } from "@/lib/deck/store-prices";
-import { createClient } from "@/lib/supabase/client";
+import { PRICE_SOURCES, type PriceSource } from "@/core/deck/store-prices";
+import { browserApi } from "@/api/browser";
 
 /** Prices from (v2): which store every price on the site follows. Saved in profiles.tag_view.priceSource. */
 export function PriceSetting({ userId, initial }: { userId: string; initial: PriceSource }) {
@@ -16,11 +16,7 @@ export function PriceSetting({ userId, initial }: { userId: string; initial: Pri
     setSource(next);
     setMessage(null);
     // tag_view holds other choices too, so read the latest copy and change only this one.
-    const supabase = createClient();
-    const { data, error: readError } = await supabase.from("profiles").select("tag_view").eq("id", userId).single();
-    const { error } = readError
-      ? { error: readError }
-      : await supabase.from("profiles").update({ tag_view: { ...(data.tag_view as object | null), priceSource: next } }).eq("id", userId);
+    const { error } = await browserApi().profiles.setTagView(userId, { priceSource: next });
     if (error) {
       setSource(before);
       setMessage(`Couldn't save that: ${error.message}`);
@@ -39,8 +35,8 @@ export function PriceSetting({ userId, initial }: { userId: string; initial: Pri
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {PRICE_SOURCES.map((s) => (
-          <label key={s.key} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${source === s.key ? "border-gold" : ""}`}>
-            <input type="radio" name="price-source" checked={source === s.key} onChange={() => choose(s.key)} className="mt-1 h-4 w-4 accent-gold" />
+          <label key={s.key} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${source === s.key ? "border-accent" : ""}`}>
+            <input type="radio" name="price-source" checked={source === s.key} onChange={() => choose(s.key)} className="mt-1 h-4 w-4 accent-accent" />
             <span>
               <span className="block font-medium">{s.label}</span>
               <span className="block text-sm opacity-75">{s.about}</span>

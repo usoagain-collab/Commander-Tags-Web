@@ -3,9 +3,9 @@
 // (a few per call, within its rate limits) and saved for everyone, including "no such printing".
 // Signed-in users only; the write uses the server-only key.
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
-import { CARD_LANGS, type Localized, type OtherLang } from "@/lib/deck/card-language";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
+import { CARD_LANGS, type Localized, type OtherLang } from "@/core/deck/card-language";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USER_AGENT = "DeckGenome/0.1 (card language; https://deckgenome.com)";
@@ -26,9 +26,9 @@ export async function POST(request: Request) {
   if (!lang || lang === ("en" as string) || !(lang in CARD_LANGS)) return NextResponse.json({ error: "Unknown language." }, { status: 400 });
   const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).filter((x): x is string => typeof x === "string" && UUID.test(x)))].slice(0, 100); // ids go in the database request address; a few hundred is too long
 
-  const admin = createAdminClient();
+  const admin = adminApi();
   const found: Record<string, Localized> = {};
-  const { data: cached, error } = await admin.from("localized_printings").select("printing_id, localized_id, image_v").eq("lang", lang).in("printing_id", ids);
+  const { data: cached, error } = await admin.cards.localized(lang, ids);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   for (const r of cached ?? []) found[r.printing_id] = r.localized_id ? { localized_id: r.localized_id, image_v: r.image_v } : null;
 
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       // Only save when every search answered, so a Scryfall hiccup never records "none" by mistake.
       if (complete && answers.size) {
         const rows = [...answers].map(([printing_id, a]) => ({ printing_id, lang, localized_id: a?.localized_id ?? null, image_v: a?.image_v ?? null, checked_at: new Date().toISOString() }));
-        await admin.from("localized_printings").upsert(rows);
+        await admin.cards.saveLocalized(rows);
         for (const [id, a] of answers) found[id] = a;
       }
     }

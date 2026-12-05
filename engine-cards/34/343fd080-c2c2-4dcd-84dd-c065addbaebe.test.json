@@ -1,0 +1,234 @@
+{
+  "card": "343fd080-c2c2-4dcd-84dd-c065addbaebe",
+  "name": "Kamahl, Heart of Krosa",
+  "tests": [
+    {
+      "name": "Kamahl: at the beginning of combat on my turn my creatures get +3/+3 and trample; the opponent's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kamahl, Heart of Krosa",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "chars": "Kamahl, Heart of Krosa",
+          "power": 8,
+          "toughness": 8
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kamahl's combat trigger doesn't happen on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kamahl, Heart of Krosa",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Kamahl {1}{G}: my Mountain becomes a 1/1 Elemental creature land with vigilance, indestructible, haste until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kamahl, Heart of Krosa",
+              "Forest",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kamahl, Heart of Krosa",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain"
+              ],
+              "notChoices": [
+                "Forest@1",
+                "Kamahl, Heart of Krosa"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Mountain",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Creature",
+                "Land"
+              ],
+              "subtypes": [
+                "Elemental",
+                "Mountain"
+              ]
+            },
+            {
+              "keywords": "Mountain",
+              "has": [
+                "vigilance",
+                "indestructible",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mountain",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kamahl's ability without {1}{G}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kamahl, Heart of Krosa",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kamahl, Heart of Krosa",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Mountain",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

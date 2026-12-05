@@ -1,35 +1,30 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { serverApi, getCurrentUser } from "@/api/server";
 import { createDeck } from "./actions";
 import type { DeckTile } from "./deck-row";
 import { DeckList } from "./deck-list";
 import { DropHint } from "./drop-hint";
-import { BRACKETS } from "@/lib/brackets/rules";
-import { printingImage } from "@/lib/deck/printing";
-import { byFolderName, folderCounts, inFolder, pickFolder, type Folder } from "@/lib/decks/folders";
+import { BRACKETS } from "@/core/brackets/rules";
+import { printingImage } from "@/core/deck/printing";
+import { byFolderName, folderCounts, inFolder, pickFolder, type Folder } from "@/core/decks/folders";
 import { FolderBar } from "./folder-bar";
-import { readCobuildDecks } from "@/lib/deck/cobuild";
+import { readCobuildDecks } from "@/core/deck/cobuild";
 
 export const metadata = { title: "My decks · Deck Genome" };
 
 type Summary = { oracle_id: string; name: string; image_art_crop: string | null; artist: string | null; color_identity: string[] };
 
 export default async function DecksPage({ searchParams }: { searchParams: Promise<{ folder?: string | string[] }> }) {
-  const [supabase, user, params] = await Promise.all([createClient(), getCurrentUser(), searchParams]);
+  const [api, user, params] = await Promise.all([serverApi(), getCurrentUser(), searchParams]);
 
   // RLS allows public decks plus the user's own; this page shows only their own.
-  const { data: decks, error } = await supabase
-    .from("decks")
-    .select("id, name, updated_at, cover_oracle_id, deck_cards(quantity, board, oracle_id, printing_id, printing_info)")
-    .eq("owner_id", user!.id)
-    .order("updated_at", { ascending: false });
+  const { data: decks, error } = await api.decks.myTiles(user!.id);
 
   // Folders (V3, migration 0056). Read apart from the decks, so the page still works before that migration has run:
   // the folder reads fail and no folder controls show.
   const [folderRes, placeRes] = await Promise.all([
-    supabase.from("deck_folders").select("id, name"),
-    supabase.from("decks").select("id, folder_id").eq("owner_id", user!.id),
+    api.folders.list(),
+    api.decks.myFolderPlaces(user!.id),
   ]);
   const foldersReady = !folderRes.error && !placeRes.error;
   const folders: Folder[] = foldersReady ? byFolderName((folderRes.data ?? []) as Folder[]) : [];
@@ -38,11 +33,11 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
   const pick = pickFolder(folderParam, folders);
 
   // Decks you build with a friend (V3 co-build, migration 0064). Before that migration this fails and nothing shows.
-  const { data: cobuildRaw } = await supabase.rpc("my_cobuild_decks");
+  const { data: cobuildRaw } = await api.cobuild.myDecks();
   const together = readCobuildDecks(cobuildRaw);
 
   // Your default printings, for the art on each tile.
-  const { data: defaults } = await supabase.from("preferred_printings").select("oracle_id, printing_id, printing_info");
+  const { data: defaults } = await api.cards.preferredPrintings();
   const defaultOf = new Map((defaults ?? []).map((p) => [p.oracle_id as string, p.printing_id as string]));
   const defaultArtistOf = new Map((defaults ?? []).map((p) => [p.oracle_id as string, ((p.printing_info as { artist?: string | null } | null)?.artist ?? null)]));
 
@@ -52,10 +47,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
   const commanderIds = [...new Set((decks ?? []).flatMap((d) => rowsOf(d).filter((r) => r.board === "commander" || r.oracle_id === d.cover_oracle_id).map((r) => r.oracle_id)))];
   const commanders = new Map<string, Summary>();
   for (let i = 0; i < commanderIds.length; i += 100) {
-    const { data } = await supabase
-      .from("card_summaries")
-      .select("oracle_id, name, image_art_crop, artist, color_identity")
-      .in("oracle_id", commanderIds.slice(i, i + 100));
+    const { data } = await api.browse.tileCards(commanderIds.slice(i, i + 100));
     for (const c of (data ?? []) as Summary[]) commanders.set(c.oracle_id, c);
   }
 
@@ -80,6 +72,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
       commander: own.map((c) => c.name).join(" & ") || null,
       identity: [...new Set(own.flatMap((c) => c.color_identity))],
       folder_id: folderOf.get(d.id as string) ?? null,
+      visibility: d.visibility as DeckTile["visibility"],
     };
   });
   const counts = folderCounts(rows.map((r) => ({ folder_id: r.folder_id ?? null })));
@@ -89,7 +82,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <form action={createDeck} className="panel relative overflow-hidden p-5 sm:p-6">
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-gold/15 to-transparent" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-accent/15 to-transparent" />
         <div className="relative">
           <h1 className="display text-2xl sm:text-3xl">{rows.length ? "What are you building next?" : "Build your first deck"}</h1>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -129,7 +122,7 @@ export default async function DecksPage({ searchParams }: { searchParams: Promis
                 </select>
               </label>
             )}
-            <button className="btn btn-gold min-h-11 px-5">New deck</button>
+            <button className="btn btn-accent min-h-11 px-5">New deck</button>
           </div>
           <p className="mt-3 text-sm opacity-80">
             New to Deck Genome?{" "}

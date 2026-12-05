@@ -1,0 +1,196 @@
+{
+  "card": "647ca69e-cc01-4b2b-b376-bee2a98331e8",
+  "name": "Phyrexian Reclamation",
+  "tests": [
+    {
+      "name": "Phyrexian Reclamation: {1}{B}, pay 2 life returns Grizzly Bears from your graveyard to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Reclamation",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Reclamation",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Reclamation: only creature cards in your own graveyard (not your Forest, not the opponent's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Reclamation",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Reclamation",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Forest",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Reclamation: no creature card in your graveyard, the activation is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Reclamation",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Reclamation",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Reclamation: one Swamp can't pay {1}{B}, rolled back with no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Reclamation",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexian Reclamation",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

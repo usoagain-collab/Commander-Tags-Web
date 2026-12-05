@@ -2,20 +2,15 @@
 
 // Auto build land base (v2): previews the lands it would add, then adds them as one undoable edit.
 // Candidates come from our card data (most played first) with their tags, so fetch lands count for the colors
-// they find. The picking rules live in src/lib/deck/land-base.ts.
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
+// they find. The picking rules live in src/core/deck/land-base.ts.
+import { priceCard, type PriceSource } from "@/core/deck/store-prices";
 import { useEffect, useMemo, useState } from "react";
 import { ManaSymbol } from "@/components/mana-cost";
-import { BASIC_NAMES, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/lib/deck/land-base";
-import type { CardSummary } from "@/lib/deck/model";
-import type { Color } from "@/lib/deck/stats";
-import { createClient } from "@/lib/supabase/client";
+import { BASIC_NAMES, landBaseAbout, NONBASIC_SHARE, planLandBase, type LandCandidate } from "@/core/deck/land-base";
+import type { CardSummary } from "@/core/deck/model";
+import type { Color } from "@/core/deck/stats";
+import { browserApi } from "@/api/browser";
 import { GlassOverlay } from "./glass-overlay";
-
-/** The same words on the button's hover and at the top of the panel (phones read it here). */
-export function landBaseAbout(target: number) {
-  return `Fills your lands up to your Lands target (${target}). First the most-played lands that make two or more of your colors (duals, fetches, tri-lands, Command Tower and so on), then basics split by how many mana symbols of each color your spells have. Utility lands are left for you to add. One undo takes it all back.`;
-}
 
 const PRICE_CAPS: [string, number | null][] = [
   ["Any price", null],
@@ -56,7 +51,7 @@ type Props = {
 
 export function LandBasePanel(props: Props) {
   const { identity, target } = props;
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [pool, setPool] = useState<LandCandidate[] | null>(null);
   const [basics, setBasics] = useState<Record<string, CardSummary>>({});
   const [error, setError] = useState<string | null>(null);
@@ -74,21 +69,11 @@ export function LandBasePanel(props: Props) {
     let current = true;
     (async () => {
       const [lands, basicRows] = await Promise.all([
-        supabase
-          .from("card_summaries")
-          .select("*")
-          .ilike("type_line", "%Land%")
-          .not("type_line", "ilike", "%Basic%")
-          .containedBy("color_identity", identity)
-          // The stored flag, not the computed commander_status column: filtering on that one timed out (4 s+).
-          .eq("commander_legal", true)
-          .not("edhrec_rank", "is", null)
-          .order("edhrec_rank")
-          .limit(250),
-        supabase.from("card_summaries").select("*").in("name", Object.values(BASIC_NAMES)).ilike("type_line", "Basic%"),
+        api.suggest.landCandidates(identity),
+        api.suggest.basics(Object.values(BASIC_NAMES)),
       ]);
       const rows = ((lands.data ?? []) as CardSummary[]).map((c) => priceCard(c, props.priceSource));
-      const tags = rows.length ? await supabase.rpc("card_tags_for", { oracle_ids: rows.map((c) => c.oracle_id) }) : { data: { o: {} }, error: null };
+      const tags = rows.length ? await api.tags.forCards(rows.map((c) => c.oracle_id)) : { data: { o: {} }, error: null };
       if (!current) return;
       const failed = lands.error ?? basicRows.error ?? tags.error;
       if (failed) {
@@ -104,7 +89,7 @@ export function LandBasePanel(props: Props) {
     };
     // identity is read through idKey so a new array with the same colors doesn't refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idKey, supabase]);
+  }, [idKey, api]);
 
   const plan = useMemo(
     () =>
@@ -160,7 +145,7 @@ export function LandBasePanel(props: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="opacity-80">Lands up to:</span>
               {PRICE_CAPS.map(([label, cap]) => (
-                <button key={label} type="button" aria-pressed={maxPrice === cap} onClick={() => setMaxPrice(cap)} className={`btn min-h-9 ${maxPrice === cap ? "border-gold" : ""}`}>
+                <button key={label} type="button" aria-pressed={maxPrice === cap} onClick={() => setMaxPrice(cap)} className={`btn min-h-9 ${maxPrice === cap ? "border-accent" : ""}`}>
                   {label}
                 </button>
               ))}
@@ -206,7 +191,7 @@ export function LandBasePanel(props: Props) {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                className="btn btn-gold min-h-11 px-5"
+                className="btn btn-accent min-h-11 px-5"
                 disabled={adding === 0}
                 onClick={() => props.onApply(plan, basics, [...plan.nonbasic.map((x) => x.card), ...Object.values(basics)])}
               >

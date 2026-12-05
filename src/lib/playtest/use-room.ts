@@ -3,11 +3,11 @@
 // Multiplayer playtesting (v2): one Supabase Realtime channel per room code. Presence says who is seated (and in
 // which order they joined); broadcast carries each player's view of their game and whose turn it is. Nothing is
 // stored. The room code and this tab's player id live in session storage, so a refresh rejoins the same seat.
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { GameState } from "./game";
-import { activeSeat, MAX_PLAYERS, nextSeat, turnOrder, viewOf, type PlayerView, type Seat } from "./room";
+import type { RealtimeChannel } from "@/api/db";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import type { GameState } from "@/core/playtest/game";
+import { activeSeat, MAX_PLAYERS, nextSeat, turnOrder, viewOf, type PlayerView, type Seat } from "@/core/playtest/room";
 
 const ROOM_KEY = "playtest-room";
 const ID_KEY = "playtest-player";
@@ -27,7 +27,7 @@ function tabId(): string {
 export type Room = ReturnType<typeof useRoom>;
 
 export function useRoom(game: GameState | null, me: { name: string; deck: string }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [id] = useState(() => (typeof window === "undefined" ? "server" : tabId()));
   const [code, setCode] = useState<string | null>(() => {
     try {
@@ -56,39 +56,46 @@ export function useRoom(game: GameState | null, me: { name: string; deck: string
     if (!code) return;
     setStatus("joining");
     joinedAt.current = Date.now();
-    const ch = supabase.channel(`playtest-room:${code}`, { config: { broadcast: { self: false }, presence: { key: id } } });
-    channel.current = ch;
-    ch.on("presence", { event: "sync" }, () => {
-      const state = ch.presenceState<{ name: string; joinedAt: number }>();
-      const list = Object.entries(state).map(([key, metas]) => ({ id: key, name: metas[0]?.name ?? "Player", joinedAt: metas[0]?.joinedAt ?? 0 }));
-      setSeats(list);
-      // Too many at the table: the latest arrivals step back out.
-      const order = turnOrder(list);
-      if (order.length > MAX_PLAYERS && order.findIndex((s) => s.id === id) >= MAX_PLAYERS) {
-        setStatus("full");
-        void ch.untrack();
-      }
-    })
-      .on("presence", { event: "join" }, () => send(latest.current))
-      .on("presence", { event: "leave" }, ({ key }) => setViews((v) => {
-        const next = { ...v };
-        delete next[key];
-        return next;
-      }))
-      .on("broadcast", { event: "state" }, ({ payload }) => {
-        const view = payload as PlayerView;
-        if (view?.id && view.id !== id) setViews((v) => ({ ...v, [view.id]: view }));
+    // The channel arrives once the data API has loaded; leaving before then never joins.
+    let gone = false;
+    let made: RealtimeChannel | null = null;
+    void api.realtime.channel(`playtest-room:${code}`, { config: { broadcast: { self: false }, presence: { key: id } } }).then((ch) => {
+      if (gone) return void api.realtime.remove(ch);
+      made = ch;
+      channel.current = ch;
+      ch.on("presence", { event: "sync" }, () => {
+        const state = ch.presenceState<{ name: string; joinedAt: number }>();
+        const list = Object.entries(state).map(([key, metas]) => ({ id: key, name: metas[0]?.name ?? "Player", joinedAt: metas[0]?.joinedAt ?? 0 }));
+        setSeats(list);
+        // Too many at the table: the latest arrivals step back out.
+        const order = turnOrder(list);
+        if (order.length > MAX_PLAYERS && order.findIndex((s) => s.id === id) >= MAX_PLAYERS) {
+          setStatus("full");
+          void ch.untrack();
+        }
       })
-      .on("broadcast", { event: "turn" }, ({ payload }) => setAnnounced((payload as { active: string }).active))
-      .subscribe(async (s) => {
-        if (s === "SUBSCRIBED") {
-          await ch.track({ name: me.name, joinedAt: joinedAt.current });
-          setStatus("joined");
-          send(latest.current);
-        } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
-      });
+        .on("presence", { event: "join" }, () => send(latest.current))
+        .on("presence", { event: "leave" }, ({ key }) => setViews((v) => {
+          const next = { ...v };
+          delete next[key];
+          return next;
+        }))
+        .on("broadcast", { event: "state" }, ({ payload }) => {
+          const view = payload as PlayerView;
+          if (view?.id && view.id !== id) setViews((v) => ({ ...v, [view.id]: view }));
+        })
+        .on("broadcast", { event: "turn" }, ({ payload }) => setAnnounced((payload as { active: string }).active))
+        .subscribe(async (s) => {
+          if (s === "SUBSCRIBED") {
+            await ch.track({ name: me.name, joinedAt: joinedAt.current });
+            setStatus("joined");
+            send(latest.current);
+          } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") setStatus("error");
+        });
+    });
     return () => {
-      void supabase.removeChannel(ch);
+      gone = true;
+      if (made) void api.realtime.remove(made);
       channel.current = null;
       setSeats([]);
       setViews({});
@@ -96,7 +103,7 @@ export function useRoom(game: GameState | null, me: { name: string; deck: string
     };
     // The name is read once on joining; a rename shows after rejoining.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, id, supabase, send]);
+  }, [code, id, api, send]);
 
   // Share my game a moment after it changes (a burst of clicks sends once).
   const viewKey = myView ? JSON.stringify(myView) : "";

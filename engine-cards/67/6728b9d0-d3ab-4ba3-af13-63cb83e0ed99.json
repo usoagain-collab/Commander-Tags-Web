@@ -1,0 +1,112 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "6728b9d0-d3ab-4ba3-af13-63cb83e0ed99",
+  "name": "Purphoros, Bronze-Blooded",
+  "oracleHash": "ec2c44eb0f184908",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "indestructible"
+        },
+        {
+          "kind": "static",
+          "if": {
+            "compare": [
+              {
+                "devotion": "red"
+              },
+              "<",
+              5
+            ]
+          },
+          "effects": [
+            {
+              "continuous": {
+                "affects": "self",
+                "do": {
+                  "removeTypes": [
+                    "creature"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "type": "creature",
+                  "controller": "you",
+                  "other": true
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{2}{R}",
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "type": "creature",
+                  "anyOf": [
+                    {
+                      "color": "red"
+                    },
+                    {
+                      "type": "artifact"
+                    }
+                  ]
+                },
+                "min": 0,
+                "max": 1,
+                "prompt": "Put a red creature card or an artifact creature card onto the battlefield?",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "as": "put"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$put"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

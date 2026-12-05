@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AddRole } from "@/app/decks/[id]/role-profile";
-import { createClient } from "@/lib/supabase/client";
-import { DEFAULT_ROLE_TARGETS } from "@/lib/roles";
-import { roleColor } from "@/lib/tags/pretty";
-import { customKey, hiddenRoleKeys, TUTORS_KEY, withoutBracketTargets, withRoleHidden, type CustomRole } from "@/lib/tags/role-settings";
-import { STANDARD_ROLES } from "@/lib/tags/roles";
+import { AddRole } from "@/app/decks/[id]/role-parts";
+import { browserApi } from "@/api/browser";
+import type { Json } from "@/api/db";
+import { DEFAULT_ROLE_TARGETS } from "@/core/roles";
+import { roleColor } from "@/core/tags/pretty";
+import { customKey, hiddenRoleKeys, TUTORS_KEY, withoutBracketTargets, withRoleHidden, type CustomRole } from "@/core/tags/role-settings";
+import { STANDARD_ROLES } from "@/core/tags/roles";
 
 /**
  * Default roles (v2): the targets, hidden roles and custom roles new decks start with, edited without opening a
@@ -27,7 +28,7 @@ export function RolesSetting({ userId, initialTargets, initialCustom }: { userId
     setBusy(true);
     setMessage(null);
     const clean = withoutBracketTargets(targets);
-    const { error } = await createClient().from("profiles").update({ default_role_targets: clean, custom_roles: custom }).eq("id", userId);
+    const { error } = await browserApi().profiles.update(userId, { default_role_targets: clean, custom_roles: custom as unknown as NonNullable<Json> });
     setBusy(false);
     if (error) {
       setMessage(`Couldn't save that: ${error.message}`);
@@ -58,7 +59,7 @@ export function RolesSetting({ userId, initialTargets, initialCustom }: { userId
             value={target}
             onChange={(e) => onTarget(Number(e.target.value))}
             aria-label={`${name} target`}
-            className="mt-1 h-8 w-full accent-gold"
+            className="mt-1 h-8 w-full accent-accent"
           />
         )}
       </li>
@@ -128,7 +129,7 @@ export function RolesSetting({ userId, initialTargets, initialCustom }: { userId
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={save} disabled={busy || !dirty} className="btn btn-gold min-h-11 px-4 disabled:opacity-50">
+        <button type="button" onClick={save} disabled={busy || !dirty} className="btn btn-accent min-h-11 px-4 disabled:opacity-50">
           Save defaults
         </button>
         <button

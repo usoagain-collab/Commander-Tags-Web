@@ -4,8 +4,8 @@
 // signed link in the email (no sign-in needed) or for whoever is signed in. Writes use the service-role key because
 // the check-in tables have no grants for the browser.
 import { checkinSecret, checkLink, cleanAnswer, monthKey } from "@/lib/checkin/checkin";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/user";
+import { adminApi } from "@/api/admin";
+import { getCurrentUser } from "@/api/server";
 
 export type CheckinState = { ok: boolean; error: string | null };
 
@@ -23,9 +23,7 @@ export async function saveCheckin(_prev: CheckinState, form: FormData): Promise<
   if (!who) return { ok: false, error: "This link doesn't work any more. Sign in and open the check-in from Settings." };
   const { answer, problem } = cleanAnswer(Object.fromEntries(form.entries()));
   if (!answer) return { ok: false, error: problem };
-  const { error } = await createAdminClient()
-    .from("checkin_answers")
-    .upsert({ user_id: who, month: monthKey(), ...answer, updated_at: new Date().toISOString() }, { onConflict: "user_id,month" });
+  const { error } = await adminApi().checkin.saveAnswer(who, monthKey(), answer);
   if (error) return { ok: false, error: /checkin_answers/.test(error.message) ? NOT_READY : "Couldn't save that just now. Try again in a minute." };
   return { ok: true, error: null };
 }
@@ -34,7 +32,7 @@ export async function stopCheckins(_prev: CheckinState, form: FormData): Promise
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return { ok: false, error: "Couldn't do that just now. Email usoagain@gmail.com and we'll stop them." };
   const who = await whoFrom(form, "stop");
   if (!who) return { ok: false, error: "This link doesn't work. Sign in and switch check-in emails off in Settings." };
-  const { error } = await createAdminClient().from("profiles").update({ checkin_emails: false }).eq("id", who);
+  const { error } = await adminApi().checkin.stopEmails(who);
   if (error) return { ok: false, error: "Couldn't do that just now. Email usoagain@gmail.com and we'll stop them." };
   return { ok: true, error: null };
 }

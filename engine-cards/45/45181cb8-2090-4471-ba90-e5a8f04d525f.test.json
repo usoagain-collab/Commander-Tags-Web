@@ -1,0 +1,132 @@
+{
+  "card": "45181cb8-2090-4471-ba90-e5a8f04d525f",
+  "name": "Sacred Foundry",
+  "tests": [
+    {
+      "name": "pay 2 life: enters untapped and taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacred Foundry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sacred Foundry"
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sacred Foundry",
+              "is": false
+            },
+            {
+              "life": [
+                38,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Sacred Foundry",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 0
+          }
+        },
+        {
+          "tapped": "Sacred Foundry"
+        }
+      ]
+    },
+    {
+      "name": "don't pay: enters tapped, life unchanged",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacred Foundry"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sacred Foundry"
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Sacred Foundry"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sacred Foundry"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tapped because unpaid: can't pay for a spell this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sacred Foundry",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sacred Foundry"
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "cast": "Human Squire"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Human Squire"
+          ]
+        }
+      ]
+    }
+  ]
+}

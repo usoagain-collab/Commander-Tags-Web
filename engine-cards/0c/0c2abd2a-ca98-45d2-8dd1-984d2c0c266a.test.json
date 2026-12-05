@@ -1,0 +1,319 @@
+{
+  "card": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a",
+  "name": "Trickbind",
+  "tests": [
+    {
+      "name": "Trickbind counters seat 1's Walking Ballista {4} ability; Ballista's abilities can't be activated again this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trickbind"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Walking Ballista",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Walking Ballista",
+          "ability": 0
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Trickbind",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Walking Ballista"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            },
+            {
+              "counters": "Walking Ballista",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Walking Ballista",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "activate": "Walking Ballista",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Walking Ballista",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trickbind"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Trickbind has split second: while it's on the stack seat 1 can't activate Walking Ballista or cast Lightning Bolt",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trickbind"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Mountain",
+              {
+                "card": "Walking Ballista",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Walking Ballista",
+          "ability": 0
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Trickbind",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Walking Ballista"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Walking Ballista",
+            "ability": 1
+          }
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "counters": "Walking Ballista",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Trickbind counters seat 1's Elvish Visionary enters trigger: no card drawn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trickbind"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Elvish Visionary"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Elvish Visionary"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Trickbind",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Elvish Visionary"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Visionary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trickbind can't target a spell: with only seat 1's Grizzly Bears on the stack it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trickbind"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Trickbind",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trickbind"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

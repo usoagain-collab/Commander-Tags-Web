@@ -1,0 +1,193 @@
+{
+  "card": "abd62af0-c17d-4f62-af15-9ea83037b990",
+  "name": "Privileged Position",
+  "tests": [
+    {
+      "name": "Privileged Position: your Grizzly Bears and Forest have hexproof, Privileged Position itself and seat 1's Hill Giant don't; seat 1's Lightning Bolt can't target Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Privileged Position",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Forest",
+              "has": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Privileged Position",
+              "lacks": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "player:0",
+            "Hill Giant"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Privileged Position: your own Swords to Plowshares can still target your Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Privileged Position",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Privileged Position doesn't protect itself: seat 1's Krosan Grip can target it but not your Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Privileged Position",
+              "Trinket"
+            ]
+          },
+          {
+            "hand": [
+              "Krosan Grip"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Krosan Grip",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Privileged Position"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Privileged Position"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Privileged Position"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

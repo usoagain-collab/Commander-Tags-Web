@@ -1,0 +1,254 @@
+{
+  "card": "250cb58b-2924-4dff-92fe-ac0ebbbeb218",
+  "name": "Creeping Tar Pit",
+  "tests": [
+    {
+      "name": "Creeping Tar Pit enters tapped; next turn taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Creeping Tar Pit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Creeping Tar Pit"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Creeping Tar Pit"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Creeping Tar Pit",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creeping Tar Pit: next turn taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Creeping Tar Pit"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Creeping Tar Pit"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Creeping Tar Pit",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creeping Tar Pit {1}{U}{B}: a 3/2 blue and black Elemental land that the opponent's Tall Spider can't block; deals 3; a plain land again next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Creeping Tar Pit",
+              "Island",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "activate": "Creeping Tar Pit",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Creeping Tar Pit",
+              "power": 3,
+              "toughness": 2,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental"
+              ],
+              "colors": [
+                "U",
+                "B"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Creeping Tar Pit": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Tall Spider",
+                "Creeping Tar Pit@0"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Creeping Tar Pit",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Creeping Tar Pit {1}{U}{B} can't be paid with only itself and an Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Creeping Tar Pit",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Creeping Tar Pit",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Creeping Tar Pit",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

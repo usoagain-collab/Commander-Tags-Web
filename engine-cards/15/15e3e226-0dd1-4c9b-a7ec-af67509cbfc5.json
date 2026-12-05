@@ -1,0 +1,128 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "15e3e226-0dd1-4c9b-a7ec-af67509cbfc5",
+  "name": "Nissa of Shadowed Boughs",
+  "oracleHash": "1270fa67e64b9d6b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "land",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "loyalty",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "land",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "untap": "$t"
+            },
+            {
+              "may": {
+                "prompt": "Have it become a 3/3 Elemental creature with haste and menace until end of turn?",
+                "do": [
+                  {
+                    "continuous": {
+                      "affects": "$t",
+                      "do": {
+                        "addTypes": [
+                          "creature"
+                        ],
+                        "addSubtypes": [
+                          "Elemental"
+                        ],
+                        "setBasePT": [
+                          3,
+                          3
+                        ],
+                        "gainAbility": [
+                          {
+                            "keyword": "haste"
+                          },
+                          {
+                            "keyword": "menace"
+                          }
+                        ]
+                      },
+                      "duration": "endOfTurn"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -5,
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "anyOf": [
+                    {
+                      "zone": "hand",
+                      "owner": "you"
+                    },
+                    {
+                      "zone": "graveyard",
+                      "owner": "you"
+                    }
+                  ],
+                  "type": "creature",
+                  "manaValue": {
+                    "<=": {
+                      "count": {
+                        "type": "land",
+                        "controller": "you"
+                      }
+                    }
+                  }
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a creature card onto the battlefield with two +1/+1 counters",
+                "as": "c"
+              }
+            },
+            {
+              "move": {
+                "objects": "$c",
+                "to": "battlefield",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

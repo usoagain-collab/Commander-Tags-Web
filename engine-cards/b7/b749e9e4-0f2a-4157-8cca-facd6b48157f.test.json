@@ -1,0 +1,189 @@
+{
+  "card": "b749e9e4-0f2a-4157-8cca-facd6b48157f",
+  "name": "Proft's Eidetic Memory",
+  "tests": [
+    {
+      "name": "Proft's Eidetic Memory enters and draws a card; with one card drawn, no counters at beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Proft's Eidetic Memory"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Proft's Eidetic Memory"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Proft's Eidetic Memory: after drawing three (Harmonize), beginning of combat puts two +1/+1 counters on target Grizzly Bears (seat 1's Hill Giant not offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Harmonize"
+            ],
+            "battlefield": [
+              "Proft's Eidetic Memory",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Harmonize"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4
+        },
+        {
+          "handSize": 3
+        }
+      ]
+    },
+    {
+      "name": "Proft's Eidetic Memory: no maximum hand size, seat 0 keeps nine cards through cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Proft's Eidetic Memory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

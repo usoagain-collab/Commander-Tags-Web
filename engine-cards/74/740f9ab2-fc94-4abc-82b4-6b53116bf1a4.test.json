@@ -1,0 +1,198 @@
+{
+  "card": "740f9ab2-fc94-4abc-82b4-6b53116bf1a4",
+  "name": "Yawgmoth's Vile Offering",
+  "tests": [
+    {
+      "name": "Yawgmoth's Vile Offering (with Lone Legend): returns seat 1's Hill Giant from its graveyard under your control, destroys seat 1's Big Colossus, then exiles itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Vile Offering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yawgmoth's Vile Offering"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Yawgmoth's Vile Offering"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Yawgmoth's Vile Offering"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth's Vile Offering can't be cast without a legendary creature or planeswalker",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Vile Offering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Yawgmoth's Vile Offering"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Yawgmoth's Vile Offering"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Yawgmoth's Vile Offering with no return target (up to one): only destroys seat 1's Big Colossus, still exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yawgmoth's Vile Offering"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yawgmoth's Vile Offering"
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Yawgmoth's Vile Offering"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

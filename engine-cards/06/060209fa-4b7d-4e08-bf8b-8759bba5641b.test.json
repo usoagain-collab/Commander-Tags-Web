@@ -1,0 +1,218 @@
+{
+  "card": "060209fa-4b7d-4e08-bf8b-8759bba5641b",
+  "name": "Karn, Scion of Urza",
+  "tests": [
+    {
+      "name": "Karn +1: reveal Hill Giant and Grizzly Bears; seat 1 picks Grizzly Bears for my hand, Hill Giant is exiled with a silver counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Scion of Urza"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Scion of Urza",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "silver",
+          "is": 1
+        },
+        {
+          "counters": "Karn, Scion of Urza",
+          "kind": "loyalty",
+          "is": 6
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Karn -1: put a card I own with a silver counter from exile into my hand (not one without, not seat 1's)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Scion of Urza"
+            ],
+            "exile": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "silver": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "silver": 1
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "exile": [
+              {
+                "card": "Ruby Golem",
+                "counters": {
+                  "silver": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Scion of Urza",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions",
+            "Ruby Golem"
+          ],
+          "count": 3
+        },
+        {
+          "counters": "Karn, Scion of Urza",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Karn -2: a 0/0 Construct that gets +1/+1 per artifact I control (itself and Trinket: 2/2); loyalty 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karn, Scion of Urza",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karn, Scion of Urza",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Construct",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "counters": "Karn, Scion of Urza",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

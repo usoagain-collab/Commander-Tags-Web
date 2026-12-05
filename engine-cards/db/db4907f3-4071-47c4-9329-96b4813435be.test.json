@@ -1,0 +1,200 @@
+{
+  "card": "db4907f3-4071-47c4-9329-96b4813435be",
+  "name": "Migration Path",
+  "tests": [
+    {
+      "name": "Migration Path puts Plains and Swamp from the library onto the battlefield tapped; Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Migration Path"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Grizzly Bears",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Migration Path"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Swamp"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Migration Path: up to two, so choosing none puts nothing onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Migration Path"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Migration Path"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Migration Path cycling {2}: discard it and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Migration Path"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Migration Path",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Migration Path"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Migration Path cycling {2} with one Forest can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Migration Path"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Migration Path",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Migration Path"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

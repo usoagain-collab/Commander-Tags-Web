@@ -1,0 +1,243 @@
+{
+  "card": "f48f69c0-cca8-4f44-84cc-71e7cbbb9208",
+  "name": "Your Temple Is Under Attack",
+  "tests": [
+    {
+      "name": "Pray for Protection: your Grizzly Bears gains indestructible and survives Wrath of God; seat 1's Hill Giant doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Your Temple Is Under Attack",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Your Temple Is Under Attack"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Your Temple Is Under Attack",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pray for Protection ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Your Temple Is Under Attack"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Your Temple Is Under Attack"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strike a Deal: you and target opponent each draw two cards; you can't target yourself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Your Temple Is Under Attack"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Your Temple Is Under Attack"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "librarySize": 8,
+          "seat": 0
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Your Temple Is Under Attack: only one mode can be chosen",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Your Temple Is Under Attack"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Your Temple Is Under Attack"
+        },
+        {
+          "refused": {
+            "modes": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

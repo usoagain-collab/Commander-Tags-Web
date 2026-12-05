@@ -1,0 +1,135 @@
+{
+  "card": "9dbc3530-b278-4c8d-b2cc-a09dfac9d5e5",
+  "name": "Reassembling Skeleton",
+  "tests": [
+    {
+      "name": "Reassembling Skeleton returns from the graveyard tapped for {1}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Reassembling Skeleton"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reassembling Skeleton",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reassembling Skeleton"
+          ]
+        },
+        {
+          "tapped": "Reassembling Skeleton"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "chars": "Reassembling Skeleton",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Reassembling Skeleton's ability doesn't work from the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reassembling Skeleton",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Reassembling Skeleton",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reassembling Skeleton"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Reassembling Skeleton: one Swamp can't pay {1}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Reassembling Skeleton"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reassembling Skeleton",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reassembling Skeleton"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

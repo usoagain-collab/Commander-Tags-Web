@@ -1,0 +1,230 @@
+{
+  "card": "1d7d9404-cad6-4c1a-bd47-7a31ebb2791c",
+  "name": "Tangletrove Kelp",
+  "tests": [
+    {
+      "name": "Tangletrove Kelp: at beginning of combat your Clue (from Deduce) becomes a 6/6 Plant artifact creature until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deduce"
+            ],
+            "battlefield": [
+              "Tangletrove Kelp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deduce"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Clue",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Clue",
+              "power": 6,
+              "toughness": 6,
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "subtypes": [
+                "Clue",
+                "Plant"
+              ]
+            },
+            {
+              "chars": "Tangletrove Kelp",
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Clue",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tangletrove Kelp: {2}, sacrifice it: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tangletrove Kelp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tangletrove Kelp",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Tangletrove Kelp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tangletrove Kelp: sacrifice ability without {2} (one Island) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tangletrove Kelp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tangletrove Kelp",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tangletrove Kelp"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Tangletrove Kelp ward {2}: seat 1's Lightning Bolt is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tangletrove Kelp"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Tangletrove Kelp"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Tangletrove Kelp",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

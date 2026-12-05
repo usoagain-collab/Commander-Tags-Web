@@ -1,0 +1,256 @@
+{
+  "card": "4e07d30a-d29a-49bc-ab49-41ea4116a18c",
+  "name": "Siege Smash",
+  "tests": [
+    {
+      "name": "Siege Smash, first mode: destroys seat 1's Sol Ring",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siege Smash"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siege Smash"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Siege Smash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siege Smash, second mode: Grizzly Bears gets +3/+2 and trample until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siege Smash"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siege Smash"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 4
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siege Smash's first mode targets only artifacts (Sol Ring, Ruby Golem; not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siege Smash"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siege Smash"
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Sol Ring",
+            "Ruby Golem"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siege Smash has split second: seat 1 can't cast Counterspell in response, but can tap an Island for mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Siege Smash"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Siege Smash"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Counterspell"
+          }
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 1
+              },
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    }
+  ]
+}

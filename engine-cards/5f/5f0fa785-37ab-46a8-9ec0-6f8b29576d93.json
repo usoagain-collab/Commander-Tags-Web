@@ -1,0 +1,149 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5f0fa785-37ab-46a8-9ec0-6f8b29576d93",
+  "name": "Teferi, Temporal Pilgrim",
+  "oracleHash": "aac03d6f1f340531",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "draw",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "loyalty",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 0,
+          "effect": [
+            {
+              "draw": 1
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -2,
+          "effect": [
+            {
+              "createToken": {
+                "token": {
+                  "name": "Spirit",
+                  "types": [
+                    "creature"
+                  ],
+                  "subtypes": [
+                    "Spirit"
+                  ],
+                  "colors": [
+                    "blue"
+                  ],
+                  "pt": [
+                    2,
+                    2
+                  ],
+                  "abilities": [
+                    {
+                      "keyword": "vigilance"
+                    },
+                    {
+                      "kind": "triggered",
+                      "when": {
+                        "event": "draw",
+                        "player": "you"
+                      },
+                      "effect": [
+                        {
+                          "addCounters": {
+                            "kind": "+1/+1",
+                            "amount": 1,
+                            "on": "self"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -12,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "kind": "permanent",
+                  "controller": "$t"
+                },
+                "count": 1,
+                "player": "$t",
+                "prompt": "Choose a permanent you control to return to its owner's hand",
+                "as": "pick"
+              }
+            },
+            {
+              "bounce": "$pick"
+            },
+            {
+              "move": {
+                "select": {
+                  "kind": "permanent",
+                  "not": {
+                    "type": "land"
+                  },
+                  "controller": "$t"
+                },
+                "to": "library",
+                "as": "gone"
+              }
+            },
+            {
+              "forEach": {
+                "player": "each",
+                "as": "q",
+                "do": [
+                  {
+                    "if": {
+                      "exists": {
+                        "zone": "library",
+                        "owner": "$q",
+                        "is": "$gone"
+                      }
+                    },
+                    "then": [
+                      {
+                        "shuffle": "$q"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

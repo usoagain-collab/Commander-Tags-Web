@@ -1,0 +1,230 @@
+{
+  "card": "b9a7c722-6b24-4383-ac6e-2a30f7834269",
+  "name": "Rhonas's Monument",
+  "tests": [
+    {
+      "name": "Rhonas's Monument: green Grizzly Bears costs only {G}; its cast gives Savannah Lions +2/+2 and trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rhonas's Monument",
+              "Forest",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Savannah Lions",
+              "power": 4,
+              "toughness": 3
+            },
+            {
+              "keywords": "Savannah Lions",
+              "has": [
+                "trample"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Rhonas's Monument: red Hill Giant isn't cheaper, so three Mountains can't cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Rhonas's Monument",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Rhonas's Monument: casting a nongreen creature (Hill Giant, full cost) still triggers; Savannah Lions gets +2/+2 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Rhonas's Monument",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Savannah Lions",
+              "power": 4,
+              "toughness": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rhonas's Monument: a noncreature spell (Quick Thought) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Rhonas's Monument",
+              "Island",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

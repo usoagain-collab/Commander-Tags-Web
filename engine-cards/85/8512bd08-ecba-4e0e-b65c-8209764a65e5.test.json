@@ -1,0 +1,183 @@
+{
+  "card": "8512bd08-ecba-4e0e-b65c-8209764a65e5",
+  "name": "Cloud, Planet's Champion",
+  "tests": [
+    {
+      "name": "Cloud, Planet's Champion equipped with Behemoth Sledge on your turn: double strike and indestructible; attacks for 12 twice-lifelinked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloud, Planet's Champion",
+              {
+                "card": "Behemoth Sledge",
+                "attachedTo": "Cloud, Planet's Champion"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Cloud, Planet's Champion",
+              "has": [
+                "double strike",
+                "indestructible",
+                "trample",
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Cloud, Planet's Champion": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            52,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloud, Planet's Champion: equipped but on seat 1's turn, no double strike or indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloud, Planet's Champion",
+              {
+                "card": "Behemoth Sledge",
+                "attachedTo": "Cloud, Planet's Champion"
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Cloud, Planet's Champion",
+          "lacks": [
+            "double strike",
+            "indestructible"
+          ],
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloud, Planet's Champion unequipped on your turn: no double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloud, Planet's Champion",
+              "Behemoth Sledge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Cloud, Planet's Champion",
+          "lacks": [
+            "double strike",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloud, Planet's Champion: Behemoth Sledge equip {3} costs {1} when it targets Cloud, but not Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cloud, Planet's Champion",
+              "Behemoth Sledge",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Behemoth Sledge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "tapped": "Plains",
+              "is": false
+            }
+          ]
+        },
+        {
+          "activate": "Behemoth Sledge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Cloud, Planet's Champion"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Behemoth Sledge",
+          "to": "Cloud, Planet's Champion"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "chars": "Cloud, Planet's Champion",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    }
+  ]
+}

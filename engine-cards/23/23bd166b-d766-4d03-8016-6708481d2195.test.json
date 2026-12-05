@@ -1,0 +1,271 @@
+{
+  "card": "23bd166b-d766-4d03-8016-6708481d2195",
+  "name": "Raphael, Fiendish Savior",
+  "tests": [
+    {
+      "name": "Raphael: your Dusk Imp gets +1/+1 and lifelink; Grizzly Bears and seat 1's Dusk Imp don't; Raphael flies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Raphael, Fiendish Savior",
+              "Dusk Imp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Dusk Imp"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Dusk Imp@0",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Dusk Imp@0",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "chars": "Dusk Imp@1",
+          "power": 2,
+          "toughness": 1
+        },
+        {
+          "keywords": "Dusk Imp@1",
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Raphael, Fiendish Savior",
+          "has": [
+            "flying"
+          ],
+          "lacks": [
+            "lifelink"
+          ]
+        },
+        {
+          "chars": "Raphael, Fiendish Savior",
+          "power": 4
+        }
+      ]
+    },
+    {
+      "name": "Raphael: your Grizzly Bears died this turn, so the end step makes a Devil token (2/2 lifelink with Raphael)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Raphael, Fiendish Savior",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Devil"
+          ]
+        },
+        {
+          "chars": "Devil",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Devil"
+          ]
+        },
+        {
+          "keywords": "Devil",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Raphael: no creature card went to your graveyard (only Lightning Bolt), no Devil at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Raphael, Fiendish Savior",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Devil"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Raphael's Devil token dies: it deals 1 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Raphael, Fiendish Savior",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Devil"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Devil"
+          ]
+        }
+      ]
+    }
+  ]
+}

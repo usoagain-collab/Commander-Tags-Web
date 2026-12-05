@@ -1,0 +1,257 @@
+{
+  "card": "f627e125-15af-4e53-b34e-82b60e4ec87b",
+  "name": "Tangle",
+  "tests": [
+    {
+      "name": "Tangle: Grizzly Bears' combat damage to seat 1 is prevented; the attacking Bears stay tapped through seat 0's next untap step, the non-attacking tapped Hill Giant untaps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Tangle"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "seat": 0,
+          "pass": true
+        },
+        {
+          "cast": "Tangle",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 3
+              }
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "event": "prevented"
+        }
+      ]
+    },
+    {
+      "name": "Tangle: combat damage between attacking Grizzly Bears and blocking Hill Giant is prevented both ways",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Tangle"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "seat": 0,
+          "pass": true
+        },
+        {
+          "cast": "Tangle",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tangle doesn't prevent noncombat damage: Lightning Bolt still deals 3 after Tangle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tangle",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tangle"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

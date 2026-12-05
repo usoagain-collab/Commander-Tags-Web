@@ -1,0 +1,234 @@
+{
+  "card": "8c1fe337-375a-4add-93b6-0ac39ed72b4f",
+  "name": "Natural Order",
+  "tests": [
+    {
+      "name": "Natural Order: sacrifice green Grizzly Bears (not red Hill Giant), find green Tall Spider (not red Goblin Raider) onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Natural Order"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "library": [
+              "Goblin Raider",
+              "Tall Spider",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Natural Order"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tall Spider"
+              ],
+              "notChoices": [
+                "Goblin Raider",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Tall Spider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tall Spider",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Natural Order"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Goblin Raider",
+            "Island"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Natural Order with no green creature to sacrifice (only Hill Giant and Ornithopter): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Natural Order"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant",
+              "Ornithopter"
+            ],
+            "library": [
+              "Tall Spider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Natural Order"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Natural Order"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Ornithopter"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Natural Order with no green creature card in the library: Grizzly Bears is still sacrificed and nothing enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Natural Order"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Goblin Raider",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Natural Order"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Natural Order"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

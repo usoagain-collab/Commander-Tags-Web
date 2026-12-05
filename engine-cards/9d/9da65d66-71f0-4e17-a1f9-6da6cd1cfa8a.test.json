@@ -1,0 +1,246 @@
+{
+  "card": "9da65d66-71f0-4e17-a1f9-6da6cd1cfa8a",
+  "name": "Scalelord Reckoner",
+  "tests": [
+    {
+      "name": "Scalelord Reckoner targeted by seat 1's Lightning Bolt: destroy seat 1's Trinket (not its Mountain, not your own permanents)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalelord Reckoner",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Scalelord Reckoner"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Charm Bauble",
+                "Scalelord Reckoner"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Scalelord Reckoner",
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scalelord Reckoner: seat 1 targeting your other Dragon (Ancient Dragon) also triggers it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalelord Reckoner",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "damage": "Ancient Dragon",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Scalelord Reckoner: seat 1 targeting your Grizzly Bears (not a Dragon) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scalelord Reckoner",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scalelord Reckoner: your own Shock targeting it doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Scalelord Reckoner",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Scalelord Reckoner"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

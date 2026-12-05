@@ -1,0 +1,205 @@
+{
+  "card": "1f3c3365-7dc8-47e1-b304-2a09aa229292",
+  "name": "Szarel, Genesis Shepherd",
+  "tests": [
+    {
+      "name": "Szarel: sacrificing Grizzly Bears to Ashnod's Altar on your turn puts two +1/+1 counters (Szarel's power) on Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Szarel, Genesis Shepherd",
+              "Ashnod's Altar",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "notChoices": [
+                "Szarel, Genesis Shepherd"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Szarel: sacrificing a token (Treasure) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Szarel, Genesis Shepherd",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Szarel: sacrificing Grizzly Bears during the opponent's turn doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Szarel, Genesis Shepherd",
+              "Ashnod's Altar",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ],
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Szarel has flying and lets you play a Forest from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Szarel, Genesis Shepherd"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Szarel, Genesis Shepherd",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Szarel, Genesis Shepherd"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

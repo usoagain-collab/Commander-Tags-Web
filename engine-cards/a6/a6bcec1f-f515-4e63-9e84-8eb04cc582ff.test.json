@@ -1,0 +1,280 @@
+{
+  "card": "a6bcec1f-f515-4e63-9e84-8eb04cc582ff",
+  "name": "The Seriema",
+  "tests": [
+    {
+      "name": "The Seriema enters: search for a legendary creature card (Ancient Dragon or Lone Legend, not Grizzly Bears) into hand, shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Seriema"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Lone Legend",
+              "Ancient Dragon",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Seriema"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "chars": "The Seriema",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Seriema station: tapping Ancient Dragon (6 power) gives 6 charge counters, not a creature yet; then Grizzly Bears makes 8: a 5/5 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Seriema",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Seriema",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "The Seriema",
+              "kind": "charge",
+              "is": 6
+            },
+            {
+              "tapped": "Ancient Dragon"
+            },
+            {
+              "chars": "The Seriema",
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "keywords": "The Seriema",
+              "lacks": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "The Seriema",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Seriema",
+          "kind": "charge",
+          "is": 8
+        },
+        {
+          "chars": "The Seriema",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "The Seriema",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Seriema (7 charge): other TAPPED legendary creatures you control have indestructible; untapped ones, nonlegendary ones, the opponent's and The Seriema itself don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Seriema",
+                "counters": {
+                  "charge": 7
+                },
+                "tapped": true
+              },
+              {
+                "card": "Lone Legend",
+                "tapped": true
+              },
+              "Ancient Dragon",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Ancient Dragon@0",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Ancient Dragon@1",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "The Seriema",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Seriema station only as a sorcery: refused in the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Seriema",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "The Seriema",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Seriema",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

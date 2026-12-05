@@ -1,0 +1,251 @@
+{
+  "card": "8ba5e97b-3eac-4291-8674-4b402a5554bc",
+  "name": "Viridian Corrupter",
+  "tests": [
+    {
+      "name": "Viridian Corrupter enters: destroy the opponent's Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Viridian Corrupter"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Viridian Corrupter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Viridian Corrupter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Viridian Corrupter with no artifact around: the trigger does nothing, the creature stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Viridian Corrupter"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Viridian Corrupter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Viridian Corrupter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Viridian Corrupter (infect) blocked by Hill Giant: Giant gets two -1/-1 counters instead of damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Viridian Corrupter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Viridian Corrupter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Viridian Corrupter"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Viridian Corrupter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Viridian Corrupter (infect) unblocked: the player loses no life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Viridian Corrupter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Viridian Corrupter": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "keywords": "Viridian Corrupter",
+          "has": [
+            "infect"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "card": "503094aa-6f8f-42c1-ad5a-9305934e5f0c",
+  "name": "Myrel, Shield of Argive",
+  "tests": [
+    {
+      "name": "Myrel attacking with Human Squire beside it (two Soldiers) makes two 1/1 colorless Soldier artifact creature tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myrel, Shield of Argive",
+              "Human Squire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Myrel, Shield of Argive": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Myrel attacking alone (one Soldier, itself) makes one Soldier token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myrel, Shield of Argive",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Myrel, Shield of Argive": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Myrel: during your turn the opponent can't cast Quick Thought, but can still tap an Island for mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Myrel, Shield of Argive",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          },
+          "seat": 1
+        },
+        {
+          "mana": "Island",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "pool": {
+            "U": 1
+          },
+          "seat": 1
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Myrel: during your turn the opponent can't activate Mind Stone's draw ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Myrel, Shield of Argive",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mind Stone",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Mind Stone",
+            "ability": 0
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Myrel: on the opponent's own turn they can cast Quick Thought",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myrel, Shield of Argive"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    }
+  ]
+}

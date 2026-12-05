@@ -1,0 +1,228 @@
+{
+  "card": "fb88fb3d-6a85-4bb1-b316-7f759b45a0fa",
+  "name": "The Chain Veil",
+  "tests": [
+    {
+      "name": "The Chain Veil: at your end step with no loyalty ability activated, you lose 2 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Chain Veil"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Chain Veil: after Gideon's loyalty ability this turn, no life loss at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Chain Veil",
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gideon, Ally of Zendikar",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Chain Veil {4},{T}: Gideon may activate a loyalty ability a second time this turn (two Knight Ally tokens); without it the second is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Chain Veil",
+              {
+                "card": "Gideon, Ally of Zendikar",
+                "counters": {
+                  "loyalty": 4
+                }
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Gideon, Ally of Zendikar",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Gideon, Ally of Zendikar",
+            "ability": 1
+          }
+        },
+        {
+          "activate": "The Chain Veil",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Gideon, Ally of Zendikar",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Knight Ally"
+          ],
+          "count": 8
+        },
+        {
+          "tapped": "The Chain Veil"
+        },
+        {
+          "counters": "Gideon, Ally of Zendikar",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "The Chain Veil: a tapped Chain Veil can't activate its {4},{T} ability (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Chain Veil",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Chain Veil",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Chain Veil: {4} can't be paid with three Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Chain Veil",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Chain Veil",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Chain Veil",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

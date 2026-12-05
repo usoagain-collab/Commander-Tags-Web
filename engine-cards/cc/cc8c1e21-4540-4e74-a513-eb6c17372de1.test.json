@@ -1,0 +1,180 @@
+{
+  "card": "cc8c1e21-4540-4e74-a513-eb6c17372de1",
+  "name": "Within Range",
+  "tests": [
+    {
+      "name": "Within Range enters: two 1/1 red Warrior tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Within Range"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Within Range"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Within Range",
+            "Warrior"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Warrior",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Warrior"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Within Range: I attack seat 1 with two creatures and seat 2 with one; they lose 2 and 1 before damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Within Range",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Hill Giant": "player:1",
+            "Savannah Lions": "player:2"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Within Range: no attack, no life loss",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Within Range",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {}
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

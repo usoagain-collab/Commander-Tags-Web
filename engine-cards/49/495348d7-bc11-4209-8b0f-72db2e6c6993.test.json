@@ -1,0 +1,204 @@
+{
+  "card": "495348d7-bc11-4209-8b0f-72db2e6c6993",
+  "name": "Primeval Herald",
+  "tests": [
+    {
+      "name": "Primeval Herald enters: search for a basic land (Island, not Hill Giant), onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Primeval Herald"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Primeval Herald"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Primeval Herald"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Primeval Herald attacks: search again (Forest), and 3 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Primeval Herald"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Primeval Herald": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Primeval Herald: declining the search leaves the library alone",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Primeval Herald"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Primeval Herald"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "keywords": "Primeval Herald",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

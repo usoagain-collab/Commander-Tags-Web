@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "928d977e-cff0-4e0e-83bb-16d73a754f35",
+  "name": "Gix, Yawgmoth Praetor",
+  "oracleHash": "571c9dd650a4b525",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature"
+            },
+            "to": {
+              "kind": "player",
+              "player": "opponent"
+            },
+            "as": {
+              "source": "src"
+            }
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": {
+                  "controllerOf": "$src"
+                },
+                "pay": [
+                  {
+                    "payLife": 1
+                  }
+                ],
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "draw": {
+                    "amount": 1,
+                    "player": {
+                      "controllerOf": "$src"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{4}{B}{B}{B}",
+            {
+              "discard": {
+                "select": {
+                  "kind": "card"
+                },
+                "count": {
+                  "x": true
+                }
+              }
+            }
+          ],
+          "targets": [
+            {
+              "id": "p",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": {
+                  "topOf": {
+                    "library": "$p",
+                    "count": {
+                      "x": true
+                    }
+                  }
+                },
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "free": true,
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

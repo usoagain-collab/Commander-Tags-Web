@@ -1,0 +1,135 @@
+{
+  "card": "b36accb4-cde6-4b1d-b549-8c975cfa999d",
+  "name": "Vedalken Engineer",
+  "tests": [
+    {
+      "name": "Vedalken Engineer adds two blue for an artifact spell: Ruby Golem cast with it and an Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Vedalken Engineer",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vedalken Engineer",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "U": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "tapped": "Vedalken Engineer"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Vedalken Engineer's mana can't pay for Grizzly Bears (not an artifact spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Vedalken Engineer",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vedalken Engineer",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vedalken Engineer can't tap for mana while summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vedalken Engineer",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Vedalken Engineer",
+            "ability": 0,
+            "color": "U"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Vedalken Engineer",
+          "is": false
+        },
+        {
+          "pool": {
+            "U": 0
+          }
+        }
+      ]
+    }
+  ]
+}

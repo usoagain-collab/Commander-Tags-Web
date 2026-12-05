@@ -1,0 +1,223 @@
+{
+  "card": "ef1e2d3d-e977-4729-9430-eba6242e5dfe",
+  "name": "Rain of Riches",
+  "tests": [
+    {
+      "name": "Rain of Riches: entering creates two Treasure tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rain of Riches"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rain of Riches"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rain of Riches",
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Rain of Riches: Grizzly Bears cast with Treasure mana has cascade and finds Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rain of Riches",
+              "Treasure",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "stack": 2
+        },
+        {
+          "event": "cast",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Rain of Riches: Grizzly Bears cast without Treasure mana has no cascade",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rain of Riches",
+              "Treasure",
+              "Forest",
+              "Mountain"
+            ],
+            "library": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Rain of Riches: only the first Treasure-paid spell each turn gets cascade (the second Grizzly Bears doesn't)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Rain of Riches",
+              "Treasure",
+              "Treasure",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Treasure",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

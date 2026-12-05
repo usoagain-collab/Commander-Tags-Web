@@ -1,0 +1,139 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "18f0cd0b-3e4f-4637-a62e-75dd1b2f3fce",
+  "name": "Claim Jumper",
+  "oracleHash": "c30b5fb2e84b663e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "vigilance"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "if": {
+            "anyPlayer": {
+              "players": "opponents",
+              "as": "p",
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "type": "land",
+                      "controller": "$p"
+                    }
+                  },
+                  ">",
+                  {
+                    "count": {
+                      "type": "land",
+                      "controller": "you"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "effect": [
+            {
+              "let": {
+                "s2": 0
+              }
+            },
+            {
+              "may": {
+                "do": [
+                  {
+                    "search": {
+                      "select": {
+                        "subtype": "Plains"
+                      },
+                      "max": 1,
+                      "as": "a"
+                    }
+                  },
+                  {
+                    "move": {
+                      "objects": "$a",
+                      "to": "battlefield",
+                      "tapped": true
+                    }
+                  }
+                ],
+                "as": "s1"
+              }
+            },
+            {
+              "if": {
+                "anyPlayer": {
+                  "players": "opponents",
+                  "as": "p",
+                  "if": {
+                    "compare": [
+                      {
+                        "count": {
+                          "type": "land",
+                          "controller": "$p"
+                        }
+                      },
+                      ">",
+                      {
+                        "count": {
+                          "type": "land",
+                          "controller": "you"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "do": [
+                      {
+                        "search": {
+                          "select": {
+                            "subtype": "Plains"
+                          },
+                          "max": 1,
+                          "as": "b"
+                        }
+                      },
+                      {
+                        "move": {
+                          "objects": "$b",
+                          "to": "battlefield",
+                          "tapped": true
+                        }
+                      }
+                    ],
+                    "as": "s2"
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "or": [
+                  "$s1",
+                  "$s2"
+                ]
+              },
+              "then": [
+                {
+                  "shuffle": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "card": "aa6c4079-72e1-4b2e-bd26-9399298c6105",
+  "name": "Leyline Immersion",
+  "tests": [
+    {
+      "name": "Leyline Immersion enchants only a legendary creature: Ancient Dragon and Lone Legend are targets, Grizzly Bears isn't; the Dragon gains ward",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Leyline Immersion"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Leyline Immersion"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Leyline Immersion",
+          "to": "Ancient Dragon"
+        },
+        {
+          "keywords": "Ancient Dragon",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leyline Immersion: the enchanted Ancient Dragon taps for five mana in any combination of colors, which casts Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Ancient Dragon",
+              {
+                "card": "Leyline Immersion",
+                "attachedTo": "Ancient Dragon"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ancient Dragon",
+          "ability": 0,
+          "bundle": "{R}{R}{G}{G}{U}"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2,
+                "G": 2,
+                "U": 1
+              }
+            },
+            {
+              "tapped": "Ancient Dragon"
+            }
+          ]
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leyline Immersion: the five mana can't be spent on Mind Stone's activated ability (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              {
+                "card": "Leyline Immersion",
+                "attachedTo": "Ancient Dragon"
+              },
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ancient Dragon",
+          "ability": 0,
+          "bundle": "{G}{G}{G}{G}{G}"
+        },
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Leyline Immersion's ward {2}: the opponent's Murder on the enchanted Ancient Dragon is countered when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              {
+                "card": "Leyline Immersion",
+                "attachedTo": "Ancient Dragon"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

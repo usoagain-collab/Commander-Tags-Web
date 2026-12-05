@@ -1,0 +1,188 @@
+{
+  "card": "194166ad-0179-42a3-86b9-ba7f322ec576",
+  "name": "Blade Splicer",
+  "tests": [
+    {
+      "name": "Blade Splicer enters: a 3/3 colorless Phyrexian Golem artifact creature token with first strike",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blade Splicer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blade Splicer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Phyrexian Golem",
+          "power": 3,
+          "toughness": 3,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Golem"
+          ]
+        },
+        {
+          "keywords": "Phyrexian Golem",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Blade Splicer",
+          "lacks": [
+            "first strike"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Blade Splicer: your Ruby Golem has first strike; the opponent's Ruby Golem and your Grizzly Bears don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blade Splicer",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Ruby Golem@0",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Ruby Golem@1",
+          "lacks": [
+            "first strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blade Splicer: your first-striking Ruby Golem kills a blocking Hill Giant (3/3) and takes no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blade Splicer",
+              "Ruby Golem"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ruby Golem": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Ruby Golem@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "damage": "Ruby Golem",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "card": "893fed41-c144-433f-af88-bc7d419b7fb3",
+  "name": "Burnished Hart",
+  "tests": [
+    {
+      "name": "Burnished Hart: {3}, sacrifice: two basic lands onto the battlefield tapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Burnished Hart",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Plains",
+              "Vault of Whispers"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Burnished Hart",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Burnished Hart"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Vault of Whispers"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Burnished Hart: up to two, so one is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Burnished Hart",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Swamp",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Burnished Hart",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 4
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Burnished Hart: can't activate without {3} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Burnished Hart",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Burnished Hart",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Burnished Hart"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

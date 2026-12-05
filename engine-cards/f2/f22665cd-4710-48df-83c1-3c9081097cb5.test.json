@@ -1,0 +1,333 @@
+{
+  "card": "f22665cd-4710-48df-83c1-3c9081097cb5",
+  "name": "Hedge Shredder",
+  "tests": [
+    {
+      "name": "Hedge Shredder: crew 1, attack, mill two; the milled Forest comes onto the battlefield tapped, Hill Giant stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hedge Shredder",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hedge Shredder",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hedge Shredder": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Hedge Shredder: declining the attack trigger's mill mills nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hedge Shredder",
+              "Elvish Scout"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hedge Shredder",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hedge Shredder": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Hedge Shredder: lands milled by another card (Aftermath Analyst) come onto the battlefield tapped; the creature card stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aftermath Analyst"
+            ],
+            "battlefield": [
+              "Hedge Shredder",
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aftermath Analyst"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Mountain",
+            "Aftermath Analyst"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Hedge Shredder: lands milled from another player's library don't return (only your library to your graveyard)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aftermath Analyst"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Swamp",
+              "Mountain",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hedge Shredder"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Aftermath Analyst"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swamp",
+            "Mountain",
+            "Hill Giant"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Hedge Shredder: crew 1 can't be paid by a 0-power Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hedge Shredder",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hedge Shredder",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

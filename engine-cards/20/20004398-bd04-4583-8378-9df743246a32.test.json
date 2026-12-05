@@ -1,0 +1,233 @@
+{
+  "card": "20004398-bd04-4583-8378-9df743246a32",
+  "name": "Thryx, the Sudden Storm",
+  "tests": [
+    {
+      "name": "Thryx: Big Colossus ({7}) costs {1} less, so six Islands cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Thryx, the Sudden Storm",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Thryx: a spell with mana value 3 (Ruby Golem) gets no discount: two Islands can't cast it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Thryx, the Sudden Storm",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thryx: the opponent's Counterspell can't counter Big Colossus (mana value 7)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Big Colossus"
+            ],
+            "battlefield": [
+              "Thryx, the Sudden Storm",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Big Colossus"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thryx has flash: cast in the opponent's upkeep, a 4/5 flier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thryx, the Sudden Storm"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Thryx, the Sudden Storm",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thryx, the Sudden Storm"
+          ]
+        },
+        {
+          "chars": "Thryx, the Sudden Storm",
+          "power": 4,
+          "toughness": 5
+        },
+        {
+          "keywords": "Thryx, the Sudden Storm",
+          "has": [
+            "flash",
+            "flying"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ]
+    }
+  ]
+}

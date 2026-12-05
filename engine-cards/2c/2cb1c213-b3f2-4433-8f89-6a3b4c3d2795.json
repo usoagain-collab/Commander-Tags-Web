@@ -1,0 +1,116 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795",
+  "name": "Kroxa, Titan of Death's Hunger",
+  "oracleHash": "877b441f3869e797",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "if": {
+                "not": {
+                  "castWith": "escape"
+                }
+              },
+              "then": [
+                {
+                  "sacrifice": {
+                    "object": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "lose": "losers"
+                },
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "player": "$p",
+                      "as": "d"
+                    }
+                  },
+                  {
+                    "let": {
+                      "lose": {
+                        "test": {
+                          "not": {
+                            "exists": {
+                              "is": "$d",
+                              "not": {
+                                "type": "land"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "forEach": {
+                "player": "$losers",
+                "as": "q",
+                "do": [
+                  {
+                    "loseLife": {
+                      "amount": 3,
+                      "player": "$q"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "escape",
+          "cost": [
+            "{B}{B}{R}{R}",
+            {
+              "exile": {
+                "select": {
+                  "zone": "graveyard",
+                  "owner": "you",
+                  "kind": "card",
+                  "other": true
+                },
+                "count": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

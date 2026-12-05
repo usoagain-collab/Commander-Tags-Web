@@ -1,0 +1,260 @@
+{
+  "card": "883a4180-9ede-4249-a4b8-3a29c998fb63",
+  "name": "Tithing Blade // Consuming Sepulcher",
+  "tests": [
+    {
+      "name": "Tithing Blade enters: the opponent sacrifices a creature of their choice (Hill Giant, keeping Grizzly Bears); your Savannah Lions stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tithing Blade"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tithing Blade"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Tithing Blade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tithing Blade craft with creature {4}{B}: exile it and Grizzly Bears from the graveyard; it returns as Consuming Sepulcher",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tithing Blade",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Savannah Lions",
+              "Trinket"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tithing Blade",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Tithing Blade",
+          "is": 1
+        },
+        {
+          "chars": "Tithing Blade",
+          "name": "Consuming Sepulcher"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tithing Blade",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tithing Blade craft {4}{B} with four Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tithing Blade",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tithing Blade",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "face": "Tithing Blade",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consuming Sepulcher at your upkeep: each opponent loses 1 life and you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tithing Blade",
+                "face": 1
+              }
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "card": "5f04d4b0-2c75-4f2d-97d5-96220b624b17",
+  "name": "Queen Allenal of Ruadach",
+  "tests": [
+    {
+      "name": "Queen Allenal's power and toughness count the creatures you control (Queen + Grizzly Bears = 2/2), not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Queen Allenal of Ruadach",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Queen Allenal of Ruadach",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Queen Allenal: Dragon Fodder makes two Goblins plus a 1/1 white Soldier; Queen is 4/4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dragon Fodder"
+            ],
+            "battlefield": [
+              "Queen Allenal of Ruadach",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dragon Fodder"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin",
+            "Soldier"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        },
+        {
+          "chars": "Queen Allenal of Ruadach",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Queen Allenal: tokens the opponent creates (Dragon Fodder) bring no Soldier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Queen Allenal of Ruadach"
+            ]
+          },
+          {
+            "hand": [
+              "Dragon Fodder"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Dragon Fodder"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Soldier"
+          ],
+          "has": [
+            "Goblin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Soldier"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Queen Allenal: noncreature tokens (Hoarding Ogre's Treasure, seed 14 rolls 9) bring no Soldier",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Queen Allenal of Ruadach",
+              "Hoarding Ogre"
+            ]
+          },
+          {}
+        ],
+        "seed": 14
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hoarding Ogre": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "lacks": [
+            "Soldier"
+          ]
+        }
+      ]
+    }
+  ]
+}

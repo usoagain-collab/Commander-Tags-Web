@@ -1,0 +1,81 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ffcffad7-6c33-4265-82c9-04045fdf371b",
+  "name": "Dread Tiller",
+  "oracleHash": "091c61cac1df6391",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "-1/-1",
+                "amount": 1,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "type": "creature",
+              "withCounter": "-1/-1"
+            }
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "anyOf": [
+                    {
+                      "zone": "hand",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": "land"
+                    },
+                    {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": "land"
+                    }
+                  ]
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may put a land card from your hand or graveyard onto the battlefield tapped",
+                "as": "l"
+              }
+            },
+            {
+              "move": {
+                "objects": "$l",
+                "to": "battlefield",
+                "tapped": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

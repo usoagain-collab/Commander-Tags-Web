@@ -1,0 +1,256 @@
+{
+  "card": "8d35cef8-a52d-45fb-8f5f-cccea26826d0",
+  "name": "Wyll's Reversal",
+  "tests": [
+    {
+      "name": "Wyll's Reversal, no creatures (seed 1 rolls 13, so 1-14): Lightning Bolt aimed at me is redirected to seat 1's Hill Giant, no copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wyll's Reversal"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wyll's Reversal"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "dieRolled",
+              "times": 1
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "noEvent": "copied"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Wyll's Reversal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wyll's Reversal with Ancient Dragon (power 6): 13 + 6 = 19, so 15+: Bolt redirected to Hill Giant, then copied and the copy hits seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wyll's Reversal"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wyll's Reversal"
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "event": "copied",
+          "times": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wyll's Reversal can't target a spell with no targets (Quick Thought): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wyll's Reversal"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Wyll's Reversal"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Wyll's Reversal"
+          ]
+        },
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "dieRolled"
+        }
+      ]
+    }
+  ]
+}

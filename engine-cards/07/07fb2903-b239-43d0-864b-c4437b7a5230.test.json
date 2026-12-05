@@ -1,0 +1,220 @@
+{
+  "card": "07fb2903-b239-43d0-864b-c4437b7a5230",
+  "name": "Mirkwood Spider",
+  "tests": [
+    {
+      "name": "Mirkwood Spider attacks: your legendary Ancient Dragon gains deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirkwood Spider",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mirkwood Spider": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ancient Dragon",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirkwood Spider's target: a legendary creature you control only (not Grizzly Bears, not the opponent's Lone Legend)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirkwood Spider",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mirkwood Spider": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Ancient Dragon"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Lone Legend",
+            "Mirkwood Spider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirkwood Spider's own deathtouch kills the blocking Big Colossus (no legendary creature, so the trigger does nothing)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirkwood Spider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mirkwood Spider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Mirkwood Spider@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mirkwood Spider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirkwood Spider's deathtouch for Ancient Dragon lasts until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirkwood Spider",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mirkwood Spider": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ancient Dragon",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

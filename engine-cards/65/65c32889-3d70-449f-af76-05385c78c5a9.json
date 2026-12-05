@@ -1,0 +1,140 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "65c32889-3d70-449f-af76-05385c78c5a9",
+  "name": "Evercoat Ursine",
+  "oracleHash": "60889b44cefecf94",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "trample"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 3,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": 1,
+                "prompt": "Choose a card to exile face down (hideaway)",
+                "as": "hid"
+              }
+            },
+            {
+              "move": {
+                "objects": "$hid",
+                "to": "exile",
+                "faceDown": true,
+                "link": "hideaway"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "random": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 3,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": 1,
+                "prompt": "Choose a card to exile face down (hideaway)",
+                "as": "hid"
+              }
+            },
+            {
+              "move": {
+                "objects": "$hid",
+                "to": "exile",
+                "faceDown": true,
+                "link": "hideaway"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "random": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": "self",
+            "to": {
+              "kind": "player"
+            }
+          },
+          "if": {
+            "exists": {
+              "linked": "hideaway",
+              "zone": "exile"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Play one of the cards exiled with Evercoat Ursine without paying its mana cost?",
+                "do": [
+                  {
+                    "castSpell": {
+                      "objects": {
+                        "select": {
+                          "linked": "hideaway",
+                          "zone": "exile"
+                        }
+                      },
+                      "free": true,
+                      "lands": true,
+                      "optional": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Hideaway 3 twice, written out so both exiled cards stay linked (the keyword's link step replaces the list)."
+}

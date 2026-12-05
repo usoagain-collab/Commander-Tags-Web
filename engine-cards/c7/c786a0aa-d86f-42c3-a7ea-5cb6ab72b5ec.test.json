@@ -1,0 +1,199 @@
+{
+  "card": "c786a0aa-d86f-42c3-a7ea-5cb6ab72b5ec",
+  "name": "Teleportation Circle",
+  "tests": [
+    {
+      "name": "Teleportation Circle: at your end step, flicker your tapped Grizzly Bears; it returns untapped and loses its counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teleportation Circle",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Teleportation Circle: targets an artifact or creature you control only (Trinket yes; opponent's Savannah Lions and your Charm Bauble no)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teleportation Circle",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Grizzly Bears",
+            "Trinket"
+          ],
+          "notChoices": [
+            "Savannah Lions",
+            "Charm Bauble",
+            "Teleportation Circle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teleportation Circle: up to one, choosing no target leaves Grizzly Bears alone",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teleportation Circle",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Teleportation Circle: no trigger at an opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teleportation Circle",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

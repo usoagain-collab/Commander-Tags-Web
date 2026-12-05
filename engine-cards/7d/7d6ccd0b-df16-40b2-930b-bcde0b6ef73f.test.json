@@ -1,0 +1,286 @@
+{
+  "card": "7d6ccd0b-df16-40b2-930b-bcde0b6ef73f",
+  "name": "Journey to Eternity // Atzal, Cave of Eternity",
+  "tests": [
+    {
+      "name": "Journey to Eternity: the enchanted Grizzly Bears dies to Lightning Bolt; it returns, then Journey to Eternity returns transformed into Atzal, Cave of Eternity",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears",
+              {
+                "card": "Journey to Eternity",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Journey to Eternity"
+          ]
+        },
+        {
+          "face": "Journey to Eternity",
+          "is": 1
+        },
+        {
+          "chars": "Journey to Eternity",
+          "name": "Atzal, Cave of Eternity",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Enchantment"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears",
+            "Journey to Eternity"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Journey to Eternity can only enchant a creature you control: seat 1's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Journey to Eternity"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Journey to Eternity"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Journey to Eternity",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Atzal, Cave of Eternity: {T} adds one mana of any color (B)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Journey to Eternity",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Atzal, Cave of Eternity",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Atzal, Cave of Eternity"
+        }
+      ]
+    },
+    {
+      "name": "Atzal, Cave of Eternity: {3}{B}{G}, {T} returns target Grizzly Bears from the graveyard to the battlefield (Trinket isn't a creature card)",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Journey to Eternity",
+                "face": 1
+              },
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Atzal, Cave of Eternity",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Atzal, Cave of Eternity"
+        }
+      ]
+    },
+    {
+      "name": "Atzal, Cave of Eternity: a tapped Atzal can't use its return ability",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Journey to Eternity",
+                "face": 1,
+                "tapped": true
+              },
+              "Swamp",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Atzal, Cave of Eternity",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

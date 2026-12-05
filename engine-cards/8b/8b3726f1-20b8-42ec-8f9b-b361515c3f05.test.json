@@ -1,0 +1,250 @@
+{
+  "card": "8b3726f1-20b8-42ec-8f9b-b361515c3f05",
+  "name": "Restless Fortress",
+  "tests": [
+    {
+      "name": "Restless Fortress enters tapped; on your next turn it taps for {W} (a tapped one can't tap for mana)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Fortress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Fortress"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Restless Fortress"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Restless Fortress",
+            "ability": 0,
+            "color": "W"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Fortress",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Restless Fortress"
+        }
+      ]
+    },
+    {
+      "name": "Restless Fortress enters tapped; on your next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restless Fortress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Restless Fortress"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Restless Fortress",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Restless Fortress"
+        }
+      ]
+    },
+    {
+      "name": "Restless Fortress {2}{W}{B}: becomes a 1/4 white and black Nightmare creature, still a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Fortress",
+              "Plains",
+              "Swamp",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "activate": "Restless Fortress",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Restless Fortress",
+          "power": 1,
+          "toughness": 4,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Nightmare"
+          ],
+          "colors": [
+            "W",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restless Fortress attacks: seat 1 loses 2 life and you gain 2, then 1 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Restless Fortress",
+              "Plains",
+              "Swamp",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "activate": "Restless Fortress",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Restless Fortress": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

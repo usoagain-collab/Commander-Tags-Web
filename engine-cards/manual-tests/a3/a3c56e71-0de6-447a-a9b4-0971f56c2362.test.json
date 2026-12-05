@@ -1,0 +1,130 @@
+{
+  "card": "a3c56e71-0de6-447a-a9b4-0971f56c2362",
+  "name": "Momo, Friendly Flier",
+  "tests": [
+    {
+      "name": "Momo: the first flying creature spell (Sky Drake) costs {1} less, and Momo gets +1/+1 when it enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sky Drake"
+            ],
+            "battlefield": [
+              "Momo, Friendly Flier",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sky Drake"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "chars": "Momo, Friendly Flier",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Momo: the second flying creature spell in a turn costs full",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sky Drake",
+              "Sky Drake"
+            ],
+            "battlefield": [
+              "Momo, Friendly Flier",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sky Drake"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Sky Drake"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Momo doesn't reduce a creature without flying (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Momo, Friendly Flier",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

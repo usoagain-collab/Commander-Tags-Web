@@ -1,0 +1,277 @@
+{
+  "card": "9aace0d3-89e6-4254-b96f-ee3a878f2f91",
+  "name": "Conqueror's Flail",
+  "tests": [
+    {
+      "name": "Conqueror's Flail: +1/+1 for each color among your permanents (green Bears, white Lions = +2/+2; the opponent's red creature doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Conqueror's Flail",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Conqueror's Flail on a colorless Ornithopter with no colored permanents: +0/+0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ornithopter",
+              {
+                "card": "Conqueror's Flail",
+                "attachedTo": "Ornithopter"
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Ornithopter",
+          "power": 0,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Conqueror's Flail attached: the opponent can't cast Quick Thought during your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Conqueror's Flail",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Quick Thought"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought",
+            "seat": 1
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conqueror's Flail unattached: the opponent can cast Quick Thought during your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Conqueror's Flail"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Conqueror's Flail attached: the opponent can cast Quick Thought during their own turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Conqueror's Flail",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Conqueror's Flail: equip {2} attaches it; with one Island it is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conqueror's Flail",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Conqueror's Flail",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Conqueror's Flail",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Conqueror's Flail: equip {2} with two Islands attaches it to Grizzly Bears (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Conqueror's Flail",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Conqueror's Flail",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Conqueror's Flail",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

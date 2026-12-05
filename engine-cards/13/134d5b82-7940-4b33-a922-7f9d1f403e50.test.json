@@ -1,0 +1,188 @@
+{
+  "card": "134d5b82-7940-4b33-a922-7f9d1f403e50",
+  "name": "Lotus Field",
+  "tests": [
+    {
+      "name": "Lotus Field enters tapped; its trigger sacrifices two lands you choose",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lotus Field"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Lotus Field"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Lotus Field"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Island",
+                "Swamp",
+                "Lotus Field"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lotus Field",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lotus Field with only one other land sacrifices itself and that land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lotus Field"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lotus Field"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lotus Field",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lotus Field taps for three mana of one color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lotus Field"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lotus Field",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 3,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Lotus Field"
+        }
+      ]
+    },
+    {
+      "name": "Lotus Field has hexproof",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lotus Field"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Lotus Field",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

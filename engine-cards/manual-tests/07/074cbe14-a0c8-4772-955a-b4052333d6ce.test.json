@@ -1,0 +1,253 @@
+{
+  "card": "074cbe14-a0c8-4772-955a-b4052333d6ce",
+  "name": "Sarkhan, Fireblood",
+  "tests": [
+    {
+      "name": "Sarkhan, Fireblood first +1: discard Hill Giant, then draw a card; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Sarkhan, Fireblood"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan, Fireblood",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "counters": "Sarkhan, Fireblood",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan, Fireblood second +1: {R}{R} that helps cast Ancient Dragon (a Dragon) with four Mountains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Sarkhan, Fireblood",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan, Fireblood",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "counters": "Sarkhan, Fireblood",
+          "kind": "loyalty",
+          "is": 4
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan, Fireblood second +1: its mana can't pay for Hill Giant (not a Dragon), so the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Sarkhan, Fireblood",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan, Fireblood",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        },
+        {
+          "color": "G"
+        },
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan, Fireblood −7 at 7 loyalty: four 5/5 red Dragons with flying; refused at 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sarkhan, Fireblood",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Sarkhan, Fireblood"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sarkhan, Fireblood",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Sarkhan, Fireblood",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dragon"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Dragon",
+          "power": 5,
+          "toughness": 5,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Dragon"
+          ]
+        },
+        {
+          "keywords": "Dragon",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sarkhan, Fireblood"
+          ]
+        },
+        {
+          "counters": "Sarkhan, Fireblood@1",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "card": "3eb5ae68-7f76-4874-80a4-80058b10fc7a",
+  "name": "Caldera Pyremaw",
+  "tests": [
+    {
+      "name": "Caldera Pyremaw: casting Lightning Bolt puts a +1/+1 counter on it, then it deals 4 to the target opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Caldera Pyremaw",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Caldera Pyremaw",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Caldera Pyremaw",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Caldera Pyremaw's trigger targets only an opponent (three players: seats 1 and 2, not you)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Caldera Pyremaw",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "player:1",
+            "player:2"
+          ],
+          "notChoices": [
+            "player:0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caldera Pyremaw: a creature spell (Grizzly Bears) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Caldera Pyremaw",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "counters": "Caldera Pyremaw",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Caldera Pyremaw: the opponent's instant doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Caldera Pyremaw"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "counters": "Caldera Pyremaw",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "card": "c3a68018-9eff-47e6-a612-182886d28fe3",
+  "name": "Mission Briefing",
+  "tests": [
+    {
+      "name": "Mission Briefing: surveil 2 keeps both, choose Lightning Bolt (not Grizzly Bears), cast it from the graveyard; it is exiled, Shock stays uncastable",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mission Briefing"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Shock",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mission Briefing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest",
+              "Plains"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt",
+                "Shock"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Shock"
+              },
+              "is": false
+            },
+            {
+              "top": [
+                "Forest",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mission Briefing",
+            "Shock",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mission Briefing: surveil puts Lightning Bolt into the graveyard, then it's chosen and cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mission Briefing"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain"
+            ],
+            "library": [
+              "Lightning Bolt",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mission Briefing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ],
+            "bottom": [
+              "Lightning Bolt"
+            ]
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mission Briefing: the chosen Lightning Bolt can't be cast on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mission Briefing"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mission Briefing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest",
+              "Plains"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt"
+          },
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

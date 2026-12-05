@@ -1,0 +1,284 @@
+{
+  "card": "904f9e0c-cb7f-4611-8bf7-2e408e8ab237",
+  "name": "Perplex",
+  "tests": [
+    {
+      "name": "Perplex: seat 1 won't discard their hand, so Hill Giant is countered (Forest stays in hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perplex"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Perplex",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "default": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Perplex: seat 1 discards their hand (Forest, Grizzly Bears), so Hill Giant resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perplex"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Perplex",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Perplex transmute {1}{U}{B}: discard it, find a card with mana value 3 (Dusk Imp)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perplex"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Dusk Imp",
+              "Quick Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perplex",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Perplex"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Quick Thought",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dusk Imp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Perplex transmute can't be paid with two lands (rolled back, stays in hand)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Perplex"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp"
+            ],
+            "library": [
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Perplex",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Perplex"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

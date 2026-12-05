@@ -1,0 +1,212 @@
+{
+  "card": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1",
+  "name": "Stranglehold",
+  "tests": [
+    {
+      "name": "Stranglehold: seat 1's Rampant Growth can't search its library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stranglehold"
+            ]
+          },
+          {
+            "hand": [
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Rampant Growth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stranglehold doesn't stop its controller: your Rampant Growth finds a Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "Stranglehold",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Stranglehold: seat 1's Time Warp extra turn is skipped; seat 0 takes the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stranglehold"
+            ]
+          },
+          {
+            "hand": [
+              "Time Warp"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Time Warp"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Stranglehold doesn't skip your own extra turn from Time Warp",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Time Warp"
+            ],
+            "battlefield": [
+              "Stranglehold",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Time Warp"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "turn": {
+            "seat": 1,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

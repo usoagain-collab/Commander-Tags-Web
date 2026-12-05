@@ -1,0 +1,154 @@
+{
+  "card": "be09e83f-6486-4f42-8d2e-416cb95173f9",
+  "name": "Smoldering Crater",
+  "tests": [
+    {
+      "name": "Smoldering Crater enters tapped; next turn taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smoldering Crater"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Smoldering Crater"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Smoldering Crater"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Smoldering Crater"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smoldering Crater: cycling {2} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smoldering Crater"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Smoldering Crater",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Smoldering Crater"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Smoldering Crater: cycling can't be paid with one land: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smoldering Crater"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Smoldering Crater",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Smoldering Crater"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

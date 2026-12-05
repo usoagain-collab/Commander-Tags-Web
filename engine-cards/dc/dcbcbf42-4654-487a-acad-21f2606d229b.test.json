@@ -1,0 +1,242 @@
+{
+  "card": "dcbcbf42-4654-487a-acad-21f2606d229b",
+  "name": "Druid Class",
+  "tests": [
+    {
+      "name": "Druid Class level 1: playing a Forest gains 1 life; a second land the same turn isn't allowed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Druid Class"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "play": "Island"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Druid Class level 2 ({2}{G}): play two lands this turn, gaining 1 life for each",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Druid Class",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Druid Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Island"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Druid Class level 3 ({4}{G}): target Evolving Wilds becomes a 9/9 land creature with haste (seat 1's Mountain isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Druid Class",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Evolving Wilds"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Druid Class",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Druid Class",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Evolving Wilds",
+                "Forest"
+              ],
+              "notChoices": [
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Evolving Wilds"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Evolving Wilds",
+          "power": 9,
+          "toughness": 9,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Evolving Wilds",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Mountain",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Druid Class: level 3 can't be gained before level 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Druid Class",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Druid Class",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "card": "f43e36ea-6bf5-45bd-a4ad-cc507ae45641",
+  "name": "Quandrix Charm",
+  "tests": [
+    {
+      "name": "Quandrix Charm mode 1 counters seat 0's Zombie Thrall when seat 0 declines to pay {2}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Quandrix Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quandrix Charm",
+          "seat": 1
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quandrix Charm"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Quandrix Charm mode 1: seat 0 pays {2} and Zombie Thrall resolves",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Zombie Thrall"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Quandrix Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Zombie Thrall"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quandrix Charm",
+          "seat": 1
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie Thrall"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quandrix Charm"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Quandrix Charm mode 2 destroys seat 1's Charm Bauble; only enchantments are targets (not Trinket or Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quandrix Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quandrix Charm"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quandrix Charm mode 3: Grizzly Bears with a +1/+1 counter has base 5/5, so it's 6/6; back to 3/3 next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quandrix Charm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quandrix Charm"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 6,
+              "toughness": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

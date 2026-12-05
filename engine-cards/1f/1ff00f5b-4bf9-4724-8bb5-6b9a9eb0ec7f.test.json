@@ -1,0 +1,220 @@
+{
+  "card": "1ff00f5b-4bf9-4724-8bb5-6b9a9eb0ec7f",
+  "name": "Replicating Ring",
+  "tests": [
+    {
+      "name": "Replicating Ring {T}: one green",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Replicating Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Replicating Ring",
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Replicating Ring"
+        }
+      ]
+    },
+    {
+      "name": "Replicating Ring tapped: its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Replicating Ring",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Replicating Ring",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replicating Ring at your upkeep: a night counter (1), no tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Replicating Ring"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Replicating Ring",
+          "kind": "night",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Replicating Ring with 7 night counters: the eighth removes them all and makes eight Replicated Ring tokens that tap for any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Replicating Ring",
+                "counters": {
+                  "night": 7
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Replicated Ring",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Replicating Ring",
+          "kind": "night",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Replicated Ring"
+          ],
+          "count": 9
+        },
+        {
+          "chars": "Replicated Ring",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replicating Ring only counts at your own upkeep: the opponent's upkeep adds nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Replicating Ring",
+                "counters": {
+                  "night": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Replicating Ring",
+          "kind": "night",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}

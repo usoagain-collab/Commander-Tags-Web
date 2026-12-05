@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "5049da27-f38b-4fe6-a387-51510bd1f44e",
+  "name": "Nine-Lives Familiar",
+  "oracleHash": "bcc0a65e182dba17",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "if": {
+            "wasCast": true
+          },
+          "with": {
+            "enterWithCounters": {
+              "kind": "revival",
+              "amount": 8
+            }
+          }
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "counters": {
+                  "on": "$o",
+                  "kind": "revival"
+                }
+              },
+              ">=",
+              1
+            ]
+          },
+          "effect": [
+            {
+              "let": {
+                "n": {
+                  "minus": [
+                    {
+                      "counters": {
+                        "on": "$o",
+                        "kind": "revival"
+                      }
+                    },
+                    1
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "returnToBattlefield": {
+                      "objects": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "counters": {
+                        "revival": "$n"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Returned under its owner's control; with 0 counters left (n = 0) it returns with none."
+}

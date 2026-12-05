@@ -1,0 +1,179 @@
+{
+  "card": "f398d222-f8e7-4983-9a77-267adef7f551",
+  "name": "Agatha of the Vile Cauldron",
+  "tests": [
+    {
+      "name": "Agatha's own {4}{R}{G} costs {3}{R}{G} (power 1): five lands pay; Grizzly Bears gets +1/+1, trample and haste, Agatha doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agatha of the Vile Cauldron",
+              "Grizzly Bears",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agatha of the Vile Cauldron",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Agatha of the Vile Cauldron",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Agatha's ability can't be paid with four lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agatha of the Vile Cauldron",
+              "Grizzly Bears",
+              "Mountain",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agatha of the Vile Cauldron",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Agatha with power 3: Poison Dart Frog's {2} costs one mana (not zero), paid by one Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Agatha of the Vile Cauldron",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Poison Dart Frog",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Poison Dart Frog",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Poison Dart Frog",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Agatha with power 3: Poison Dart Frog's ability still costs {1}, so with no mana it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Agatha of the Vile Cauldron",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              {
+                "card": "Poison Dart Frog",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Poison Dart Frog",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "keywords": "Poison Dart Frog",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    }
+  ]
+}

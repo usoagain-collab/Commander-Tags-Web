@@ -1,0 +1,188 @@
+{
+  "card": "01dc86f3-5ebb-4b10-bf68-8fc9f232c724",
+  "name": "Master of the Feast",
+  "tests": [
+    {
+      "name": "Master of the Feast: cast for {1}{B}{B}, a 5/5 flying enchantment creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Master of the Feast"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Master of the Feast"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Master of the Feast",
+          "power": 5,
+          "toughness": 5,
+          "types": [
+            "Enchantment",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Master of the Feast",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Master of the Feast: at the beginning of your upkeep, the opponent (seat 1) draws a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Master of the Feast"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 0,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Master of the Feast with two opponents: seats 1 and 2 each draw one, you draw none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Master of the Feast"
+            ]
+          },
+          {},
+          {}
+        ],
+        "active": 2
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "handSize": 2,
+          "seat": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Master of the Feast doesn't trigger on the opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Master of the Feast"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

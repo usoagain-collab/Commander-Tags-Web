@@ -1,0 +1,162 @@
+{
+  "card": "21ad7067-3210-42d6-9009-0784b2834227",
+  "name": "Bazaar Trader",
+  "tests": [
+    {
+      "name": "Bazaar Trader {T}: seat 1 gains control of your Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bazaar Trader",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bazaar Trader",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Bazaar Trader"
+        }
+      ]
+    },
+    {
+      "name": "Bazaar Trader: your land and artifact can be given, not your enchantment or the opponent's creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bazaar Trader",
+              "Forest",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Bazaar Trader",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest",
+          "controller": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bazaar Trader: a tapped one can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bazaar Trader",
+                "tapped": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Bazaar Trader",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        }
+      ]
+    }
+  ]
+}

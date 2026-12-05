@@ -1,0 +1,248 @@
+{
+  "card": "12d617b1-c95b-4b1c-a586-ccfdf5898b03",
+  "name": "Hexhaven Invigorator",
+  "tests": [
+    {
+      "name": "Hexhaven Invigorator dealt 3 damage by Lightning Bolt: search up to three lands, they enter tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Hexhaven Invigorator",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Grizzly Bears",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hexhaven Invigorator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "damage": "Hexhaven Invigorator",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains",
+                "Island",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hexhaven Invigorator",
+            "Mountain",
+            "Forest",
+            "Plains",
+            "Island"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Swamp"
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Hexhaven Invigorator dealt 2 damage by Shock: up to two, take just one Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Hexhaven Invigorator",
+              "Mountain"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "Hexhaven Invigorator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hexhaven Invigorator has vigilance: attacking doesn't tap it, deals 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hexhaven Invigorator"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hexhaven Invigorator": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hexhaven Invigorator",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "tapped": "Hexhaven Invigorator",
+          "is": false
+        },
+        {
+          "keywords": "Hexhaven Invigorator",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    }
+  ]
+}

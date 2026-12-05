@@ -1,0 +1,182 @@
+{
+  "card": "c40bc9f6-2b72-4ae1-b912-50075af59628",
+  "name": "Remorseful Cleric",
+  "tests": [
+    {
+      "name": "Remorseful Cleric: sacrifice it to exile the opponent's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Remorseful Cleric"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Remorseful Cleric",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1",
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Remorseful Cleric"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Remorseful Cleric"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Remorseful Cleric targeting its own controller: it was sacrificed first, so it's exiled with that graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Remorseful Cleric"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Remorseful Cleric",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant",
+            "Remorseful Cleric"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Remorseful Cleric's ability has no {T}: usable while summoning sick; it has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Remorseful Cleric",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Remorseful Cleric",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "keywords": "Remorseful Cleric",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

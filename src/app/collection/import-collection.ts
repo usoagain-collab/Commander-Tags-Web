@@ -1,20 +1,20 @@
 // Collection import (v2): names resolve through our database (cards rows must exist), printings through Scryfall
 // by id (ManaBox, Archidekt) or set and collector number (Moxfield, plain lists). A printing that names a
 // different card than the line's name is ignored, so the copies count as printing unknown.
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { mergeImported, type ImportedCard, type OwnedRow } from "@/lib/deck/collection";
-import { finishFor, infoOf } from "@/lib/deck/collection-targets";
-import type { CardSummary } from "@/lib/deck/model";
-import { fetchPrintingsById, fetchPrintingsByRef, printingRef } from "@/lib/scryfall/printings";
+import type { Api } from "@/api";
+import { mergeImported, type ImportedCard, type OwnedRow } from "@/core/deck/collection";
+import { finishFor, infoOf } from "@/core/deck/collection-targets";
+import type { CardSummary } from "@/core/deck/model";
+import { fetchPrintingsById, fetchPrintingsByRef, printingRef } from "@/core/scryfall/printings";
 
-export async function resolveImport(supabase: SupabaseClient, parsed: ImportedCard[], progress: (message: string) => void) {
+export async function resolveImport(api: Api, parsed: ImportedCard[], progress: (message: string) => void) {
   progress("Looking up the cards…");
   const names = [...new Set(parsed.map((c) => c.name))];
   const found = new Map<string, string>();
   for (let i = 0; i < names.length; i += 500) {
-    const { data, error } = await supabase.rpc("resolve_card_names", { names: names.slice(i, i + 500) });
+    const { data, error } = await api.cards.resolveNames(names.slice(i, i + 500));
     if (error) throw new Error(`Couldn't look up the cards: ${error.message}`);
-    for (const { input, card } of (data ?? []) as { input: string; card: CardSummary }[]) found.set(input.toLowerCase(), card.oracle_id);
+    for (const { input, card } of (data ?? []) as unknown as { input: string; card: CardSummary }[]) found.set(input.toLowerCase(), card.oracle_id);
   }
 
   const ids = parsed.flatMap((c) => (c.scryfallId ? [c.scryfallId] : []));

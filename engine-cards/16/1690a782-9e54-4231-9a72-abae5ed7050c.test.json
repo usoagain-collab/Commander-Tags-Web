@@ -1,0 +1,216 @@
+{
+  "card": "1690a782-9e54-4231-9a72-abae5ed7050c",
+  "name": "Dread Presence",
+  "tests": [
+    {
+      "name": "Dread Presence: a Swamp enters, first mode: draw a card (Grizzly Bears) and lose 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swamp"
+            ],
+            "battlefield": [
+              "Dread Presence"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Swamp"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dread Presence: a Swamp enters, second mode: 2 damage to the opponent and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swamp"
+            ],
+            "battlefield": [
+              "Dread Presence"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Swamp"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            38
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Dread Presence: the second mode's 2 damage kills the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swamp"
+            ],
+            "battlefield": [
+              "Dread Presence"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Swamp"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dread Presence: a Forest entering, or the opponent's Swamp, doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Dread Presence"
+            ]
+          },
+          {
+            "hand": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Swamp"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

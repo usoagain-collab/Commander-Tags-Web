@@ -1,0 +1,144 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0221330a-3e7a-40aa-9c78-85c88a4c1a53",
+  "name": "Green Sun's Twilight",
+  "oracleHash": "f1c793bf5ddce82e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "reveal": {
+                "top": {
+                  "add": [
+                    {
+                      "x": true
+                    },
+                    1
+                  ]
+                },
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Choose a creature card (optional)",
+                "as": "c"
+              }
+            },
+            {
+              "choose": {
+                "from": {
+                  "minus": [
+                    "$seen",
+                    "$c"
+                  ]
+                },
+                "select": {
+                  "type": "land"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "Choose a land card (optional)",
+                "as": "l"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "x": true
+                  },
+                  ">=",
+                  5
+                ]
+              },
+              "then": [
+                {
+                  "forEach": {
+                    "over": [
+                      "$c",
+                      "$l"
+                    ],
+                    "as": "o",
+                    "do": [
+                      {
+                        "choose": {
+                          "option": [
+                            "battlefield",
+                            "hand"
+                          ],
+                          "prompt": "Put this card onto the battlefield or into your hand",
+                          "as": "dest"
+                        }
+                      },
+                      {
+                        "if": {
+                          "equals": [
+                            "$dest",
+                            "battlefield"
+                          ]
+                        },
+                        "then": [
+                          {
+                            "move": {
+                              "objects": "$o",
+                              "to": "battlefield"
+                            }
+                          }
+                        ],
+                        "else": [
+                          {
+                            "move": {
+                              "objects": "$o",
+                              "to": "hand"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "move": {
+                    "objects": [
+                      "$c",
+                      "$l"
+                    ],
+                    "to": "hand"
+                  }
+                }
+              ]
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "random": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "With X 5 or more each chosen card goes to the battlefield or the hand on its own choice."
+}

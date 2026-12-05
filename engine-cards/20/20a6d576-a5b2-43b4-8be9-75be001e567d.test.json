@@ -1,0 +1,162 @@
+{
+  "card": "20a6d576-a5b2-43b4-8be9-75be001e567d",
+  "name": "Treasure Nabber",
+  "tests": [
+    {
+      "name": "Treasure Nabber: seat 1 taps its Sol Ring for mana, seat 0 gains control of Sol Ring (seat 1 keeps the mana)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Nabber"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Sol Ring",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Sol Ring",
+          "controller": 0
+        },
+        {
+          "pool": {
+            "C": 2
+          },
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasure Nabber: control lasts through seat 0's next turn and returns to seat 1 after it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Nabber"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Sol Ring",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Sol Ring",
+              "controller": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Sol Ring",
+          "controller": 1
+        }
+      ]
+    },
+    {
+      "name": "Treasure Nabber: seat 0 tapping its own Sol Ring, or seat 1 tapping a land, doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Treasure Nabber",
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sol Ring"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Mountain",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Sol Ring",
+          "controller": 0
+        },
+        {
+          "chars": "Mountain",
+          "controller": 1
+        }
+      ]
+    }
+  ]
+}

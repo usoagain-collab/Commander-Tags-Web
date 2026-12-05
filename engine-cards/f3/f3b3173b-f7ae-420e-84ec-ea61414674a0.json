@@ -1,0 +1,38 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f3b3173b-f7ae-420e-84ec-ea61414674a0",
+  "name": "Vengeful Ancestor",
+  "oracleHash": "535445c3a492dc04",
+  "faces": [
+    {
+      "abilities": [
+        { "kind": "keyword", "keyword": "flying" },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              { "event": "enters", "object": "self" },
+              { "event": "attacks", "object": "self" }
+            ]
+          },
+          "targets": [{ "id": "t", "select": { "type": "creature" } }],
+          "effect": [{ "goad": "$t" }]
+        },
+        {
+          "kind": "triggered",
+          "when": { "event": "attacks", "object": { "type": "creature", "goaded": true }, "as": { "object": "a" } },
+          "effect": [
+            {
+              "forEach": {
+                "player": { "controllerOf": "$a" },
+                "as": "cp",
+                "do": [{ "dealDamage": { "amount": 1, "source": "$a", "to": "$cp" } }]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

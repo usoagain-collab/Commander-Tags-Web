@@ -1,0 +1,241 @@
+{
+  "card": "adfcdadd-ddda-477b-8e72-0cae2430fb63",
+  "name": "Baleful Mastery",
+  "tests": [
+    {
+      "name": "Baleful Mastery for {3}{B}: exiles seat 1's Hill Giant, nobody draws",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baleful Mastery"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baleful Mastery"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Baleful Mastery for {1}{B}: exiles seat 1's Hill Giant and an opponent (seat 1) draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baleful Mastery"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baleful Mastery",
+          "via": "alternative"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Baleful Mastery targets a creature or planeswalker (Jace, the Mind Sculptor yes; Trinket and Forest no)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baleful Mastery"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Jace, the Mind Sculptor",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baleful Mastery"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Jace, the Mind Sculptor"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Jace, the Mind Sculptor"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Jace, the Mind Sculptor"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Baleful Mastery's {1}{B} can't be paid with one Swamp: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Baleful Mastery"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Baleful Mastery",
+          "via": "alternative"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Baleful Mastery"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

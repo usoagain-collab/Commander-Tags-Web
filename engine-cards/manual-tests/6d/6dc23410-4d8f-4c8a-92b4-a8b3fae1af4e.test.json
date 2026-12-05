@@ -1,0 +1,217 @@
+{
+  "card": "6dc23410-4d8f-4c8a-92b4-a8b3fae1af4e",
+  "name": "Yasharn, Implacable Earth",
+  "tests": [
+    {
+      "name": "Yasharn enters: basic Forest and basic Plains from the library to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Yasharn, Implacable Earth"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Forest",
+              "Grizzly Bears",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Yasharn, Implacable Earth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Swamp",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Yasharn: Village Rites can't be cast (sacrificing a creature as a cost): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Village Rites"
+            ],
+            "battlefield": [
+              "Yasharn, Implacable Earth",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Village Rites"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Village Rites"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Yasharn: Glass-Cast Heart's ability (pay 1 life) can't be activated: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yasharn, Implacable Earth",
+              "Glass-Cast Heart",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Glass-Cast Heart",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Glass-Cast Heart",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Yasharn: sacrificing a land (Evolving Wilds) is still allowed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yasharn, Implacable Earth",
+              "Evolving Wilds"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Evolving Wilds",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Evolving Wilds"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        }
+      ]
+    }
+  ]
+}

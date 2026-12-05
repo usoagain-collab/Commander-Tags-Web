@@ -1,0 +1,183 @@
+{
+  "card": "3bdc9211-8eff-4b30-8d6f-d26f4087f77f",
+  "name": "Llanowar Scout",
+  "tests": [
+    {
+      "name": "Llanowar Scout {T}: put Forest from your hand onto the battlefield; your land drop is still unused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Llanowar Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Llanowar Scout",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island",
+            "Llanowar Scout"
+          ]
+        },
+        {
+          "tapped": "Llanowar Scout"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Scout: you may put no land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "Llanowar Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Llanowar Scout",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Scout's {T} ability is refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Llanowar Scout",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Llanowar Scout",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Llanowar Scout's {T} ability is refused the turn it arrives (summoning sick)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Llanowar Scout",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Llanowar Scout",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Llanowar Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

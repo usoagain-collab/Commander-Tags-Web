@@ -1,0 +1,181 @@
+{
+  "card": "4abb227a-534e-4300-9009-065a10f10e8a",
+  "name": "Inquisitive Glimmer",
+  "tests": [
+    {
+      "name": "Inquisitive Glimmer: Charm Bauble (enchantment, {1}) costs {0}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Inquisitive Glimmer",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Inquisitive Glimmer: Ancestral Mask ({2}{G}) costs {1}{G}: two Forests are enough",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancestral Mask"
+            ],
+            "battlefield": [
+              "Inquisitive Glimmer",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancestral Mask"
+        },
+        {
+          "targets": [
+            "Inquisitive Glimmer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Ancestral Mask",
+          "to": "Inquisitive Glimmer"
+        }
+      ]
+    },
+    {
+      "name": "Inquisitive Glimmer reduces only generic mana: Ancestral Mask with one Forest is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancestral Mask"
+            ],
+            "battlefield": [
+              "Inquisitive Glimmer",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancestral Mask"
+        },
+        {
+          "targets": [
+            "Inquisitive Glimmer"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancestral Mask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inquisitive Glimmer doesn't reduce your artifact (Trinket) or an opponent's enchantment (Charm Bauble)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Inquisitive Glimmer"
+            ]
+          },
+          {
+            "hand": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Charm Bauble"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack",
+          "times": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "card": "108ae90a-50fa-4cfd-b751-d630e41425fe",
+  "name": "Wrenn and Six",
+  "tests": [
+    {
+      "name": "Wrenn and Six +1: return Forest from my graveyard to hand (Grizzly Bears isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wrenn and Six",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ],
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Six",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Wrenn and Six",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Wrenn and Six +1 with no target (up to one): still +1 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wrenn and Six",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Six",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "counters": "Wrenn and Six",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Wrenn and Six -1: 1 damage kills seat 1's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wrenn and Six",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Six",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "counters": "Wrenn and Six",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Wrenn and Six -1 to seat 1, then a second loyalty ability this turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Wrenn and Six",
+                "counters": {
+                  "loyalty": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wrenn and Six",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Wrenn and Six",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "counters": "Wrenn and Six",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

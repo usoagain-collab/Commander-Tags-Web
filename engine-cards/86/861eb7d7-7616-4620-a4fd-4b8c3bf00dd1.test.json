@@ -1,0 +1,195 @@
+{
+  "card": "861eb7d7-7616-4620-a4fd-4b8c3bf00dd1",
+  "name": "Promising Vein",
+  "tests": [
+    {
+      "name": "Promising Vein taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Promising Vein"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Promising Vein"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Promising Vein {1},{T}, sacrifice: a basic land onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Promising Vein",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Promising Vein",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Promising Vein"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island"
+          ],
+          "lacks": [
+            "Promising Vein"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Promising Vein's search can't be paid with no other mana (its own {T} is part of the cost): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Promising Vein"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Promising Vein",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Promising Vein"
+          ]
+        },
+        {
+          "tapped": "Promising Vein",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Promising Vein's search is refused while Promising Vein is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Promising Vein",
+                "tapped": true
+              },
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Promising Vein",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Promising Vein"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

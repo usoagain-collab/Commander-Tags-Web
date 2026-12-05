@@ -1,0 +1,184 @@
+{
+  "card": "4b033a0a-c1ae-44d7-9662-72cbbfda024b",
+  "name": "Aether Spellbomb",
+  "tests": [
+    {
+      "name": "Aether Spellbomb: {U}, sacrifice: return the opponent's Hill Giant to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Spellbomb",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Spellbomb",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Aether Spellbomb"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Aether Spellbomb: {1}, sacrifice: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Spellbomb",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Spellbomb",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Aether Spellbomb"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Aether Spellbomb: the bounce ability can't be paid with only a Mountain: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Spellbomb",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Spellbomb",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aether Spellbomb"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aether Spellbomb: the draw ability can't be paid with no mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Spellbomb"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Spellbomb",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Aether Spellbomb"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249",
+  "name": "Calix, Guided by Fate",
+  "oracleHash": "3b57f9b0d00002d1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "enchantment",
+              "controller": "you"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "zone": "battlefield"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$t"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "anyOf": [
+                {
+                  "self": true
+                },
+                {
+                  "type": "creature",
+                  "controller": "you",
+                  "is": {
+                    "attachedTo": {
+                      "select": {
+                        "subtype": "Aura",
+                        "zone": "battlefield"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "to": {
+              "kind": "player"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Create a token that's a copy of a nonlegendary enchantment you control?",
+                "onceEachTurn": true,
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "enchantment",
+                        "controller": "you",
+                        "zone": "battlefield",
+                        "not": {
+                          "supertype": "legendary"
+                        }
+                      },
+                      "count": 1,
+                      "prompt": "Choose a nonlegendary enchantment you control to copy",
+                      "as": "e"
+                    }
+                  },
+                  {
+                    "copy": {
+                      "object": "$e"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

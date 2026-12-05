@@ -1,0 +1,260 @@
+{
+  "card": "f7d8b91b-6541-4d3e-af51-7e000eac69c1",
+  "name": "Legion's Landing // Adanto, the First Fort",
+  "tests": [
+    {
+      "name": "Legion's Landing enters: a 1/1 white Vampire token with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legion's Landing"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Legion's Landing"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Vampire",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Vampire",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "face": "Legion's Landing",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Legion's Landing: attacking with three creatures transforms it into Adanto, the First Fort",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion's Landing",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1",
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Legion's Landing",
+          "is": 1
+        },
+        {
+          "chars": "Adanto, the First Fort",
+          "name": "Adanto, the First Fort",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Enchantment"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legion's Landing: attacking with only two creatures doesn't transform it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legion's Landing",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "face": "Legion's Landing",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Adanto, the First Fort: {T} adds {W}; {2}{W}, {T} makes a lifelink Vampire, and can't again while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Legion's Landing",
+                "face": 1
+              },
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "activate": "Legion's Landing",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Vampire",
+              "power": 1,
+              "toughness": 1
+            },
+            {
+              "tapped": "Adanto, the First Fort"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Legion's Landing",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vampire"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Adanto, the First Fort taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Legion's Landing",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Legion's Landing"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Adanto, the First Fort"
+        }
+      ]
+    }
+  ]
+}

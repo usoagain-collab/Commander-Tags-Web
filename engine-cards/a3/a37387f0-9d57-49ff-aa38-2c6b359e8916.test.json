@@ -1,0 +1,200 @@
+{
+  "card": "a37387f0-9d57-49ff-aa38-2c6b359e8916",
+  "name": "Grab the Prize",
+  "tests": [
+    {
+      "name": "Grab the Prize discarding Grizzly Bears (not a land): draw two, 2 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grab the Prize",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grab the Prize"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Grab the Prize"
+          ]
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grab the Prize discarding Forest (a land): draw two, no damage",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grab the Prize",
+              "Grizzly Bears",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grab the Prize"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grab the Prize"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grab the Prize with no other card to discard: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grab the Prize"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grab the Prize"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grab the Prize"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Grab the Prize: 2 damage to each opponent in a 3-player game",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grab the Prize",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grab the Prize"
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

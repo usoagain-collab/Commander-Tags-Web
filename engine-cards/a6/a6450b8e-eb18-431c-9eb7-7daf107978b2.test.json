@@ -1,0 +1,145 @@
+{
+  "card": "a6450b8e-eb18-431c-9eb7-7daf107978b2",
+  "name": "Hordeling Outburst",
+  "tests": [
+    {
+      "name": "Hordeling Outburst creates three 1/1 red Goblin tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hordeling Outburst"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hordeling Outburst"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Goblin",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "R"
+          ],
+          "subtypes": [
+            "Goblin"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hordeling Outburst"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hordeling Outburst is a sorcery: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hordeling Outburst",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "cast": "Hordeling Outburst"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hordeling Outburst"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Hordeling Outburst without {R}{R} (Mountain and two Forests): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hordeling Outburst"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hordeling Outburst"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hordeling Outburst"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

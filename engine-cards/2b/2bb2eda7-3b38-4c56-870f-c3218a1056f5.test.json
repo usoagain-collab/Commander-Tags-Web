@@ -1,0 +1,268 @@
+{
+  "card": "2bb2eda7-3b38-4c56-870f-c3218a1056f5",
+  "name": "Snapcaster Mage",
+  "tests": [
+    {
+      "name": "Snapcaster Mage gives Lightning Bolt in your graveyard flashback {R}; cast it at the opponent, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snapcaster Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snapcaster Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Snapcaster Mage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snapcaster Mage can only target instant or sorcery cards in your own graveyard (Quick Thought, not the opponent's Lightning Bolt)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snapcaster Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snapcaster Mage"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Quick Thought"
+          ],
+          "notChoices": [
+            "Lightning Bolt",
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snapcaster Mage has flash: cast on the opponent's turn with an empty graveyard, its trigger has no target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snapcaster Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Snapcaster Mage"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Snapcaster Mage"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Snapcaster Mage",
+          "has": [
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snapcaster Mage: the flashback lasts only until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Snapcaster Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Snapcaster Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Lightning Bolt",
+                "via": "flashback"
+              },
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Lightning Bolt",
+            "via": "flashback"
+          },
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

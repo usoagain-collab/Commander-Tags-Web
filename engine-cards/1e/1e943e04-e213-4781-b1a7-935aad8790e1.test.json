@@ -1,0 +1,184 @@
+{
+  "card": "1e943e04-e213-4781-b1a7-935aad8790e1",
+  "name": "Intruder Alarm",
+  "tests": [
+    {
+      "name": "Intruder Alarm: tapped creatures (seat 0's Grizzly Bears, seat 1's Hill Giant) stay tapped through untap steps; seat 0's tapped Island untaps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Intruder Alarm",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant",
+              "is": true
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Intruder Alarm: Elvish Scout entering untaps all creatures (seat 0's Grizzly Bears, seat 1's Hill Giant), not the tapped Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Intruder Alarm",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": true
+        },
+        {
+          "tapped": "Forest",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Intruder Alarm: seat 1's Grizzly Bears entering also untaps seat 0's tapped Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Intruder Alarm",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

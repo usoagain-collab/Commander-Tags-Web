@@ -1,0 +1,224 @@
+{
+  "card": "83f2470e-2114-4cd9-ab1a-21b76e9cdf63",
+  "name": "Rumble Arena",
+  "tests": [
+    {
+      "name": "Rumble Arena enters untapped; scry 1 puts Grizzly Bears on the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rumble Arena"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Rumble Arena"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Rumble Arena",
+              "is": false
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "bottom": "Grizzly Bears"
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Rumble Arena: scry 1 keeping Grizzly Bears on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rumble Arena"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Rumble Arena"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Grizzly Bears"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "bottom": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Rumble Arena: {T}: add {C}; it has vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rumble Arena"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Rumble Arena",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Rumble Arena",
+          "is": true
+        },
+        {
+          "keywords": "Rumble Arena",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rumble Arena: {1}, {T}: one mana of any color (Island pays the {1})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rumble Arena",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Rumble Arena",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Rumble Arena",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "Rumble Arena: the {1}, {T} ability can't be paid with no other mana: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rumble Arena"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Rumble Arena",
+            "ability": 1,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rumble Arena",
+          "is": false
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

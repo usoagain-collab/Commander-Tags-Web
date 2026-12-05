@@ -1,0 +1,282 @@
+{
+  "card": "df08ac72-010f-42f8-beb3-6d645c638e1e",
+  "name": "Uthros, Titanic Godcore",
+  "tests": [
+    {
+      "name": "Uthros enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Uthros, Titanic Godcore"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Uthros, Titanic Godcore"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Uthros, Titanic Godcore"
+        }
+      ]
+    },
+    {
+      "name": "Uthros entered tapped: next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Uthros, Titanic Godcore"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Uthros, Titanic Godcore"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Uthros, Titanic Godcore",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Uthros, Titanic Godcore"
+        }
+      ]
+    },
+    {
+      "name": "Uthros station: tap Hill Giant (power 3), Uthros gets 3 charge counters; Grizzly Bears stays untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uthros, Titanic Godcore",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Uthros, Titanic Godcore",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Uthros, Titanic Godcore",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "tapped": "Uthros, Titanic Godcore",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Uthros station: a summoning-sick Hill Giant can be tapped for it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uthros, Titanic Godcore",
+              {
+                "card": "Hill Giant",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Uthros, Titanic Godcore",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Uthros, Titanic Godcore",
+          "kind": "charge",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Uthros station only as a sorcery: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Uthros, Titanic Godcore",
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Uthros, Titanic Godcore",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Uthros, Titanic Godcore",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Uthros with 12 charge counters: {U},{T} adds {U} for each of 3 artifacts",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Uthros, Titanic Godcore",
+                "counters": {
+                  "charge": 12
+                }
+              },
+              "Island",
+              "Trinket",
+              "Trinket",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Uthros, Titanic Godcore",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 3
+          }
+        },
+        {
+          "tapped": "Uthros, Titanic Godcore"
+        }
+      ]
+    },
+    {
+      "name": "Uthros with 11 charge counters: the {U},{T} ability isn't there",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Uthros, Titanic Godcore",
+                "counters": {
+                  "charge": 11
+                }
+              },
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "refused": {
+            "mana": "Uthros, Titanic Godcore",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Uthros, Titanic Godcore",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

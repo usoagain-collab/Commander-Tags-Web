@@ -1,0 +1,243 @@
+{
+  "card": "e91240bc-4a13-4131-9379-5ddac6555f4a",
+  "name": "Adaptive Omnitool",
+  "tests": [
+    {
+      "name": "Adaptive Omnitool equip {3}: Grizzly Bears gets +1/+1 per artifact seat 0 controls (Omnitool, Sol Ring, Trinket = 5/5; seat 1's Trinket doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adaptive Omnitool",
+              "Grizzly Bears",
+              "Sol Ring",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Adaptive Omnitool",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Adaptive Omnitool",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Adaptive Omnitool: equipped Grizzly Bears attacks; of the top six, artifacts (Sol Ring, Trinket) are offered, not Grizzly Bears or Island; Sol Ring to hand, the rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Adaptive Omnitool",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Island",
+              "Sol Ring",
+              "Grizzly Bears",
+              "Trinket",
+              "Island",
+              "Island",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sol Ring"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 6
+        },
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Adaptive Omnitool: no artifact among the top six Islands; all six go to the bottom, Sol Ring (seventh) ends on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Adaptive Omnitool",
+                "attachedTo": "Grizzly Bears"
+              }
+            ],
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Sol Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "top": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Adaptive Omnitool equip {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adaptive Omnitool",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Adaptive Omnitool",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Adaptive Omnitool",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        }
+      ]
+    }
+  ]
+}

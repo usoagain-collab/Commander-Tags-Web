@@ -1,0 +1,151 @@
+{
+  "card": "e90a1381-c9c1-4f57-928c-5d19dc065274",
+  "name": "Shivan Gorge",
+  "tests": [
+    {
+      "name": "Shivan Gorge taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shivan Gorge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shivan Gorge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shivan Gorge {2}{R},{T}: 1 damage to each opponent, not you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shivan Gorge",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shivan Gorge",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Shivan Gorge"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shivan Gorge's ability can't be paid with two Mountains (it taps itself for the cost): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shivan Gorge",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shivan Gorge",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Shivan Gorge",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Shivan Gorge: a tapped one can't use its damage ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shivan Gorge",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shivan Gorge",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

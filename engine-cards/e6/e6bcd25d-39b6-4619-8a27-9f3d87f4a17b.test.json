@@ -1,0 +1,276 @@
+{
+  "card": "e6bcd25d-39b6-4619-8a27-9f3d87f4a17b",
+  "name": "Hero's Blade",
+  "tests": [
+    {
+      "name": "Hero's Blade: your legendary Lone Legend enters, you attach the Blade; Lone Legend is 4/3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Hero's Blade",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hero's Blade",
+          "to": "Lone Legend"
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 4,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Hero's Blade: declining the attach leaves it unattached and Lone Legend 1/1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Hero's Blade",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hero's Blade",
+          "to": null
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Hero's Blade: a nonlegendary Grizzly Bears entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hero's Blade",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "trigger"
+        },
+        {
+          "attached": "Hero's Blade",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Hero's Blade: a legendary Lone Legend entering under seat 1's control doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hero's Blade"
+            ]
+          },
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "trigger"
+        },
+        {
+          "attached": "Hero's Blade",
+          "to": null
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hero's Blade: equip {4} onto Grizzly Bears makes it 5/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hero's Blade",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hero's Blade",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Hero's Blade",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 5,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Hero's Blade: equip {4} can't be paid with three Islands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hero's Blade",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hero's Blade",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Hero's Blade",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

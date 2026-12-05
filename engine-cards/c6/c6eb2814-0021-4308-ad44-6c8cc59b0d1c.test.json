@@ -1,0 +1,162 @@
+{
+  "card": "c6eb2814-0021-4308-ad44-6c8cc59b0d1c",
+  "name": "Drifting Meadow",
+  "tests": [
+    {
+      "name": "Drifting Meadow enters tapped; on the next turn it taps for {W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drifting Meadow"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Drifting Meadow"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Drifting Meadow"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Drifting Meadow",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 0,
+            "B": 0,
+            "R": 0,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Drifting Meadow"
+        }
+      ]
+    },
+    {
+      "name": "Drifting Meadow cycling {2}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drifting Meadow"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drifting Meadow",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Drifting Meadow"
+              ]
+            },
+            {
+              "tapped": "Island"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Drifting Meadow cycling can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Drifting Meadow"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drifting Meadow",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Drifting Meadow"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

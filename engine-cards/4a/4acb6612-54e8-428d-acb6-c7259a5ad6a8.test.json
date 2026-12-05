@@ -1,0 +1,174 @@
+{
+  "card": "4acb6612-54e8-428d-acb6-c7259a5ad6a8",
+  "name": "Eladamri's Call",
+  "tests": [
+    {
+      "name": "Eladamri's Call: a creature card from the library to hand, revealed, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eladamri's Call"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Charm Bauble",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eladamri's Call"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eladamri's Call"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eladamri's Call is an instant: cast on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eladamri's Call"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Eladamri's Call",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eladamri's Call with no creature in the library finds nothing and still shuffles",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eladamri's Call"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eladamri's Call"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eladamri's Call"
+          ]
+        }
+      ]
+    }
+  ]
+}

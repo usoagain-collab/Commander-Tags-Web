@@ -1,0 +1,221 @@
+{
+  "card": "ad5d3e7e-bf8c-4fa3-a81e-1523aec2585f",
+  "name": "Toph, Earthbending Master",
+  "tests": [
+    {
+      "name": "Toph: landfall gives an experience counter; attacking earthbends 1: Plains becomes a 1/1 creature land with haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, Earthbending Master",
+              "Plains",
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears",
+                "Toph, Earthbending Master"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Plains",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph with no experience counters: earthbend 0 makes Plains a 0/0 that dies and returns tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, Earthbending Master",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "chars": "Plains",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph: an opponent's land entering gives no experience (earthbend 0 again)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, Earthbending Master",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

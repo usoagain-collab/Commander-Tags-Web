@@ -1,0 +1,201 @@
+{
+  "card": "41623eab-38b5-4058-8de2-e6b8706de7a2",
+  "name": "Otepec Huntmaster",
+  "tests": [
+    {
+      "name": "Otepec Huntmaster: Thrashing Brontodon ({1}{G}{G}, a Dinosaur) costs {1} less, cast with two Forests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thrashing Brontodon"
+            ],
+            "battlefield": [
+              "Otepec Huntmaster",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thrashing Brontodon"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Otepec Huntmaster doesn't reduce a non-Dinosaur: Hill Giant ({3}{R}) with three Mountains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Otepec Huntmaster",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Otepec Huntmaster {T}: a summoning-sick Thrashing Brontodon (only Dinosaurs are offered) gains haste and attacks for 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Otepec Huntmaster",
+              {
+                "card": "Thrashing Brontodon",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Otepec Huntmaster",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Thrashing Brontodon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Otepec Huntmaster"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Thrashing Brontodon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Thrashing Brontodon",
+              "has": [
+                "haste"
+              ]
+            },
+            {
+              "tapped": "Otepec Huntmaster"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thrashing Brontodon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Otepec Huntmaster: a tapped Huntmaster can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Otepec Huntmaster",
+                "tapped": true
+              },
+              "Thrashing Brontodon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Otepec Huntmaster",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

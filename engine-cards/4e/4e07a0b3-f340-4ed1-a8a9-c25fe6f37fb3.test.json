@@ -1,0 +1,291 @@
+{
+  "card": "4e07a0b3-f340-4ed1-a8a9-c25fe6f37fb3",
+  "name": "Saryth, the Viper's Fang",
+  "tests": [
+    {
+      "name": "Saryth: your untapped Grizzly Bears has hexproof, your tapped Savannah Lions has deathtouch; Saryth itself neither; the opponent's Hill Giant neither",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Saryth, the Viper's Fang",
+              "Grizzly Bears",
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ],
+          "lacks": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "deathtouch"
+          ],
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Saryth, the Viper's Fang",
+          "lacks": [
+            "hexproof",
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saryth: an opponent's Murder can target Saryth and tapped Savannah Lions, not untapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Saryth, the Viper's Fang",
+              "Grizzly Bears",
+              {
+                "card": "Savannah Lions",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Saryth, the Viper's Fang",
+            "Savannah Lions"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saryth: attacking taps Grizzly Bears, giving it deathtouch: it kills the blocking Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Saryth, the Viper's Fang",
+                "sick": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saryth {1},{T}: untap another target creature or land you control (the tapped Forest); not itself, not the opponent's",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Saryth, the Viper's Fang",
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Saryth, the Viper's Fang",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Forest",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Saryth, the Viper's Fang",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Saryth, the Viper's Fang"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Saryth: tapped, the untap ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Saryth, the Viper's Fang",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Saryth, the Viper's Fang",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

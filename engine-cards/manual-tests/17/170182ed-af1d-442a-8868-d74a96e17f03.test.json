@@ -1,0 +1,141 @@
+{
+  "card": "170182ed-af1d-442a-8868-d74a96e17f03",
+  "name": "Ramses, Assassin Lord",
+  "tests": [
+    {
+      "name": "Ramses: your other Assassin (Royal Assassin) gets +1/+1; not Ramses, not seat 1's Royal Assassin",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ramses, Assassin Lord",
+              "Royal Assassin",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Royal Assassin"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Royal Assassin@0",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Royal Assassin@1",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Ramses, Assassin Lord",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Ramses, Assassin Lord",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ramses attacks seat 1 (4 life) and kills them: seat 1 was attacked by an Assassin you controlled, so you win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ramses, Assassin Lord"
+            ]
+          },
+          {
+            "life": 4
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ramses, Assassin Lord": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "winner": 0
+        }
+      ]
+    },
+    {
+      "name": "Ramses: seat 1 dies to Lightning Bolt without being attacked: you don't win, the game goes on",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ramses, Assassin Lord",
+              "Mountain"
+            ]
+          },
+          {
+            "life": 3
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "card": "a51ec70d-1356-4403-a858-b99445bac54a",
+  "name": "Predator Ooze",
+  "tests": [
+    {
+      "name": "Predator Ooze attacks: +1/+1 counter before damage, deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Predator Ooze"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Predator Ooze": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Predator Ooze",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "counters": "Predator Ooze",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Predator Ooze is indestructible: survives Wrath of God, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Predator Ooze",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Predator Ooze"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Predator Ooze kills the blocking Grizzly Bears: attack counter plus a counter for the creature it damaged dying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Predator Ooze",
+                "counters": {
+                  "+1/+1": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Predator Ooze": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Predator Ooze@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Predator Ooze",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "chars": "Predator Ooze",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

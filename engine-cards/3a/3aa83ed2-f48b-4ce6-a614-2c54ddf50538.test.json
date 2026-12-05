@@ -1,0 +1,202 @@
+{
+  "card": "3aa83ed2-f48b-4ce6-a614-2c54ddf50538",
+  "name": "The One Ring",
+  "tests": [
+    {
+      "name": "indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The One Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "The One Ring",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cast it: you gain protection from everything, so an opponent can't target you",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The One Ring"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Burst Lightning"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The One Ring"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Burst Lightning",
+          "seat": 1
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The One Ring"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "{T}: a burden counter, then draw one card for each burden counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The One Ring",
+                "counters": {
+                  "burden": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The One Ring",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The One Ring",
+          "kind": "burden",
+          "is": 3
+        },
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "tapped": "The One Ring"
+        }
+      ]
+    },
+    {
+      "name": "your upkeep: lose 1 life per burden counter; not on an opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The One Ring",
+                "counters": {
+                  "burden": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "card": "508f9e7e-2ff7-4593-b0a9-0612d7b5d646",
+  "name": "Desert of the Mindful",
+  "tests": [
+    {
+      "name": "Desert of the Mindful enters tapped; next turn taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Mindful"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the Mindful"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Desert of the Mindful"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Desert of the Mindful"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Mindful: cycling {1}{U} discards it and draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Mindful"
+            ],
+            "battlefield": [
+              "Island",
+              "Plains"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Mindful",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Desert of the Mindful"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Mindful: cycling can't be paid without blue mana (two Plains): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Mindful"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Mindful",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Desert of the Mindful"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

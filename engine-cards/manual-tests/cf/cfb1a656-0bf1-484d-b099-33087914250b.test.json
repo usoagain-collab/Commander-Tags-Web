@@ -1,0 +1,297 @@
+{
+  "card": "cfb1a656-0bf1-484d-b099-33087914250b",
+  "name": "HELIOS One",
+  "tests": [
+    {
+      "name": "HELIOS One taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "HELIOS One"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "HELIOS One",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "HELIOS One"
+        }
+      ]
+    },
+    {
+      "name": "HELIOS One: {1}, {T} gives an energy counter; next turn pay X=1 energy, {3}, {T}, sacrifice it: destroy the opponent's Trinket (mana value 1; Ornithopter, mana value 0, isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "HELIOS One",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "HELIOS One",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "HELIOS One"
+            },
+            {
+              "event": "counters"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "HELIOS One",
+          "ability": 1
+        },
+        {
+          "x": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Ornithopter",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "HELIOS One"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HELIOS One with X=0 (no energy needed): destroys the opponent's Ornithopter (mana value 0), not Trinket",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "HELIOS One",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "HELIOS One",
+          "ability": 1
+        },
+        {
+          "x": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "HELIOS One"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HELIOS One's destroy ability is sorcery speed: refused while Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "HELIOS One",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "HELIOS One",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "HELIOS One"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped HELIOS One can't use {1}, {T}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "HELIOS One",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "HELIOS One",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "card": "8255a797-ddd3-4db0-a3f5-dd8f38c3b908",
+  "name": "Captain America's Shield",
+  "tests": [
+    {
+      "name": "Captain America's Shield: equipped Grizzly Bears is 2/10 with vigilance; the Shield is indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Captain America's Shield",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 10
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Captain America's Shield",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Captain America's Shield: equipped Grizzly Bears attacks, taps the defending player's Hill Giant (not your Savannah Lions), stays untapped and deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Captain America's Shield",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "tapped": "Grizzly Bears",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Captain America's Shield: equip {2} with two Islands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain America's Shield",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Captain America's Shield",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Captain America's Shield",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 10
+        }
+      ]
+    },
+    {
+      "name": "Captain America's Shield: equip {2} with one Island is rolled back; Disenchant doesn't destroy the indestructible Shield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Captain America's Shield",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Captain America's Shield",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            },
+            {
+              "attached": "Captain America's Shield",
+              "to": null
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disenchant@1",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Captain America's Shield"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Captain America's Shield"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Disenchant"
+          ]
+        }
+      ]
+    }
+  ]
+}

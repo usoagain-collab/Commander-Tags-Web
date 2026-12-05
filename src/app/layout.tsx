@@ -1,30 +1,46 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Cinzel, Fraunces, Inter } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
-import { getProfileLook } from "@/lib/supabase/profile";
+import { LookSync } from "@/components/look-sync";
+import { HEAD_SCRIPT } from "@/lib/look/look";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-cinzel", display: "swap" });
+// Redesign (Dec 4, 2026): Bricolage Grotesque for titles, Atkinson Hyperlegible Next for text (built for legibility;
+// it writes zero with a slash). Was Fraunces + Inter (option E, Nov 20, 2026).
+// next/font has no fallback metrics for Atkinson Hyperlegible Next yet, so it skips the size-matched fallback.
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-body", display: "swap", adjustFontFallback: false });
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap", axes: ["opsz", "wdth"] });
 
 export const metadata: Metadata = {
   title: "Deck Genome",
   description: "Build Commander decks by what cards do. Role targets, tag-driven suggestions and a goldfish table.",
 };
 
-export default async function RootLayout({
+/** Browser chrome follows the page background (both looks). */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#161a2b" },
+    { media: "(prefers-color-scheme: light)", color: "#eef0f6" },
+  ],
+};
+
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Set on the server, so a light-mode user never sees a dark flash while the page loads.
-  const { theme } = await getProfileLook();
+  // No database read here (refactor M2, Dec 1, 2026), so pages without their own user data are built once and served
+  // from the edge. The head script sets the theme and the signed-in look from cookies before the first paint
+  // (src/lib/look/look.ts), which is why <html> may differ from the server's and skips the hydration check.
   return (
-    <html lang="en" data-theme={theme} className={`${inter.variable} ${fraunces.variable} ${cinzel.variable}`}>
+    <html lang="en" data-theme="dark" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
       <body className="antialiased min-h-screen flex flex-col">
+        <LookSync />
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <footer className="space-y-1.5 px-6 py-4 text-xs leading-relaxed opacity-70">

@@ -1,0 +1,127 @@
+{
+  "card": "d12cfd46-73c2-4206-9a10-0d2e7d6ac87e",
+  "name": "Balan, Wandering Knight",
+  "tests": [
+    {
+      "name": "Balan {1}{W}: attaches both your Equipment (one from Grizzly Bears) to Balan, which gets double strike; the opponent's Equipment stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balan, Wandering Knight",
+              "Grizzly Bears",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Lightning Greaves",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lightning Greaves",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Balan, Wandering Knight",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swiftfoot Boots",
+          "to": "Balan, Wandering Knight"
+        },
+        {
+          "attached": "Lightning Greaves@0",
+          "to": "Balan, Wandering Knight"
+        },
+        {
+          "attached": "Lightning Greaves@1",
+          "to": null
+        },
+        {
+          "keywords": "Balan, Wandering Knight",
+          "has": [
+            "double strike",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Balan with one Equipment has first strike but not double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balan, Wandering Knight",
+              {
+                "card": "Swiftfoot Boots",
+                "attachedTo": "Balan, Wandering Knight"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Balan, Wandering Knight",
+          "has": [
+            "first strike",
+            "haste"
+          ],
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Balan's {1}{W} ability with one Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Balan, Wandering Knight",
+              "Swiftfoot Boots",
+              "Lightning Greaves",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Balan, Wandering Knight",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Swiftfoot Boots",
+          "to": null
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

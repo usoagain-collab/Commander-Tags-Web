@@ -1,0 +1,255 @@
+{
+  "card": "aed1f0cd-8df8-415f-afd6-ccfd12234334",
+  "name": "The Rollercrusher Ride",
+  "tests": [
+    {
+      "name": "The Rollercrusher Ride X=2: 2 damage to each of seat 1's Grizzly Bears (dies) and Hill Giant (survives)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Rollercrusher Ride"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Rollercrusher Ride"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Rollercrusher Ride"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Rollercrusher Ride X=1: up to one target, so two targets are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Rollercrusher Ride"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "The Rollercrusher Ride"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "targets": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Grizzly Bears",
+          "is": 1
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "The Rollercrusher Ride delirium (instant, sorcery, artifact, creature in graveyard): Lightning Bolt deals 6 to seat 1, but Hill Giant's combat damage isn't doubled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "The Rollercrusher Ride",
+              "Mountain",
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Slow Thought",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            31
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Rollercrusher Ride without delirium (only three card types in graveyard): Lightning Bolt deals 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "The Rollercrusher Ride",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Slow Thought",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

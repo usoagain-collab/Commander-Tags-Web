@@ -1,0 +1,210 @@
+{
+  "card": "05c2dec2-d2f7-4036-b91f-4fccba10a8bb",
+  "name": "Back to Basics",
+  "tests": [
+    {
+      "name": "Back to Basics: tapped nonbasic lands (yours and seat 1's) stay tapped; basics and Trinket untap",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Back to Basics",
+              {
+                "card": "Reliquary Tower",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              },
+              {
+                "card": "Trinket",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Exotic Orchard",
+                "tapped": true
+              },
+              {
+                "card": "Mountain",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Exotic Orchard"
+            },
+            {
+              "tapped": "Mountain",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Reliquary Tower"
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Exotic Orchard"
+        }
+      ]
+    },
+    {
+      "name": "Back to Basics cast for {2}{U}; Reliquary Tower tapped for {C} stays tapped next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Back to Basics"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Reliquary Tower"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Back to Basics"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Reliquary Tower"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Back to Basics"
+          ]
+        },
+        {
+          "tapped": "Reliquary Tower"
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Without Back to Basics in play (removed by Disenchant), Reliquary Tower untaps normally",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Back to Basics",
+              "Plains",
+              "Plains",
+              {
+                "card": "Reliquary Tower",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Back to Basics"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Reliquary Tower",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Back to Basics"
+          ]
+        }
+      ]
+    }
+  ]
+}

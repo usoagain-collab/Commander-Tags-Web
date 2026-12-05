@@ -1,0 +1,208 @@
+{
+  "card": "05f15b7b-28bf-4b63-a4ca-b57712a1a66a",
+  "name": "Cactusfolk Sureshot",
+  "tests": [
+    {
+      "name": "Cactusfolk Sureshot: at your beginning of combat, Big Colossus (power 7) gains trample and haste and attacks; Hill Giant (3) and Sureshot itself don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cactusfolk Sureshot",
+              "Hill Giant",
+              {
+                "card": "Big Colossus",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Big Colossus",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "trample",
+                "haste"
+              ]
+            },
+            {
+              "keywords": "Cactusfolk Sureshot",
+              "lacks": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cactusfolk Sureshot doesn't trigger at the opponent's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cactusfolk Sureshot",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Big Colossus",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cactusfolk Sureshot has reach; ward {2}: the opponent's Murder is countered when they decline to pay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cactusfolk Sureshot"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Cactusfolk Sureshot",
+              "has": [
+                "reach",
+                "ward"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Murder",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Cactusfolk Sureshot"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cactusfolk Sureshot"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Murder"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

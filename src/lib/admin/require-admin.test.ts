@@ -5,7 +5,7 @@ const OTHER = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 
 const user = vi.hoisted(() => ({ current: null as { id: string } | null }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/supabase/user", () => ({ getCurrentUser: async () => user.current }));
+vi.mock("@/api/server", () => ({ getCurrentUser: async () => user.current }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");

@@ -1,11 +1,11 @@
 "use client";
 
-import type { Splits } from "@/lib/deck/splits";
+import type { Splits } from "@/core/deck/splits";
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { BOARD_LABELS, BOARDS, type CardSummary, type Change, type Entries, type Printings } from "@/lib/deck/model";
-import { foilFor } from "@/lib/deck/printing";
-import { fetchPrintingsByRef, printingRef } from "@/lib/scryfall/printings";
+import { browserApi } from "@/api/browser";
+import { BOARD_LABELS, BOARDS, type CardSummary, type Change, type Entries, type Printings } from "@/core/deck/model";
+import { foilFor } from "@/core/deck/printing";
+import { fetchPrintingsByRef, printingRef } from "@/core/scryfall/printings";
 import {
   EXPORT_FORMATS,
   EXPORT_NOTES,
@@ -16,7 +16,8 @@ import {
   type IgnoredLine,
   type ImportReport,
   type ParsedLine,
-} from "@/lib/deck/text-format";
+} from "@/core/deck/text-format";
+import { X } from "@/components/icons/x";
 
 type ImportProps = {
   entries: Entries;
@@ -46,7 +47,7 @@ type Lookup = {
 };
 
 export function ImportPanel({ entries, printings, deckCards, onApply, onClose }: ImportProps) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const deckHasCards = Object.keys(entries).length > 0;
   const [text, setText] = useState("");
   const [mode, setMode] = useState<"add" | "replace">(deckHasCards ? "add" : "replace");
@@ -59,7 +60,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
     setError(null);
     const { lines, ignored } = parseDeckText(text);
     const names = [...new Set(lines.map((l) => l.name))];
-    const { data, error } = await supabase.rpc("resolve_card_names", { names });
+    const { data, error } = await api.cards.resolveNames(names);
     if (error) {
       setBusy(false);
       setError(`Couldn't look up the cards: ${error.message}`);
@@ -74,7 +75,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
       named.length ? fetchPrintingsByRef(named).catch(() => null) : Promise.resolve(new Map()),
       Promise.all(
         missing.map(async (n) => {
-          const { data } = await supabase.rpc("fuzzy_card_names", { q: n, lim: 1, p_identity: null, p_any_legality: true, p_commanders_only: false });
+          const { data } = await api.cards.fuzzyNames({ q: n, lim: 1, p_identity: null, p_any_legality: true, p_commanders_only: false });
           const hit = ((data ?? []) as CardSummary[])[0];
           return hit ? ([n.toLowerCase(), hit] as const) : null;
         }),
@@ -126,6 +127,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
         }}
         rows={10}
         spellCheck={false}
+        aria-label="Deck list"
         placeholder={"Commander\n1 Meren of Clan Nel Toth\n\nDeck\n1 Sol Ring\n30 Forest"}
         className="mt-3 w-full rounded-md border border-foreground/20 bg-transparent p-3 font-mono text-sm"
       />
@@ -169,7 +171,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
                       <>
                         {" "}
                         · Did you mean{" "}
-                        <button type="button" onClick={() => accept(l.name.toLowerCase())} className="min-h-8 font-medium text-gold underline">
+                        <button type="button" onClick={() => accept(l.name.toLowerCase())} className="min-h-8 font-medium text-accent underline">
                           {guess.name}
                         </button>
                         ?
@@ -181,7 +183,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
             </Problem>
           )}
           {preview.report.offColor.length > 0 && (
-            <Problem title={`Outside your commander's colors (${preview.report.offColor.length}), will be added with a ⚠`}>
+            <Problem title={`Outside your commander's colors (${preview.report.offColor.length}), will be added with a warning`}>
               {preview.report.offColor.map((name) => (
                 <li key={name}>{name}</li>
               ))}
@@ -218,7 +220,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
           <button
             onClick={check}
             disabled={busy || !text.trim()}
-            className="rounded-md bg-gold px-4 py-2 text-sm font-medium text-gold-ink disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50"
           >
             {busy ? "Looking up cards…" : "Check list"}
           </button>
@@ -226,7 +228,7 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
           <button
             onClick={() => onApply(preview.change, preview.cards)}
             disabled={preview.change.rows.length === 0 && !preview.change.printings?.length}
-            className="rounded-md bg-gold px-4 py-2 text-sm font-medium text-gold-ink disabled:opacity-50"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink disabled:opacity-50"
           >
             {preview.change.rows.length === 0 && !preview.change.printings?.length ? "Nothing to change" : mode === "replace" ? "Replace deck" : "Add cards"}
           </button>
@@ -278,7 +280,7 @@ export function ExportPanel({ deckName, entries, printings, cards, splits, onClo
             aria-selected={f === format}
             onClick={() => setFormat(f)}
             className={`rounded-md border px-3 py-1 text-sm ${
-              f === format ? "border-gold bg-gold text-gold-ink" : "border-foreground/20"
+              f === format ? "border-accent bg-accent text-accent-ink" : "border-foreground/20"
             }`}
           >
             {EXPORT_FORMATS[f]}
@@ -294,7 +296,7 @@ export function ExportPanel({ deckName, entries, printings, cards, splits, onClo
         className="mt-3 w-full rounded-md border border-foreground/20 bg-transparent p-3 font-mono text-sm"
       />
       <div className="mt-3 flex gap-3">
-        <button onClick={copy} className="rounded-md bg-gold px-4 py-2 text-sm font-medium text-gold-ink">
+        <button onClick={copy} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink">
           {copied ? "Copied" : "Copy"}
         </button>
         <button onClick={download} className="rounded-md border border-foreground/20 px-4 py-2 text-sm">
@@ -313,8 +315,8 @@ export function Panel({ title, onClose, children }: { title: string; onClose: ()
     <section className="mt-6 rounded-lg border border-foreground/15 p-4">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
-        <button onClick={onClose} aria-label="Close" className="opacity-60 hover:opacity-100">
-          ✕
+        <button onClick={onClose} aria-label="Close" className="min-h-11 min-w-11 opacity-60 hover:opacity-100">
+          <X size={18} className="mx-auto" />
         </button>
       </div>
       {children}

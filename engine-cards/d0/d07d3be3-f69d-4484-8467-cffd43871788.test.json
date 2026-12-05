@@ -1,0 +1,193 @@
+{
+  "card": "d07d3be3-f69d-4484-8467-cffd43871788",
+  "name": "Myr Retriever",
+  "tests": [
+    {
+      "name": "Myr Retriever dies: return another artifact card (Trinket) from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myr Retriever",
+              "Viscera Seer"
+            ],
+            "graveyard": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Myr Retriever"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Myr Retriever",
+                "Grizzly Bears",
+                "Ruby Golem"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Myr Retriever",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ruby Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Myr Retriever dies with no other artifact card in your graveyard: nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Myr Retriever",
+              "Viscera Seer"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Viscera Seer",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Myr Retriever"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Myr Retriever"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Myr Retriever exiled (not dying): no trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Myr Retriever"
+            ],
+            "graveyard": [
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Myr Retriever"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Myr Retriever"
+          ]
+        }
+      ]
+    }
+  ]
+}

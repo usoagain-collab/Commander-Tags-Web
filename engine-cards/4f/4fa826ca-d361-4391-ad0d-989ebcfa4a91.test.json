@@ -1,0 +1,241 @@
+{
+  "card": "4fa826ca-d361-4391-ad0d-989ebcfa4a91",
+  "name": "Kavaron, Memorial World",
+  "tests": [
+    {
+      "name": "Kavaron entered tapped; on the next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kavaron, Memorial World"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Kavaron, Memorial World"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kavaron, Memorial World"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Kavaron, Memorial World",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Kavaron, Memorial World"
+        }
+      ]
+    },
+    {
+      "name": "Kavaron station: tap Hill Giant (power 3) for 3 charge counters on Kavaron",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kavaron, Memorial World",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kavaron, Memorial World",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Kavaron, Memorial World",
+          "kind": "charge",
+          "is": 3
+        },
+        {
+          "tapped": "Kavaron, Memorial World",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Kavaron with 12 charge counters: {1}{R},{T}, sacrifice Forest: a 2/2 Robot, then creatures you control get +1/+0 and haste (Robot 3/2, Grizzly Bears 3/2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kavaron, Memorial World",
+                "counters": {
+                  "charge": 12
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "activate": "Kavaron, Memorial World",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Kavaron, Memorial World"
+        },
+        {
+          "chars": "Robot",
+          "power": 3,
+          "toughness": 2,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        },
+        {
+          "keywords": "Robot",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kavaron with 11 charge counters can't use the 12+ ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Kavaron, Memorial World",
+                "counters": {
+                  "charge": 11
+                }
+              },
+              "Mountain",
+              "Mountain",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Kavaron, Memorial World",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Kavaron, Memorial World",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Robot"
+          ]
+        }
+      ]
+    }
+  ]
+}

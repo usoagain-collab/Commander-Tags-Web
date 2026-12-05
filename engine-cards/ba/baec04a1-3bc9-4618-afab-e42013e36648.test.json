@@ -1,0 +1,221 @@
+{
+  "card": "baec04a1-3bc9-4618-afab-e42013e36648",
+  "name": "Metropolis Reformer",
+  "tests": [
+    {
+      "name": "Metropolis Reformer: you have hexproof (the opponent's Lightning Bolt can't target you); Bolt kills it and you still gain 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Metropolis Reformer"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Metropolis Reformer",
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Metropolis Reformer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Metropolis Reformer"
+          ]
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Metropolis Reformer: your own Shock can target you; Shock on Metropolis Reformer gains 2 and it survives",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shock"
+            ],
+            "battlefield": [
+              "Metropolis Reformer",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shock"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "player:1",
+                "Metropolis Reformer"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Metropolis Reformer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "damage": "Metropolis Reformer",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Metropolis Reformer"
+          ]
+        },
+        {
+          "keywords": "Metropolis Reformer",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Metropolis Reformer attacks (vigilance, stays untapped), blocked by Tall Spider: dealt 1, gains 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Metropolis Reformer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Metropolis Reformer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Metropolis Reformer"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "tapped": "Metropolis Reformer",
+          "is": false
+        },
+        {
+          "damage": "Metropolis Reformer",
+          "is": 1
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

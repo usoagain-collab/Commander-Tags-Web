@@ -1,0 +1,298 @@
+{
+  "card": "9cb7f23f-322d-4a87-b6c6-15b9d446aef3",
+  "name": "Champions of the Perfect",
+  "tests": [
+    {
+      "name": "Champions of the Perfect: behold Elvish Scout on the battlefield, it's exiled as the cost; no draw for its own cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of the Perfect"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champions of the Perfect"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Champions of the Perfect"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "chars": "Champions of the Perfect",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Champions of the Perfect: behold an Elf card from your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of the Perfect",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champions of the Perfect"
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Champions of the Perfect"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Champions of the Perfect can't be cast without an Elf to behold (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of the Perfect",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Champions of the Perfect"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Champions of the Perfect"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champions of the Perfect leaving the battlefield returns the exiled Elf to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Champions of the Perfect",
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Champions of the Perfect"
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Champions of the Perfect"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Champions of the Perfect"
+          ]
+        },
+        {
+          "life": [
+            46,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Champions of the Perfect: casting a creature spell (Grizzly Bears) draws a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Champions of the Perfect",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    }
+  ]
+}

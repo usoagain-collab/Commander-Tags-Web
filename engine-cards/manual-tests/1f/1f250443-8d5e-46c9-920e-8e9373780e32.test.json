@@ -1,0 +1,185 @@
+{
+  "card": "1f250443-8d5e-46c9-920e-8e9373780e32",
+  "name": "The Millennium Calendar",
+  "tests": [
+    {
+      "name": "The Millennium Calendar: untapping itself and two Islands in your untap step puts three time counters on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Millennium Calendar",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Millennium Calendar",
+          "kind": "time",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "The Millennium Calendar: nothing untapped in your untap step, no counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Millennium Calendar",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "The Millennium Calendar",
+          "kind": "time",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "The Millennium Calendar {2}, {T}: doubles 5 time counters to 10",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Millennium Calendar",
+                "counters": {
+                  "time": 5
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Millennium Calendar",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Millennium Calendar",
+          "kind": "time",
+          "is": 10
+        },
+        {
+          "tapped": "The Millennium Calendar"
+        }
+      ]
+    },
+    {
+      "name": "The Millennium Calendar: doubling 500 to 1,000 sacrifices it and the opponent loses 1,000 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Millennium Calendar",
+                "counters": {
+                  "time": 500
+                }
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Millennium Calendar",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            1
+          ]
+        },
+        {
+          "winner": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "The Millennium Calendar"
+          ]
+        }
+      ]
+    }
+  ]
+}

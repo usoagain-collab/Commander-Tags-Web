@@ -1,0 +1,192 @@
+{
+  "card": "b3e28bcf-0ed0-4406-b615-68ddc55b349a",
+  "name": "Great Hall of the Citadel",
+  "tests": [
+    {
+      "name": "Great Hall of the Citadel taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Great Hall of the Citadel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Great Hall of the Citadel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Great Hall of the Citadel: {1},{T} (paid by an Island) adds {R}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Great Hall of the Citadel",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Great Hall of the Citadel",
+          "ability": 1,
+          "bundle": "{R}{G}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Great Hall of the Citadel"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Great Hall of the Citadel: its {W}{W} pays for a legendary spell (Lone Legend)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Great Hall of the Citadel",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Great Hall of the Citadel",
+          "ability": 1,
+          "bundle": "{W}{W}"
+        },
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "pool": {
+            "W": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Great Hall of the Citadel: its {G}{G} can't pay for a nonlegendary Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Great Hall of the Citadel",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Great Hall of the Citadel",
+          "ability": 1,
+          "bundle": "{G}{G}"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pool": {
+            "G": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Great Hall of the Citadel: the {1},{T} ability of a tapped Great Hall is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Great Hall of the Citadel",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Great Hall of the Citadel",
+            "ability": 1,
+            "bundle": "{R}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    }
+  ]
+}

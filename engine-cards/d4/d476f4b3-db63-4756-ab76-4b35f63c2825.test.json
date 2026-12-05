@@ -1,0 +1,218 @@
+{
+  "card": "d476f4b3-db63-4756-ab76-4b35f63c2825",
+  "name": "Life // Death",
+  "tests": [
+    {
+      "name": "Life: seat 0's lands become 1/1 creatures that are still lands until end of turn; the Plains attacks for 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life // Death"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Life"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Plains",
+              "power": 1,
+              "toughness": 1,
+              "types": [
+                "Creature",
+                "Land"
+              ]
+            },
+            {
+              "chars": "Island",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Plains": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "chars": "Plains",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Land"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Life // Death"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Death returns Hill Giant from your graveyard (not seat 1's Grizzly Bears or your Island); you lose 4 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life // Death"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Death"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            36,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Life // Death",
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Death on Ornithopter (mana value 0): no life lost",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Life // Death"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Death"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

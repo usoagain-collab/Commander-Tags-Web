@@ -1,0 +1,154 @@
+{
+  "card": "61c89b11-65c9-4fda-bbcd-d84de25df801",
+  "name": "Aether Hub",
+  "tests": [
+    {
+      "name": "Aether Hub taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Hub"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Aether Hub",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aether Hub enters and gives {E}; pay it for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aether Hub"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Aether Hub"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Aether Hub",
+          "ability": 1,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Aether Hub"
+        }
+      ]
+    },
+    {
+      "name": "Aether Hub with no energy can't make colored mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Hub"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Aether Hub",
+            "ability": 1,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Aether Hub",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Aether Hub's energy is spent: the next turn it can't make colored mana again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Aether Hub"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Aether Hub"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Aether Hub",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Aether Hub",
+            "ability": 1,
+            "color": "R"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Aether Hub",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

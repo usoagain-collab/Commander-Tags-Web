@@ -1,0 +1,177 @@
+{
+  "card": "74868bc0-6081-4f46-a2c6-9521cd5465aa",
+  "name": "Tender Wildguide",
+  "tests": [
+    {
+      "name": "Tender Wildguide taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tender Wildguide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Tender Wildguide",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Tender Wildguide"
+        }
+      ]
+    },
+    {
+      "name": "Tender Wildguide: {T}: a +1/+1 counter on itself (3/3); then tapped, neither ability can be used",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tender Wildguide"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tender Wildguide",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Tender Wildguide",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Tender Wildguide",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Tender Wildguide",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Tender Wildguide",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tender Wildguide with offspring {2} paid: a 1/1 token copy enters too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tender Wildguide"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tender Wildguide"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tender Wildguide's offspring can't be paid with two Forests: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tender Wildguide"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tender Wildguide"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tender Wildguide"
+          ]
+        }
+      ]
+    }
+  ]
+}

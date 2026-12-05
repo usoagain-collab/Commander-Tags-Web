@@ -12,8 +12,10 @@ import {
   type MyTag,
   type MyTagColor,
   type MyTagScope,
-} from "@/lib/tags/my-tags";
+} from "@/core/tags/my-tags";
 import type { MyTagPatch } from "@/lib/tags/use-my-tags";
+import { Check } from "@/components/icons/check";
+import { Plus } from "@/components/icons/plus";
 
 const SCOPE_LABEL: Record<MyTagScope, string> = { deck: "This deck only", account: "All my decks" };
 
@@ -36,7 +38,7 @@ export function PanelMyTags({ tags, highlight, onHighlight }: { tags: MyTag[]; h
   if (!tags.length) return null;
   return (
     <div className="text-sm">
-      <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">My tags</h4>
+      <h4 className="mb-1 text-xs font-semibold opacity-60">My tags</h4>
       <div className="flex flex-wrap gap-1.5">
         {tags.map((t) => (
           <button
@@ -90,7 +92,7 @@ export function SheetMyTags({
 
   return (
     <div className="text-sm">
-      <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">My tags</h4>
+      <h4 className="mb-1 text-xs font-semibold opacity-60">My tags</h4>
       <div className="flex flex-wrap gap-2">
         {tags.map((t) => {
           const on = onCard.has(t.id);
@@ -105,7 +107,7 @@ export function SheetMyTags({
                 on ? `${MY_TAG_CHIP[t.color]} border-transparent font-medium` : "border-dashed border-foreground/25 opacity-70 hover:opacity-100"
               }`}
             >
-              {on ? "✓ " : "+ "}
+              {on ? <Check size={13} aria-hidden className="mr-1 inline-block align-[-2px]" /> : <Plus size={13} aria-hidden className="mr-1 inline-block align-[-2px]" />}
               {t.name}
             </button>
           );
@@ -130,7 +132,7 @@ export function SheetMyTags({
           <ScopeChoice value={scope} onChange={setScope} />
           {message && <p className="text-amber-700 dark:text-amber-400">{message}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="min-h-11 flex-1 rounded-lg bg-gold px-3 font-medium text-gold-ink disabled:opacity-50">
+            <button type="submit" disabled={busy} className="min-h-11 flex-1 rounded-lg bg-accent px-3 font-medium text-accent-ink disabled:opacity-50">
               {busy ? "Adding…" : "Add tag to this card"}
             </button>
             <button type="button" onClick={() => setAdding(false)} className="min-h-11 rounded-lg border border-foreground/20 px-3">
@@ -174,7 +176,7 @@ export function CategoryPicker({
   const autoText = automatic.length ? automatic.join(", ") : "no role";
   return (
     <label className="block text-sm">
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide opacity-60">Category</span>
+      <span className="mb-1 block text-xs font-semibold opacity-60">Category</span>
       <select
         value={value ?? ""}
         onChange={(e) => {
@@ -228,7 +230,7 @@ export function MyTagsPanel({
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <section className="text-sm">
-      {!hideTitle && <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-60">My tags</h3>}
+      {!hideTitle && <h3 className="mb-2 text-xs font-semibold opacity-60">My tags</h3>}
       <label className="mb-2 flex min-h-9 items-center gap-2">
         <input type="checkbox" checked={show} onChange={(e) => onShow(e.target.checked)} />
         Show on cards
@@ -365,7 +367,7 @@ function TagEditor({
         </div>
       ) : (
         <div className="flex gap-2">
-          <button type="submit" className="min-h-11 flex-1 rounded-lg bg-gold px-3 font-medium text-gold-ink">
+          <button type="submit" className="min-h-11 flex-1 rounded-lg bg-accent px-3 font-medium text-accent-ink">
             Save
           </button>
           <button type="button" onClick={onDone} className="min-h-11 rounded-lg border border-foreground/20 px-3">

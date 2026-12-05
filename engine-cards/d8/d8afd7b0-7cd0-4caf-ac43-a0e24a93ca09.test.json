@@ -1,0 +1,158 @@
+{
+  "card": "d8afd7b0-7cd0-4caf-ac43-a0e24a93ca09",
+  "name": "Firemind Vessel",
+  "tests": [
+    {
+      "name": "Firemind Vessel enters tapped; on your next turn it taps for {R}{G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Firemind Vessel"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Firemind Vessel"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Firemind Vessel"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Firemind Vessel",
+          "bundle": "{R}{G}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Firemind Vessel"
+        }
+      ]
+    },
+    {
+      "name": "Firemind Vessel taps for {W}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemind Vessel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Firemind Vessel",
+          "bundle": "{W}{U}"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "U": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Firemind Vessel can't make two mana of the same color ({G}{G})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firemind Vessel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Firemind Vessel",
+            "bundle": "{G}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "tapped": "Firemind Vessel",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Firemind Vessel, tapped, can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Firemind Vessel",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Firemind Vessel",
+            "bundle": "{R}{G}"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0,
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

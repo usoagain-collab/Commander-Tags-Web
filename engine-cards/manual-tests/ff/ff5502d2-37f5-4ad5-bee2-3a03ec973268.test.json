@@ -1,0 +1,216 @@
+{
+  "card": "ff5502d2-37f5-4ad5-bee2-3a03ec973268",
+  "name": "Lasting Tarfire",
+  "tests": [
+    {
+      "name": "Lasting Tarfire: you put a +1/+1 counter on Grizzly Bears (Take Up the Shield); at your end step each opponent takes 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Lasting Tarfire",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lasting Tarfire: no counter put this turn, no damage at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lasting Tarfire",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lasting Tarfire: a counter you put on seat 1's turn makes it deal 2 at seat 1's end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Lasting Tarfire",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Take Up the Shield",
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lasting Tarfire: seat 1 putting a counter on its own creature doesn't count for you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lasting Tarfire"
+            ]
+          },
+          {
+            "hand": [
+              "Take Up the Shield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Take Up the Shield"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

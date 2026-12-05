@@ -1,0 +1,181 @@
+{
+  "card": "7b9fafe7-d26a-4ed5-b4c4-ce13763770b5",
+  "name": "Geier Reach Sanitarium",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Geier Reach Sanitarium"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Geier Reach Sanitarium"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "{2},{T}: each player draws a card, then discards a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Geier Reach Sanitarium",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "library": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Geier Reach Sanitarium",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Geier Reach Sanitarium"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0,
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1,
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 0,
+          "seat": 0
+        },
+        {
+          "librarySize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "{2} can't be paid with one other land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Geier Reach Sanitarium",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Geier Reach Sanitarium",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Geier Reach Sanitarium",
+          "is": false
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

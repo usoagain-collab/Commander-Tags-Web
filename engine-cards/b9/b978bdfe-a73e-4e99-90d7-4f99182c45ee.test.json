@@ -1,0 +1,172 @@
+{
+  "card": "b978bdfe-a73e-4e99-90d7-4f99182c45ee",
+  "name": "Formless Genesis",
+  "tests": [
+    {
+      "name": "Formless Genesis: two land cards in the graveyard (Forest, Island; Hill Giant doesn't count) make a 2/2 colorless Shapeshifter with changeling and deathtouch",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Formless Genesis"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Formless Genesis"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shapeshifter",
+          "power": 2,
+          "toughness": 2,
+          "colors": [],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Shapeshifter",
+            "Elf"
+          ]
+        },
+        {
+          "keywords": "Shapeshifter",
+          "has": [
+            "changeling",
+            "deathtouch"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Formless Genesis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Formless Genesis retrace: cast from the graveyard discarding Forest; the discarded Forest counts (Forest + Island = 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Formless Genesis",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Formless Genesis",
+          "via": "retrace"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Shapeshifter",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Formless Genesis",
+            "Forest",
+            "Island"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Formless Genesis retrace needs a land card to discard: rolled back with only Hill Giant; the card itself is every creature type",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Formless Genesis"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Formless Genesis",
+          "via": "retrace"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Formless Genesis"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "chars": "Formless Genesis",
+          "subtypes": [
+            "Shapeshifter",
+            "Elf",
+            "Dragon"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "card": "6dbcd542-ddb0-434e-b8ee-3e31e1a8b051",
+  "name": "Go-Shintai of Life's Origin",
+  "tests": [
+    {
+      "name": "Go-Shintai of Life's Origin enters: create a 1/1 Shrine token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Go-Shintai of Life's Origin"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Go-Shintai of Life's Origin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Go-Shintai: a nontoken Shrine (Sanctum of Stone Fangs) entering creates a token; the token doesn't trigger it again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sanctum of Stone Fangs"
+            ],
+            "battlefield": [
+              "Go-Shintai of Life's Origin",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sanctum of Stone Fangs"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Go-Shintai: {W}{U}{B}{R}{G}, {T}: return Charm Bauble (an enchantment card, not Grizzly Bears) to the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Go-Shintai of Life's Origin",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Go-Shintai of Life's Origin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "tapped": "Go-Shintai of Life's Origin"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Go-Shintai: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Go-Shintai of Life's Origin",
+                "tapped": true
+              },
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest"
+            ],
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Go-Shintai of Life's Origin",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    }
+  ]
+}

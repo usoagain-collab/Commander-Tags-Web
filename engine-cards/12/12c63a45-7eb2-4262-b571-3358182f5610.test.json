@@ -1,0 +1,118 @@
+{
+  "card": "12c63a45-7eb2-4262-b571-3358182f5610",
+  "name": "Stony Silence",
+  "tests": [
+    {
+      "name": "Stony Silence: Sol Ring's mana ability and a Treasure's can't be activated; Forest still taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stony Silence",
+              "Sol Ring",
+              {
+                "card": "Treasure",
+                "token": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sol Ring"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Treasure",
+            "color": "G"
+          }
+        },
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "C": 0
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stony Silence: Lightning Greaves' equip can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stony Silence",
+              "Lightning Greaves",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Lightning Greaves",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lightning Greaves",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Stony Silence affects every player's artifacts: seat 1's Sol Ring can't make mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stony Silence"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sol Ring"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sol Ring"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          },
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

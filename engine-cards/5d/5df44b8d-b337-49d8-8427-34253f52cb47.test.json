@@ -1,0 +1,216 @@
+{
+  "card": "5df44b8d-b337-49d8-8427-34253f52cb47",
+  "name": "Decadent Dragon // Expensive Taste",
+  "tests": [
+    {
+      "name": "Decadent Dragon attacks: create a Treasure token; it has flying and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Decadent Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Decadent Dragon": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Treasure"
+          ]
+        },
+        {
+          "keywords": "Decadent Dragon",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Expensive Taste exiles the opponent's top two (Forest, Grizzly Bears); you play the Forest and cast the Bears from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Decadent Dragon // Expensive Taste"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "cast": "Decadent Dragon",
+          "face": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Forest",
+                "Grizzly Bears",
+                "Decadent Dragon"
+              ]
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "play": "Forest@1"
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Decadent Dragon"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Decadent Dragon is cast from exile after its adventure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "exile": [
+              {
+                "card": "Decadent Dragon // Expensive Taste",
+                "onAdventure": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Decadent Dragon",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Decadent Dragon"
+          ]
+        },
+        {
+          "chars": "Decadent Dragon",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

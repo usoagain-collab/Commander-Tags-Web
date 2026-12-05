@@ -1,0 +1,323 @@
+{
+  "card": "4e89bd75-f59d-4f08-be51-5660fbbba3c2",
+  "name": "Brave the Sands",
+  "tests": [
+    {
+      "name": "Brave the Sands: your Grizzly Bears has vigilance and stays untapped attacking; seat 1's Hill Giant has none",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brave the Sands",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "vigilance"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "vigilance"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brave the Sands: your Big Colossus blocks both of seat 1's attackers (Grizzly Bears and Savannah Lions)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brave the Sands",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Grizzly Bears@1"
+            ],
+            [
+              "Big Colossus",
+              "Savannah Lions@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "event": "block",
+          "times": 2
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brave the Sands: only one additional creature, so Big Colossus can't block three attackers",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brave the Sands",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Human Squire"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:0",
+            "Human Squire": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Big Colossus",
+                "Grizzly Bears@1"
+              ],
+              [
+                "Big Colossus",
+                "Savannah Lions@1"
+              ],
+              [
+                "Big Colossus",
+                "Human Squire@1"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Brave the Sands: Big Colossus blocks two attackers and divides its 7 damage as its controller chooses (510.1d): all 7 to Grizzly Bears, Savannah Lions lives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Brave the Sands",
+              "Big Colossus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0",
+            "Savannah Lions": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Grizzly Bears@1"
+            ],
+            [
+              "Big Colossus",
+              "Savannah Lions@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            7,
+            0
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 4
+        }
+      ]
+    }
+  ]
+}

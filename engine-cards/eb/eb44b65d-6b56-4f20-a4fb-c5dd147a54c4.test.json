@@ -1,0 +1,211 @@
+{
+  "card": "eb44b65d-6b56-4f20-a4fb-c5dd147a54c4",
+  "name": "Skyclave Relic",
+  "tests": [
+    {
+      "name": "Skyclave Relic kicked ({3} + kicker {3}): two tapped token copies enter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyclave Relic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyclave Relic"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skyclave Relic"
+          ],
+          "count": 9
+        }
+      ]
+    },
+    {
+      "name": "Skyclave Relic not kicked: no tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyclave Relic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyclave Relic"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Skyclave Relic: kicked with only four Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyclave Relic"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyclave Relic"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Skyclave Relic"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Skyclave Relic taps for any color (red) and is indestructible: it survives Wrath of God",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Skyclave Relic",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Skyclave Relic",
+          "color": "R"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Skyclave Relic"
+          ]
+        },
+        {
+          "keywords": "Skyclave Relic",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

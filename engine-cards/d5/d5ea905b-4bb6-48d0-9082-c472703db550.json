@@ -1,0 +1,90 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d5ea905b-4bb6-48d0-9082-c472703db550",
+  "name": "Bloodchief Ascension",
+  "oracleHash": "fa413c0ea50ee7fe",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end"
+          },
+          "if": {
+            "anyPlayer": {
+              "players": "opponents",
+              "as": "p",
+              "if": {
+                "compare": [
+                  {
+                    "lifeLost": "$p"
+                  },
+                  ">=",
+                  2
+                ]
+              }
+            }
+          },
+          "optional": true,
+          "effect": [
+            {
+              "addCounters": {
+                "on": "self",
+                "kind": "quest",
+                "amount": 1
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "to": "graveyard",
+            "object": {
+              "kind": "nontoken",
+              "owner": "opponent"
+            },
+            "as": {
+              "player": "q"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "counters": {
+                  "on": "self",
+                  "kind": "quest"
+                }
+              },
+              ">=",
+              3
+            ]
+          },
+          "effect": [
+            {
+              "may": {
+                "do": [
+                  {
+                    "loseLife": {
+                      "amount": 2,
+                      "player": "$q"
+                    }
+                  },
+                  {
+                    "gainLife": {
+                      "amount": 2,
+                      "player": "you"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

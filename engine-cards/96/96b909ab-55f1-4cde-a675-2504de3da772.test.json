@@ -1,0 +1,319 @@
+{
+  "card": "96b909ab-55f1-4cde-a675-2504de3da772",
+  "name": "Cavalier of Thorns",
+  "tests": [
+    {
+      "name": "Cavalier of Thorns enters: of the top five, Plains goes onto the battlefield, the other four to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cavalier of Thorns"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Hill Giant",
+              "Island",
+              "Savannah Lions",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cavalier of Thorns"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Cavalier of Thorns"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Island",
+            "Savannah Lions"
+          ],
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        },
+        {
+          "keywords": "Cavalier of Thorns",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cavalier of Thorns: no land in the top five: all five go to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cavalier of Thorns"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Dusk Imp",
+              "Zombie Thrall",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cavalier of Thorns"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Cavalier of Thorns dies (Murder): exile it to put Hill Giant from the graveyard on top; it can't target itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Cavalier of Thorns",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Cavalier of Thorns"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Murder"
+              ],
+              "notChoices": [
+                "Cavalier of Thorns"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Cavalier of Thorns"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ],
+          "lacks": [
+            "Hill Giant",
+            "Cavalier of Thorns"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cavalier of Thorns dies and you decline to exile it: it stays in the graveyard and Hill Giant stays too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Cavalier of Thorns",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Cavalier of Thorns"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Cavalier of Thorns",
+            "Hill Giant",
+            "Murder"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    }
+  ]
+}

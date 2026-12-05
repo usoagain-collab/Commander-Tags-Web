@@ -1,0 +1,218 @@
+{
+  "card": "03f5c566-825c-4c46-9c01-a2f9b1e70a13",
+  "name": "The Mycosynth Gardens",
+  "tests": [
+    {
+      "name": "The Mycosynth Gardens taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mycosynth Gardens"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Mycosynth Gardens",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "The Mycosynth Gardens"
+        }
+      ]
+    },
+    {
+      "name": "The Mycosynth Gardens: {1},{T}: one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mycosynth Gardens",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Mycosynth Gardens",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "U": 0,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "The Mycosynth Gardens"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "The Mycosynth Gardens: {X},{T} with X=1 becomes a copy of a 1-mana artifact (no longer a land)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mycosynth Gardens",
+              "Trinket",
+              "Ruby Golem",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Mycosynth Gardens",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Mycosynth Gardens",
+          "name": "Trinket",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Land"
+          ],
+          "notSubtypes": [
+            "Sphere"
+          ]
+        },
+        {
+          "tapped": "The Mycosynth Gardens"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "The Mycosynth Gardens: X=3 copies a 3/3 artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mycosynth Gardens",
+              "Trinket",
+              "Ruby Golem",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Mycosynth Gardens",
+          "ability": 0
+        },
+        {
+          "x": 3
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Mycosynth Gardens",
+          "name": "Ruby Golem",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "notTypes": [
+            "Land"
+          ],
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "The Mycosynth Gardens: a tapped one can't copy",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Mycosynth Gardens",
+                "tapped": true
+              },
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Mycosynth Gardens",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

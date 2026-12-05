@@ -1,0 +1,171 @@
+{
+  "card": "c1121b83-1ba2-473d-89c9-e3bbd4529072",
+  "name": "Paradise Mantle",
+  "tests": [
+    {
+      "name": "Paradise Mantle: equipped Grizzly Bears taps for one mana of any color (red)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Paradise Mantle",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Paradise Mantle: a summoning-sick equipped Grizzly Bears can't use the {T} mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Paradise Mantle",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paradise Mantle equip {1} onto Grizzly Bears: Bears taps for blue; unequipped Hill Giant has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paradise Mantle",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Paradise Mantle",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "mana": "Hill Giant",
+            "ability": 0,
+            "color": "U"
+          }
+        },
+        {
+          "mana": "Grizzly Bears",
+          "ability": 0,
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Paradise Mantle",
+          "to": "Grizzly Bears"
+        },
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Paradise Mantle equip {1} with no mana is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Paradise Mantle",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Paradise Mantle",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Paradise Mantle",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

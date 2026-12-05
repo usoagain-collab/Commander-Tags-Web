@@ -1,0 +1,80 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9370f6bf-d6a0-4c5b-828f-7229f563cc07",
+  "name": "Jenova, Ancient Calamity",
+  "oracleHash": "e0f1d2a878756f55",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "other": true
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": {
+                  "power": "self"
+                },
+                "on": "$t"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "$t",
+                "do": {
+                  "addSubtypes": [
+                    "Mutant"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "subtype": "Mutant",
+              "controller": "you"
+            },
+            "onlyIf": {
+              "isTurnOf": "you"
+            },
+            "as": {
+              "object": "m"
+            }
+          },
+          "effect": [
+            {
+              "draw": {
+                "amount": {
+                  "power": "$m"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

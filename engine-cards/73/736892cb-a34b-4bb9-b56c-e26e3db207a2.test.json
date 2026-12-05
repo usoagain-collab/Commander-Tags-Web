@@ -1,0 +1,237 @@
+{
+  "card": "736892cb-a34b-4bb9-b56c-e26e3db207a2",
+  "name": "Mana Vault",
+  "tests": [
+    {
+      "name": "taps for {C}{C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mana Vault"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mana Vault"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 3
+          }
+        },
+        {
+          "tapped": "Mana Vault"
+        }
+      ]
+    },
+    {
+      "name": "doesn't untap; decline the {4}; tapped in your draw step: 1 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mana Vault",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mana Vault"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mana Vault"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Mana Vault"
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "pay {4} in your upkeep: it untaps, and no damage in the draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mana Vault",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mana Vault",
+              "is": false
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Mana Vault",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "untapped at the start of your draw step: no damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mana Vault",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Mana Vault",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

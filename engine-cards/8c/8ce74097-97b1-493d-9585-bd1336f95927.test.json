@@ -1,0 +1,229 @@
+{
+  "card": "8ce74097-97b1-493d-9585-bd1336f95927",
+  "name": "Ancient Bronze Dragon",
+  "tests": [
+    {
+      "name": "Ancient Bronze Dragon deals 7 to seat 1: rolls a d20, then puts that many +1/+1 counters on Grizzly Bears and itself",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Bronze Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Bronze Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "life": [
+                40,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Ancient Bronze Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 13
+        },
+        {
+          "counters": "Ancient Bronze Dragon",
+          "kind": "+1/+1",
+          "is": 13
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 15,
+          "toughness": 15
+        }
+      ]
+    },
+    {
+      "name": "Ancient Bronze Dragon: up to two targets, so one (seat 1's Hill Giant) is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Bronze Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Bronze Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "counters": "Ancient Bronze Dragon",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 13
+        }
+      ]
+    },
+    {
+      "name": "Ancient Bronze Dragon blocked by Tall Spider: no damage to a player, no roll",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Bronze Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Bronze Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Ancient Bronze Dragon@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "dieRolled"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        }
+      ]
+    }
+  ]
+}

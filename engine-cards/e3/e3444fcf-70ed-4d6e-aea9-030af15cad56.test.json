@@ -1,0 +1,194 @@
+{
+  "card": "e3444fcf-70ed-4d6e-aea9-030af15cad56",
+  "name": "Throes of Chaos",
+  "tests": [
+    {
+      "name": "Throes of Chaos cascades into Grizzly Bears, cast free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Throes of Chaos"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throes of Chaos"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Throes of Chaos"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Throes of Chaos retrace: cast from the graveyard by discarding Forest; cascade skips Hill Giant (not cheaper) and hits Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Throes of Chaos"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throes of Chaos",
+          "via": "retrace"
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Throes of Chaos",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "bottom": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Throes of Chaos retrace needs a land card to discard: with only Hill Giant in hand it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Throes of Chaos"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Throes of Chaos",
+          "via": "retrace"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Throes of Chaos"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

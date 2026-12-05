@@ -1,0 +1,157 @@
+{
+  "card": "511d3de9-076b-4811-bddf-00623f98993f",
+  "name": "Auroral Procession",
+  "tests": [
+    {
+      "name": "Auroral Procession returns Grizzly Bears from your graveyard to hand; seat 1's graveyard card isn't a target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Auroral Procession"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Auroral Procession"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Auroral Procession"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Auroral Procession can return a land card (Island)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Auroral Procession"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ],
+            "graveyard": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Auroral Procession"
+        },
+        {
+          "targets": [
+            "Island"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Auroral Procession with an empty graveyard (only seat 1 has cards): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Auroral Procession"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Auroral Procession"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Auroral Procession"
+          ]
+        }
+      ]
+    }
+  ]
+}

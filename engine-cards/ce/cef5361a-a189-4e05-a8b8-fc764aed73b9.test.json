@@ -1,0 +1,164 @@
+{
+  "card": "cef5361a-a189-4e05-a8b8-fc764aed73b9",
+  "name": "All-Fates Scroll",
+  "tests": [
+    {
+      "name": "All-Fates Scroll {T}: add one mana of any color (black)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "All-Fates Scroll"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "All-Fates Scroll",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "All-Fates Scroll"
+        }
+      ]
+    },
+    {
+      "name": "All-Fates Scroll {7}, {T}, sacrifice: seven lands with five different names draw 5 cards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "All-Fates Scroll",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "All-Fates Scroll",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "All-Fates Scroll"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "All-Fates Scroll"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "All-Fates Scroll {7} ability with only six lands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "All-Fates Scroll",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "All-Fates Scroll",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "All-Fates Scroll"
+          ]
+        },
+        {
+          "tapped": "All-Fates Scroll",
+          "is": false
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "All-Fates Scroll's {T} mana ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "All-Fates Scroll",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "All-Fates Scroll",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

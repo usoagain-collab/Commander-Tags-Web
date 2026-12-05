@@ -1,0 +1,227 @@
+{
+  "card": "0a023964-2905-4928-9c3e-dc63e6ebd218",
+  "name": "Rakdos Carnarium",
+  "tests": [
+    {
+      "name": "Rakdos Carnarium enters tapped and returns another land to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rakdos Carnarium"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Rakdos Carnarium"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Rakdos Carnarium"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Swamp",
+                "Rakdos Carnarium"
+              ]
+            },
+            {
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rakdos Carnarium"
+          ],
+          "lacks": [
+            "Swamp"
+          ]
+        },
+        {
+          "tapped": "Rakdos Carnarium"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Rakdos Carnarium with no other land of yours returns itself",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rakdos Carnarium"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Rakdos Carnarium"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rakdos Carnarium"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos Carnarium taps for {B}{R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos Carnarium"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Rakdos Carnarium"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "R": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Rakdos Carnarium"
+        }
+      ]
+    },
+    {
+      "name": "Rakdos Carnarium entered tapped: next turn it taps for {B}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rakdos Carnarium"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Rakdos Carnarium"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Swamp"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Rakdos Carnarium"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "R": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Rakdos Carnarium"
+        }
+      ]
+    }
+  ]
+}

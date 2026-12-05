@@ -1,0 +1,232 @@
+{
+  "card": "05a6a571-643e-429e-8e5c-1c3f8b0dc746",
+  "name": "Utvara Hellkite",
+  "tests": [
+    {
+      "name": "Utvara Hellkite has flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utvara Hellkite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Utvara Hellkite",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Utvara Hellkite",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Utvara Hellkite attacking makes a 6/6 red flying Dragon token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utvara Hellkite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Utvara Hellkite": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dragon"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Dragon",
+          "power": 6,
+          "toughness": 6,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Dragon"
+          ]
+        },
+        {
+          "keywords": "Dragon",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Utvara Hellkite: Hellkite and Ancient Dragon attack, two Dragon tokens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utvara Hellkite",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Utvara Hellkite": "player:1",
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Utvara Hellkite: a non-Dragon (Grizzly Bears) attacking alone makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utvara Hellkite",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Utvara Hellkite: an opponent's attacking Ancient Dragon makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Utvara Hellkite"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:0"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

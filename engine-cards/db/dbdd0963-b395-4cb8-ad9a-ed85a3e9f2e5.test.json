@@ -1,0 +1,211 @@
+{
+  "card": "dbdd0963-b395-4cb8-ad9a-ed85a3e9f2e5",
+  "name": "Inkwell Leviathan",
+  "tests": [
+    {
+      "name": "Inkwell Leviathan has shroud: your own Giant Growth can't target it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Inkwell Leviathan",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Inkwell Leviathan"
+              ]
+            }
+          ]
+        },
+        {
+          "cancel": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Giant Growth"
+          ]
+        },
+        {
+          "keywords": "Inkwell Leviathan",
+          "has": [
+            "shroud",
+            "trample",
+            "landwalk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inkwell Leviathan islandwalk: seat 1 controls an Island, so Grizzly Bears can't block; 7 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkwell Leviathan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Inkwell Leviathan": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Inkwell Leviathan"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inkwell Leviathan blocked by Grizzly Bears (no Island) tramples 5 over",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inkwell Leviathan"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Inkwell Leviathan": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Inkwell Leviathan"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "assignCombatDamage"
+          }
+        },
+        {
+          "assign": [
+            2,
+            5
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

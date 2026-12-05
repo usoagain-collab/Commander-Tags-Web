@@ -1,0 +1,222 @@
+{
+  "card": "9c2f25af-0b16-488d-9249-026a84bdb27f",
+  "name": "Clackbridge Troll",
+  "tests": [
+    {
+      "name": "Clackbridge Troll enters: the target opponent creates three 0/1 white Goats",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clackbridge Troll"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clackbridge Troll"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Goat"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Goat",
+          "power": 0,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "controller": 1
+        },
+        {
+          "keywords": "Clackbridge Troll",
+          "has": [
+            "trample",
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clackbridge Troll: at my beginning of combat the opponent sacrifices Grizzly Bears: Troll taps, I gain 3 and draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Clackbridge Troll"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Clackbridge Troll"
+        },
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Clackbridge Troll: the opponent declines to sacrifice; Troll stays untapped and hits for 8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Clackbridge Troll"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        },
+        {
+          "check": [
+            {
+              "tapped": "Clackbridge Troll",
+              "is": false
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Clackbridge Troll": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

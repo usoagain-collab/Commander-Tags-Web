@@ -1,0 +1,178 @@
+{
+  "card": "2f554218-2072-4d9b-b4d4-34f161f1f2a9",
+  "name": "Mortivore",
+  "tests": [
+    {
+      "name": "Mortivore counts creature cards in all graveyards (Grizzly Bears and Hill Giant, not Forest or Slow Thought): 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mortivore"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Slow Thought"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Mortivore",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Mortivore with empty graveyards is 0/0 and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mortivore"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mortivore"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Mortivore grows when the opponent's Grizzly Bears dies to Lightning Bolt: 1/1 to 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mortivore",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Mortivore",
+              "power": 1,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mortivore",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Mortivore {B}: regenerate, Lightning Bolt doesn't kill it (tapped, damage removed)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mortivore",
+              "Swamp",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mortivore",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Mortivore"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mortivore"
+          ]
+        },
+        {
+          "tapped": "Mortivore"
+        },
+        {
+          "damage": "Mortivore",
+          "is": 0
+        },
+        {
+          "event": "regenerated"
+        }
+      ]
+    }
+  ]
+}

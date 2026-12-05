@@ -1,0 +1,181 @@
+{
+  "card": "2283e409-c6c7-4de9-899b-2b3caea5f35e",
+  "name": "Instant Ramen",
+  "tests": [
+    {
+      "name": "Instant Ramen has flash: cast on the opponent's turn, it enters and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Instant Ramen"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Instant Ramen"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Instant Ramen"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "chars": "Instant Ramen",
+          "subtypes": [
+            "Food"
+          ],
+          "types": [
+            "Artifact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Instant Ramen: {2}, {T}, sacrifice it: gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Instant Ramen",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Instant Ramen",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Instant Ramen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Instant Ramen: the {2} can't be paid with one Island (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Instant Ramen",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Instant Ramen",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Instant Ramen"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Instant Ramen: a tapped Ramen can't be sacrificed for life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Instant Ramen",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Instant Ramen",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Instant Ramen"
+          ]
+        }
+      ]
+    }
+  ]
+}

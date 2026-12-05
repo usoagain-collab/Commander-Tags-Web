@@ -1,0 +1,212 @@
+{
+  "card": "70ac902e-1eb5-4f83-a5a6-00ac89cfe50f",
+  "name": "Void Winnower",
+  "tests": [
+    {
+      "name": "Void Winnower: the opponent can't cast Grizzly Bears (mana value 2) or Slow Thought (2), can cast Savannah Lions (1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Void Winnower"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Slow Thought",
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Forest",
+              "Swamp",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          }
+        },
+        {
+          "cast": "Savannah Lions"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Void Winnower: zero is even, the opponent can't cast Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Void Winnower"
+            ]
+          },
+          {
+            "hand": [
+              "Ornithopter"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Ornithopter"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Void Winnower doesn't stop its controller: you cast Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Void Winnower",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Void Winnower: the opponent's Grizzly Bears (even) can't block, Savannah Lions (odd) can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Void Winnower"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Void Winnower": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Void Winnower@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Void Winnower@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

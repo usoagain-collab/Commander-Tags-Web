@@ -1,0 +1,218 @@
+{
+  "card": "4b508087-99da-4eb1-8b12-29162f2ec85d",
+  "name": "Swarmyard",
+  "tests": [
+    {
+      "name": "Swarmyard taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swarmyard"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swarmyard",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Swarmyard can target an Insect (Haywire Mite) but not a Bear (Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Swarmyard",
+              "Haywire Mite",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Swarmyard",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Haywire Mite"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Swarmyard regenerates the opponent's Insect too: Murder then taps it instead of destroying it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Swarmyard",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Haywire Mite"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Swarmyard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "tapped": "Haywire Mite"
+        },
+        {
+          "event": "regenerated"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Swarmyard's regeneration doesn't stop Terminate (can't be regenerated)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminate"
+            ],
+            "battlefield": [
+              "Swarmyard",
+              "Swamp",
+              "Mountain",
+              "Haywire Mite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Swarmyard",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Terminate"
+        },
+        {
+          "targets": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Haywire Mite"
+          ]
+        },
+        {
+          "noEvent": "regenerated"
+        }
+      ]
+    },
+    {
+      "name": "Swarmyard: a tapped Swarmyard can't regenerate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Swarmyard",
+                "tapped": true
+              },
+              "Haywire Mite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Swarmyard",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

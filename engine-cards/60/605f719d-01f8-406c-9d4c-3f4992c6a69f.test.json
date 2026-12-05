@@ -1,0 +1,296 @@
+{
+  "card": "605f719d-01f8-406c-9d4c-3f4992c6a69f",
+  "name": "Smuggler's Surprise",
+  "tests": [
+    {
+      "name": "Smuggler's Surprise spree {2}: mill four, put Grizzly Bears and Forest from among them into hand (not Quick Thought)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smuggler's Surprise"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Quick Thought",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smuggler's Surprise"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes"
+            }
+          ]
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Forest",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Hill Giant",
+            "Smuggler's Surprise"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Surprise spree {4}{G} + {1}: Big Colossus and Hill Giant from hand onto the battlefield; only Big Colossus (power 7) gains hexproof and indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smuggler's Surprise",
+              "Big Colossus",
+              "Hill Giant",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smuggler's Surprise"
+        },
+        {
+          "modes": [
+            1,
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Big Colossus",
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "keywords": "Big Colossus",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Surprise spree {1} alone: seat 0's Big Colossus gains hexproof and indestructible until end of turn, Grizzly Bears (power 2) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smuggler's Surprise"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Big Colossus",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smuggler's Surprise"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Big Colossus",
+              "has": [
+                "hexproof",
+                "indestructible"
+              ]
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "hexproof"
+              ]
+            },
+            {
+              "keywords": "Hill Giant",
+              "lacks": [
+                "hexproof"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Big Colossus",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smuggler's Surprise with the {4}{G} spree cost and only two Forests: the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smuggler's Surprise",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Smuggler's Surprise"
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Smuggler's Surprise",
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

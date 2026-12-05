@@ -1,0 +1,82 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "27e83bae-0ffe-4cc7-a6c0-cbca25f2ba4e",
+  "name": "Gilraen, Dúnedain Protector",
+  "oracleHash": "c8a87daf7de10f5f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}",
+            "tap"
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "other": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "may": {
+                "prompt": "Return that card to the battlefield now?",
+                "do": [
+                  {
+                    "returnToBattlefield": {
+                      "objects": "$ex",
+                      "underControlOf": {
+                        "ownerOf": "$ex"
+                      }
+                    }
+                  }
+                ],
+                "as": "d"
+              }
+            },
+            {
+              "if": {
+                "not": "$d"
+              },
+              "then": [
+                {
+                  "delayed": {
+                    "when": {
+                      "event": "beginStep",
+                      "step": "end"
+                    },
+                    "effect": [
+                      {
+                        "returnToBattlefield": {
+                          "objects": "$ex",
+                          "underControlOf": {
+                            "ownerOf": "$ex"
+                          },
+                          "counters": {
+                            "vigilance": 1,
+                            "lifelink": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

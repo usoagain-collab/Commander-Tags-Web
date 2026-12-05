@@ -1,0 +1,203 @@
+{
+  "card": "e5481431-c952-4ad9-94fe-355076ef632b",
+  "name": "Gnarlid Colony",
+  "tests": [
+    {
+      "name": "Gnarlid Colony kicked: enters with two +1/+1 counters, a 4/4 with trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gnarlid Colony"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gnarlid Colony"
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "purpose": "kicker"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gnarlid Colony",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Gnarlid Colony",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Gnarlid Colony",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gnarlid Colony unkicked: a 2/2 without trample",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gnarlid Colony"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gnarlid Colony"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gnarlid Colony",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Gnarlid Colony",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Gnarlid Colony",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gnarlid Colony: kicker it can't pay (3 Forests) rolls the cast back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gnarlid Colony"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gnarlid Colony"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Gnarlid Colony"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gnarlid Colony: your creatures with a +1/+1 counter have trample; others and the opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gnarlid Colony",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Gnarlid Colony",
+          "lacks": [
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

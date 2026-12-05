@@ -1,0 +1,185 @@
+{
+  "card": "e8473969-195f-41ee-a84d-463cc8c0ef02",
+  "name": "Klothys, God of Destiny",
+  "tests": [
+    {
+      "name": "Klothys with devotion to red and green under seven isn't a creature, and is indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Klothys, God of Destiny",
+              "Ancient Dragon",
+              "Goblin Raider",
+              "Hasty Runner"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Klothys, God of Destiny",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Klothys, God of Destiny",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Klothys with devotion seven (Klothys 2, Ancient Dragon 2, Goblin Raider, Hasty Runner, Elvish Scout) is a 4/5 creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Klothys, God of Destiny",
+              "Ancient Dragon",
+              "Goblin Raider",
+              "Hasty Runner",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Klothys, God of Destiny",
+          "types": [
+            "Enchantment",
+            "Creature"
+          ],
+          "power": 4,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Klothys, first main phase: exile the opponent's Grizzly Bears (not a land): gain 2 life, 2 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Klothys, God of Destiny"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "main1"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            38,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Klothys, first main phase: exile a land card (Forest) from your graveyard: add {R} (no life change)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Klothys, God of Destiny"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

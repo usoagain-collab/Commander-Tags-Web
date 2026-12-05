@@ -1,0 +1,311 @@
+{
+  "card": "152b91c9-cc07-4ca8-944f-9bc2242a2283",
+  "name": "Whir of Invention",
+  "tests": [
+    {
+      "name": "Whir of Invention X=1: Sol Ring or Trinket (mana value 1 or less), not Ruby Golem or Grizzly Bears; Sol Ring onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whir of Invention"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Sol Ring",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whir of Invention"
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Sol Ring",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Sol Ring"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Whir of Invention"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whir of Invention improvise: X=2 paid with three Islands plus tapping Trinket and Ornithopter; finds Lone Legend",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whir of Invention"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Trinket",
+              "Ornithopter"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whir of Invention"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "castRolledBack"
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Ornithopter"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Whir of Invention X=0: only Ornithopter (mana value 0) qualifies, not Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whir of Invention"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whir of Invention"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Whir of Invention with no artifact in the library finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whir of Invention"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whir of Invention"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Whir of Invention"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whir of Invention X=3 can't be paid with five Islands and no artifacts: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Whir of Invention"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Whir of Invention"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Whir of Invention"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "24cd8f54-c1d4-4040-93bf-a7b9b719ac30",
+  "name": "Consuming Tide",
+  "oracleHash": "66f6717bff3f37d1",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "collect": {
+                  "c": "kept"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "kind": "permanent",
+                        "not": {
+                          "type": "land"
+                        },
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose a nonland permanent you control",
+                      "as": "c"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "bounce": {
+                "select": {
+                  "kind": "permanent",
+                  "not": {
+                    "type": "land"
+                  },
+                  "allOf": [
+                    {
+                      "not": {
+                        "is": "$kept"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "q",
+                "collect": {
+                  "more": "fewer"
+                },
+                "do": [
+                  {
+                    "let": {
+                      "more": {
+                        "test": {
+                          "compare": [
+                            {
+                              "handSize": "$q"
+                            },
+                            ">",
+                            {
+                              "handSize": "you"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "draw": {
+                "amount": {
+                  "count": "$fewer"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

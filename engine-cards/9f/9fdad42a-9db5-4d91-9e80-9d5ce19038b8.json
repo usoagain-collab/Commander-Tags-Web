@@ -1,0 +1,146 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "9fdad42a-9db5-4d91-9e80-9d5ce19038b8",
+  "name": "Blacksmith's Talent",
+  "oracleHash": "cf4b66671876eda4",
+  "tokens": [
+    {
+      "id": "sword",
+      "name": "Sword",
+      "types": [
+        "artifact"
+      ],
+      "subtypes": [
+        "Equipment"
+      ],
+      "colors": [],
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "equippedGets",
+          "pt": [
+            1,
+            1
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "equip",
+          "cost": "{2}"
+        }
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "createToken": {
+                "token": "sword"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 2,
+          "cost": "{2}{R}"
+        },
+        {
+          "kind": "triggered",
+          "level": 2,
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "e",
+              "select": {
+                "subtype": "Equipment",
+                "controller": "you"
+              }
+            },
+            {
+              "id": "c",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "if": {
+                "exists": {
+                  "is": "$c"
+                }
+              },
+              "then": [
+                {
+                  "attach": {
+                    "object": "$e",
+                    "to": "$c"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 3,
+          "cost": "{3}{R}"
+        },
+        {
+          "kind": "static",
+          "level": 3,
+          "if": {
+            "isTurnOf": "you"
+          },
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": {
+                  "select": {
+                    "type": "creature",
+                    "controller": "you",
+                    "is": {
+                      "attachedTo": {
+                        "select": {
+                          "subtype": "Equipment"
+                        }
+                      }
+                    }
+                  }
+                },
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "double strike"
+                    },
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "card": "12db6263-75c2-442f-a1a5-7af7915f8f9f",
+  "name": "Umbral Collar Zealot",
+  "tests": [
+    {
+      "name": "Umbral Collar Zealot: sacrifice Trinket (an artifact), surveil 1 putting Forest into the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Umbral Collar Zealot",
+              "Trinket",
+              "Grizzly Bears",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umbral Collar Zealot",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Umbral Collar Zealot",
+                "Swamp",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket",
+            "Forest"
+          ]
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Umbral Collar Zealot",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Umbral Collar Zealot: sacrifice Grizzly Bears (a creature), surveil 1 keeping Forest on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Umbral Collar Zealot",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "library": [
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umbral Collar Zealot",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Umbral Collar Zealot: with nothing else to sacrifice the ability rolls back (it can't sacrifice itself)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Umbral Collar Zealot",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umbral Collar Zealot",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Umbral Collar Zealot"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "card": "e6b77545-de5c-4f4a-b7ea-83498fb33ba8",
+  "name": "Holdout Settlement",
+  "tests": [
+    {
+      "name": "Holdout Settlement: {T} adds {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Holdout Settlement",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Holdout Settlement",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Holdout Settlement"
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Holdout Settlement: {T}, tap your Grizzly Bears: one mana of any color (blue); the opponent's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Holdout Settlement",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Holdout Settlement",
+          "ability": 1,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Holdout Settlement"
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Holdout Settlement: a summoning-sick Grizzly Bears can be tapped for its cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Holdout Settlement",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Holdout Settlement",
+          "ability": 1,
+          "color": "R"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Holdout Settlement: with no untapped creature, the any-color ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Holdout Settlement",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Holdout Settlement",
+          "ability": 1,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "noEvent": "manaAdded"
+        },
+        {
+          "tapped": "Holdout Settlement",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

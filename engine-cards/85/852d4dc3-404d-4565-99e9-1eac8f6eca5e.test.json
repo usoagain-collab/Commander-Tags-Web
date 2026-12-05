@@ -1,0 +1,181 @@
+{
+  "card": "852d4dc3-404d-4565-99e9-1eac8f6eca5e",
+  "name": "Desert of the Indomitable",
+  "tests": [
+    {
+      "name": "Desert of the Indomitable enters tapped and is a Desert",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Indomitable"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the Indomitable"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Desert of the Indomitable"
+        },
+        {
+          "chars": "Desert of the Indomitable",
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Indomitable entered tapped; next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Indomitable"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the Indomitable"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Desert of the Indomitable",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Desert of the Indomitable"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Indomitable cycling {1}{G}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Indomitable"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Indomitable",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Desert of the Indomitable"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Desert of the Indomitable"
+          ]
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Indomitable cycling {1}{G} can't be paid with one Forest: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Indomitable"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Indomitable",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Desert of the Indomitable"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

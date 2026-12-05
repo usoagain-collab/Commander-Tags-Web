@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CARD_LANGS, type CardLang } from "@/lib/deck/card-language";
-import { createClient } from "@/lib/supabase/client";
+import { CARD_LANGS, type CardLang } from "@/core/deck/card-language";
+import { browserApi } from "@/api/browser";
 
 /** Card language (v2): pictures in this language where the printing exists in it. Saved in profiles.tag_view. */
 export function CardLanguageSetting({ userId, initial }: { userId: string; initial: CardLang }) {
@@ -16,11 +16,7 @@ export function CardLanguageSetting({ userId, initial }: { userId: string; initi
     setLang(next);
     setMessage(null);
     // tag_view holds other choices too, so read the latest copy and change only this one.
-    const supabase = createClient();
-    const { data, error: readError } = await supabase.from("profiles").select("tag_view").eq("id", userId).single();
-    const { error } = readError
-      ? { error: readError }
-      : await supabase.from("profiles").update({ tag_view: { ...(data.tag_view as object | null), cardLang: next } }).eq("id", userId);
+    const { error } = await browserApi().profiles.setTagView(userId, { cardLang: next });
     if (error) {
       setLang(before);
       setMessage(`Couldn't save that: ${error.message}`);

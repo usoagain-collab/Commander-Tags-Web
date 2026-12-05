@@ -1,0 +1,182 @@
+{
+  "card": "836ecd67-6487-4f3d-9e08-013746be829a",
+  "name": "Revival // Revenge",
+  "tests": [
+    {
+      "name": "Revival returns Grizzly Bears (mana value 2) from your graveyard; Hill Giant (4) and the opponent's Savannah Lions aren't choices",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revival // Revenge"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revival"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Revival"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revenge: your life doubles (40 to 80) and the opponent at 41 loses 21",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revival // Revenge"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "life": 41
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revenge"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            80,
+            20
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Revival // Revenge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revenge can't be cast with only two lands: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revival // Revenge"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revenge"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Revival // Revenge"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

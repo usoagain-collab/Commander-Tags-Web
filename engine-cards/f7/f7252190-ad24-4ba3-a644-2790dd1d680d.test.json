@@ -1,0 +1,172 @@
+{
+  "card": "f7252190-ad24-4ba3-a644-2790dd1d680d",
+  "name": "Rhys the Redeemed",
+  "tests": [
+    {
+      "name": "Rhys the Redeemed: {2}{G/W}, {T}: a 1/1 green and white Elf Warrior token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rhys the Redeemed",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rhys the Redeemed",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elf Warrior"
+          ]
+        },
+        {
+          "chars": "Elf Warrior",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "subtypes": [
+            "Elf",
+            "Warrior"
+          ]
+        },
+        {
+          "tapped": "Rhys the Redeemed"
+        }
+      ]
+    },
+    {
+      "name": "Rhys the Redeemed: copy each creature token you control (not nontoken creatures)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rhys the Redeemed",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              },
+              {
+                "card": "Savannah Lions",
+                "token": true
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rhys the Redeemed",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 12
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Rhys the Redeemed can't use a {T} ability while summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rhys the Redeemed",
+                "sick": true
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Rhys the Redeemed",
+            "ability": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rhys the Redeemed: the copy ability can't be paid with four lands",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rhys the Redeemed",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rhys the Redeemed",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Rhys the Redeemed",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

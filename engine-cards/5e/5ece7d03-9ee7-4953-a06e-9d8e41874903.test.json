@@ -1,0 +1,160 @@
+{
+  "card": "5ece7d03-9ee7-4953-a06e-9d8e41874903",
+  "name": "Scavenger Grounds",
+  "tests": [
+    {
+      "name": "{T}: add {C}; it's a Desert",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger Grounds"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Scavenger Grounds"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "chars": "Scavenger Grounds",
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sacrifice itself: exile all graveyards",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger Grounds",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scavenger Grounds",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Scavenger Grounds"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Scavenger Grounds"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Forest",
+            "Scavenger Grounds"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Scavenger Grounds"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't be activated while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scavenger Grounds",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Scavenger Grounds",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

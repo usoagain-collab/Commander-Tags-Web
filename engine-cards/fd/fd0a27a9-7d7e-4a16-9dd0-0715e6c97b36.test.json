@@ -1,0 +1,218 @@
+{
+  "card": "fd0a27a9-7d7e-4a16-9dd0-0715e6c97b36",
+  "name": "Restoration Seminar",
+  "tests": [
+    {
+      "name": "Restoration Seminar returns Hill Giant from your graveyard (lands can't be targeted), then is exiled (paradigm)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Seminar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Seminar"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Restoration Seminar"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Trinket"
+          ],
+          "lacks": [
+            "Restoration Seminar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Seminar with only a land in your graveyard has no target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Seminar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Seminar"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Restoration Seminar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Restoration Seminar paradigm: at your next first main phase you may cast a copy free, returning Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Restoration Seminar"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Restoration Seminar"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Restoration Seminar"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

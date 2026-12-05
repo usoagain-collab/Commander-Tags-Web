@@ -1,0 +1,130 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "d870a93a-8399-4004-9b45-2b49b001f165",
+  "name": "Luck Bobblehead",
+  "oracleHash": "dd27be5f0218e456",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "manaAnyColor"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{1}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "let": {
+                "evens": 0,
+                "sixes": 0
+              }
+            },
+            {
+              "repeat": {
+                "times": {
+                  "count": {
+                    "subtype": "Bobblehead",
+                    "controller": "you"
+                  }
+                },
+                "do": [
+                  {
+                    "rollDie": {
+                      "sides": 6,
+                      "as": "r"
+                    }
+                  },
+                  {
+                    "if": {
+                      "or": [
+                        {
+                          "compare": [
+                            "$r",
+                            "==",
+                            2
+                          ]
+                        },
+                        {
+                          "compare": [
+                            "$r",
+                            "==",
+                            4
+                          ]
+                        },
+                        {
+                          "compare": [
+                            "$r",
+                            "==",
+                            6
+                          ]
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "let": {
+                          "evens": {
+                            "add": [
+                              "$evens",
+                              1
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        "$r",
+                        "==",
+                        6
+                      ]
+                    },
+                    "then": [
+                      {
+                        "let": {
+                          "sixes": {
+                            "add": [
+                              "$sixes",
+                              1
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "createToken": {
+                "token": "Treasure",
+                "count": "$evens",
+                "tapped": true
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$sixes",
+                  "==",
+                  7
+                ]
+              },
+              "then": [
+                {
+                  "winGame": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

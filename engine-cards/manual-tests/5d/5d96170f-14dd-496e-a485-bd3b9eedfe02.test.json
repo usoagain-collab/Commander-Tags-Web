@@ -1,0 +1,301 @@
+{
+  "card": "5d96170f-14dd-496e-a485-bd3b9eedfe02",
+  "name": "Maddening Hex",
+  "tests": [
+    {
+      "name": "Maddening Hex: enchanted seat 1 casts Quick Thought: a d6 roll deals that much to seat 1, then the Hex moves to seat 2 (seat 1's next spell doesn't trigger)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Hex"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Hex"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "dieRolled",
+              "times": 1
+            },
+            {
+              "life": 40,
+              "seat": 0
+            },
+            {
+              "life": 40,
+              "seat": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Maddening Hex"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maddening Hex: after moving to seat 2, seat 2 casting Quick Thought on seat 1's turn triggers it against seat 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Hex"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Hex"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Quick Thought",
+          "seat": 2
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 2
+        },
+        {
+          "life": 40,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Maddening Hex: enchanted player casting a creature spell (Grizzly Bears) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Hex"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Hex"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "dieRolled"
+        },
+        {
+          "life": [
+            40,
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maddening Hex: its controller (not the enchanted player) casting Quick Thought doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Maddening Hex",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Maddening Hex"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "noEvent": "dieRolled"
+        }
+      ]
+    }
+  ]
+}

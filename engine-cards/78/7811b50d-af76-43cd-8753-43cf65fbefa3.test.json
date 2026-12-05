@@ -1,0 +1,207 @@
+{
+  "card": "7811b50d-af76-43cd-8753-43cf65fbefa3",
+  "name": "Dune Chanter",
+  "tests": [
+    {
+      "name": "Dune Chanter: your Island is also a Desert and taps for {R}; the opponent's Forest isn't a Desert",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dune Chanter",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Island",
+              "subtypes": [
+                "Desert",
+                "Island"
+              ]
+            },
+            {
+              "chars": "Forest@1",
+              "notSubtypes": [
+                "Desert"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Island",
+          "ability": 1,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "keywords": "Dune Chanter",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dune Chanter: land cards in your hand and graveyard are Deserts",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dune Chanter"
+            ],
+            "hand": [
+              "Mountain"
+            ],
+            "graveyard": [
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Mountain",
+          "subtypes": [
+            "Desert",
+            "Mountain"
+          ]
+        },
+        {
+          "chars": "Plains",
+          "subtypes": [
+            "Desert"
+          ]
+        },
+        {
+          "chars": "Swamp@1",
+          "notSubtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dune Chanter {T}: mills Forest and Grizzly Bears, gains 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dune Chanter"
+            ],
+            "library": [
+              "Forest",
+              "Grizzly Bears",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dune Chanter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Dune Chanter"
+        }
+      ]
+    },
+    {
+      "name": "Dune Chanter mills two lands: gain 2; a summoning-sick Chanter can't use {T}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dune Chanter",
+              {
+                "card": "Dune Chanter",
+                "sick": true
+              }
+            ],
+            "library": [
+              "Forest",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dune Chanter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Dune Chanter",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

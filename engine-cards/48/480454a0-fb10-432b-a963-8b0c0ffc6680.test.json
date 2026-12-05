@@ -1,0 +1,260 @@
+{
+  "card": "480454a0-fb10-432b-a963-8b0c0ffc6680",
+  "name": "Sepulchral Primordial",
+  "tests": [
+    {
+      "name": "Sepulchral Primordial: one creature card from each opponent's graveyard (Hill Giant, Grizzly Bears) under your control; not your own Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sepulchral Primordial"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sepulchral Primordial"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sepulchral Primordial",
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sepulchral Primordial: up to one, so choosing no target is fine and Hill Giant stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sepulchral Primordial"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sepulchral Primordial"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sepulchral Primordial: 5/4 with intimidate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sepulchral Primordial"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Sepulchral Primordial",
+          "power": 5,
+          "toughness": 4
+        },
+        {
+          "keywords": "Sepulchral Primordial",
+          "has": [
+            "intimidate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sepulchral Primordial's intimidate: a green Grizzly Bears can't block it, the artifact Ornithopter can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sepulchral Primordial"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sepulchral Primordial": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Sepulchral Primordial@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Ornithopter",
+              "Sepulchral Primordial@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

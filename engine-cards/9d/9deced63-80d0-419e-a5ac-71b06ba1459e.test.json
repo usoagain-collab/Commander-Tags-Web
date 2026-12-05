@@ -1,0 +1,192 @@
+{
+  "card": "9deced63-80d0-419e-a5ac-71b06ba1459e",
+  "name": "Urza, Chief Artificer",
+  "tests": [
+    {
+      "name": "Urza, Chief Artificer: affinity for two artifact creatures (Ornithopter, Ruby Golem; Trinket doesn't count) makes it cost {1}{W}{U}{B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urza, Chief Artificer"
+            ],
+            "battlefield": [
+              "Ornithopter",
+              "Ruby Golem",
+              "Trinket",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Urza, Chief Artificer"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Urza, Chief Artificer"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Urza, Chief Artificer: Trinket (not a creature) doesn't reduce the cost, so three lands can't pay: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Urza, Chief Artificer"
+            ],
+            "battlefield": [
+              "Ornithopter",
+              "Ruby Golem",
+              "Trinket",
+              "Plains",
+              "Island",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Urza, Chief Artificer"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Urza, Chief Artificer"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Urza, Chief Artificer gives your artifact creatures menace, not Grizzly Bears or the opponent's Ruby Golem",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza, Chief Artificer",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Ornithopter",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Ruby Golem",
+          "lacks": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urza, Chief Artificer at your end step: a Construct token that's 3/3 with Ornithopter, Trinket and itself, with menace",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Urza, Chief Artificer",
+              "Ornithopter",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Construct"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Construct",
+          "power": 3,
+          "toughness": 3,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Construct"
+          ]
+        },
+        {
+          "keywords": "Construct",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    }
+  ]
+}

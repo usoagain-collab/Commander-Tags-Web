@@ -12,7 +12,7 @@ export default function NotFound() {
         The link may be mistyped, or it points to a deck that was deleted or made private by its owner.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href="/" className="btn btn-gold min-h-11 px-5">
+        <Link href="/" className="btn btn-accent min-h-11 px-5">
           Home
         </Link>
         <Link href="/precons" className="btn min-h-11 px-5">

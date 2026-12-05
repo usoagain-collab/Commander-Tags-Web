@@ -1,0 +1,231 @@
+{
+  "card": "fad0c174-4c4a-4662-bd1f-224886e826e1",
+  "name": "Minthara, Merciless Soul",
+  "tests": [
+    {
+      "name": "Minthara: Grizzly Bears died this turn, so at your end step you get an experience counter: your creatures get +1/+0, the opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Minthara, Merciless Soul",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Minthara, Merciless Soul",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Minthara: no permanent left the battlefield, so no end step trigger and no bonus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minthara, Merciless Soul",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Minthara, Merciless Soul",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Minthara with one experience counter has ward {1}: seat 1's Lightning Bolt is countered when not paid; the bonus lasts into the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Minthara, Merciless Soul",
+              "Grizzly Bears",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Minthara, Merciless Soul"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Minthara, Merciless Soul"
+          ]
+        },
+        {
+          "damage": "Minthara, Merciless Soul",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "chars": "Minthara, Merciless Soul",
+          "power": 3
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

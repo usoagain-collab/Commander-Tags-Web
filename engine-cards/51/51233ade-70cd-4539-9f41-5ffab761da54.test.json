@@ -1,0 +1,295 @@
+{
+  "card": "51233ade-70cd-4539-9f41-5ffab761da54",
+  "name": "Malevolent Hermit // Benevolent Geist",
+  "tests": [
+    {
+      "name": "Malevolent Hermit: {U}, sacrifice it: counter the opponent's Trinket (noncreature) when they don't pay {3}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Malevolent Hermit",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Malevolent Hermit",
+          "ability": 0,
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Malevolent Hermit"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Malevolent Hermit can't target a creature spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Malevolent Hermit",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Malevolent Hermit",
+          "ability": 0,
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Malevolent Hermit"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Malevolent Hermit disturb {2}{U} from the graveyard: Benevolent Geist, a 2/2 flier; when it dies it's exiled instead",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Malevolent Hermit"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Mountain"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Malevolent Hermit",
+          "via": "disturb"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Malevolent Hermit",
+              "is": 1
+            },
+            {
+              "chars": "Benevolent Geist",
+              "power": 2,
+              "toughness": 2,
+              "name": "Benevolent Geist"
+            },
+            {
+              "keywords": "Benevolent Geist",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Benevolent Geist"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Benevolent Geist"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Malevolent Hermit"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Benevolent Geist: your Sign in Blood can't be countered by the opponent's Counterspell",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood"
+            ],
+            "battlefield": [
+              {
+                "card": "Malevolent Hermit",
+                "face": 1
+              },
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Sign in Blood"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "countered"
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "life": [
+            38,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    }
+  ]
+}

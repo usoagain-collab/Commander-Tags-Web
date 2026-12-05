@@ -1,0 +1,175 @@
+{
+  "card": "0a356d04-2e86-435b-9766-27b93b468a61",
+  "name": "Gene Pollinator",
+  "tests": [
+    {
+      "name": "Gene Pollinator: {T}, tap your Trinket: one blue mana; seat 1's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gene Pollinator",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gene Pollinator",
+          "ability": 0,
+          "color": "U"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Gene Pollinator"
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Gene Pollinator: tapping a summoning-sick Grizzly Bears for the cost is fine (black mana)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gene Pollinator",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Gene Pollinator",
+          "ability": 0,
+          "color": "B"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Gene Pollinator's {T} ability is refused while it is summoning sick",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gene Pollinator",
+                "sick": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Gene Pollinator",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Gene Pollinator",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Gene Pollinator: a tapped one is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Gene Pollinator",
+                "tapped": true
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Gene Pollinator",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

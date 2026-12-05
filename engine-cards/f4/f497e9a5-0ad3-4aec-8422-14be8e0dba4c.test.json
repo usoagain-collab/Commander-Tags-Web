@@ -1,0 +1,281 @@
+{
+  "card": "f497e9a5-0ad3-4aec-8422-14be8e0dba4c",
+  "name": "Mjölnir, Storm Hammer",
+  "tests": [
+    {
+      "name": "Mjölnir enters and attaches to target legendary creature you control: Ancient Dragon, not Grizzly Bears or seat 1's Lone Legend",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mjölnir, Storm Hammer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Ancient Dragon",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mjölnir, Storm Hammer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Lone Legend"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Mjölnir, Storm Hammer",
+          "to": "Ancient Dragon"
+        }
+      ]
+    },
+    {
+      "name": "Mjölnir: equipped Ancient Dragon attacks seat 1; tap seat 1's Hill Giant with a stun counter, then 2 damage to seat 1 (2 tapped creatures) and 1 to seat 2 (1 tapped creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              {
+                "card": "Mjölnir, Storm Hammer",
+                "attachedTo": "Ancient Dragon"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Zombie Thrall",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Zombie Thrall",
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38,
+                39
+              ]
+            },
+            {
+              "tapped": "Hill Giant"
+            },
+            {
+              "counters": "Hill Giant",
+              "kind": "stun",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            32,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mjölnir: the stunned Hill Giant doesn't untap in seat 1's untap step; the stun counter comes off instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Dragon",
+              {
+                "card": "Mjölnir, Storm Hammer",
+                "attachedTo": "Ancient Dragon"
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "stun",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mjölnir equip {4} onto nonlegendary Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mjölnir, Storm Hammer",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mjölnir, Storm Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Mjölnir, Storm Hammer",
+          "to": "Grizzly Bears"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

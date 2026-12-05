@@ -1,0 +1,257 @@
+{
+  "card": "d90af00a-d322-4265-9954-7b1e80702e18",
+  "name": "Skyclave Apparition",
+  "tests": [
+    {
+      "name": "Skyclave Apparition exiles an opponent's Hill Giant (mana value 4); not Big Colossus (7), a land, or your own creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyclave Apparition"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions",
+              "Big Colossus",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyclave Apparition"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Big Colossus",
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Savannah Lions",
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skyclave Apparition leaves (Murder): Hill Giant's owner gets a 4/4 blue Illusion token; Hill Giant stays exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyclave Apparition",
+              "Murder"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyclave Apparition"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Skyclave Apparition"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Illusion"
+          ]
+        },
+        {
+          "chars": "Illusion",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "U"
+          ],
+          "controller": 1,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Illusion"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Skyclave Apparition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skyclave Apparition with nothing to exile (only Big Colossus): it leaves and nobody gets an Illusion",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Skyclave Apparition",
+              "Murder"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Skyclave Apparition"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Skyclave Apparition"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Illusion"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Illusion"
+          ]
+        }
+      ]
+    }
+  ]
+}

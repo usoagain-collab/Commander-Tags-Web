@@ -1,0 +1,340 @@
+{
+  "card": "c6655e05-9e31-4a74-a97d-1eeb473fe900",
+  "name": "Jill, Shiva's Dominant",
+  "tests": [
+    {
+      "name": "Jill enters: returns seat 1's Hill Giant to its owner's hand; lands and Jill herself aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jill, Shiva's Dominant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jill, Shiva's Dominant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Island",
+                "Jill, Shiva's Dominant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jill, Shiva's Dominant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jill: up to one target, choosing none returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Jill, Shiva's Dominant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Jill, Shiva's Dominant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Jill: {3}{U}{U}, {T}: returns as Shiva with a lore counter; chapter I makes Grizzly Bears unblockable this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jill, Shiva's Dominant",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Jill, Shiva's Dominant",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "face": "Shiva, Warden of Ice",
+              "is": 1
+            },
+            {
+              "counters": "Shiva, Warden of Ice",
+              "kind": "lore",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "chars": "Shiva, Warden of Ice",
+          "power": 4,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Shiva chapter III: taps seat 1's lands, then returns as Jill, whose enter trigger bounces Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jill, Shiva's Dominant",
+                "face": 1,
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain@1"
+        },
+        {
+          "face": "Jill, Shiva's Dominant",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Jill, Shiva's Dominant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jill: summoning sick, the {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Jill, Shiva's Dominant",
+                "sick": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Jill, Shiva's Dominant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Jill, Shiva's Dominant",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

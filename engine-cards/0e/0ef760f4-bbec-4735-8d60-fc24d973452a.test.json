@@ -1,0 +1,158 @@
+{
+  "card": "0ef760f4-bbec-4735-8d60-fc24d973452a",
+  "name": "Squee, Goblin Nabob",
+  "tests": [
+    {
+      "name": "Squee in your graveyard at your upkeep: return it to your hand",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Squee, Goblin Nabob"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Squee, Goblin Nabob"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Squee's return may be declined",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Squee, Goblin Nabob"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Squee, Goblin Nabob"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Squee doesn't trigger at an opponent's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Squee, Goblin Nabob"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Squee, Goblin Nabob"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Squee in your hand doesn't trigger at your upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Squee, Goblin Nabob"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

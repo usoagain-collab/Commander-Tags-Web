@@ -1,0 +1,304 @@
+{
+  "card": "b1c38b70-575d-4d87-bc50-0b77b48ee823",
+  "name": "Clash of the Eikons",
+  "tests": [
+    {
+      "name": "Clash of the Eikons mode 1: your Hill Giant fights seat 1's Grizzly Bears; only seat 1's creature is the second target",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clash of the Eikons"
+            ],
+            "battlefield": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clash of the Eikons"
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Clash of the Eikons mode 3: a lore counter on The Eldest Reborn (1 to 2) triggers chapter II, seat 1 discards Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clash of the Eikons"
+            ],
+            "battlefield": [
+              "Forest",
+              {
+                "card": "The Eldest Reborn",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clash of the Eikons"
+        },
+        {
+          "modes": [
+            2
+          ]
+        },
+        {
+          "targets": [
+            "The Eldest Reborn"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "The Eldest Reborn",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Clash of the Eikons mode 2: removing a lore counter (2 to 1) triggers no chapter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clash of the Eikons"
+            ],
+            "battlefield": [
+              "Forest",
+              {
+                "card": "The Eldest Reborn",
+                "counters": {
+                  "lore": 2
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clash of the Eikons"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "The Eldest Reborn"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Eldest Reborn",
+          "kind": "lore",
+          "is": 1
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clash of the Eikons modes 1 and 3 together: Big Colossus fights Hill Giant, and The Eldest Reborn gets a lore counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Clash of the Eikons"
+            ],
+            "battlefield": [
+              "Forest",
+              "Big Colossus",
+              {
+                "card": "The Eldest Reborn",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Clash of the Eikons"
+        },
+        {
+          "modes": [
+            0,
+            2
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "The Eldest Reborn"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        },
+        {
+          "counters": "The Eldest Reborn",
+          "kind": "lore",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

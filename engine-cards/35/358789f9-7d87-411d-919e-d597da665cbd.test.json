@@ -1,0 +1,262 @@
+{
+  "card": "358789f9-7d87-411d-919e-d597da665cbd",
+  "name": "Stoneforge Mystic",
+  "tests": [
+    {
+      "name": "Stoneforge Mystic enters: search for an Equipment card (Lightning Greaves), not a creature or plain artifact",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stoneforge Mystic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Lightning Greaves",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stoneforge Mystic"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Greaves"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Stoneforge Mystic's search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stoneforge Mystic"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Lightning Greaves"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stoneforge Mystic"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Stoneforge Mystic's {1}{W}, {T}: Lightning Greaves goes from hand onto the battlefield; Grizzly Bears isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Greaves",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Stoneforge Mystic",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stoneforge Mystic",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lightning Greaves"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Stoneforge Mystic"
+        }
+      ]
+    },
+    {
+      "name": "Stoneforge Mystic: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Greaves"
+            ],
+            "battlefield": [
+              {
+                "card": "Stoneforge Mystic",
+                "tapped": true
+              },
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Stoneforge Mystic",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Stoneforge Mystic's ability without {1}{W} available is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Greaves"
+            ],
+            "battlefield": [
+              "Stoneforge Mystic",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stoneforge Mystic",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Stoneforge Mystic",
+          "is": false
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

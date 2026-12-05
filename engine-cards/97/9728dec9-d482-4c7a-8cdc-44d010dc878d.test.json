@@ -1,0 +1,201 @@
+{
+  "card": "9728dec9-d482-4c7a-8cdc-44d010dc878d",
+  "name": "Ancestral Vision",
+  "tests": [
+    {
+      "name": "Ancestral Vision: suspend 4 for {U} exiles it with four time counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancestral Vision"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "suspend",
+          "card": "Ancestral Vision"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ancestral Vision"
+          ]
+        },
+        {
+          "counters": "Ancestral Vision",
+          "kind": "time",
+          "is": 4
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Ancestral Vision has no mana cost: it can't be cast from the hand, and suspend needs {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancestral Vision"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "special": "suspend",
+            "card": "Ancestral Vision"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Ancestral Vision"
+          },
+          "is": false
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancestral Vision"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ancestral Vision's last time counter: cast free in my upkeep, I draw three",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Ancestral Vision",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "upkeep"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancestral Vision"
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ancestral Vision"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ancestral Vision can target an opponent: seat 1 draws three",
+      "setup": {
+        "seats": [
+          {
+            "exile": [
+              {
+                "card": "Ancestral Vision",
+                "counters": {
+                  "time": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "choose": [
+            "Ancestral Vision"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3,
+          "seat": 1
+        },
+        {
+          "librarySize": 7,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 "use client";
 
-import { prettyTag } from "@/lib/tags/pretty";
+import { prettyTag } from "@/core/tags/pretty";
 import { useRef, useState } from "react";
 import { AnchoredPopover, useAnchoredPopover } from "@/components/anchored-popover";
-import type { ThemeSettings, ThemeTag, TreeCard } from "@/lib/tags/themes";
+import type { ThemeSettings, ThemeTag, TreeCard } from "@/core/tags/themes";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
+import { DnaIcon } from "@/components/icons/dna";
+import { Star } from "@/components/icons/star";
 
 type Props = {
   themes: ThemeTag[];
@@ -42,7 +44,7 @@ export function TopTags(props: Props) {
 
   return (
     <div className="space-y-3">
-      {!props.hideTitle && <h2 className="text-xs font-semibold uppercase tracking-wide opacity-60">Top tags</h2>}
+      {!props.hideTitle && <h2 className="text-xs font-semibold opacity-60">Top tags</h2>}
 
       <div className="space-y-1.5">
         <Switch
@@ -85,11 +87,11 @@ export function TopTags(props: Props) {
         </p>
       ) : (
         <>
-          {/* A visible key, since phones can't hover the ★ to see its tooltip. */}
+          {/* A visible key, since phones can't hover the star to see its tooltip. */}
           {themes.some((t) => t.pinned) && (
             <p className="text-xs opacity-60">
               <span className="text-amber-600" aria-hidden>
-                ★
+                <Star size={12} fill="currentColor" className="inline-block align-[-1px]" />
               </span>{" "}
               = your commander&apos;s tags, listed first and counted double
             </p>
@@ -136,7 +138,7 @@ const ROW_ICON =
 
 function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: ReturnType<ReturnType<typeof useDragReorder>["rowProps"]>; dragging: boolean } & Props) {
   const row = useRef<HTMLLIElement>(null);
-  const { pos, open, show, hide } = useAnchoredPopover(260, 260);
+  const { pos, open, show, hide } = useAnchoredPopover(260, 260, "side");
   const active = props.highlight === highlightValue(tag);
   const card = open ? props.treeCardFor(tag.key) : null;
   const isRole = tag.kind === "o" && props.roleSlugs.has(tag.slug);
@@ -147,7 +149,7 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
       onPointerEnter={(e) => e.pointerType === "mouse" && show(row.current)}
       onPointerLeave={(e) => e.pointerType === "mouse" && hide()}
       {...drag}
-      className={`group flex items-center gap-1 rounded text-sm ${dragging ? "bg-foreground/10 ring-1 ring-gold" : active ? "bg-amber-400/20" : "hover:bg-foreground/5"}`}
+      className={`group flex items-center gap-1 rounded text-sm ${dragging ? "bg-foreground/10 ring-1 ring-accent" : active ? "bg-amber-400/20" : "hover:bg-foreground/5"}`}
     >
       <button
         type="button"
@@ -158,7 +160,7 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
       >
         {tag.pinned && (
           <span title="Your commander has this tag" aria-label="Commander tag" className="text-amber-600">
-            ★
+            <Star size={12} aria-hidden fill="currentColor" className="inline-block align-[-1px]" />
           </span>
         )}
         <span className="truncate">{prettyTag(tag.label)}</span>
@@ -182,9 +184,9 @@ function TagRow({ tag, drag, dragging, ...props }: { tag: ThemeTag; drag: Return
           onClick={() => props.onSuggest!(tag)}
           aria-label={`Suggest cards with ${tag.label}`}
           title="Suggest cards with this tag"
-          className={`${ROW_ICON} text-sm text-gold`}
+          className={`${ROW_ICON} text-sm text-accent`}
         >
-          ✦
+          <DnaIcon size={16} />
         </button>
       )}
       {!props.readOnly && tag.kind === "o" && !isRole && (
@@ -263,7 +265,7 @@ function Switch({
             role="radio"
             aria-checked={value === v}
             onClick={() => onChange(v)}
-            className={`min-h-8 flex-1 px-2 ${value === v ? "bg-gold text-gold-ink" : "hover:bg-foreground/5"}`}
+            className={`min-h-8 flex-1 px-2 ${value === v ? "bg-accent text-accent-ink" : "hover:bg-foreground/5"}`}
           >
             {text}
           </button>

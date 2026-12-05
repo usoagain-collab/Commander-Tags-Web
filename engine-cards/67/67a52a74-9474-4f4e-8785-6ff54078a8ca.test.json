@@ -1,0 +1,188 @@
+{
+  "card": "67a52a74-9474-4f4e-8785-6ff54078a8ca",
+  "name": "Wirewood Symbiote",
+  "tests": [
+    {
+      "name": "Wirewood Symbiote: return Elvish Scout to hand to untap Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wirewood Symbiote",
+              "Elvish Scout",
+              "Llanowar Elves",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wirewood Symbiote",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Elvish Scout",
+                "Llanowar Elves"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Elvish Scout"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Llanowar Elves"
+          ],
+          "lacks": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wirewood Symbiote: only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wirewood Symbiote",
+              "Elvish Scout",
+              "Llanowar Elves",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Wirewood Symbiote",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Wirewood Symbiote",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Llanowar Elves"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wirewood Symbiote with no Elf you control (the Elf is the opponent's) can't pay: refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wirewood Symbiote",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Elvish Scout"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Wirewood Symbiote",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    }
+  ]
+}

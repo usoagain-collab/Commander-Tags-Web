@@ -1,0 +1,301 @@
+{
+  "card": "3c7ea603-c985-4107-806b-a467b5fcca36",
+  "name": "Scholar of New Horizons",
+  "tests": [
+    {
+      "name": "Scholar of New Horizons enters with a +1/+1 counter (2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scholar of New Horizons"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scholar of New Horizons"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Scholar of New Horizons",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Scholar of New Horizons",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Scholar of New Horizons: {T}, remove a counter from Grizzly Bears (a permanent you control): no opponent has more lands, so the Plains goes to hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scholar of New Horizons",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scholar of New Horizons",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseModes",
+              "purpose": "counters"
+            }
+          ]
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Island",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Scholar of New Horizons",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "tapped": "Scholar of New Horizons"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Scholar of New Horizons: the opponent controls more lands, so you may put the Plains onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scholar of New Horizons",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scholar of New Horizons",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "counters": "Scholar of New Horizons",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Scholar of New Horizons",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Scholar of New Horizons: no counter on any permanent you control (the opponent's Grizzly Bears has one), so the cost can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scholar of New Horizons"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Scholar of New Horizons",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Scholar of New Horizons",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Scholar of New Horizons: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Scholar of New Horizons",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Scholar of New Horizons",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Scholar of New Horizons",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

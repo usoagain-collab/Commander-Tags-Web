@@ -1,0 +1,175 @@
+{
+  "card": "20aecb7b-7e37-4efe-ac27-f9f9042203f4",
+  "name": "Goblin Grenade",
+  "tests": [
+    {
+      "name": "Goblin Grenade: sacrifice Goblin Raider, 5 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Grenade"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Grenade"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Goblin Raider",
+            "Goblin Grenade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Grenade deals 5 to seat 1's Big Colossus",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Grenade"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Goblin Raider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Grenade"
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "choose": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Big Colossus",
+          "is": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Grenade with no Goblin to sacrifice (only Grizzly Bears) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Grenade"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Grenade"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Goblin Grenade"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

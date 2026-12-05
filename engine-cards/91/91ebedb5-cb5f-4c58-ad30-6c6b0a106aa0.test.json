@@ -1,0 +1,138 @@
+{
+  "card": "91ebedb5-cb5f-4c58-ad30-6c6b0a106aa0",
+  "name": "Frogtosser Banneret",
+  "tests": [
+    {
+      "name": "Frogtosser Banneret: Goblin Raider ({1}{R}) costs only {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Frogtosser Banneret",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Frogtosser Banneret doesn't reduce Grizzly Bears (not Goblin or Rogue): with one Forest it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Frogtosser Banneret",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Frogtosser Banneret has haste: cast this turn, it attacks for 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Frogtosser Banneret"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Frogtosser Banneret"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Frogtosser Banneret": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "keywords": "Frogtosser Banneret",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

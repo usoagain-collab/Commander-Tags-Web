@@ -1,0 +1,180 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "78497c54-7179-41b7-9454-7b915fd96cd5",
+  "name": "Fiery Gambit",
+  "oracleHash": "43630ff84a2cef98",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "let": {
+                "n": 0
+              }
+            },
+            {
+              "let": {
+                "lost": 0
+              }
+            },
+            {
+              "let": {
+                "again": 1
+              }
+            },
+            {
+              "repeat": {
+                "do": [
+                  {
+                    "flipCoin": {
+                      "as": "w"
+                    }
+                  },
+                  {
+                    "if": "$w",
+                    "then": [
+                      {
+                        "let": {
+                          "n": {
+                            "add": [
+                              "$n",
+                              1
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "let": {
+                          "again": 0
+                        }
+                      },
+                      {
+                        "may": {
+                          "prompt": "Flip again?",
+                          "do": [
+                            {
+                              "let": {
+                                "again": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "let": {
+                          "lost": 1
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "until": {
+                  "or": [
+                    {
+                      "compare": [
+                        "$lost",
+                        "==",
+                        1
+                      ]
+                    },
+                    {
+                      "compare": [
+                        "$again",
+                        "==",
+                        0
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  "$lost",
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "if": {
+                    "compare": [
+                      "$n",
+                      ">=",
+                      1
+                    ]
+                  },
+                  "then": [
+                    {
+                      "dealDamage": {
+                        "amount": 3,
+                        "to": "$t"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "if": {
+                    "compare": [
+                      "$n",
+                      ">=",
+                      2
+                    ]
+                  },
+                  "then": [
+                    {
+                      "dealDamage": {
+                        "amount": 6,
+                        "to": {
+                          "select": {
+                            "kind": "player",
+                            "player": "opponent"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "if": {
+                    "compare": [
+                      "$n",
+                      ">=",
+                      3
+                    ]
+                  },
+                  "then": [
+                    {
+                      "draw": 9
+                    },
+                    {
+                      "untap": {
+                        "select": {
+                          "type": "land",
+                          "controller": "you"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

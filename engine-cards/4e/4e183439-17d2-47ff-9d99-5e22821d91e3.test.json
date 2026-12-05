@@ -1,0 +1,190 @@
+{
+  "card": "4e183439-17d2-47ff-9d99-5e22821d91e3",
+  "name": "Flawless Maneuver",
+  "tests": [
+    {
+      "name": "for {2}{W}: your creatures survive a Wrath of God",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flawless Maneuver",
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flawless Maneuver"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Flawless Maneuver",
+            "Wrath of God"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "only creatures you control gain indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flawless Maneuver"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flawless Maneuver"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Trinket",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no commander and no mana: the cast rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flawless Maneuver"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Flawless Maneuver"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Flawless Maneuver"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a commander in the command zone does not count: you must control one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Flawless Maneuver"
+            ],
+            "command": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Flawless Maneuver",
+            "via": "free"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Flawless Maneuver"
+          ]
+        }
+      ]
+    }
+  ]
+}

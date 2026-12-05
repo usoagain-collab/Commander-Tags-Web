@@ -1,0 +1,227 @@
+{
+  "card": "88bb91b5-2ccd-4ce9-8cd4-e54d63c12abf",
+  "name": "Coruscation Mage",
+  "tests": [
+    {
+      "name": "Coruscation Mage with offspring {2} paid: a 1/1 token copy when it enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coruscation Mage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Coruscation Mage"
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Coruscation Mage"
+          ],
+          "count": 6
+        },
+        {
+          "event": "tokenCreated"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Coruscation Mage without offspring: no token, no trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coruscation Mage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Coruscation Mage"
+        },
+        {
+          "yes": false
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Coruscation Mage"
+          ],
+          "count": 5
+        },
+        {
+          "stack": 0
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Coruscation Mage: offspring it can't pay rolls the cast back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Coruscation Mage"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Coruscation Mage"
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Coruscation Mage"
+          ]
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Coruscation Mage: a noncreature spell deals 1 to each opponent; a creature spell doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought",
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Coruscation Mage",
+              "Island",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Goblin Raider"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39,
+            39
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "card": "958c2a27-9fb1-42b4-a0ef-296584763a98",
+  "name": "Stiltzkin, Moogle Merchant",
+  "tests": [
+    {
+      "name": "Stiltzkin: {2}, {T}: seat 1 gains control of Trinket and seat 0 draws",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stiltzkin, Moogle Merchant",
+              "Trinket",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stiltzkin, Moogle Merchant",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "controller": 1
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Stiltzkin, Moogle Merchant"
+        }
+      ]
+    },
+    {
+      "name": "Stiltzkin: a tapped Stiltzkin can't activate (refused)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Stiltzkin, Moogle Merchant",
+                "tapped": true
+              },
+              "Trinket",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Stiltzkin, Moogle Merchant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Trinket",
+          "controller": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Stiltzkin can't give away itself or a permanent seat 0 doesn't control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stiltzkin, Moogle Merchant",
+              "Trinket",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Stiltzkin, Moogle Merchant",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket"
+          ],
+          "notChoices": [
+            "Stiltzkin, Moogle Merchant",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stiltzkin has lifelink: attacking gains seat 0 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Stiltzkin, Moogle Merchant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Stiltzkin, Moogle Merchant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    }
+  ]
+}

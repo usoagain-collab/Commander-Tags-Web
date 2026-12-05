@@ -1,0 +1,212 @@
+{
+  "card": "b72cedc2-73b3-4e7f-8b58-8db532a69f6e",
+  "name": "Oona's Blackguard",
+  "tests": [
+    {
+      "name": "Oona's Blackguard: your Merfolk Looter (a Rogue) enters with a +1/+1 counter; Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Merfolk Looter",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Oona's Blackguard",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Merfolk Looter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Merfolk Looter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Merfolk Looter",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Oona's Blackguard",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oona's Blackguard itself enters with no counter (only other Rogues)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oona's Blackguard"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oona's Blackguard"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Oona's Blackguard",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Oona's Blackguard",
+          "power": 1
+        }
+      ]
+    },
+    {
+      "name": "Oona's Blackguard: your Grizzly Bears with a +1/+1 counter hits seat 1: they discard Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oona's Blackguard",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Oona's Blackguard: Grizzly Bears without a counter hits seat 1: no discard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oona's Blackguard",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

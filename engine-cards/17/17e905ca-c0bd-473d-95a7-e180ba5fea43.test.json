@@ -1,0 +1,229 @@
+{
+  "card": "17e905ca-c0bd-473d-95a7-e180ba5fea43",
+  "name": "Mirror Entity",
+  "tests": [
+    {
+      "name": "Mirror Entity X=3: your creatures are 3/3 until end of turn, the opponent's Savannah Lions isn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirror Entity",
+              "Grizzly Bears",
+              "Ornithopter",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirror Entity",
+          "ability": 0
+        },
+        {
+          "x": 3
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Ornithopter",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Mirror Entity",
+              "power": 3,
+              "toughness": 3
+            },
+            {
+              "chars": "Savannah Lions",
+              "power": 2,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Mirror Entity",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Mirror Entity X=0 sets base 0/0: Grizzly Bears with a +1/+1 counter is 1/1, Ornithopter and Mirror Entity die",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirror Entity",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirror Entity",
+          "ability": 0
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mirror Entity",
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirror Entity is every creature type (changeling); X=1 gives Grizzly Bears all creature types",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirror Entity",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Mirror Entity",
+              "subtypes": [
+                "Elf",
+                "Goblin",
+                "Dragon"
+              ]
+            },
+            {
+              "chars": "Grizzly Bears",
+              "notSubtypes": [
+                "Elf"
+              ]
+            }
+          ]
+        },
+        {
+          "activate": "Mirror Entity",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Bear",
+            "Elf",
+            "Goblin"
+          ],
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Mirror Entity X=4 can't be paid with three Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirror Entity",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirror Entity",
+          "ability": 0
+        },
+        {
+          "x": 4
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "card": "7267ab16-2157-4b86-93ea-ca2c0fee064a",
+  "name": "Vexing Puzzlebox",
+  "tests": [
+    {
+      "name": "Vexing Puzzlebox {T}: adds one mana of any color (G) and rolls a d20; the roll (13 with seed 1) puts 13 charge counters on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vexing Puzzlebox"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Vexing Puzzlebox",
+          "ability": 0,
+          "color": "G"
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              }
+            },
+            {
+              "event": "dieRolled",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vexing Puzzlebox",
+          "kind": "charge",
+          "is": 13
+        },
+        {
+          "tapped": "Vexing Puzzlebox"
+        }
+      ]
+    },
+    {
+      "name": "Vexing Puzzlebox {T}, remove 100 charge counters: search for Trinket (an artifact card, not Grizzly Bears) and put it onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vexing Puzzlebox",
+                "counters": {
+                  "charge": 100
+                }
+              }
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vexing Puzzlebox",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Vexing Puzzlebox",
+          "kind": "charge",
+          "is": 0
+        },
+        {
+          "tapped": "Vexing Puzzlebox"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Vexing Puzzlebox with 99 charge counters: the search ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vexing Puzzlebox",
+                "counters": {
+                  "charge": 99
+                }
+              }
+            ],
+            "library": [
+              "Trinket",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Vexing Puzzlebox",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Vexing Puzzlebox",
+          "kind": "charge",
+          "is": 99
+        },
+        {
+          "tapped": "Vexing Puzzlebox",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Vexing Puzzlebox's {T} mana ability: refused while tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Vexing Puzzlebox",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Vexing Puzzlebox",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        },
+        {
+          "counters": "Vexing Puzzlebox",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

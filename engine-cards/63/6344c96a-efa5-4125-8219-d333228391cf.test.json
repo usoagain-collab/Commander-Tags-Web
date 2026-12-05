@@ -1,0 +1,284 @@
+{
+  "card": "6344c96a-efa5-4125-8219-d333228391cf",
+  "name": "Blazing Crescendo",
+  "tests": [
+    {
+      "name": "Blazing Crescendo: Grizzly Bears gets +3/+1, the top card (Ornithopter) is exiled and you cast it from exile",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blazing Crescendo"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Ornithopter",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blazing Crescendo"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 3
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Ornithopter"
+              ]
+            },
+            {
+              "librarySize": 2
+            }
+          ]
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blazing Crescendo: an exiled land (Forest) can be played",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blazing Crescendo"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blazing Crescendo"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "exile",
+          "lacks": [
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blazing Crescendo: the exiled Ornithopter can still be cast on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blazing Crescendo"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Ornithopter",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blazing Crescendo"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blazing Crescendo: after your next turn ends, the exiled Ornithopter can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blazing Crescendo"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Ornithopter",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blazing Crescendo"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 5
+              }
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Ornithopter"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ornithopter"
+          ]
+        }
+      ]
+    }
+  ]
+}

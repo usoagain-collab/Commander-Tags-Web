@@ -1,0 +1,342 @@
+{
+  "card": "fe8c2b7e-f80d-4acb-a976-edcf436a78a9",
+  "name": "Kogla and Yidaro",
+  "tests": [
+    {
+      "name": "Kogla and Yidaro enters, first mode: it gains trample and haste, and attacks the turn it's cast for 7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kogla and Yidaro"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kogla and Yidaro"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Kogla and Yidaro",
+              "has": [
+                "trample",
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kogla and Yidaro": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kogla and Yidaro enters, second mode: it fights the opponent's Hill Giant (your Grizzly Bears isn't a choice); Hill Giant dies, Kogla takes 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kogla and Yidaro"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kogla and Yidaro"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Kogla and Yidaro"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Kogla and Yidaro",
+          "is": 3
+        },
+        {
+          "keywords": "Kogla and Yidaro",
+          "lacks": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kogla and Yidaro: {2}{R}{G}, discard it from hand: destroy the opponent's Trinket, shuffle Kogla into the (empty) library and draw it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kogla and Yidaro"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest"
+            ],
+            "library": []
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kogla and Yidaro",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Kogla and Yidaro"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Kogla and Yidaro: up to one target, so choosing no target (the opponent's Trinket stays) it still goes to the library and you draw one of the two cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kogla and Yidaro"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kogla and Yidaro",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kogla and Yidaro: the discard ability can't be paid with only one Mountain, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kogla and Yidaro"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kogla and Yidaro",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Kogla and Yidaro"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

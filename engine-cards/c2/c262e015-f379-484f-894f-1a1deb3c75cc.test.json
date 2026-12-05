@@ -1,0 +1,271 @@
+{
+  "card": "c262e015-f379-484f-894f-1a1deb3c75cc",
+  "name": "Smoke Bomb",
+  "tests": [
+    {
+      "name": "Smoke Bomb has flash: cast during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Smoke Bomb"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Smoke Bomb",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Smoke Bomb"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smoke Bomb: all creatures have shroud, so Lightning Bolt can target only players",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smoke Bomb",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "player:0",
+            "player:1"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "shroud"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "shroud"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smoke Bomb at your upkeep: sacrificed, then Grizzly Bears can't be blocked this turn (Savannah Lions can)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smoke Bomb",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Smoke Bomb"
+              ]
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Grizzly Bears"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Smoke Bomb",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smoke Bomb at your upkeep with no creature: it's still sacrificed, nothing else happens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smoke Bomb"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Smoke Bomb"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

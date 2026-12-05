@@ -2,16 +2,17 @@
 
 // Change log timeline: every card added, removed, recounted or moved, newest first, grouped by edit.
 // The database records it on its own (deck_change_log, migration 0030); this only reads it.
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { readTimeline, timeAgo, type LogRow, type TimelineEdit, type TimelineItem } from "@/lib/deck/change-log";
-import { BOARD_LABELS, type Board } from "@/lib/deck/model";
+import { useEffect, useState } from "react";
+import { browserApi } from "@/api/browser";
+import { readTimeline, timeAgo, type LogRow, type TimelineEdit, type TimelineItem } from "@/core/deck/change-log";
+import { BOARD_LABELS, type Board } from "@/core/deck/model";
+import { ArrowLeftRight } from "@/components/icons/arrow-left-right";
 
 const PAGE = 20; // edits shown at first; the database keeps the newest 150 card changes
 const ITEMS = 8; // cards shown per edit before "Show all"
 
 export function ChangeTimeline({ deckId, savedTick }: { deckId: string; savedTick: number | null }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [edits, setEdits] = useState<TimelineEdit[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
@@ -20,13 +21,7 @@ export function ChangeTimeline({ deckId, savedTick }: { deckId: string; savedTic
     if (savedTick === null) return;
     let live = true;
     (async () => {
-      const { data, error } = await supabase
-        .from("deck_change_log")
-        // "*" so the label and note columns (migration 0034) come along when they exist, and nothing breaks before.
-        .select("*")
-        .eq("deck_id", deckId)
-        .order("id", { ascending: false })
-        .limit(150);
+      const { data, error } = await api.decks.changeLog(deckId);
       if (!live) return;
       if (error) return setError(`Couldn't load the timeline: ${error.message}`);
       setError(null);
@@ -35,7 +30,7 @@ export function ChangeTimeline({ deckId, savedTick }: { deckId: string; savedTic
     return () => {
       live = false;
     };
-  }, [supabase, deckId, savedTick]);
+  }, [api, deckId, savedTick]);
 
   if (error) return <p className="text-sm text-red-400">{error}</p>;
   if (edits === null) return <p className="text-sm opacity-60">Loading…</p>;
@@ -67,7 +62,7 @@ function EditEntry({ edit }: { edit: TimelineEdit }) {
   const items = open ? edit.items : edit.items.slice(0, ITEMS);
   return (
     <li className="relative">
-      <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-gold" />
+      <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-accent" />
       <p className="text-xs opacity-60">
         <time dateTime={edit.at} title={new Date(edit.at).toLocaleString()}>
           {timeAgo(edit.at)}
@@ -92,7 +87,7 @@ function EditEntry({ edit }: { edit: TimelineEdit }) {
         ))}
       </ul>
       {edit.items.length > ITEMS && (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 min-h-9 text-sm text-gold">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 min-h-9 text-sm text-accent">
           {open ? "Show fewer" : `Show all ${edit.items.length} cards`}
         </button>
       )}
@@ -134,7 +129,7 @@ function ItemText({ item }: { item: TimelineItem }) {
     case "moved":
       return (
         <span>
-          <span className="opacity-70">⇄ Moved</span> {item.qty > 1 && `${item.qty} `}
+          <span className="opacity-70"><ArrowLeftRight size={13} aria-hidden className="mr-1 inline-block align-[-2px]" />Moved</span> {item.qty > 1 && `${item.qty} `}
           {item.name}{" "}
           <span className="opacity-60">
             {boardName(item.fromBoard)} → {boardName(item.board)}

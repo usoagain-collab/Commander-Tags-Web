@@ -1,0 +1,246 @@
+{
+  "card": "c3974ec7-7af0-4b65-baf6-4c1c4fe8a5c4",
+  "name": "Ajani, Strength of the Pride",
+  "tests": [
+    {
+      "name": "Ajani, Strength of the Pride +1: two creatures plus one planeswalker (Ajani) gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ajani, Strength of the Pride",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ajani, Strength of the Pride",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "counters": "Ajani, Strength of the Pride",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Ajani, Strength of the Pride −2: a 2/2 white Cat Soldier token named Ajani's Pridemate that grows when you gain life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ajani, Strength of the Pride"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ajani, Strength of the Pride",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Ajani's Pridemate",
+              "power": 2,
+              "toughness": 2,
+              "colors": [
+                "W"
+              ],
+              "subtypes": [
+                "Cat",
+                "Soldier"
+              ],
+              "name": "Ajani's Pridemate"
+            },
+            {
+              "counters": "Ajani, Strength of the Pride",
+              "kind": "loyalty",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Ajani, Strength of the Pride",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                40
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ajani's Pridemate",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Ajani's Pridemate",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Ajani, Strength of the Pride 0 at 55 life (15 above 40): exile Ajani and seat 1's artifacts and creatures, not its land or seat 0's creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ajani, Strength of the Pride",
+              "Grizzly Bears"
+            ],
+            "life": 55
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ajani, Strength of the Pride",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Ajani, Strength of the Pride",
+            "Hill Giant",
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ajani, Strength of the Pride 0 at 54 life: nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ajani, Strength of the Pride",
+              "Grizzly Bears"
+            ],
+            "life": 54
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ajani, Strength of the Pride",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ajani, Strength of the Pride"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 2
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "counters": "Ajani, Strength of the Pride",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    }
+  ]
+}

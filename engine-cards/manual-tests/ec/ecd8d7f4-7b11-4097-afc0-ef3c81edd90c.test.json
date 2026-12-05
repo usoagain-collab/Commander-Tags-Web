@@ -1,0 +1,227 @@
+{
+  "card": "ecd8d7f4-7b11-4097-afc0-ef3c81edd90c",
+  "name": "Serra Paragon",
+  "tests": [
+    {
+      "name": "Serra Paragon: play a Forest from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Serra Paragon"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "keywords": "Serra Paragon",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Serra Paragon: cast Grizzly Bears from your graveyard; when it later dies to Lightning Bolt it's exiled and you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Serra Paragon",
+              "Forest",
+              "Forest",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "hand": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears",
+          "hold": true
+        },
+        {
+          "pay": "pool"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Serra Paragon: Hill Giant (mana value 4) and Lightning Bolt (not a permanent) can't be cast from your graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Serra Paragon",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Hill Giant"
+          }
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Serra Paragon works once each turn: after playing a Forest from the graveyard, Grizzly Bears can't be cast from it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Serra Paragon",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

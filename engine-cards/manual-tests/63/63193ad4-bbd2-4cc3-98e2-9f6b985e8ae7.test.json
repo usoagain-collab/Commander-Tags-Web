@@ -1,0 +1,312 @@
+{
+  "card": "63193ad4-bbd2-4cc3-98e2-9f6b985e8ae7",
+  "name": "Oft-Nabbed Goat",
+  "tests": [
+    {
+      "name": "Oft-Nabbed Goat: the opponent pays {1} on their turn: they draw, gain control of it, and it gets a -1/-1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oft-Nabbed Goat"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Oft-Nabbed Goat@0",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Oft-Nabbed Goat",
+          "controller": 1,
+          "power": -1,
+          "toughness": 4
+        },
+        {
+          "counters": "Oft-Nabbed Goat",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Oft-Nabbed Goat: its owner and controller can't activate it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oft-Nabbed Goat",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Oft-Nabbed Goat",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Oft-Nabbed Goat",
+          "controller": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Oft-Nabbed Goat: the opponent can't activate it during your turn (sorcery speed)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oft-Nabbed Goat"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Oft-Nabbed Goat@0",
+            "ability": 0
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Oft-Nabbed Goat",
+          "controller": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Oft-Nabbed Goat dies with two -1/-1 counters (your Murder): you, its owner, draw 2 and the opponent loses 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Oft-Nabbed Goat",
+                "counters": {
+                  "-1/-1": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Oft-Nabbed Goat"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Oft-Nabbed Goat",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oft-Nabbed Goat stolen by the opponent then killed by their Murder: its owner draws 1 and the opponent (another player) loses 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Oft-Nabbed Goat"
+            ]
+          },
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "activate": "Oft-Nabbed Goat@0",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Oft-Nabbed Goat"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Oft-Nabbed Goat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oft-Nabbed Goat dies with no -1/-1 counters: nothing happens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Oft-Nabbed Goat",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Oft-Nabbed Goat"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

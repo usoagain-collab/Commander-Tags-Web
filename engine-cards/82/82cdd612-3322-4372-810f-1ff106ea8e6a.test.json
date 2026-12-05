@@ -1,0 +1,223 @@
+{
+  "card": "82cdd612-3322-4372-810f-1ff106ea8e6a",
+  "name": "Dragonlord Dromoka",
+  "tests": [
+    {
+      "name": "Dragonlord Dromoka has flying and lifelink: attacking deals 5 and gains 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragonlord Dromoka"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Dragonlord Dromoka": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Dragonlord Dromoka",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        },
+        {
+          "life": [
+            45,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragonlord Dromoka: seat 1 can't cast Quick Thought during seat 0's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragonlord Dromoka",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragonlord Dromoka: seat 1 can cast Quick Thought during its own turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dragonlord Dromoka"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragonlord Dromoka can't be countered: seat 1's Counterspell resolves but Dromoka still enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dragonlord Dromoka"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Forest",
+              "Plains",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dragonlord Dromoka"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell"
+        },
+        {
+          "targets": [
+            "Dragonlord Dromoka"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Counterspell"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dragonlord Dromoka"
+          ]
+        }
+      ]
+    }
+  ]
+}

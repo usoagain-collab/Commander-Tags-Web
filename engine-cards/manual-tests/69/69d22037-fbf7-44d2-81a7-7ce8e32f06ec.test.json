@@ -1,0 +1,156 @@
+{
+  "card": "69d22037-fbf7-44d2-81a7-7ce8e32f06ec",
+  "name": "Saproling Symbiosis",
+  "tests": [
+    {
+      "name": "Saproling Symbiosis at sorcery speed ({3}{G}): one 1/1 Saproling for each of my two creatures; seat 1's creature doesn't count",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Saproling Symbiosis"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Saproling Symbiosis"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Saproling",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saproling Symbiosis cast on seat 1's turn costs {2} more: six Forests pay it, one Saproling for Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Saproling Symbiosis"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Saproling Symbiosis",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Saproling"
+          ],
+          "count": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Saproling Symbiosis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saproling Symbiosis on seat 1's turn with only four Forests can't pay the {2} more: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Saproling Symbiosis"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Saproling Symbiosis",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Saproling Symbiosis"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

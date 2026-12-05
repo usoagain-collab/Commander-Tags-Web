@@ -1,0 +1,227 @@
+{
+  "card": "01e742ed-660c-43c6-b393-e589a54cbe1b",
+  "name": "Voice of the Blessed",
+  "tests": [
+    {
+      "name": "Voice of the Blessed: gaining life from Soul Warden puts a +1/+1 counter on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Voice of the Blessed",
+              "Soul Warden",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": 41
+        },
+        {
+          "counters": "Voice of the Blessed",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Voice of the Blessed",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Voice of the Blessed with 4 counters has flying and vigilance, not indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Voice of the Blessed",
+                "counters": {
+                  "+1/+1": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Voice of the Blessed",
+          "has": [
+            "flying",
+            "vigilance"
+          ],
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voice of the Blessed with 3 counters has neither flying nor vigilance",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Voice of the Blessed",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Voice of the Blessed",
+          "lacks": [
+            "flying",
+            "vigilance",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voice of the Blessed with 10 counters is indestructible: Murder doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Voice of the Blessed",
+                "counters": {
+                  "+1/+1": 10
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Voice of the Blessed"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Voice of the Blessed"
+          ]
+        },
+        {
+          "keywords": "Voice of the Blessed",
+          "has": [
+            "indestructible",
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voice of the Blessed with 9 counters isn't indestructible: Murder destroys it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Voice of the Blessed",
+                "counters": {
+                  "+1/+1": 9
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Voice of the Blessed"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Voice of the Blessed"
+          ]
+        }
+      ]
+    }
+  ]
+}

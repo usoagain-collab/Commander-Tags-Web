@@ -1,0 +1,177 @@
+{
+  "card": "00573e77-8ff6-4acb-8683-8827d965288f",
+  "name": "Behemoth Sledge",
+  "tests": [
+    {
+      "name": "Behemoth Sledge equip {3}: Grizzly Bears becomes 4/4 with trample and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Behemoth Sledge",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Behemoth Sledge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Behemoth Sledge",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Behemoth Sledge: equipped Grizzly Bears attacks unblocked, deals 4 and you gain 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Behemoth Sledge",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Behemoth Sledge equip with two Plains can't pay {3}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Behemoth Sledge",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Behemoth Sledge",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Behemoth Sledge",
+          "to": null
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Behemoth Sledge equip only as a sorcery: refused on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Behemoth Sledge",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Behemoth Sledge",
+            "ability": 0,
+            "seat": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Behemoth Sledge",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

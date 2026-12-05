@@ -1,0 +1,321 @@
+{
+  "card": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
+  "name": "The Eternal Wanderer",
+  "tests": [
+    {
+      "name": "The Eternal Wanderer +1 exiles seat 1's Hill Giant; it is still exiled after seat 0's end step and returns at seat 1's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Eternal Wanderer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Eternal Wanderer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "counters": "The Eternal Wanderer",
+              "kind": "loyalty",
+              "is": 6
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "The Eternal Wanderer +1 on seat 0's own Grizzly Bears: it comes back at seat 0's end step this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Eternal Wanderer",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Eternal Wanderer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "The Eternal Wanderer 0: a 2/2 white Samurai token with double strike; loyalty stays 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Eternal Wanderer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Eternal Wanderer",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Samurai",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "W"
+          ],
+          "subtypes": [
+            "Samurai"
+          ]
+        },
+        {
+          "keywords": "Samurai",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "counters": "The Eternal Wanderer",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "The Eternal Wanderer -4: seat 0 keeps Grizzly Bears, seat 1 keeps Hill Giant; Savannah Lions and Big Colossus are sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Eternal Wanderer",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Eternal Wanderer",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ],
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "counters": "The Eternal Wanderer",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "The Eternal Wanderer: two creatures can't both attack it; one at it and one at seat 0 is fine",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Eternal Wanderer"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "The Eternal Wanderer",
+              "Hill Giant": "The Eternal Wanderer"
+            }
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "The Eternal Wanderer",
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "The Eternal Wanderer",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

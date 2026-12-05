@@ -1,0 +1,280 @@
+{
+  "card": "425fea06-76ec-4cd9-bd3b-750504fd7fd2",
+  "name": "Imotekh the Stormlord",
+  "tests": [
+    {
+      "name": "Imotekh: Reanimate takes Ruby Golem (an artifact card) out of my graveyard: two 2/2 black Necron Warrior artifact tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Imotekh the Stormlord",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Ruby Golem"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem",
+            "Necron Warrior"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Necron Warrior",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "subtypes": [
+            "Necron",
+            "Warrior"
+          ],
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Imotekh: Bojuka Bog exiles two artifact cards from my graveyard at once: one trigger, two tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog"
+            ],
+            "battlefield": [
+              "Imotekh the Stormlord"
+            ],
+            "graveyard": [
+              "Ruby Golem",
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Imotekh: artifact cards leaving seat 1's graveyard, or a nonartifact leaving mine, don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bojuka Bog",
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Imotekh the Stormlord",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Bojuka Bog"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Necron Warrior"
+          ],
+          "count": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Imotekh at beginning of combat: another target artifact creature I control (Ruby Golem) gets +2/+2 and menace; not Imotekh or Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Imotekh the Stormlord",
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Imotekh the Stormlord",
+                "Grizzly Bears",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Ruby Golem",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Ruby Golem",
+          "has": [
+            "menace"
+          ]
+        },
+        {
+          "chars": "Imotekh the Stormlord",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

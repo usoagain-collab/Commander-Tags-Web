@@ -1,0 +1,70 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "e4ed7935-0263-4cde-8118-ac18fffce3ef",
+  "name": "Determined Iteration",
+  "oracleHash": "4bed0d5c3ffd46dc",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "type": "creature",
+                  "kind": "token",
+                  "controller": "you"
+                },
+                "count": 1,
+                "prompt": "Populate: choose a creature token you control",
+                "as": "pop"
+              }
+            },
+            {
+              "copy": {
+                "object": "$pop",
+                "as": "tok"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$tok",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "forever"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$tok"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Populate (701.36): choose a creature token you control (not targeted) and create a token copy of it; with none, nothing is created."
+}

@@ -1,0 +1,181 @@
+{
+  "card": "38515f89-348b-4cf3-b7bd-1f6fe4ce2fba",
+  "name": "Adeline, Resplendent Cathar",
+  "tests": [
+    {
+      "name": "power equals the number of creatures you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adeline, Resplendent Cathar",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Adeline, Resplendent Cathar",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "keywords": "Adeline, Resplendent Cathar",
+          "has": [
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "you attack: a tapped attacking 1/1 Human for each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adeline, Resplendent Cathar"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Adeline, Resplendent Cathar": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Human"
+              ],
+              "count": 3
+            },
+            {
+              "tapped": "Human"
+            },
+            {
+              "chars": "Human",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "W"
+              ]
+            },
+            {
+              "chars": "Adeline, Resplendent Cathar",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36,
+            39
+          ]
+        },
+        {
+          "tapped": "Adeline, Resplendent Cathar",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "triggers when you attack without her",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Adeline, Resplendent Cathar",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Human"
+          ],
+          "count": 3
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "card": "5d748bce-dff8-46fa-a3d1-633863b7bbff",
+  "name": "Kiora, the Rising Tide",
+  "tests": [
+    {
+      "name": "Kiora enters: draw Plains and Swamp, then discard Forest and Mountain",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kiora, the Rising Tide",
+              "Forest",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Plains",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kiora, the Rising Tide"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Plains",
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kiora, the Rising Tide"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kiora attacks with seven cards in the graveyard: you may create Scion of the Deep, a legendary 8/8 blue Octopus",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kiora, the Rising Tide"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kiora, the Rising Tide": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Scion of the Deep"
+          ]
+        },
+        {
+          "chars": "Scion of the Deep",
+          "power": 8,
+          "toughness": 8,
+          "subtypes": [
+            "Octopus"
+          ],
+          "supertypes": [
+            "Legendary"
+          ],
+          "colors": [
+            "U"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kiora's threshold: you may decline to create Scion of the Deep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kiora, the Rising Tide"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kiora, the Rising Tide": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Scion of the Deep"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Kiora attacks with only six cards in the graveyard: no trigger, no Scion",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kiora, the Rising Tide"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kiora, the Rising Tide": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Scion of the Deep"
+          ],
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "card": "cf5bd3a4-3899-4c25-ad1f-f1778c1d9c60",
+  "name": "Rona, Herald of Invasion // Rona, Tolarian Obliterator",
+  "tests": [
+    {
+      "name": "Rona {T}: draw Grizzly Bears, then discard Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Rona, Herald of Invasion"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rona, Herald of Invasion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "discard"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Rona, Herald of Invasion"
+        }
+      ]
+    },
+    {
+      "name": "Rona untaps when you cast a legendary spell (Lone Legend)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              {
+                "card": "Rona, Herald of Invasion",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rona, Herald of Invasion",
+          "is": false
+        },
+        {
+          "zone": "stack",
+          "has": [
+            "Lone Legend"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rona doesn't untap for a nonlegendary spell (Trinket)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              {
+                "card": "Rona, Herald of Invasion",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rona, Herald of Invasion"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Rona {5}{B/P}: transforms into Rona, Tolarian Obliterator, a 5/5 with trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rona, Herald of Invasion",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rona, Herald of Invasion",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Rona, Herald of Invasion",
+          "is": 1
+        },
+        {
+          "chars": "Rona, Herald of Invasion",
+          "name": "Rona, Tolarian Obliterator",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Rona, Herald of Invasion",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rona, Tolarian Obliterator: the opponent's Lightning Bolt makes them exile their Mountain at random; you put it onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Rona, Herald of Invasion",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Mountain"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Rona, Herald of Invasion"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "damage": "Rona, Herald of Invasion",
+              "is": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 2
+        },
+        {
+          "handSize": 0,
+          "seat": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rona, Herald of Invasion"
+          ]
+        }
+      ]
+    }
+  ]
+}

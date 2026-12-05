@@ -1,0 +1,248 @@
+{
+  "card": "ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0",
+  "name": "Iroh, Grand Lotus",
+  "tests": [
+    {
+      "name": "Iroh: during your turn Lightning Bolt in your graveyard has flashback {R}: 3 damage, then exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroh, Grand Lotus",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Iroh: a Lesson (Boomerang Basics) has flashback {1}, paid with a Forest; Lightning Bolt's flashback costs {R}, so a Forest can't pay it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroh, Grand Lotus",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Boomerang Basics",
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boomerang Basics",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 1,
+              "has": [
+                "Hill Giant"
+              ]
+            },
+            {
+              "zone": "exile",
+              "has": [
+                "Boomerang Basics"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroh: no flashback during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroh, Grand Lotus",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt",
+            "via": "flashback",
+            "seat": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iroh attacks: firebending 2 adds {R}{R} that lasts into declare blockers, gone after combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Iroh, Grand Lotus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Iroh, Grand Lotus": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 2
+              }
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        },
+        {
+          "life": [
+            40,
+            35
+          ]
+        }
+      ]
+    }
+  ]
+}

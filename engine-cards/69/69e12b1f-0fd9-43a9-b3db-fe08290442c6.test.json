@@ -1,0 +1,111 @@
+{
+  "card": "69e12b1f-0fd9-43a9-b3db-fe08290442c6",
+  "name": "Invert Polarity",
+  "tests": [
+    {
+      "name": "Invert Polarity needs a target spell: with only permanents around it rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invert Polarity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invert Polarity"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Invert Polarity"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invert Polarity targets a spell (the opponent's Lightning Bolt), not a permanent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invert Polarity"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Invert Polarity"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 2
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    }
+  ]
+}

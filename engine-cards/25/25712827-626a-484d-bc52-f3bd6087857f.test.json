@@ -1,0 +1,214 @@
+{
+  "card": "25712827-626a-484d-bc52-f3bd6087857f",
+  "name": "Crowded Crypt",
+  "tests": [
+    {
+      "name": "Crowded Crypt: {T}: add {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crowded Crypt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crowded Crypt",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crowded Crypt: your Grizzly Bears dies -> a corpse counter; seat 1's Hill Giant dying adds none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder",
+              "Murder"
+            ],
+            "battlefield": [
+              "Crowded Crypt",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Crowded Crypt",
+          "kind": "corpse",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Crowded Crypt with 2 corpse counters: {4}{B}{B}, {T}, sacrifice it -> two 2/2 black Zombies with decayed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crowded Crypt",
+                "counters": {
+                  "corpse": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crowded Crypt",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Crowded Crypt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 8
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Zombie",
+          "has": [
+            "decayed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crowded Crypt: the Zombie ability needs {4}{B}{B}; five Swamps aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Crowded Crypt",
+                "counters": {
+                  "corpse": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crowded Crypt",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Crowded Crypt"
+          ]
+        },
+        {
+          "counters": "Crowded Crypt",
+          "kind": "corpse",
+          "is": 2
+        }
+      ]
+    }
+  ]
+}

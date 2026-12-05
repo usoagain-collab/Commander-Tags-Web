@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "377179d5-ac83-4d34-b5b1-f3d8caa60f79",
+  "name": "Subtlety",
+  "oracleHash": "919a63d8382388b2",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flash"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "spell",
+                "type": [
+                  "creature",
+                  "planeswalker"
+                ]
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "if": {
+                "exists": {
+                  "is": "$t"
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "player": {
+                      "ownerOf": "$t"
+                    },
+                    "prompt": "Put it on top of your library? (otherwise it goes on the bottom)",
+                    "do": [
+                      {
+                        "move": {
+                          "objects": "$t",
+                          "to": "library",
+                          "position": "top"
+                        }
+                      }
+                    ],
+                    "as": "top"
+                  }
+                },
+                {
+                  "if": "$top",
+                  "then": [],
+                  "else": [
+                    {
+                      "move": {
+                        "objects": "$t",
+                        "to": "library",
+                        "position": "bottom"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "evoke",
+          "cost": [
+            {
+              "exile": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "kind": "card",
+                  "color": "blue",
+                  "other": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

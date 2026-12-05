@@ -1,0 +1,235 @@
+{
+  "card": "d4e875d9-2245-470d-aa2f-1dfe66ce2d15",
+  "name": "Karoo",
+  "tests": [
+    {
+      "name": "Karoo enters tapped; returning an untapped Plains keeps it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karoo"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Karoo"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Karoo"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Karoo"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Karoo",
+            "Plains"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Karoo"
+        }
+      ]
+    },
+    {
+      "name": "Karoo: choosing no Plains to return sacrifices it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karoo"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Karoo"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Karoo"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Karoo with only a tapped Plains: it is sacrificed (the Plains must be untapped)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karoo"
+            ],
+            "battlefield": [
+              {
+                "card": "Plains",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Karoo"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Karoo"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Karoo kept by returning a Plains; on the next turn it taps for {C}{W}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Karoo"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Karoo"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Karoo"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1,
+            "W": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Karoo"
+        }
+      ]
+    }
+  ]
+}

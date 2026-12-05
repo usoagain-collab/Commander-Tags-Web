@@ -1,0 +1,239 @@
+{
+  "card": "95aae5ba-7634-4cad-a0be-496c3398fa3c",
+  "name": "Permission Denied",
+  "tests": [
+    {
+      "name": "Permission Denied counters seat 1's Quick Thought; then seat 1 can't cast Slow Thought (noncreature) but can cast Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Permission Denied"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought",
+              "Slow Thought",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Permission Denied"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Quick Thought"
+              ]
+            },
+            {
+              "event": "countered"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          }
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Permission Denied"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Permission Denied can't target a creature spell (Grizzly Bears): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Permission Denied"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Permission Denied"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Permission Denied"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Permission Denied stops only opponents, only this turn: seat 0 casts Quick Thought after it, seat 1 can't until its own turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Permission Denied",
+              "Quick Thought",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Permission Denied"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Permission Denied",
+            "Quick Thought"
+          ],
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

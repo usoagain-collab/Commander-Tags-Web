@@ -1,0 +1,265 @@
+{
+  "card": "123d2b6e-114e-4767-860d-50790382ca4a",
+  "name": "Hornet Nest",
+  "tests": [
+    {
+      "name": "Hornet Nest blocks Hill Giant: dealt 3 damage, it dies and makes three 1/1 flying deathtouch Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hornet Nest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hornet Nest",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hornet Nest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "keywords": "Insect",
+          "has": [
+            "flying",
+            "deathtouch"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hornet Nest (3/5 with counters) blocks Grizzly Bears: 2 damage, two Insects, Nest survives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Hornet Nest",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hornet Nest",
+              "Grizzly Bears"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hornet Nest",
+            "Insect"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hornet Nest: noncombat damage counts too (Lightning Bolt: three Insects)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Hornet Nest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Hornet Nest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hornet Nest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hornet Nest has defender: can't attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hornet Nest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Hornet Nest": "player:1"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hornet Nest",
+          "has": [
+            "defender"
+          ]
+        }
+      ]
+    }
+  ]
+}

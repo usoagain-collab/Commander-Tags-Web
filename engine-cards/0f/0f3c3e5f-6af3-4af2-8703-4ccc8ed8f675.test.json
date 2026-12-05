@@ -1,0 +1,130 @@
+{
+  "card": "0f3c3e5f-6af3-4af2-8703-4ccc8ed8f675",
+  "name": "Cathartic Reunion",
+  "tests": [
+    {
+      "name": "Cathartic Reunion: discard Forest and Hill Giant as the cost, draw three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathartic Reunion",
+              "Forest",
+              "Hill Giant",
+              "Plains"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cathartic Reunion"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Forest",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 4
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Hill Giant",
+            "Cathartic Reunion"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 7
+        }
+      ]
+    },
+    {
+      "name": "Cathartic Reunion with only one other card in hand can't pay the discard cost: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cathartic Reunion",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cathartic Reunion"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Cathartic Reunion",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

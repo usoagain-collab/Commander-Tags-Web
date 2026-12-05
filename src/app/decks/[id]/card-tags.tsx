@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { prettyTag, roleColor } from "@/lib/tags/pretty";
-import { MECHANIC_NOISE } from "@/lib/tags/themes";
-import type { CardSummary } from "@/lib/deck/model";
-import type { ResolvedRole } from "@/lib/tags/roles";
+import { prettyTag, roleColor } from "@/core/tags/pretty";
+import { MECHANIC_NOISE } from "@/core/tags/themes";
+import type { CardSummary } from "@/core/deck/model";
+import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagData } from "@/lib/tags/use-tag-data";
 
 type Props = {

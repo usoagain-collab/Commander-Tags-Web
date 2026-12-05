@@ -1,0 +1,76 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f5cdb413-2b72-4dc6-b93d-2532ac2ae568",
+  "name": "Black Cat, Cunning Thief",
+  "oracleHash": "4726282c6ad49894",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "p",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "look": {
+                "top": 9,
+                "player": "$p",
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "count": 2,
+                "prompt": "Choose two cards to exile face down",
+                "as": "pick"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$pick",
+                "faceDown": true,
+                "as": "ex"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$pick"
+                  ]
+                },
+                "random": true
+              }
+            },
+            {
+              "look": {
+                "objects": "$ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "player": "you",
+                "anyType": true,
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

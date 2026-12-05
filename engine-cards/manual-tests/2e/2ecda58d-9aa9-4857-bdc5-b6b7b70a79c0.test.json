@@ -1,0 +1,206 @@
+{
+  "card": "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0",
+  "name": "Savage Stomp",
+  "tests": [
+    {
+      "name": "Savage Stomp: +1/+1 counter on my Grizzly Bears (3/3), then it fights seat 1's Hill Giant; both die",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Stomp"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savage Stomp"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savage Stomp"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Savage Stomp targeting my Dinosaur Gigantosaurus costs only {G}: it gets a counter (11/11), kills Hill Giant and takes 3",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Stomp"
+            ],
+            "battlefield": [
+              "Forest",
+              "Gigantosaurus"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savage Stomp"
+        },
+        {
+          "targets": [
+            "Gigantosaurus"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Gigantosaurus",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Gigantosaurus",
+          "power": 11,
+          "toughness": 11
+        },
+        {
+          "damage": "Gigantosaurus",
+          "is": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Savage Stomp on a non-Dinosaur (Grizzly Bears) with one Forest can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Stomp"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savage Stomp"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savage Stomp"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

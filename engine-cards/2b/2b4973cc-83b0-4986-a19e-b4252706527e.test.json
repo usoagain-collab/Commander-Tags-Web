@@ -1,0 +1,253 @@
+{
+  "card": "2b4973cc-83b0-4986-a19e-b4252706527e",
+  "name": "Icon of Ancestry",
+  "tests": [
+    {
+      "name": "Icon of Ancestry: choose Goblin as it enters; your Goblin Raider is 3/3, Grizzly Bears and the opponent's Goblin Raider are unchanged",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Icon of Ancestry"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Goblin Raider",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Goblin Raider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Icon of Ancestry"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Goblin"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Goblin Raider@0",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Goblin Raider@1",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Icon of Ancestry (Bear): {3}, {T}: look at the top three, Grizzly Bears to hand (Hill Giant and Forest aren't offered), the rest to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Icon of Ancestry",
+                "chosenType": "Bear"
+              },
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Icon of Ancestry",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Icon of Ancestry"
+        }
+      ]
+    },
+    {
+      "name": "Icon of Ancestry (Bear): no Bear among the top three, nothing to hand and all three go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Icon of Ancestry",
+                "chosenType": "Bear"
+              },
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Savannah Lions",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Icon of Ancestry",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Mountain"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Icon of Ancestry: tapped, the ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Icon of Ancestry",
+                "chosenType": "Bear",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Icon of Ancestry",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Icon of Ancestry: {3} can't be paid with two Islands, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Icon of Ancestry",
+                "chosenType": "Bear"
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Icon of Ancestry",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Icon of Ancestry",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "card": "9abf9a0e-8e7d-406b-a01d-d4870b30134e",
+  "name": "The Shire",
+  "tests": [
+    {
+      "name": "The Shire with a legendary creature (Lone Legend): enters untapped, taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Shire"
+            ],
+            "battlefield": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Shire"
+        },
+        {
+          "check": [
+            {
+              "tapped": "The Shire",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "The Shire"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Shire with only a nonlegendary creature: enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Shire"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Shire"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "The Shire"
+        }
+      ]
+    },
+    {
+      "name": "The Shire entered tapped: next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Shire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Shire"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "The Shire"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Shire {1}{G},{T}, tap Grizzly Bears: create a Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Shire",
+              "Forest",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Shire",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions",
+          "is": false
+        },
+        {
+          "tapped": "The Shire"
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "The Shire's Food ability with no untapped creature can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Shire",
+              "Forest",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Shire",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Shire",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

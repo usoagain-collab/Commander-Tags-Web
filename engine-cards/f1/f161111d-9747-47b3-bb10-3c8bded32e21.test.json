@@ -1,0 +1,181 @@
+{
+  "card": "f161111d-9747-47b3-bb10-3c8bded32e21",
+  "name": "City of Traitors",
+  "tests": [
+    {
+      "name": "City of Traitors taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "City of Traitors"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "City of Traitors",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "City of Traitors"
+        }
+      ]
+    },
+    {
+      "name": "City of Traitors: playing another land (Forest) sacrifices it; tapping it in response keeps the {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "City of Traitors"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "mana": "City of Traitors",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "City of Traitors"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "City of Traitors: a land the opponent plays doesn't sacrifice it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "City of Traitors"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "City of Traitors"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "City of Traitors: a land put onto the battlefield without being played (Krosan Verge's search) doesn't sacrifice it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "City of Traitors",
+              "Krosan Verge",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Krosan Verge",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "City of Traitors",
+            "Forest",
+            "Plains"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

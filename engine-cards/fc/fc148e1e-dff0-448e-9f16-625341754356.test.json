@@ -1,0 +1,207 @@
+{
+  "card": "fc148e1e-dff0-448e-9f16-625341754356",
+  "name": "Aether Vial",
+  "tests": [
+    {
+      "name": "Aether Vial: at your upkeep you may put a charge counter on it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Aether Vial"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Aether Vial",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Aether Vial: declining leaves it at 1 counter; no trigger at seat 1's upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Aether Vial",
+                "counters": {
+                  "charge": 1
+                }
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Aether Vial",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Aether Vial with 2 charge counters: {T} puts Grizzly Bears (mana value 2) from hand onto the battlefield; Savannah Lions and Hill Giant aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              {
+                "card": "Aether Vial",
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Aether Vial",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Hill Giant"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Aether Vial"
+        }
+      ]
+    },
+    {
+      "name": "Aether Vial: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Aether Vial",
+                "tapped": true,
+                "counters": {
+                  "charge": 2
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Aether Vial",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "card": "d870a93a-8399-4004-9b45-2b49b001f165",
+  "name": "Luck Bobblehead",
+  "tests": [
+    {
+      "name": "Luck Bobblehead taps for one mana of any color ({R})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luck Bobblehead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Luck Bobblehead",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Luck Bobblehead"
+        }
+      ]
+    },
+    {
+      "name": "Luck Bobblehead {1}, {T} with one Bobblehead: rolls one six-sided die",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luck Bobblehead",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luck Bobblehead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 1
+        },
+        {
+          "tapped": "Luck Bobblehead"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "lost": []
+        }
+      ]
+    },
+    {
+      "name": "Luck Bobblehead with two Bobbleheads: rolls two dice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luck Bobblehead",
+              "Luck Bobblehead",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luck Bobblehead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "dieRolled",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "name": "Luck Bobblehead's roll is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Luck Bobblehead",
+                "tapped": true
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Luck Bobblehead",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        },
+        {
+          "noEvent": "dieRolled"
+        }
+      ]
+    },
+    {
+      "name": "Luck Bobblehead's roll with no other mana source is rolled back (it taps as part of the cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Luck Bobblehead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Luck Bobblehead",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Luck Bobblehead",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

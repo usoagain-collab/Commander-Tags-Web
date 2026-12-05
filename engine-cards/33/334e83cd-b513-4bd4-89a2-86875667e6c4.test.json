@@ -1,0 +1,253 @@
+{
+  "card": "334e83cd-b513-4bd4-89a2-86875667e6c4",
+  "name": "Papalymo Totolymo",
+  "tests": [
+    {
+      "name": "Papalymo: casting Sol Ring (noncreature) deals 1 to the opponent and you gain 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sol Ring"
+            ],
+            "battlefield": [
+              "Papalymo Totolymo",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sol Ring"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Papalymo: casting a creature spell (Savannah Lions) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Papalymo Totolymo",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Papalymo's {4},{T},sacrifice: the opponent who lost life this turn sacrifices their greatest-power creature (Hill Giant, not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sol Ring"
+            ],
+            "battlefield": [
+              "Papalymo Totolymo",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sol Ring"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Papalymo Totolymo",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Papalymo Totolymo"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Papalymo's ability: an opponent who didn't lose life this turn sacrifices nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Papalymo Totolymo",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Papalymo Totolymo",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Papalymo Totolymo"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Papalymo's ability can't be activated while Papalymo is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Papalymo Totolymo",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Papalymo Totolymo",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Papalymo Totolymo"
+          ]
+        }
+      ]
+    }
+  ]
+}

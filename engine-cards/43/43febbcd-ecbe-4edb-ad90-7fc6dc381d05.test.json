@@ -1,0 +1,256 @@
+{
+  "card": "43febbcd-ecbe-4edb-ad90-7fc6dc381d05",
+  "name": "Exalted Sunborn",
+  "tests": [
+    {
+      "name": "Exalted Sunborn: Beast Within on your Trinket makes two Beast tokens instead of one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beast Within"
+            ],
+            "battlefield": [
+              "Exalted Sunborn",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beast Within"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Beast",
+            "Exalted Sunborn"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exalted Sunborn doesn't double an opponent's token (Beast Within on their Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Beast Within"
+            ],
+            "battlefield": [
+              "Exalted Sunborn",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Beast Within"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Beast"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Exalted Sunborn: flying and lifelink; combat damage gains 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Exalted Sunborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Exalted Sunborn": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Exalted Sunborn",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        },
+        {
+          "life": [
+            44,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exalted Sunborn cast for its warp cost {1}{W} is exiled at the beginning of the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Exalted Sunborn"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Exalted Sunborn",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Exalted Sunborn"
+              ]
+            },
+            {
+              "tapped": "Plains"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Exalted Sunborn"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Exalted Sunborn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exalted Sunborn: warp with a single Plains rolls back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Exalted Sunborn"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Exalted Sunborn",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Exalted Sunborn"
+          ]
+        }
+      ]
+    }
+  ]
+}

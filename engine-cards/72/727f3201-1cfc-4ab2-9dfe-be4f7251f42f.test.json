@@ -1,0 +1,198 @@
+{
+  "card": "727f3201-1cfc-4ab2-9dfe-be4f7251f42f",
+  "name": "Boggart Trawler // Boggart Bog",
+  "tests": [
+    {
+      "name": "Boggart Trawler enters: exile target player's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boggart Trawler // Boggart Bog"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Boggart Trawler"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Boggart Trawler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boggart Bog: pay 3 life, enters untapped, taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boggart Trawler // Boggart Bog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Boggart Trawler",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Boggart Trawler",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Boggart Trawler"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "chars": "Boggart Trawler",
+          "name": "Boggart Bog",
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boggart Bog: don't pay, enters tapped, taps for {B} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Boggart Trawler // Boggart Bog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Boggart Trawler",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Boggart Trawler"
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Boggart Trawler"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "card": "5b6d933e-2830-4f5a-b244-a421aa9615dc",
+  "name": "Eumidian Hatchery",
+  "tests": [
+    {
+      "name": "Eumidian Hatchery: {T}, pay 1 life: {B} and a hatchling counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eumidian Hatchery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Eumidian Hatchery"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "counters": "Eumidian Hatchery",
+          "kind": "hatchling",
+          "is": 1
+        },
+        {
+          "tapped": "Eumidian Hatchery"
+        }
+      ]
+    },
+    {
+      "name": "Eumidian Hatchery with 2 hatchling counters destroyed by Strip Mine: two 1/1 black flying Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eumidian Hatchery",
+                "counters": {
+                  "hatchling": 2
+                }
+              },
+              "Strip Mine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Strip Mine",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Eumidian Hatchery"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Eumidian Hatchery"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ]
+        },
+        {
+          "keywords": "Insect",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eumidian Hatchery with no hatchling counters goes to the graveyard: no Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Eumidian Hatchery",
+              "Strip Mine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Strip Mine",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Eumidian Hatchery"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eumidian Hatchery"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Eumidian Hatchery can't tap for mana again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Eumidian Hatchery",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Eumidian Hatchery"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Eumidian Hatchery",
+          "kind": "hatchling",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "card": "b5c03abf-4297-4402-9107-539e92d41f2f",
+  "name": "Valiant Knight",
+  "tests": [
+    {
+      "name": "Valiant Knight: your other Knights (Shrike Force) get +1/+1; itself, Grizzly Bears and seat 1's Legion Lieutenant don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valiant Knight",
+              "Shrike Force",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Legion Lieutenant"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Shrike Force",
+          "power": 2,
+          "toughness": 4
+        },
+        {
+          "chars": "Valiant Knight",
+          "power": 3,
+          "toughness": 4
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Legion Lieutenant",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Valiant Knight {3}{W}{W}: your Knights (itself, Legion Lieutenant) gain double strike, Grizzly Bears doesn't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valiant Knight",
+              "Legion Lieutenant",
+              "Grizzly Bears",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Valiant Knight",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Valiant Knight",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Legion Lieutenant",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valiant Knight's ability can't be paid with four Plains (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valiant Knight",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Valiant Knight",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Valiant Knight",
+          "lacks": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valiant Knight with double strike attacks unblocked: 6 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valiant Knight",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Valiant Knight",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Valiant Knight": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

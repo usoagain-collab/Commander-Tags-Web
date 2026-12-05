@@ -1,0 +1,212 @@
+{
+  "card": "c13079d5-6749-43e5-a8ee-ef3af31ff679",
+  "name": "Blast-Furnace Hellkite",
+  "tests": [
+    {
+      "name": "Blast-Furnace Hellkite gives an attacking Grizzly Bears double strike: 4 damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blast-Furnace Hellkite",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "lacks": [
+                "double strike"
+              ]
+            },
+            {
+              "keywords": "Blast-Furnace Hellkite",
+              "has": [
+                "flying",
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "double strike"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blast-Furnace Hellkite with flying and double strike hits for 10",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Blast-Furnace Hellkite"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Blast-Furnace Hellkite": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blast-Furnace Hellkite's artifact offering: sacrifice Big Colossus ({7}) and pay {R}{R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blast-Furnace Hellkite"
+            ],
+            "battlefield": [
+              "Big Colossus",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blast-Furnace Hellkite",
+          "via": "offering"
+        },
+        {
+          "choose": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Blast-Furnace Hellkite"
+          ],
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Blast-Furnace Hellkite without offering can't be cast with two Mountains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blast-Furnace Hellkite"
+            ],
+            "battlefield": [
+              "Big Colossus",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blast-Furnace Hellkite"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Blast-Furnace Hellkite"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    }
+  ]
+}

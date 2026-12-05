@@ -1,0 +1,297 @@
+{
+  "card": "e2c141af-925e-42bd-8d83-e1a71f4c9794",
+  "name": "Rakdos, the Muscle",
+  "tests": [
+    {
+      "name": "Rakdos: sacrifice Hill Giant (MV 4): exile 4 from the target player's library; Rakdos gains indestructible and taps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, the Muscle",
+              "Hill Giant"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain",
+              "Island",
+              "Swamp",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rakdos, the Muscle",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Rakdos, the Muscle"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "count": 4
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Mountain",
+            "Island"
+          ]
+        },
+        {
+          "keywords": "Rakdos, the Muscle",
+          "has": [
+            "indestructible",
+            "flying",
+            "trample"
+          ]
+        },
+        {
+          "tapped": "Rakdos, the Muscle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rakdos: cast the exiled Grizzly Bears with Swamps (mana of any type) and play the exiled Forest",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, the Muscle",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rakdos, the Muscle",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest@1"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Rakdos: sacrificing via Ashnod's Altar also triggers (Grizzly Bears, MV 2: exile 2)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, the Muscle",
+              "Ashnod's Altar",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ashnod's Altar",
+          "sacrifice": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "count": 2
+        },
+        {
+          "librarySize": 8,
+          "seat": 1
+        },
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Rakdos, the Muscle",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Rakdos: its sacrifice ability works only once each turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rakdos, the Muscle",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rakdos, the Muscle",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Rakdos, the Muscle",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "keywords": "Rakdos, the Muscle",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    }
+  ]
+}

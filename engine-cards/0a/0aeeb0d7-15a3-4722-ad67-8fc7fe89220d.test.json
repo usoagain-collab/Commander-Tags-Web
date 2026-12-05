@@ -1,0 +1,157 @@
+{
+  "card": "0aeeb0d7-15a3-4722-ad67-8fc7fe89220d",
+  "name": "Jaheira, Friend of the Forest",
+  "tests": [
+    {
+      "name": "Jaheira: a Treasure token you control (from Smothering Tithe) gains \"{T}: Add {G}\" as its second mana ability; using it keeps the Treasure, and a second use is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jaheira, Friend of the Forest",
+              "Smothering Tithe"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "chars": "Treasure",
+              "abilities": 2
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "Treasure",
+          "ability": 1,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "G": 1
+              },
+              "seat": 0
+            },
+            {
+              "tapped": "Treasure"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Treasure",
+            "ability": 1
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          },
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jaheira: a nontoken creature (Grizzly Bears) gets no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jaheira, Friend of the Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Grizzly Bears",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "abilities": 0
+        }
+      ]
+    },
+    {
+      "name": "Jaheira: the opponent's Treasure token (from their Smothering Tithe) doesn't gain the ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jaheira, Friend of the Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Smothering Tithe"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Treasure",
+          "abilities": 1
+        }
+      ]
+    }
+  ]
+}

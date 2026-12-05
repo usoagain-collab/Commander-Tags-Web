@@ -1,0 +1,145 @@
+{
+  "card": "02090581-61aa-4348-ad57-451be8ee91c2",
+  "name": "Ponder",
+  "tests": [
+    {
+      "name": "reorder the top three, don't shuffle, draw the new top card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ponder"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ponder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Forest"
+              ],
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ponder"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "you may shuffle, then draw",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ponder"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ponder"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "shuffle"
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    }
+  ]
+}

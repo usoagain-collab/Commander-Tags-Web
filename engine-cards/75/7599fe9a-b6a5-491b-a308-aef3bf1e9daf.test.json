@@ -1,0 +1,221 @@
+{
+  "card": "7599fe9a-b6a5-491b-a308-aef3bf1e9daf",
+  "name": "Shabraz, the Skyshark",
+  "tests": [
+    {
+      "name": "Shabraz enters (partner with): you put Brallin from your library into your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shabraz, the Skyshark"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Plains",
+              "Island",
+              "Plains"
+            ],
+            "library": [
+              "Island",
+              "Brallin, Skyshark Rider",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shabraz, the Skyshark"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Brallin, Skyshark Rider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Brallin, Skyshark Rider"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "keywords": "Shabraz, the Skyshark",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shabraz: your draw step draw -> a +1/+1 counter on Shabraz and you gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shabraz, the Skyshark"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Shabraz, the Skyshark",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Shabraz, the Skyshark",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Shabraz: an opponent drawing doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shabraz, the Skyshark"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "counters": "Shabraz, the Skyshark",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shabraz {W/U}: target Human (Human Squire) gains flying; Grizzly Bears isn't a Human",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shabraz, the Skyshark",
+              "Human Squire",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shabraz, the Skyshark",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Human Squire"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Human Squire"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Human Squire",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    }
+  ]
+}

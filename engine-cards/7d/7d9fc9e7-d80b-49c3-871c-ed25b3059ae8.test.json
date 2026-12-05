@@ -1,0 +1,330 @@
+{
+  "card": "7d9fc9e7-d80b-49c3-871c-ed25b3059ae8",
+  "name": "Impulsive Pilferer",
+  "tests": [
+    {
+      "name": "Impulsive Pilferer dies (Murder): you create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Impulsive Pilferer",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Impulsive Pilferer"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Impulsive Pilferer",
+            "Murder"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Impulsive Pilferer: encore {3}{R} from the graveyard makes a hasty token copy that must attack; it's sacrificed at the end step and its own death makes a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Impulsive Pilferer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Impulsive Pilferer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "has": [
+                "Impulsive Pilferer"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Impulsive Pilferer"
+              ]
+            },
+            {
+              "keywords": "Impulsive Pilferer",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {}
+          }
+        },
+        {
+          "attack": {
+            "Impulsive Pilferer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "lacks": [
+            "Impulsive Pilferer"
+          ]
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Impulsive Pilferer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Impulsive Pilferer: encore with two opponents makes two token copies",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Impulsive Pilferer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Impulsive Pilferer",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Impulsive Pilferer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Impulsive Pilferer: encore can't be paid with three Mountains",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Impulsive Pilferer"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Impulsive Pilferer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Impulsive Pilferer"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Impulsive Pilferer: encore is sorcery speed (refused while Quick Thought is on the stack)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "graveyard": [
+              "Impulsive Pilferer"
+            ],
+            "battlefield": [
+              "Island",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Impulsive Pilferer",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Impulsive Pilferer"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

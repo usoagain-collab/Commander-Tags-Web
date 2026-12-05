@@ -1,0 +1,102 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a08f79b7-d66f-47da-9670-afd7409c0c5c",
+  "name": "Rydia, Summoner of Mist",
+  "oracleHash": "d3acb7759b913f5e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "land",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Discard a card to draw a card?",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 1,
+                      "as": "d"
+                    }
+                  },
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "count": "$d"
+                        },
+                        ">=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "draw": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{X}",
+            "tap"
+          ],
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "card",
+                "zone": "graveyard",
+                "owner": "you",
+                "subtype": "Saga",
+                "manaValue": {
+                  "==": {
+                    "x": true
+                  }
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": "$t",
+                "counters": {
+                  "finality": 1
+                },
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

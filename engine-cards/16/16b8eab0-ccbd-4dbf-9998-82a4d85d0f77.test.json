@@ -1,0 +1,224 @@
+{
+  "card": "16b8eab0-ccbd-4dbf-9998-82a4d85d0f77",
+  "name": "Yes Man, Personal Securitron",
+  "tests": [
+    {
+      "name": "Yes Man: {T} gives control to the opponent; you draw two and Yes Man gets a quest counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yes Man, Personal Securitron"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yes Man, Personal Securitron",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Yes Man, Personal Securitron",
+          "controller": 1
+        },
+        {
+          "handSize": 2,
+          "seat": 0
+        },
+        {
+          "counters": "Yes Man, Personal Securitron",
+          "kind": "quest",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Yes Man can't be activated on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Yes Man, Personal Securitron"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Yes Man, Personal Securitron",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Yes Man, Personal Securitron",
+          "controller": 0
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Yes Man (Wild Card) dies with two quest counters: its owner creates two tapped 1/1 white Soldiers",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Yes Man, Personal Securitron",
+                "counters": {
+                  "quest": 2
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Yes Man, Personal Securitron"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 3
+        },
+        {
+          "tapped": "Soldier"
+        },
+        {
+          "chars": "Soldier",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yes Man leaves under the opponent's control: its owner (you), not the controller, gets the Soldier",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Yes Man, Personal Securitron",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Yes Man, Personal Securitron",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Yes Man, Personal Securitron",
+              "controller": 1
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Yes Man, Personal Securitron"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Soldier"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Yes Man, Personal Securitron"
+          ]
+        }
+      ]
+    }
+  ]
+}

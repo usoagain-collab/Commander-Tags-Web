@@ -14,7 +14,7 @@ export function DeckUnavailable({ next }: { next: string }) {
         Its owner made it private, or deleted it. If it&apos;s your deck, sign in to open it.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href={`/login?next=${encodeURIComponent(next)}`} className="btn btn-gold min-h-11 px-5">
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className="btn btn-accent min-h-11 px-5">
           Sign in
         </Link>
         <Link href="/precons" className="btn min-h-11 px-5">

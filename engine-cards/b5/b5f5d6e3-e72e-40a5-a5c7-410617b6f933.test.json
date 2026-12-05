@@ -1,0 +1,237 @@
+{
+  "card": "b5f5d6e3-e72e-40a5-a5c7-410617b6f933",
+  "name": "Rampant Rejuvenator",
+  "tests": [
+    {
+      "name": "Rampant Rejuvenator enters with two +1/+1 counters (a 2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rampant Rejuvenator"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rampant Rejuvenator"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Rampant Rejuvenator",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Rampant Rejuvenator",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Rampant Rejuvenator dies with power 2: up to two basic lands onto the battlefield untapped (not Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Rampant Rejuvenator",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Rampant Rejuvenator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Rampant Rejuvenator pumped by Giant Growth (5/5) then killed: X is its last power, so five basic lands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth",
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Rampant Rejuvenator",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Forest",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Rampant Rejuvenator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Rampant Rejuvenator",
+              "power": 5
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Rampant Rejuvenator"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains",
+            "Island",
+            "Swamp",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 9
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rampant Rejuvenator"
+          ]
+        }
+      ]
+    }
+  ]
+}

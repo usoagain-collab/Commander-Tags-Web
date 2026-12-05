@@ -1,0 +1,246 @@
+{
+  "card": "beacbb51-51fe-47f7-a612-02cd93fbffdd",
+  "name": "Legolas Greenleaf",
+  "tests": [
+    {
+      "name": "Legolas Greenleaf can't be blocked by Grizzly Bears (power 2); unblocked it deals 2 and you draw a card; Legolas has reach",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legolas Greenleaf"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legolas Greenleaf": "player:1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "step": "declareBlockers"
+              }
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "keywords": "Legolas Greenleaf",
+          "has": [
+            "reach"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legolas Greenleaf can be blocked by Hill Giant (power 3): no damage to the player, no draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legolas Greenleaf"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Legolas Greenleaf": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Legolas Greenleaf"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Legolas Greenleaf"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legolas Greenleaf: your Lone Legend (legendary) entering puts a +1/+1 counter on it; Grizzly Bears (not legendary) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lone Legend",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Legolas Greenleaf",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Legolas Greenleaf",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Legolas Greenleaf",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Legolas Greenleaf: seat 1's legendary Lone Legend entering doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Legolas Greenleaf"
+            ]
+          },
+          {
+            "hand": [
+              "Lone Legend"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lone Legend"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Legolas Greenleaf",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

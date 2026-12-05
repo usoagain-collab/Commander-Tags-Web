@@ -1,0 +1,162 @@
+{
+  "card": "2fc070dc-f2f7-4648-8069-31d74790a39c",
+  "name": "Hall of Heliod's Generosity",
+  "tests": [
+    {
+      "name": "taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Heliod's Generosity"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Hall of Heliod's Generosity"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "puts target Charm Bauble from your graveyard on top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Heliod's Generosity",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Trinket"
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hall of Heliod's Generosity",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Charm Bauble@0"
+              ],
+              "notChoices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Charm Bauble@0"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Hall of Heliod's Generosity"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Charm Bauble",
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "can't target a card in an opponent's graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hall of Heliod's Generosity",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "graveyard": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hall of Heliod's Generosity",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Hall of Heliod's Generosity",
+          "is": false
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

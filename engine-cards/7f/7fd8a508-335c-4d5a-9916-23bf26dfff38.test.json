@@ -1,0 +1,199 @@
+{
+  "card": "7fd8a508-335c-4d5a-9916-23bf26dfff38",
+  "name": "Svella, Ice Shaper",
+  "tests": [
+    {
+      "name": "Svella {3}, {T}: a colorless snow artifact Icy Manalith that taps for any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svella, Ice Shaper",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Svella, Ice Shaper",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Icy Manalith",
+              "types": [
+                "Artifact"
+              ],
+              "notTypes": [
+                "Creature"
+              ],
+              "supertypes": [
+                "Snow"
+              ],
+              "colors": []
+            }
+          ]
+        },
+        {
+          "mana": "Icy Manalith",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Svella, Ice Shaper"
+        },
+        {
+          "tapped": "Icy Manalith"
+        }
+      ]
+    },
+    {
+      "name": "Svella {6}{R}{G}, {T}: look at the top four, cast Hill Giant free; the other three go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svella, Ice Shaper",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Mountain",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Svella, Ice Shaper",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Plains",
+            "Swamp"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Svella tapped: its {T} abilities are refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Svella, Ice Shaper",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Svella, Ice Shaper",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Icy Manalith"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Svella {3}, {T} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Svella, Ice Shaper",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Svella, Ice Shaper",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Svella, Ice Shaper",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

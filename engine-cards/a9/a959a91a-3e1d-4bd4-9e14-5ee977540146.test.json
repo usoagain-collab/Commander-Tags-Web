@@ -1,0 +1,179 @@
+{
+  "card": "a959a91a-3e1d-4bd4-9e14-5ee977540146",
+  "name": "Planar Incision",
+  "tests": [
+    {
+      "name": "Planar Incision blinks your tapped Grizzly Bears: it returns untapped with a +1/+1 counter (3/3)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Planar Incision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Planar Incision"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Planar Incision on seat 1's Trinket (an artifact): it returns under seat 1's control with a +1/+1 counter; Charm Bauble and Forest aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Planar Incision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Planar Incision"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Trinket",
+          "controller": 1
+        },
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Planar Incision"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Planar Incision with no artifact or creature on the battlefield: no legal target, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Planar Incision"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Planar Incision"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Planar Incision"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "card": "4e34a49d-f031-48ac-a458-97b79124b76c",
+  "name": "Midgar, City of Mako // Reactor Raid",
+  "tests": [
+    {
+      "name": "Midgar enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Midgar, City of Mako // Reactor Raid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Midgar, City of Mako",
+          "face": 0
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Midgar, City of Mako"
+        },
+        {
+          "chars": "Midgar, City of Mako",
+          "name": "Midgar, City of Mako",
+          "subtypes": [
+            "Town"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Midgar entered tapped: next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Midgar, City of Mako // Reactor Raid"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Midgar, City of Mako",
+          "face": 0
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Midgar, City of Mako"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Midgar, City of Mako"
+        }
+      ]
+    },
+    {
+      "name": "Reactor Raid: sacrifice Grizzly Bears, draw two cards; Midgar waits in exile and can be played",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Midgar, City of Mako // Reactor Raid"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Midgar, City of Mako",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Midgar, City of Mako"
+          ]
+        },
+        {
+          "legal": {
+            "kind": "playLand",
+            "card": "Midgar, City of Mako"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reactor Raid: an artifact can be the sacrifice (choose Trinket over Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Midgar, City of Mako // Reactor Raid"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Midgar, City of Mako",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Reactor Raid: declining the sacrifice draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Midgar, City of Mako // Reactor Raid"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Midgar, City of Mako",
+          "face": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Midgar, City of Mako"
+          ]
+        }
+      ]
+    }
+  ]
+}

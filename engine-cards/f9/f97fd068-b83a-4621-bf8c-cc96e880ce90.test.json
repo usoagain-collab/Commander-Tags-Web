@@ -1,0 +1,223 @@
+{
+  "card": "f97fd068-b83a-4621-bf8c-cc96e880ce90",
+  "name": "Sunbaked Canyon",
+  "tests": [
+    {
+      "name": "Sunbaked Canyon: {T}, pay 1 life: add {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunbaked Canyon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunbaked Canyon",
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1,
+            "W": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Sunbaked Canyon"
+        }
+      ]
+    },
+    {
+      "name": "Sunbaked Canyon: {T}, pay 1 life: add {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunbaked Canyon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Sunbaked Canyon",
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "R": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunbaked Canyon: {1}, {T}, sacrifice it: draw a card (Mountain pays the {1})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunbaked Canyon",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunbaked Canyon",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Sunbaked Canyon"
+              ]
+            },
+            {
+              "tapped": "Mountain"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sunbaked Canyon's draw ability can't be paid with no other mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sunbaked Canyon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Sunbaked Canyon",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sunbaked Canyon"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Sunbaked Canyon can't use its abilities",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Sunbaked Canyon",
+                "tapped": true
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Sunbaked Canyon",
+            "color": "R"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Sunbaked Canyon",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sunbaked Canyon"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

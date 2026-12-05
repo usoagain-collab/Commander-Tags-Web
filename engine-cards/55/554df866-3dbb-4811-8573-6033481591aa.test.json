@@ -1,0 +1,260 @@
+{
+  "card": "554df866-3dbb-4811-8573-6033481591aa",
+  "name": "Inspirit, Flagship Vessel",
+  "tests": [
+    {
+      "name": "Inspirit (1 charge): beginning of combat, a +1/+1 counter on Ornithopter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Inspirit, Flagship Vessel",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Inspirit, Flagship Vessel"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 1,
+          "toughness": 3
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "charge",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Inspirit (1 charge): beginning of combat, two charge counters on Trinket instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Inspirit, Flagship Vessel",
+                "counters": {
+                  "charge": 1
+                }
+              },
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 2
+        },
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Inspirit, Flagship Vessel",
+          "kind": "charge",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Inspirit: at 8 charge, other artifacts you control have hexproof and indestructible (not Inspirit, not the opponent's); at 7 they don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Inspirit, Flagship Vessel",
+                "counters": {
+                  "charge": 8
+                }
+              },
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              {
+                "card": "Inspirit, Flagship Vessel",
+                "counters": {
+                  "charge": 7
+                }
+              },
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Trinket@0",
+          "has": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Trinket@1",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Ornithopter",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Inspirit, Flagship Vessel@0",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "hexproof",
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inspirit with no charge counters: no combat trigger; at 8 it's a 5/5 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Inspirit, Flagship Vessel",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Inspirit, Flagship Vessel",
+                "counters": {
+                  "charge": 8
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "chars": "Inspirit, Flagship Vessel@0",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Inspirit, Flagship Vessel@1",
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Inspirit, Flagship Vessel@1",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

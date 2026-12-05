@@ -1,0 +1,263 @@
+{
+  "card": "008f2698-1721-45a3-8353-10f2f400dc8f",
+  "name": "Shizo, Death's Storehouse",
+  "tests": [
+    {
+      "name": "Shizo: taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shizo, Death's Storehouse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Shizo, Death's Storehouse"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shizo: only a legendary creature can be targeted",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shizo, Death's Storehouse",
+              "Swamp",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shizo, Death's Storehouse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Lone Legend",
+            "Ancient Dragon"
+          ],
+          "notChoices": [
+            "Grizzly Bears",
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shizo: the legend gains fear, so a green creature can't block it but a black one can",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shizo, Death's Storehouse",
+              "Swamp",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shizo, Death's Storehouse",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "check": [
+            {
+              "tapped": "Shizo, Death's Storehouse"
+            },
+            {
+              "tapped": "Swamp"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "declareBlockers",
+          "seat": 1
+        },
+        {
+          "choices": [
+            "Zombie Thrall"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shizo: without fear the green creature can block the legend",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shizo, Death's Storehouse",
+              "Swamp",
+              "Lone Legend"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Zombie Thrall"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Lone Legend": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Zombie Thrall",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shizo: the fear ability can't be paid without another source of {B} (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shizo, Death's Storehouse",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shizo, Death's Storehouse",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Lone Legend"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Shizo, Death's Storehouse",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Shizo: a tapped Shizo can't use the fear ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Shizo, Death's Storehouse",
+                "tapped": true
+              },
+              "Swamp",
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Shizo, Death's Storehouse",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

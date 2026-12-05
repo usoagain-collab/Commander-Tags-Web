@@ -1,0 +1,272 @@
+{
+  "card": "736017e2-bc33-49e8-812d-1639443fdb51",
+  "name": "Entish Restoration",
+  "tests": [
+    {
+      "name": "sacrifice a land, two basic lands onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Entish Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Sol Ring"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Entish Restoration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Island",
+                "Plains",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Entish Restoration"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Plains",
+            "Sol Ring"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "with a power 4 creature: up to three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Entish Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Sol Ring",
+              "Big Colossus"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Entish Restoration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island",
+            "Plains",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Plains",
+            "Swamp"
+          ],
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Swamp"
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "without one, three can't be taken",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Entish Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Sol Ring"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Entish Restoration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Island",
+              "Plains",
+              "Swamp"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Island",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "lacks": [
+            "Plains",
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "up to: may find nothing, the land is still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Entish Restoration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Sol Ring"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Entish Restoration"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Sol Ring"
+          ],
+          "lacks": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "card": "6e111622-c7cc-49cf-83e8-3555e06518c1",
+  "name": "Bloodbraid Challenger",
+  "tests": [
+    {
+      "name": "Bloodbraid Challenger cascade: skips Big Colossus and Forest, casts Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodbraid Challenger"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Big Colossus",
+              "Forest",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodbraid Challenger"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "stack",
+          "has": [
+            "Grizzly Bears",
+            "Bloodbraid Challenger"
+          ]
+        },
+        {
+          "stack": 2
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodbraid Challenger has haste: cast and attack for 4 the same turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bloodbraid Challenger"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodbraid Challenger"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bloodbraid Challenger": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Bloodbraid Challenger",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloodbraid Challenger escapes for {3}{R}{G} and three other cards from the graveyard (and still cascades)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Bloodbraid Challenger",
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bloodbraid Challenger",
+          "via": "escape"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Bloodbraid Challenger"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears",
+            "Hill Giant",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bloodbraid Challenger"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 3,
+          "lacks": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Bloodbraid Challenger with only two other cards in the graveyard can't escape",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Mountain",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Bloodbraid Challenger",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Bloodbraid Challenger"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

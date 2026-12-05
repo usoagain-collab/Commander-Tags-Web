@@ -1,0 +1,236 @@
+{
+  "card": "c00074ec-5b31-44d3-b69b-e2bf6f6a2477",
+  "name": "Commissar Severina Raine",
+  "tests": [
+    {
+      "name": "Commissar Severina Raine attacks with Grizzly Bears and Savannah Lions: each opponent loses 2 (two other attackers)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commissar Severina Raine",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Commissar Severina Raine": "player:1",
+            "Grizzly Bears": "player:2",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                38,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commissar Severina Raine attacking alone: X is 0, no life lost from the trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commissar Severina Raine"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Commissar Severina Raine": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commissar Severina Raine: {2}, sacrifice Grizzly Bears (not itself): gain 2 life and draw a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commissar Severina Raine",
+              "Grizzly Bears",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Commissar Severina Raine",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Commissar Severina Raine"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Commissar Severina Raine"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Commissar Severina Raine's {2} can't be paid with one Plains: rolled back, Grizzly Bears stays",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Commissar Severina Raine",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Commissar Severina Raine",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

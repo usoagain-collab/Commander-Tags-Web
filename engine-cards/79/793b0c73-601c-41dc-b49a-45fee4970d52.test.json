@@ -1,0 +1,233 @@
+{
+  "card": "793b0c73-601c-41dc-b49a-45fee4970d52",
+  "name": "Deathsprout",
+  "tests": [
+    {
+      "name": "Deathsprout destroys seat 1's Hill Giant and puts a basic land (Plains) onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deathsprout"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deathsprout"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Deathsprout with no basic land in the library still destroys the creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deathsprout"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deathsprout"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Deathsprout whose target died first doesn't resolve: no land search (608.2b)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deathsprout",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Swamp"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Deathsprout"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Deathsprout",
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

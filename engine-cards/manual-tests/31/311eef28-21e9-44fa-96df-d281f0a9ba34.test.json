@@ -1,0 +1,271 @@
+{
+  "card": "311eef28-21e9-44fa-96df-d281f0a9ba34",
+  "name": "Dawn-Blessed Pennant",
+  "tests": [
+    {
+      "name": "Dawn-Blessed Pennant (chosen Elf): Elvish Scout entering gains 1 life, Grizzly Bears (a Bear) doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Dawn-Blessed Pennant",
+                "chosenType": "Elf"
+              },
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawn-Blessed Pennant cast choosing Elf: the opponent's Elvish Scout gains you nothing, yours gains 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dawn-Blessed Pennant",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dawn-Blessed Pennant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "creatureType": "Elf"
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dawn-Blessed Pennant (chosen Elf) {2},{T}, sacrifice: return Elvish Scout (not Grizzly Bears) from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawn-Blessed Pennant",
+                "chosenType": "Elf"
+              },
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Elvish Scout",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dawn-Blessed Pennant",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Dawn-Blessed Pennant",
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Dawn-Blessed Pennant, tapped, can't use {2},{T}, sacrifice",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Dawn-Blessed Pennant",
+                "chosenType": "Elf",
+                "tapped": true
+              },
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Dawn-Blessed Pennant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dawn-Blessed Pennant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    }
+  ]
+}

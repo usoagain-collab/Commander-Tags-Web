@@ -1,0 +1,189 @@
+{
+  "card": "4f8191e6-a6aa-4426-9014-eff4e0efee9e",
+  "name": "Éomer, King of Rohan",
+  "tests": [
+    {
+      "name": "Éomer enters with two +1/+1 counters for two other Humans (seat 1's Human doesn't count), you become the monarch, 4 damage to seat 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Éomer, King of Rohan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain",
+              "Plains",
+              "Plains",
+              "Human Squire",
+              "Human Squire"
+            ]
+          },
+          {
+            "battlefield": [
+              "Human Squire"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Éomer, King of Rohan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Éomer, King of Rohan",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "chars": "Éomer, King of Rohan",
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "becameMonarch"
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Éomer, King of Rohan",
+          "has": [
+            "double strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Éomer with no other Humans is 2/2: seat 1 becomes the monarch (draws at its own end step), 2 damage kills seat 1's Human Squire",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Éomer, King of Rohan"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Plains",
+              "Mountain",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Human Squire"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Éomer, King of Rohan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Éomer, King of Rohan",
+              "kind": "+1/+1",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "targets": [
+            "Human Squire@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Human Squire"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 0,
+              "seat": 1
+            },
+            {
+              "handSize": 0,
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

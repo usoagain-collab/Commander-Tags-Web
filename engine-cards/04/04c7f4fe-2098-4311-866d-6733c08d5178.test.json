@@ -1,0 +1,219 @@
+{
+  "card": "04c7f4fe-2098-4311-866d-6733c08d5178",
+  "name": "Nettlecyst",
+  "tests": [
+    {
+      "name": "Nettlecyst: living weapon makes a 0/0 black Phyrexian Germ and attaches; with Trinket and Charm Bauble it's 3/3 (the opponent's Trinket doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nettlecyst"
+            ],
+            "battlefield": [
+              "Trinket",
+              "Charm Bauble",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nettlecyst"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Phyrexian Germ",
+            "Nettlecyst"
+          ]
+        },
+        {
+          "attached": "Nettlecyst",
+          "to": "Phyrexian Germ"
+        },
+        {
+          "chars": "Phyrexian Germ",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Phyrexian",
+            "Germ"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nettlecyst: alone, the Germ is 1/1 (Nettlecyst itself is an artifact; lands don't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nettlecyst"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nettlecyst"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Phyrexian Germ",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "attached": "Nettlecyst",
+          "to": "Phyrexian Germ"
+        }
+      ]
+    },
+    {
+      "name": "Nettlecyst: equip {2} moves it from the Germ to Grizzly Bears (4/4 with Trinket); the 0/0 Germ dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nettlecyst"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Trinket",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nettlecyst"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Nettlecyst",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Nettlecyst",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Phyrexian Germ"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nettlecyst: equip {2} can't be paid with one Island",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nettlecyst",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Nettlecyst",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Nettlecyst",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

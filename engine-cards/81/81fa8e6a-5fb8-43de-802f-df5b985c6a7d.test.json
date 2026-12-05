@@ -1,0 +1,197 @@
+{
+  "card": "81fa8e6a-5fb8-43de-802f-df5b985c6a7d",
+  "name": "Spell Swindle",
+  "tests": [
+    {
+      "name": "Spell Swindle counters seat 1's Hill Giant (mana value 4) and you create four Treasures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spell Swindle"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spell Swindle"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 9
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Spell Swindle"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spell Swindle on a mana value 0 spell (Ornithopter): countered, no Treasures",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spell Swindle"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Ornithopter"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Spell Swindle"
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Spell Swindle with no spell on the stack: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spell Swindle"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Spell Swindle"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Spell Swindle"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

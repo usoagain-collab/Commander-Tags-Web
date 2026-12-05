@@ -1,0 +1,248 @@
+{
+  "card": "44b90948-e85a-4f69-a9e2-aba63775ba40",
+  "name": "Filigree Vector",
+  "tests": [
+    {
+      "name": "Filigree Vector enters: +1/+1 counter on Grizzly Bears and seat 1's Hill Giant, charge counter on Trinket",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Filigree Vector"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Filigree Vector"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Trinket",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Trinket",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Filigree Vector: Ornithopter (artifact creature) can be chosen in both groups and gets both counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Filigree Vector"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Island",
+              "Island",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Filigree Vector"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "charge",
+          "is": 1
+        },
+        {
+          "chars": "Ornithopter",
+          "power": 1,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Filigree Vector {1}, {T}, sacrifice Trinket: proliferate Grizzly Bears' +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Filigree Vector",
+              "Trinket",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Filigree Vector",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "tapped": "Filigree Vector"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Filigree Vector can't sacrifice itself for proliferate (another artifact): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Filigree Vector",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Filigree Vector",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Filigree Vector"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

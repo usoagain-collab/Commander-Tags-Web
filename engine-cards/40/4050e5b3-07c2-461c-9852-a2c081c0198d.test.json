@@ -1,0 +1,285 @@
+{
+  "card": "4050e5b3-07c2-461c-9852-a2c081c0198d",
+  "name": "Binding the Old Gods",
+  "tests": [
+    {
+      "name": "Binding the Old Gods chapter I: destroys the opponent's Hill Giant (not lands, not your own)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Binding the Old Gods"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Binding the Old Gods"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Binding the Old Gods",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Binding the Old Gods"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Binding the Old Gods chapter I with no nonland permanent to destroy does nothing; the saga stays at 1 lore",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Binding the Old Gods"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Binding the Old Gods"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "counters": "Binding the Old Gods",
+          "kind": "lore",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Binding the Old Gods"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Binding the Old Gods chapter II (next turn's main phase): a Forest card (Savannah) from the library onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Binding the Old Gods",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ],
+            "library": [
+              "Island",
+              "Savannah",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1",
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Binding the Old Gods",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "choices": [
+                "Savannah"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Savannah"
+          ]
+        },
+        {
+          "tapped": "Savannah"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Binding the Old Gods chapter III: your Grizzly Bears gain deathtouch, then the saga is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Binding the Old Gods",
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "deathtouch"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Binding the Old Gods"
+          ]
+        }
+      ]
+    }
+  ]
+}

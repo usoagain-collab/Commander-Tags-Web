@@ -1,0 +1,77 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "117d89b2-b4c0-4421-a631-37810c0e0969",
+  "name": "Fight Rigging",
+  "oracleHash": "1763a10ebd9e774f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "hideaway",
+          "amount": 5
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": "$t"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "type": "creature",
+                  "controller": "you",
+                  "zone": "battlefield",
+                  "power": {
+                    ">=": 7
+                  }
+                }
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Play the exiled card without paying its mana cost?",
+                    "do": [
+                      {
+                        "castSpell": {
+                          "objects": {
+                            "select": {
+                              "linked": "hideaway",
+                              "zone": "exile"
+                            }
+                          },
+                          "free": true,
+                          "lands": true,
+                          "optional": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

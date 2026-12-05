@@ -1,0 +1,251 @@
+{
+  "card": "285046f6-b3c4-4eb7-8712-9dffebabc762",
+  "name": "Waterbender's Restoration",
+  "tests": [
+    {
+      "name": "Waterbender's Restoration X=1: exiles Grizzly Bears (with a +1/+1 counter); it returns at the next end step as a new object with no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Waterbender's Restoration"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Waterbender's Restoration"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Waterbender's Restoration X=1: waterbend paid by tapping Ornithopter with two Islands",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Waterbender's Restoration"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Waterbender's Restoration"
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ornithopter"
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Waterbender's Restoration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Waterbender's Restoration X=2 with two Islands and no creature tapped: can't pay, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Waterbender's Restoration"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Waterbender's Restoration"
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Waterbender's Restoration"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Waterbender's Restoration targets only creatures seat 0 controls",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Waterbender's Restoration"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Waterbender's Restoration"
+        },
+        {
+          "x": 1
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Grizzly Bears"
+          ],
+          "notChoices": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

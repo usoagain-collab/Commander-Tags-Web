@@ -1,0 +1,287 @@
+{
+  "card": "66ce0c60-f406-4ece-915f-675da4e8b16d",
+  "name": "Summon: Titan",
+  "tests": [
+    {
+      "name": "Summon: Titan cast for {3}{G}{G}: enters with 1 lore counter, chapter I mills five cards",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Summon: Titan"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Mountain",
+              "Hill Giant",
+              "Plains",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Summon: Titan"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Titan",
+              "kind": "lore",
+              "is": 1
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest",
+            "Mountain",
+            "Hill Giant",
+            "Plains"
+          ],
+          "count": 5
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Summon: Titan"
+          ]
+        },
+        {
+          "chars": "Summon: Titan",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    },
+    {
+      "name": "Summon: Titan has reach and trample",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Summon: Titan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Summon: Titan",
+          "has": [
+            "reach",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Titan chapter II (next turn's main phase): seat 0's land cards (Forest, Mountain) return tapped; Grizzly Bears and seat 1's Plains stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Titan",
+                "counters": {
+                  "lore": 1
+                }
+              }
+            ],
+            "graveyard": [
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Summon: Titan",
+              "kind": "lore",
+              "is": 2
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain",
+            "Summon: Titan"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: Titan chapter III: another creature you control (Grizzly Bears, not the Titan or seat 1's Hill Giant) gets +4/+4 (4 lands) and trample; then the Titan is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Summon: Titan",
+                "counters": {
+                  "lore": 2
+                }
+              },
+              "Grizzly Bears",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1",
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Summon: Titan",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Summon: Titan"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

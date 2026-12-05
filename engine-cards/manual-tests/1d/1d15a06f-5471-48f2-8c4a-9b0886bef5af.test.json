@@ -1,0 +1,148 @@
+{
+  "card": "1d15a06f-5471-48f2-8c4a-9b0886bef5af",
+  "name": "Obeka, Splitter of Seconds",
+  "tests": [
+    {
+      "name": "Obeka deals 2 combat damage: two extra upkeep steps after combat (Phyrexian Arena triggers twice), same turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obeka, Splitter of Seconds",
+              "Phyrexian Arena"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Obeka, Splitter of Seconds": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1,
+            "step": "main2"
+          }
+        },
+        {
+          "life": [
+            38,
+            38
+          ]
+        },
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Obeka has menace (one blocker refused); blocked by two, it deals no player damage and no extra upkeeps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Obeka, Splitter of Seconds",
+              "Phyrexian Arena"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Obeka, Splitter of Seconds": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Obeka, Splitter of Seconds"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Obeka, Splitter of Seconds"
+            ],
+            [
+              "Ornithopter",
+              "Obeka, Splitter of Seconds"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "damage": "Obeka, Splitter of Seconds",
+          "is": 2
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "card": "3ed41d2d-211b-4013-8562-8c64d54cc43a",
+  "name": "Ramos, Dragon Engine",
+  "tests": [
+    {
+      "name": "Ramos: casting Terminate (black and red) puts two +1/+1 counters on it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Terminate"
+            ],
+            "battlefield": [
+              "Ramos, Dragon Engine",
+              "Swamp",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Terminate"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Ramos, Dragon Engine",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ramos, Dragon Engine",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Ramos, Dragon Engine",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "keywords": "Ramos, Dragon Engine",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ramos: casting colorless Trinket adds no counters; Lightning Bolt (red) adds one",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Ramos, Dragon Engine",
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Ramos, Dragon Engine",
+              "kind": "+1/+1",
+              "is": 0
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ramos, Dragon Engine",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ramos: remove five +1/+1 counters to add {W}{W}{U}{U}{B}{B}{R}{R}{G}{G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ramos, Dragon Engine",
+                "counters": {
+                  "+1/+1": 5
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ramos, Dragon Engine",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 2,
+            "U": 2,
+            "B": 2,
+            "R": 2,
+            "G": 2
+          }
+        },
+        {
+          "counters": "Ramos, Dragon Engine",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ramos's mana ability works only once each turn, even with ten counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ramos, Dragon Engine",
+                "counters": {
+                  "+1/+1": 10
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ramos, Dragon Engine",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "mana": "Ramos, Dragon Engine",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ramos, Dragon Engine",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "pool": {
+            "W": 2,
+            "U": 2,
+            "B": 2,
+            "R": 2,
+            "G": 2
+          }
+        }
+      ]
+    }
+  ]
+}

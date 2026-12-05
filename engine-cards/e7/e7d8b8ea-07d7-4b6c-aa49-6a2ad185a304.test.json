@@ -1,0 +1,230 @@
+{
+  "card": "e7d8b8ea-07d7-4b6c-aa49-6a2ad185a304",
+  "name": "Termagant Swarm",
+  "tests": [
+    {
+      "name": "Termagant Swarm ravenous X=2: enters with two +1/+1 counters, draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Termagant Swarm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Termagant Swarm"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Termagant Swarm",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Termagant Swarm",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Termagant Swarm ravenous X=5: five counters and you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Termagant Swarm"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Termagant Swarm"
+        },
+        {
+          "x": 5
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Termagant Swarm",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Termagant Swarm death frenzy: a 3/3 Swarm killed by Lightning Bolt makes three 1/1 green Tyranids",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              {
+                "card": "Termagant Swarm",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Termagant Swarm"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Termagant Swarm"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tyranid"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Tyranid",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Tyranid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Termagant Swarm cast with X=0 dies as a 0/0 with power 0: no Tyranid tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Termagant Swarm"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Termagant Swarm"
+        },
+        {
+          "x": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Termagant Swarm"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    }
+  ]
+}

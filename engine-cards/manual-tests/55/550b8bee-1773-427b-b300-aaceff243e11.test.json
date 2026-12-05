@@ -1,0 +1,192 @@
+{
+  "card": "550b8bee-1773-427b-b300-aaceff243e11",
+  "name": "Retribution of the Ancients",
+  "tests": [
+    {
+      "name": "Retribution of the Ancients: X=3, three +1/+1 counters removed from Grizzly Bears, seat 1's Hill Giant gets -3/-3 and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Retribution of the Ancients",
+              "Swamp",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retribution of the Ancients",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseX"
+            }
+          ]
+        },
+        {
+          "x": 3
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Retribution of the Ancients: X=1 gives Hill Giant -1/-1 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Retribution of the Ancients",
+              "Swamp",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retribution of the Ancients",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Retribution of the Ancients without {B}: rolled back, counters stay",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Retribution of the Ancients",
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 3
+                }
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Retribution of the Ancients",
+          "ability": 0
+        },
+        {
+          "x": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

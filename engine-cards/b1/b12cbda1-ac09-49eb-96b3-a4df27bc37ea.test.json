@@ -1,0 +1,216 @@
+{
+  "card": "b12cbda1-ac09-49eb-96b3-a4df27bc37ea",
+  "name": "Voice of Victory",
+  "tests": [
+    {
+      "name": "mobilize 2: two tapped, attacking 1/1 red Warriors",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voice of Victory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Voice of Victory": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Warrior"
+              ],
+              "count": 3
+            },
+            {
+              "tapped": "Warrior"
+            },
+            {
+              "chars": "Warrior",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "R"
+              ],
+              "types": [
+                "Creature"
+              ],
+              "subtypes": [
+                "Warrior"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the Warriors are sacrificed at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voice of Victory"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Voice of Victory": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Voice of Victory"
+          ],
+          "lacks": [
+            "Warrior"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "opponents can't cast spells during your turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voice of Victory"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "seat": 1,
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "they can on their own turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Voice of Victory"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

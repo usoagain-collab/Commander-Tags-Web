@@ -1,0 +1,211 @@
+{
+  "card": "291c7abf-9d64-4ba0-ae21-e3459edc9a95",
+  "name": "Crystal Barricade",
+  "tests": [
+    {
+      "name": "Crystal Barricade: seat 1's Lightning Bolt can't target seat 0 (hexproof); Bolt on seat 0's Grizzly Bears is prevented",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Barricade",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "player:0"
+              ]
+            },
+            {
+              "choices": [
+                "player:1",
+                "Grizzly Bears",
+                "Crystal Barricade"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Crystal Barricade doesn't protect itself: Lightning Bolt deals 3 to it (0/4 survives)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Barricade"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Crystal Barricade"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Crystal Barricade",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Crystal Barricade"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crystal Barricade doesn't prevent combat damage: Grizzly Bears blocking seat 1's Hill Giant dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Barricade",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Grizzly Bears",
+              "Hill Giant@1"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crystal Barricade has defender",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crystal Barricade"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Crystal Barricade",
+          "has": [
+            "defender"
+          ]
+        },
+        {
+          "chars": "Crystal Barricade",
+          "power": 0,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

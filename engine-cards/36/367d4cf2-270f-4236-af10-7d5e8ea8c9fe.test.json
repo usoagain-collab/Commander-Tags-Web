@@ -1,0 +1,190 @@
+{
+  "card": "367d4cf2-270f-4236-af10-7d5e8ea8c9fe",
+  "name": "Persist",
+  "tests": [
+    {
+      "name": "Persist returns Hill Giant from your graveyard with a -1/-1 counter (2/2)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Persist"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Persist"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Persist offers only nonlegendary creature cards in your graveyard: not Ancient Dragon, Forest, or the opponent's Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Persist"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Ancient Dragon",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Persist"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Ancient Dragon",
+                "Forest",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persist on Savannah Lions (2/1): it returns as 1/0 and dies again",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Persist"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Persist"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Persist"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persist with only a legendary creature card (Ancient Dragon) in the graveyard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Persist"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Persist"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Persist"
+          ]
+        }
+      ]
+    }
+  ]
+}

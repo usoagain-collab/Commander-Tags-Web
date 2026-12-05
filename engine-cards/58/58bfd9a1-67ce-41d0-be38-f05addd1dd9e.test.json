@@ -1,0 +1,185 @@
+{
+  "card": "58bfd9a1-67ce-41d0-be38-f05addd1dd9e",
+  "name": "Slippery Karst",
+  "tests": [
+    {
+      "name": "Slippery Karst enters tapped; next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slippery Karst"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Slippery Karst"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Slippery Karst"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Slippery Karst"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Slippery Karst cycling {2}: discard it from hand, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slippery Karst"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slippery Karst",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Slippery Karst"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Island"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Slippery Karst cycling {2} can't be paid with one Island: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slippery Karst"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Slippery Karst",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slippery Karst"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Slippery Karst on the battlefield can't cycle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Slippery Karst",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Slippery Karst",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Slippery Karst"
+          ]
+        }
+      ]
+    }
+  ]
+}

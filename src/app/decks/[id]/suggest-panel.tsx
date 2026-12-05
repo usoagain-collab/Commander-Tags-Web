@@ -1,87 +1,29 @@
 "use client";
 
 // Suggestions (Phase 4a). Asks suggestion_pool() (migration 0012) for candidates, scores them in the browser
-// against the deck's theme tags and under-target roles (src/lib/suggest/score.ts), and shows why each card fits.
-import { priceCard, type PriceSource } from "@/lib/deck/store-prices";
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
-import { prettyTag } from "@/lib/tags/pretty";
-import type { Board, CardSummary } from "@/lib/deck/model";
-import {
-  pickStaples,
-  scorePool,
-  STYLE_LABELS,
-  type PoolCard,
-  type ScoreContext,
-  type Scored,
-  type SuggestSettings,
-  type SuggestStyle,
-} from "@/lib/suggest/score";
-import { candidateIssues, type ComboRow, type EvaluateInput, type Finding } from "@/lib/brackets/evaluate";
-import type { BracketNumber } from "@/lib/brackets/rules";
+// against the deck's theme tags and under-target roles (src/core/suggest/score.ts), and shows why each card fits.
+import { priceCard } from "@/core/deck/store-prices";
+import { useEffect, useRef, useState } from "react";
+import { browserApi } from "@/api/browser";
+import { prettyTag } from "@/core/tags/pretty";
+import type { CardSummary } from "@/core/deck/model";
+import { pickStaples, scorePool, STYLE_LABELS, type PoolCard, type Scored } from "@/core/suggest/score";
+import { candidateIssues, type ComboRow, type EvaluateInput, type Finding } from "@/core/brackets/evaluate";
 import { cardFlag } from "./bracket-panel";
 import { FiltersBox } from "./filters-box";
 import { HiddenNote, RESULT_GRID, ResultCard, ShowingChip, type HiddenReason } from "./result-card";
-import { appendSyntax, EMPTY_FILTERS, filterSyntax, type FilterForm } from "@/lib/search/filters";
-import { buildQuery } from "@/lib/search/query";
-import { scryfallOracleIds } from "@/lib/scryfall/oracle-ids";
-import { angleQuery, onePerReason, spreadByReason, type Angle, type WordingPlan } from "@/lib/search/wording-pairs";
+import { appendSyntax, EMPTY_FILTERS, filterSyntax, type FilterForm } from "@/core/search/filters";
+import { buildQuery } from "@/core/search/query";
+import { scryfallOracleIds } from "@/core/scryfall/oracle-ids";
+import { angleQuery, onePerReason, spreadByReason, type Angle } from "@/core/search/wording-pairs";
 import { AngleButtons } from "./wording-ui";
-
-/** What the suggestions are for: a role, a tag, or the deck overall. */
-export type SuggestSource = {
-  label: string;
-  /** Oracle tag slugs, each with its descendants. Empty with `lands`. */
-  slugs: string[];
-  lands?: boolean;
-  /** Set for a role: only cards that really fill it are kept (Targeted removal leaves out board wipes). */
-  roleKey?: string;
-  /** Overall Suggest: tag slugs of the roles to find staples for (most-played cards, themes or not). */
-  staples?: string[];
-  /** Overall Suggest while the deck is under its Lands target: how many lands it's short (v2). */
-  landsShort?: number;
-  /** Overall Suggest (v2): phrases from the commander's wording and what feeds it, for the Wording matches row. */
-  wording?: WordingPlan;
-};
-
-type Props = {
-  source: SuggestSource;
-  /** Where prices come from (Settings → Prices). */
-  priceSource: PriceSource;
-  identity: string[];
-  /** Cards in the deck when the panel asked (left out of the pool). */
-  deckIds: string[];
-  isInDeck: (oracleId: string) => boolean;
-  score: Omit<ScoreContext, "dismissed" | "limit">;
-  roleNames: Record<string, string>;
-  hasCommander: boolean;
-  onAdd: (card: CardSummary, board: Board) => void;
-  onPreview: (card: CardSummary) => void;
-  /** Opens the card sheet on one suggestion; Prev / Next step through `list`. */
-  onOpen: (list: CardSummary[], index: number) => void;
-  /** Back to the whole-deck picks (✕ on the Showing line). Absent while showing them. */
-  onOverall?: () => void;
-  /** Switches to the Search tab with a query, and what it is in words. */
-  onSearch: (query: string, label: string) => void;
-  wish?: { has: (oracleId: string) => boolean; toggle: (oracleId: string) => void };
-  /** Phase 4b: change the deck's suggestion style (saved per deck). */
-  onSettings: (s: SuggestSettings) => void;
-  saveError: string | null;
-  /** Phase 4c: cards marked "Not for this deck". */
-  dismissed: Set<string>;
-  onDismiss: (card: CardSummary) => void;
-  onRestore: (oracleId: string) => void;
-  /**
-   * Phase 5c: cards that would push the deck above its target bracket are hidden unless shown with the toggle.
-   * `deck` is the 100-card deck as the bracket check sees it; `deckIds` are its card ids (for combo lookups).
-   */
-  bracket: { target: BracketNumber; deck: Omit<EvaluateInput, "combos">; deckIds: string[] };
-};
+import { DismissedList, WhyLines, FilterInfo, StyleControls } from "./suggest-parts";
+import { type Props } from "./suggest-parts";
+export { type SuggestSource } from "./suggest-parts";
 
 export function SuggestPanel(props: Props) {
   const { source, identity, deckIds, isInDeck, score, roleNames, hasCommander, onAdd, onPreview } = props;
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [pool, setPool] = useState<PoolCard[] | null>(null);
   // Overall Suggest only: most-played cards for the roles the deck is short on.
   const [staplePool, setStaplePool] = useState<PoolCard[]>([]);
@@ -103,8 +45,15 @@ export function SuggestPanel(props: Props) {
   const [filter, setFilter] = useState("");
   const [filterInfo, setFilterInfo] = useState<{ total: number; used: number; warnings: string[] } | null>(null);
   const applyFilter = (form = filterDraft, own = ownDraft) => setFilter(appendSyntax(filterSyntax(form), own));
+  // Suggest from my collection (v2, Nov 25, 2026): every pool is narrowed to the cards you own. Kept for the visit.
+  const [onlyOwned, setOnlyOwned] = useState(false);
+  const ownedOn = onlyOwned && !!props.owned;
+  const ownedRef = useRef(props.owned);
+  useEffect(() => {
+    ownedRef.current = props.owned;
+  });
   const wordingPhrases = source.wording?.phrases ?? [];
-  const requestKey = `${source.label}|${source.lands ? "lands" : source.slugs.join(",")}|${source.staples?.join(",") ?? ""}|${source.landsShort ? "L" : ""}|${wordingPhrases.join(";")}|${identity.join("")}|${filter}`;
+  const requestKey = `${source.label}|${source.lands ? "lands" : source.slugs.join(",")}|${source.staples?.join(",") ?? ""}|${source.landsShort ? "L" : ""}|${wordingPhrases.join(";")}|${identity.join("")}|${filter}|${ownedOn ? `own${props.owned!.length}` : ""}`;
 
   useEffect(() => {
     let live = true;
@@ -133,9 +82,18 @@ export function SuggestPanel(props: Props) {
           return;
         }
       }
+      if (ownedOn) {
+        const mine = new Set(ownedRef.current ?? []);
+        only = only ? only.filter((id) => mine.has(id)) : [...mine];
+        if (!only.length) {
+          setCombos([]);
+          setPool([]);
+          return;
+        }
+      }
       const ask = async (slugs: string[], lands: boolean, tail: number) => {
         const call = () =>
-          supabase.rpc("suggestion_pool", { p_slugs: slugs, p_identity: identity, p_exclude: deckIds, p_lands: lands, p_tail: tail, ...(only ? { p_only: only } : {}) });
+          api.suggest.pool({ p_slugs: slugs, p_identity: identity, p_exclude: deckIds, p_lands: lands, p_tail: tail, ...(only ? { p_only: only } : {}) });
         let res = await call();
         // The first call after a quiet spell can hit the database's time limit while it loads the tag tables
         // into memory; the second try runs warm.
@@ -149,7 +107,7 @@ export function SuggestPanel(props: Props) {
         source.landsShort ? ask([], true, 60) : Promise.resolve({ data: [], error: null }),
         // Without migration 0050 this errors, and the row simply doesn't show.
         wordingPhrases.length
-          ? supabase.rpc("wording_pool", { p_phrases: wordingPhrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(only ? { p_only: only } : {}) })
+          ? api.suggest.wordingPool({ p_phrases: wordingPhrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(only ? { p_only: only } : {}) })
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (!live) return;
@@ -170,7 +128,7 @@ export function SuggestPanel(props: Props) {
           ...[...found, ...foundStaples, ...foundLands, ...foundWords].map((c) => c.oracle_id),
         ]),
       ];
-      const c = ids.length ? await supabase.rpc("combos_within", { p_ids: ids }) : { data: [], error: null };
+      const c = ids.length ? await api.combos.within(ids) : { data: [], error: null };
       if (!live) return;
       setCombos(c.error ? [] : ((c.data ?? []) as ComboRow[]));
       if (c.error) setError(`Couldn't check combos, so suggestions may include some: ${c.error.message}`);
@@ -184,7 +142,7 @@ export function SuggestPanel(props: Props) {
     };
     // Re-ask only when what we're suggesting for changes; cards added meanwhile are filtered out below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestKey, supabase]);
+  }, [requestKey, api]);
 
   // Angle counts: one wording search per idea in the commander's colors, split into in the deck and not.
   const angles = source.wording?.angles ?? [];
@@ -196,7 +154,7 @@ export function SuggestPanel(props: Props) {
     const inDeck = new Set(deckIds);
     Promise.all(
       angles.map(async (a) => {
-        const { data, error } = await supabase.rpc("cards_with_wording", { p_phrases: a.phrases, p_identity: identity, lim: 2000 });
+        const { data, error } = await api.suggest.withWording(a.phrases, identity, 2000);
         if (error) return null;
         const ids = ((data ?? []) as { oracle_id: string }[]).map((r) => r.oracle_id);
         const have = ids.filter((id) => inDeck.has(id)).length;
@@ -208,15 +166,15 @@ export function SuggestPanel(props: Props) {
     };
     // Counted once per opening, like the pool.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anglesKey, identity.join(""), supabase]);
+  }, [anglesKey, identity.join(""), api]);
 
   // One idea open: every card for it (up to 60, most phrases then most played), scored like the rest.
   useEffect(() => {
     let live = true;
     setAnglePool(null);
     if (!angle) return;
-    supabase
-      .rpc("wording_pool", { p_phrases: angle.phrases, p_identity: identity, p_exclude: deckIds, p_lim: 60 })
+    api.suggest
+      .wordingPool({ p_phrases: angle.phrases, p_identity: identity, p_exclude: deckIds, p_lim: 60, ...(ownedOn ? { p_only: ownedRef.current ?? [] } : {}) })
       .then(({ data, error }) => {
         if (!live) return;
         if (error) setError(`Couldn't load the cards for ${angle.name}: ${error.message}`);
@@ -226,7 +184,7 @@ export function SuggestPanel(props: Props) {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [angle?.key, supabase]);
+  }, [angle?.key, ownedOn, api]);
 
   const target = props.bracket.target;
   const eligible = pool && combos ? pool.filter((c) => !isInDeck(c.oracle_id) && (!source.roleKey || score.rolesOf(c).includes(source.roleKey))) : [];
@@ -346,6 +304,7 @@ export function SuggestPanel(props: Props) {
   // What the picks leave out, at the top so a card hidden long ago isn't forgotten.
   const nDismissed = props.dismissed.size;
   const hiddenReasons: HiddenReason[] = [
+    ...(ownedOn ? [{ text: "Only cards in your collection", action: { label: "Show all cards", onClick: () => setOnlyOwned(false) } }] : []),
     ...(nDismissed
       ? [
           {
@@ -357,15 +316,22 @@ export function SuggestPanel(props: Props) {
     ...(hiddenAbove > 0 && !showAbove
       ? [{ text: `${hiddenAbove} ${hiddenAbove === 1 ? "card" : "cards"} would go above bracket ${target}`, action: { label: "Show", onClick: () => setShowAbove(true) } }]
       : showAbove
-        ? [{ text: `Showing cards above bracket ${target} (marked ⚠)`, action: { label: "Hide", onClick: () => setShowAbove(false) } }]
+        ? [{ text: `Showing cards above bracket ${target} (marked with a warning)`, action: { label: "Hide", onClick: () => setShowAbove(false) } }]
         : []),
   ];
 
   return (
     <div>
       <StyleControls settings={score.settings} onChange={props.onSettings} />
+      {props.owned && (
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-foreground/15 px-3 text-sm">
+          <input type="checkbox" checked={onlyOwned} onChange={(e) => setOnlyOwned(e.target.checked)} className="h-4 w-4 accent-accent" />
+          <span className="font-medium">Only cards I own</span>
+          <span className="opacity-60">suggest from your collection</span>
+        </label>
+      )}
       <FiltersBox
-        fields={["types", "text", "mv", "price", "keyword", "set", "since", "instantSpeed", "noReserved"]}
+        fields={["types", "rarity", "text", "mv", "price", "keyword", "set", "since", "instantSpeed", "noReserved"]}
         draft={filterDraft}
         onDraft={(next, immediate) => {
           setFilterDraft(next);
@@ -374,7 +340,7 @@ export function SuggestPanel(props: Props) {
         own={{ value: ownDraft, onChange: setOwnDraft }}
         applied={filter}
         applyLabel="Apply filters"
-        hint="narrow the picks with Scryfall search"
+        hint="type, mana value, rarity, price, set…"
         onApply={() => applyFilter()}
         onClear={() => {
           setFilterDraft(EMPTY_FILTERS);
@@ -400,7 +366,7 @@ export function SuggestPanel(props: Props) {
           <p className="mt-3 text-sm opacity-80">Finding cards that fit… the first search can take a few seconds.</p>
           <ul aria-hidden className={`mt-3 ${RESULT_GRID}`}>
             {Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="aspect-[63/88] animate-pulse rounded-xl bg-foreground/10" />
+              <li key={i} className="aspect-[63/88] motion-safe:animate-pulse rounded-xl bg-foreground/10" />
             ))}
           </ul>
         </>
@@ -486,7 +452,9 @@ export function SuggestPanel(props: Props) {
       )}
       {pool !== null && combos !== null && rows.length === 0 && !staples.length && !lands.length && !words.length && (
         <p className="mt-3 text-sm opacity-60">
-          {filter && !pool.length
+          {ownedOn && !pool.length
+            ? "None of the cards you own fit this deck's themes in its colors (cards already in the deck are left out)."
+            : filter && !pool.length
             ? "No cards in your colors match these filters and this deck's themes. Try loosening a filter."
             : pool.length && score.settings.style === "budget"
             ? "Nothing under this price cap. Try raising it."
@@ -501,198 +469,5 @@ export function SuggestPanel(props: Props) {
         </ul>
       )}
     </div>
-  );
-}
-
-/** The cards marked Not for this deck, each with Bring back (opened from the hidden-cards note). */
-function DismissedList({ ids, pool, onRestore }: { ids: string[]; pool: PoolCard[]; onRestore: (id: string) => void }) {
-  const supabase = useMemo(() => createClient(), []);
-  const [names, setNames] = useState<Record<string, string>>({});
-  const known: Record<string, string> = { ...Object.fromEntries(pool.map((c) => [c.oracle_id, c.name])), ...names };
-  const missing = ids.filter((id) => !known[id]);
-
-  useEffect(() => {
-    if (!missing.length) return;
-    fetchSummaries(supabase, missing)
-      .then((found) => setNames((n) => ({ ...n, ...Object.fromEntries(found.map((c) => [c.oracle_id, c.name])) })))
-      .catch(() => undefined);
-    // Look names up once per opening; ids missing from our data just show as "Unknown card".
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase]);
-
-  return (
-    <ul className="mb-1.5 mt-1 flex flex-wrap gap-2">
-      {ids
-        .map((id) => ({ id, name: known[id] ?? "Unknown card" }))
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map(({ id, name }) => (
-          <li key={id} className="flex items-center gap-1 rounded-lg border border-foreground/15 bg-background pl-3">
-            <span>{name}</span>
-            <button type="button" onClick={() => onRestore(id)} className="min-h-11 rounded-r-lg px-3 text-xs underline opacity-80 hover:opacity-100">
-              Bring back
-            </button>
-          </li>
-        ))}
-    </ul>
-  );
-}
-
-function WhyLines({
-  row,
-  roleNames,
-  above,
-  target,
-  why,
-  sayWhy,
-}: {
-  row: Scored;
-  why: string;
-  /** Wording phrase -> why it helps ("Feeds Omo: makes lands enter"). */
-  sayWhy: Record<string, string>;
-  above: string[];
-  target: BracketNumber;
-  roleNames: Record<string, string>;
-}) {
-  return (
-    <>
-      {row.shared.length > 0 && (
-        <p className="text-[13px] font-medium text-gold" title={`Fit ${Math.round(row.fit * 100)} of 100. Played ${Math.round(row.pop * 100)} of 100.`}>
-          Shares {row.shared.length} of your themes
-        </p>
-      )}
-      {!!row.says?.length && (
-        <p className="mt-1 text-[13px]">
-          <span className="font-medium text-gold">{sayWhy[row.says[0]] ?? "Says your commander's wording"}</span>
-          <span className="block opacity-80">
-            Says {row.says.slice(0, 2).map((s, i) => (
-              <span key={s}>
-                {i > 0 && ", "}“{s}”
-              </span>
-            ))}
-            {row.says.length > 2 && ` +${row.says.length - 2} more`}
-          </span>
-        </p>
-      )}
-      {above.map((a) => (
-        <p key={a} className="mt-1 rounded bg-amber-400/20 px-1.5 py-0.5 text-[11px] text-amber-800 dark:text-amber-300">
-          ⚠ Above bracket {target}: {a}
-        </p>
-      ))}
-      <div className="mt-1 flex flex-wrap gap-1">
-        {row.fills.map((k) => (
-          <span key={k} className="rounded-full bg-green-500/15 px-2 py-0.5 text-xs text-green-700 dark:text-green-300">
-            Fills {roleNames[k] ?? k}
-          </span>
-        ))}
-        {row.shared.slice(0, 3).map((t) => (
-          <span key={t.key} className="rounded-full border border-foreground/20 px-2 py-0.5 text-xs" title="A theme this deck already has">
-            {prettyTag(t.label)}
-          </span>
-        ))}
-        {!row.fills.length && !row.shared.length && !row.says?.length && <span className="text-xs opacity-70">{why}</span>}
-      </div>
-    </>
-  );
-}
-
-/** Under the Filters box while a filter is on: the syntax, and how many cards Scryfall found. */
-function FilterInfo({ applied, info }: { applied: string; info: { total: number; used: number; warnings: string[] } | null }) {
-  return (
-    <div className="border-t border-foreground/10 px-3 py-2 text-xs">
-      <p>
-        <span className="opacity-60">Scryfall filter </span>
-        <code className="break-all font-mono">{applied}</code>
-        {info &&
-          ` · ${info.total.toLocaleString()} ${info.total === 1 ? "card matches" : "cards match"}${
-            info.total > info.used ? `, using the ${info.used.toLocaleString()} most played` : ""
-          }`}
-      </p>
-      {info?.warnings.map((w) => (
-        <p key={w} className="mt-1 text-amber-700 dark:text-amber-400">
-          Scryfall: {w}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-const STYLE_HELP: Record<SuggestStyle, string> = {
-  best: "Cards that fit your themes, proven ones first.",
-  gems: "Cards sharing at least two of your themes that few decks play.",
-  budget: "Cards that fit, under your price cap, cheaper ones higher.",
-  custom: "Set how much fit, popularity and price count.",
-};
-const PRICE_STEPS = [0.5, 1, 2, 3, 5, 10, 15, 20, 30, 50, 100];
-
-function StyleControls({ settings, onChange }: { settings: SuggestSettings; onChange: (s: SuggestSettings) => void }) {
-  const capIndex = PRICE_STEPS.reduce((best, v, i) => (Math.abs(v - settings.priceCap) < Math.abs(PRICE_STEPS[best] - settings.priceCap) ? i : best), 0);
-  const w = settings.weights;
-  const setW = (patch: Partial<SuggestSettings["weights"]>) => onChange({ ...settings, weights: { ...w, ...patch } });
-  return (
-    <div className="space-y-2 text-sm">
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Suggestion style">
-        {(Object.keys(STYLE_LABELS) as SuggestStyle[]).map((st) => (
-          <button
-            key={st}
-            type="button"
-            role="radio"
-            aria-checked={settings.style === st}
-            title={STYLE_HELP[st]}
-            onClick={() => onChange({ ...settings, style: st })}
-            className={`min-h-11 rounded-lg border px-3 ${
-              settings.style === st ? "border-gold bg-gold font-medium text-gold-ink" : "border-foreground/20 hover:bg-foreground/10"
-            }`}
-          >
-            {STYLE_LABELS[st]}
-          </button>
-        ))}
-      </div>
-      <p className="opacity-70">{STYLE_HELP[settings.style]}</p>
-      {settings.style === "budget" && (
-        <label className="flex max-w-md items-center gap-3">
-          <span className="shrink-0">Price cap</span>
-          <input
-            type="range"
-            min={0}
-            max={PRICE_STEPS.length - 1}
-            value={capIndex}
-            onChange={(e) => onChange({ ...settings, priceCap: PRICE_STEPS[Number(e.target.value)] })}
-            aria-label="Price cap"
-            className="h-8 min-w-0 flex-1 accent-gold"
-          />
-          <span className="w-14 shrink-0 tabular-nums">${settings.priceCap < 1 ? settings.priceCap.toFixed(2) : settings.priceCap}</span>
-        </label>
-      )}
-      {settings.style === "custom" && (
-        <div className="grid max-w-xl gap-1">
-          <Slider label="Fit" left="ignore" right="matters most" min={0} max={1} value={w.fit} onChange={(v) => setW({ fit: v })} />
-          <Slider label="Popularity" left="less played" right="more played" min={-1} max={1} value={w.pop} onChange={(v) => setW({ pop: v })} />
-          <Slider label="Cheap" left="ignore" right="cheaper first" min={0} max={1} value={w.price} onChange={(v) => setW({ price: v })} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Slider(props: { label: string; left: string; right: string; min: number; max: number; value: number; onChange: (v: number) => void }) {
-  return (
-    <label className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3">
-      <span>{props.label}</span>
-      <input
-        type="range"
-        min={props.min}
-        max={props.max}
-        step={0.05}
-        value={props.value}
-        onChange={(e) => props.onChange(Number(e.target.value))}
-        aria-label={`${props.label} weight`}
-        className="h-8 accent-gold"
-      />
-      <span />
-      <span className="-mt-1 flex justify-between text-[11px] opacity-60">
-        <span>{props.left}</span>
-        <span>{props.right}</span>
-      </span>
-    </label>
   );
 }

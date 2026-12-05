@@ -1,0 +1,193 @@
+{
+  "card": "4a01db2e-cd43-4b1a-a480-169018f82501",
+  "name": "Doom Whisperer",
+  "tests": [
+    {
+      "name": "Doom Whisperer: pay 2 life (paid at once), surveil 2: Forest to the graveyard, Mountain stays on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doom Whisperer"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": [
+                38,
+                40
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "keywords": "Doom Whisperer",
+          "has": [
+            "flying",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Doom Whisperer activated three times: 34 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doom Whisperer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0
+        },
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0
+        },
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            34,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Doom Whisperer at 1 life can't pay 2 life: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doom Whisperer"
+            ],
+            "life": 1
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            1,
+            40
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Doom Whisperer at exactly 2 life may pay it and goes to 0, losing the game",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Doom Whisperer"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Doom Whisperer",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

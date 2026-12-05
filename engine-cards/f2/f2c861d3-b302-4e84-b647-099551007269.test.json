@@ -1,0 +1,122 @@
+{
+  "card": "f2c861d3-b302-4e84-b647-099551007269",
+  "name": "Ghost Town",
+  "tests": [
+    {
+      "name": "Ghost Town: {T}: Add {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghost Town"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ghost Town",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Ghost Town"
+        }
+      ]
+    },
+    {
+      "name": "Ghost Town: {0} return to hand is refused on your own turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghost Town"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ghost Town",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ghost Town"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ghost Town: on the opponent's turn, {0} returns it (even tapped) to its owner's hand",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ghost Town",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "activate": "Ghost Town",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ghost Town"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Ghost Town"
+          ]
+        }
+      ]
+    }
+  ]
+}

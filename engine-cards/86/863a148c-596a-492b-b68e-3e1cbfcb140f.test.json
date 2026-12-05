@@ -1,0 +1,274 @@
+{
+  "card": "863a148c-596a-492b-b68e-3e1cbfcb140f",
+  "name": "Tasha, the Witch Queen",
+  "tests": [
+    {
+      "name": "Tasha +1: draw a card and exile seat 1's Lightning Bolt from its graveyard with a page counter (Hill Giant isn't a target)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tasha, the Witch Queen"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tasha, the Witch Queen",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "counters": "Lightning Bolt",
+          "kind": "page",
+          "is": 1
+        },
+        {
+          "counters": "Tasha, the Witch Queen",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasha +1 with up to zero targets: just draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tasha, the Witch Queen"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tasha, the Witch Queen",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "counters": "Tasha, the Witch Queen",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Tasha -3: cast seat 1's exiled Lightning Bolt with a page counter free; casting a spell you don't own makes a 3/3 black Demon",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tasha, the Witch Queen"
+            ]
+          },
+          {
+            "exile": [
+              {
+                "card": "Lightning Bolt",
+                "counters": {
+                  "page": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tasha, the Witch Queen",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Demon",
+          "power": 3,
+          "toughness": 3,
+          "colors": [
+            "B"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Demon"
+          ]
+        },
+        {
+          "counters": "Tasha, the Witch Queen",
+          "kind": "loyalty",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Tasha: casting a spell you own (your Lightning Bolt) makes no Demon",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Tasha, the Witch Queen",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

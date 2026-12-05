@@ -1,0 +1,87 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "a63eb744-71c4-447d-9372-c3a734f022c5",
+  "name": "Accumulate Wisdom",
+  "oracleHash": "6dd27b01ad372734",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "look": {
+                "top": 3,
+                "as": "seen"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "subtype": "Lesson"
+                    }
+                  },
+                  ">=",
+                  3
+                ]
+              },
+              "then": [
+                {
+                  "move": {
+                    "objects": "$seen",
+                    "to": "hand"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "choose": {
+                    "from": "$seen",
+                    "count": 1,
+                    "prompt": "Put one into your hand",
+                    "as": "kept"
+                  }
+                },
+                {
+                  "move": {
+                    "objects": "$kept",
+                    "to": "hand"
+                  }
+                },
+                {
+                  "choose": {
+                    "from": {
+                      "minus": [
+                        "$seen",
+                        "$kept"
+                      ]
+                    },
+                    "count": {
+                      "count": {
+                        "minus": [
+                          "$seen",
+                          "$kept"
+                        ]
+                      }
+                    },
+                    "ordered": true,
+                    "prompt": "Put the rest on the bottom in any order (the last one chosen ends up at the very bottom)",
+                    "as": "rest"
+                  }
+                },
+                {
+                  "putOnBottom": "$rest"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

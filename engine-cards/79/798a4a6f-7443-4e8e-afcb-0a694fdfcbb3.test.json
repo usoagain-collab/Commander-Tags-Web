@@ -1,0 +1,328 @@
+{
+  "card": "798a4a6f-7443-4e8e-afcb-0a694fdfcbb3",
+  "name": "Liberator, Urza's Battlethopter",
+  "tests": [
+    {
+      "name": "Liberator has flash and flying and is a 1/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liberator, Urza's Battlethopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Liberator, Urza's Battlethopter",
+          "has": [
+            "flash",
+            "flying"
+          ]
+        },
+        {
+          "chars": "Liberator, Urza's Battlethopter",
+          "power": 1,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Liberator (flash) can be cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Liberator, Urza's Battlethopter"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Liberator, Urza's Battlethopter",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Liberator, Urza's Battlethopter"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with Liberator out, an artifact spell (Ruby Golem, 3 mana) can be cast on the opponent's turn; 3 mana > power 1: a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              "Liberator, Urza's Battlethopter",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Ruby Golem",
+          "seat": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Liberator, Urza's Battlethopter",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "counters": "Liberator, Urza's Battlethopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Liberator, Urza's Battlethopter",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Liberator: Trinket costs 1 mana, not greater than power 1: no counter (still cast at instant speed)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Liberator, Urza's Battlethopter",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Trinket",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Liberator, Urza's Battlethopter",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Liberator doesn't give flash to a colored creature spell (Grizzly Bears) on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Liberator, Urza's Battlethopter",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Grizzly Bears"
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Liberator: any spell counts on your own turn: Grizzly Bears (2 mana > power 1) gives a counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Liberator, Urza's Battlethopter",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Liberator, Urza's Battlethopter",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Liberator at power 3 (two counters): a 3-mana Ruby Golem isn't greater, no counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruby Golem"
+            ],
+            "battlefield": [
+              {
+                "card": "Liberator, Urza's Battlethopter",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Liberator, Urza's Battlethopter",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "card": "9deb2a0b-f40c-4d13-8321-41dc41448d24",
+  "name": "Anvil of Bogardan",
+  "tests": [
+    {
+      "name": "Anvil of Bogardan: in the opponent's draw step they draw Hill Giant, then one more (Grizzly Bears), then discard one",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Anvil of Bogardan"
+            ]
+          },
+          {
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "check": [
+            {
+              "handSize": 2,
+              "seat": 1
+            },
+            {
+              "turn": {
+                "seat": 1,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Anvil of Bogardan: no maximum hand size, seat 0 keeps 9 cards through cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "battlefield": [
+              "Anvil of Bogardan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

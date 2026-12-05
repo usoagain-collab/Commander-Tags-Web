@@ -1,0 +1,197 @@
+{
+  "card": "0c34e962-99d9-4163-b852-4f61886546aa",
+  "name": "Wedding Ring",
+  "tests": [
+    {
+      "name": "Wedding Ring cast: the targeted opponent creates a token copy; the copy (not cast) makes no copy of its own",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wedding Ring"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wedding Ring"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Wedding Ring"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Wedding Ring"
+          ],
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Wedding Ring: the opponent with a Wedding Ring draws in their draw step, so you draw too",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wedding Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Wedding Ring"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Wedding Ring: an opponent without a Wedding Ring drawing gives you nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wedding Ring"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Wedding Ring: the opponent with a Wedding Ring gains 2 life on their turn, so you gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wedding Ring"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Wedding Ring",
+              "Plains",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            42
+          ]
+        }
+      ]
+    }
+  ]
+}

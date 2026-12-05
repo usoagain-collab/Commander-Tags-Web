@@ -1,0 +1,73 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "736892cb-a34b-4bb9-b56c-e26e3db207a2",
+  "name": "Mana Vault",
+  "oracleHash": "8a6a4f7a7efb7d04",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "doesntUntap"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "turnOf": "you"
+          },
+          "effect": [
+            {
+              "unless": {
+                "player": "you",
+                "pay": "{4}",
+                "then": [],
+                "as": "paid"
+              }
+            },
+            {
+              "if": "$paid",
+              "then": [
+                {
+                  "untap": "self"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "draw",
+            "turnOf": "you"
+          },
+          "if": {
+            "exists": {
+              "self": true,
+              "tapped": true
+            }
+          },
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": {
+                  "select": {
+                    "player": "you"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{C}{C}{C}"
+        }
+      ]
+    }
+  ]
+}

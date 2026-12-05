@@ -1,0 +1,172 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0eb11b2d-a397-48da-a0f3-9f0f83f42282",
+  "name": "Tezzeret, Cruel Captain",
+  "oracleHash": "cba30af49a763e27",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": {
+              "type": "artifact",
+              "controller": "you"
+            }
+          },
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "loyalty",
+                "amount": 1,
+                "on": "self"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 0,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "artifact",
+                  "creature"
+                ]
+              }
+            }
+          ],
+          "effect": [
+            {
+              "untap": "$t"
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$t",
+                  "allOf": [
+                    {
+                      "type": "artifact"
+                    },
+                    {
+                      "type": "creature"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "addCounters": {
+                    "kind": "+1/+1",
+                    "amount": 1,
+                    "on": "$t"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "effect": [
+            {
+              "search": {
+                "select": {
+                  "type": "artifact",
+                  "manaValue": {
+                    "<=": 1
+                  }
+                },
+                "reveal": true,
+                "as": "found"
+              }
+            },
+            {
+              "move": {
+                "objects": "$found",
+                "to": "hand"
+              }
+            },
+            {
+              "shuffle": "you"
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -7,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "beginStep",
+                      "step": "beginCombat",
+                      "turnOf": "you"
+                    },
+                    "targets": [
+                      {
+                        "id": "t",
+                        "select": {
+                          "type": "artifact",
+                          "controller": "you"
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "addCounters": {
+                          "kind": "+1/+1",
+                          "amount": 3,
+                          "on": "$t"
+                        }
+                      },
+                      {
+                        "if": {
+                          "not": {
+                            "exists": {
+                              "is": "$t",
+                              "type": "creature"
+                            }
+                          }
+                        },
+                        "then": [
+                          {
+                            "continuous": {
+                              "affects": "$t",
+                              "do": {
+                                "setTypes": [
+                                  "artifact",
+                                  "creature"
+                                ],
+                                "setCreatureTypes": [
+                                  "Robot"
+                                ],
+                                "setBasePT": [
+                                  0,
+                                  0
+                                ]
+                              },
+                              "duration": "forever"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The emblem's \"becomes a 0/0 Robot artifact creature\" sets its card types to artifact and creature (205.1a) and its creature type to Robot, with no end."
+}

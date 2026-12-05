@@ -1,0 +1,243 @@
+{
+  "card": "262a5d83-506c-4781-9bc9-1a2b5d83955c",
+  "name": "Horizon Canopy",
+  "tests": [
+    {
+      "name": "Horizon Canopy: {T}, pay 1 life adds {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Canopy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Horizon Canopy",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "W": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Horizon Canopy"
+        }
+      ]
+    },
+    {
+      "name": "Horizon Canopy: {T}, pay 1 life adds {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Canopy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Horizon Canopy",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1,
+            "G": 0
+          }
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Horizon Canopy"
+        }
+      ]
+    },
+    {
+      "name": "Horizon Canopy: {1}, {T}, sacrifice it: draw a card, no life paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Canopy",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horizon Canopy",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Horizon Canopy"
+              ]
+            },
+            {
+              "stack": 1
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Horizon Canopy: the draw ability needs {1} from another source: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Horizon Canopy"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Horizon Canopy",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Horizon Canopy"
+          ]
+        },
+        {
+          "tapped": "Horizon Canopy",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Horizon Canopy: while tapped, neither its mana ability nor its draw ability can be used",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Horizon Canopy",
+                "tapped": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Horizon Canopy",
+            "ability": 0
+          }
+        },
+        {
+          "refused": {
+            "mana": "Horizon Canopy",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Horizon Canopy"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "life": 40
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "card": "4fc2755c-ae7b-4147-a573-b33679a461e8",
+  "name": "Phyrexian Swarmlord",
+  "tests": [
+    {
+      "name": "Phyrexian Swarmlord: infect damage gives 4 poison (no life loss); next upkeep it makes four 1/1 infect Insects",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Swarmlord"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Phyrexian Swarmlord": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Swarmlord: no poison counters, no tokens at upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Swarmlord"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "keywords": "Phyrexian Swarmlord",
+          "has": [
+            "infect"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phyrexian Swarmlord blocked by Big Colossus: deals damage as four -1/-1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexian Swarmlord"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Phyrexian Swarmlord": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Phyrexian Swarmlord"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Big Colossus",
+          "kind": "-1/-1",
+          "is": 4
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 0
+        },
+        {
+          "chars": "Big Colossus",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Phyrexian Swarmlord"
+          ]
+        }
+      ]
+    }
+  ]
+}

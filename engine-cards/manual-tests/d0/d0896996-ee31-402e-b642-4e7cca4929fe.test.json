@@ -1,0 +1,214 @@
+{
+  "card": "d0896996-ee31-402e-b642-4e7cca4929fe",
+  "name": "Timestream Navigator",
+  "tests": [
+    {
+      "name": "Timestream Navigator with 9 permanents (no city's blessing): its extra-turn ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Timestream Navigator",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Timestream Navigator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Timestream Navigator",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Timestream Navigator: a 10th permanent gives the city's blessing; {2}{U}{U}, {T}, put it on the bottom: you take an extra turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Timestream Navigator",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "activate": "Timestream Navigator",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "bottom": "Timestream Navigator"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "turn": {
+            "seat": 0,
+            "number": 2
+          }
+        },
+        {
+          "event": "cityBlessing"
+        }
+      ]
+    },
+    {
+      "name": "Timestream Navigator with the city's blessing but only three untapped Islands: {2}{U}{U} can't be paid, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Timestream Navigator",
+              "Island",
+              "Island",
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Island",
+                "tapped": true
+              }
+            ],
+            "hand": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "activate": "Timestream Navigator",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Timestream Navigator"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a tapped Timestream Navigator can't use its ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Timestream Navigator",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "hand": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "refused": {
+            "activate": "Timestream Navigator",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Timestream Navigator"
+          ]
+        }
+      ]
+    }
+  ]
+}

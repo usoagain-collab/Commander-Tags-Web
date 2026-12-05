@@ -1,0 +1,266 @@
+{
+  "card": "7140f396-1bfa-4b28-ba28-fa15eba74652",
+  "name": "Ruins of Oran-Rief",
+  "tests": [
+    {
+      "name": "Ruins of Oran-Rief enters tapped; on your next turn it taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ruins of Oran-Rief"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Ruins of Oran-Rief"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ruins of Oran-Rief"
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Ruins of Oran-Rief",
+            "ability": 0
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Ruins of Oran-Rief",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Ruins of Oran-Rief"
+        }
+      ]
+    },
+    {
+      "name": "Ruins of Oran-Rief: only a colorless creature that entered this turn (Ruby Golem) is offered; it gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ruins of Oran-Rief",
+              "Ornithopter",
+              "Island",
+              "Island",
+              "Island",
+              "Forest",
+              "Forest"
+            ],
+            "hand": [
+              "Ruby Golem",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Ruby Golem"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Ruins of Oran-Rief",
+              "is": false
+            }
+          ]
+        },
+        {
+          "activate": "Ruins of Oran-Rief",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ruby Golem"
+              ],
+              "notChoices": [
+                "Ornithopter",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ruby Golem"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ruby Golem",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Ruby Golem",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Ruins of Oran-Rief"
+        }
+      ]
+    },
+    {
+      "name": "Ruins of Oran-Rief with only an old colorless creature (Ornithopter, not entered this turn): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ruins of Oran-Rief",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Ruins of Oran-Rief",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Ruins of Oran-Rief",
+          "is": false
+        },
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Ruins of Oran-Rief can't use its counter ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ruins of Oran-Rief",
+                "tapped": true
+              }
+            ],
+            "hand": [
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ornithopter"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Ruins of Oran-Rief",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ornithopter",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "card": "562d71b9-1646-474e-9293-55da6947a758",
+  "name": "Agadeem's Awakening // Agadeem, the Undercrypt",
+  "tests": [
+    {
+      "name": "Agadeem's Awakening X=3: returns creature cards with different mana values, each 3 or less",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agadeem's Awakening"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Zombie Thrall",
+              "Ruby Golem",
+              "Hill Giant",
+              "Elvish Scout"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Agadeem's Awakening",
+          "face": 0
+        },
+        {
+          "x": 3
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Ruby Golem",
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "targets": [
+              "Grizzly Bears",
+              "Zombie Thrall"
+            ]
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Ruby Golem",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Ruby Golem",
+            "Elvish Scout"
+          ],
+          "count": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Zombie Thrall",
+            "Agadeem's Awakening"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agadeem, the Undercrypt: pay 3 life and it enters untapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agadeem's Awakening"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Agadeem, the Undercrypt",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Agadeem, the Undercrypt"
+          ]
+        },
+        {
+          "tapped": "Agadeem, the Undercrypt",
+          "is": false
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "face": "Agadeem, the Undercrypt",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Agadeem, the Undercrypt: don't pay and it enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agadeem's Awakening"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Agadeem, the Undercrypt",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Agadeem, the Undercrypt"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agadeem, the Undercrypt entered tapped: next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Agadeem's Awakening"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Agadeem, the Undercrypt",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Agadeem, the Undercrypt"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "C": 0
+          }
+        },
+        {
+          "tapped": "Agadeem, the Undercrypt"
+        }
+      ]
+    }
+  ]
+}

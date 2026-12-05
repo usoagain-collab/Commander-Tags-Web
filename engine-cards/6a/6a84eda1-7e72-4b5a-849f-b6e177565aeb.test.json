@@ -1,0 +1,225 @@
+{
+  "card": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+  "name": "Mirage Mirror",
+  "tests": [
+    {
+      "name": "Mirage Mirror {2}: becomes a copy of the opponent's Hill Giant (offers artifacts, creatures, enchantments, lands; not players)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirage Mirror",
+              "Island",
+              "Island",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Charm Bauble",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirage Mirror",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Charm Bauble",
+                "Forest",
+                "Trinket"
+              ],
+              "notChoices": [
+                "player:0",
+                "player:1"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mirage Mirror",
+          "name": "Hill Giant",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Creature"
+          ],
+          "notTypes": [
+            "Artifact"
+          ],
+          "controller": 0
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Mirage Mirror's copy effect ends at end of turn: it is an artifact named Mirage Mirror again",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirage Mirror",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirage Mirror",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mirage Mirror",
+          "name": "Mirage Mirror",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mirage Mirror copying the opponent's Forest taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirage Mirror",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirage Mirror",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Mirage Mirror"
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Mirage Mirror",
+          "name": "Forest",
+          "types": [
+            "Land"
+          ]
+        },
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Mirage Mirror"
+        }
+      ]
+    },
+    {
+      "name": "Mirage Mirror without {2} is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mirage Mirror",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mirage Mirror",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Mirage Mirror",
+          "name": "Mirage Mirror",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

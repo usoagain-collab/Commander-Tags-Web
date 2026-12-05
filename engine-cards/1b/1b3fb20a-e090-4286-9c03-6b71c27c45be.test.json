@@ -1,0 +1,245 @@
+{
+  "card": "1b3fb20a-e090-4286-9c03-6b71c27c45be",
+  "name": "Mortuary Mire",
+  "tests": [
+    {
+      "name": "Mortuary Mire enters tapped and may put target creature card from your graveyard on top of your library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortuary Mire"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mortuary Mire"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mortuary Mire"
+            },
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mortuary Mire: saying no leaves the creature card in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortuary Mire"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mortuary Mire"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mortuary Mire: no creature card in the graveyard, no trigger on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortuary Mire"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mortuary Mire"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "tapped": "Mortuary Mire"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Mortuary Mire: an opponent's creature card can't be targeted",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortuary Mire"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Mortuary Mire"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mortuary Mire entered tapped, next turn taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mortuary Mire"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mortuary Mire"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Mortuary Mire",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    }
+  ]
+}

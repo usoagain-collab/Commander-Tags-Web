@@ -1,0 +1,196 @@
+{
+  "card": "b347be2d-9aa1-42a9-b652-8fb032832f09",
+  "name": "Halana and Alena, Partners",
+  "tests": [
+    {
+      "name": "Halana and Alena: at beginning of combat, X=2 +1/+1 counters on another target creature you control (Grizzly Bears), which gains haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halana and Alena, Partners",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "beginCombat"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Halana and Alena, Partners",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 2
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Halana and Alena: X is their current power (with two +1/+1 counters, X=4)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Halana and Alena, Partners",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "counters": "Halana and Alena, Partners",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Halana and Alena alone: no other creature to target, nothing happens; they have reach and first strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Halana and Alena, Partners"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Halana and Alena, Partners",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Halana and Alena, Partners",
+          "has": [
+            "reach",
+            "first strike"
+          ]
+        }
+      ]
+    }
+  ]
+}

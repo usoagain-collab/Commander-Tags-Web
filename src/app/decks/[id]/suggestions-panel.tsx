@@ -3,14 +3,15 @@
 // Suggest changes (V3, migration 0061). A visitor picks cards to add and cut and sends them with a note; the owner
 // sees open suggestions and applies them (one change, one undo), sends the adds to the maybeboard, or dismisses them.
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 import { Avatar } from "@/components/avatar";
-import { timeAgo } from "@/lib/deck/change-log";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
-import { parseKey, type CardSummary, type Entries } from "@/lib/deck/model";
-import { SUGGEST_CARDS_MAX, SUGGEST_NOTE_MAX, suggestionSummary, type ChangeSuggestion, type Suggestions } from "@/lib/deck/suggestions";
+import { timeAgo } from "@/core/deck/change-log";
+import { parseKey, type CardSummary, type Entries } from "@/core/deck/model";
+import { SUGGEST_CARDS_MAX, SUGGEST_NOTE_MAX, suggestionSummary, type ChangeSuggestion } from "@/core/deck/suggestions";
+import { type Suggestions } from "@/lib/deck/suggestions";
 import { Panel } from "./deck-text-panel";
 import { QuickAdd } from "./quick-add";
+import { X } from "@/components/icons/x";
 
 const STATUS_LABEL = { open: "Waiting", applied: "Applied", maybe: "Added to the maybeboard", dismissed: "Not used" } as const;
 
@@ -34,7 +35,7 @@ export function SuggestionsPanel({
   onUse: (adds: CardSummary[], cuts: CardSummary[], how: "apply" | "maybe") => boolean;
   onClose: () => void;
 }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   // Card details for every card named in a suggestion that isn't already loaded with the deck.
   const [extra, setExtra] = useState<Record<string, CardSummary>>({});
   const missing = useMemo(() => {
@@ -45,13 +46,13 @@ export function SuggestionsPanel({
   useEffect(() => {
     if (!missingKey) return;
     let live = true;
-    fetchSummaries(supabase, missingKey.split(","))
+    api.cards.summaries(missingKey.split(","))
       .then((list) => live && setExtra((m) => ({ ...m, ...Object.fromEntries(list.map((c) => [c.oracle_id, c])) })))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [supabase, missingKey]);
+  }, [api, missingKey]);
   const card = (id: string) => cards[id] ?? extra[id];
 
   const [error, setError] = useState<string | null>(null);
@@ -163,13 +164,13 @@ function SuggestionItem({
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
         {s.adds.length > 0 && (
           <div>
-            <p className="text-xs uppercase tracking-wide opacity-70">Add</p>
+            <p className="text-xs font-semibold opacity-70">Add</p>
             <ul className="mt-1 space-y-0.5">{names(s.adds)}</ul>
           </div>
         )}
         {s.cuts.length > 0 && (
           <div>
-            <p className="text-xs uppercase tracking-wide opacity-70">Cut</p>
+            <p className="text-xs font-semibold opacity-70">Cut</p>
             <ul className="mt-1 space-y-0.5">{names(s.cuts)}</ul>
           </div>
         )}
@@ -178,7 +179,7 @@ function SuggestionItem({
         <div className="mt-3 flex flex-wrap gap-2">
           {owner ? (
             <>
-              <button type="button" disabled={busy} onClick={() => onUse("apply")} className="btn btn-gold min-h-11 px-4">
+              <button type="button" disabled={busy} onClick={() => onUse("apply")} className="btn btn-accent min-h-11 px-4">
                 Apply to the deck
               </button>
               {s.adds.length > 0 && (
@@ -272,7 +273,7 @@ function Compose({
                   {c.name}
                 </span>
                 <button type="button" aria-label={`Remove ${c.name}`} onClick={() => setAdds((l) => l.filter((x) => x.oracle_id !== c.oracle_id))} className="btn min-h-9 px-2 text-xs">
-                  ✕
+                  <X size={14} />
                 </button>
               </li>
             ))}
@@ -303,7 +304,7 @@ function Compose({
               <li key={id} className="flex items-center justify-between gap-2">
                 <span>{cards[id]?.name ?? "…"}</span>
                 <button type="button" aria-label={`Remove ${cards[id]?.name ?? "card"}`} onClick={() => setCuts((l) => l.filter((x) => x !== id))} className="btn min-h-9 px-2 text-xs">
-                  ✕
+                  <X size={14} />
                 </button>
               </li>
             ))}
@@ -322,7 +323,7 @@ function Compose({
         />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy || (!adds.length && !cuts.length)} className="btn btn-gold min-h-11 px-4">
+        <button type="submit" disabled={busy || (!adds.length && !cuts.length)} className="btn btn-accent min-h-11 px-4">
           Send suggestion
         </button>
         {message && (

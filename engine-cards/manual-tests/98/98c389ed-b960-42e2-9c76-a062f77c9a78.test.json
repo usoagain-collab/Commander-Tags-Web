@@ -1,0 +1,274 @@
+{
+  "card": "98c389ed-b960-42e2-9c76-a062f77c9a78",
+  "name": "Teferi, Who Slows the Sunset",
+  "tests": [
+    {
+      "name": "Teferi, Who Slows the Sunset +1: untap your Trinket and Forest, tap seat 1's Hill Giant, gain 2; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Who Slows the Sunset",
+              {
+                "card": "Trinket",
+                "tapped": true
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Who Slows the Sunset",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "targets": [
+            "Forest"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Trinket",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": true
+        },
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "counters": "Teferi, Who Slows the Sunset",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Who Slows the Sunset +1 with no targets chosen: you still gain 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Who Slows the Sunset"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Who Slows the Sunset",
+          "ability": 0
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": []
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            40
+          ]
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Teferi, Who Slows the Sunset",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Who Slows the Sunset −2: Hill Giant of the top three to hand, Forest and Plains to the bottom; loyalty 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Who Slows the Sunset"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Who Slows the Sunset",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest",
+                "Plains"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "counters": "Teferi, Who Slows the Sunset",
+          "kind": "loyalty",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Who Slows the Sunset −7 emblem: your tapped Forest untaps in seat 1's untap step and you draw in seat 1's draw step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Teferi, Who Slows the Sunset",
+                "counters": {
+                  "loyalty": 7
+                }
+              },
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teferi, Who Slows the Sunset",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Teferi, Who Slows the Sunset"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        }
+      ]
+    }
+  ]
+}

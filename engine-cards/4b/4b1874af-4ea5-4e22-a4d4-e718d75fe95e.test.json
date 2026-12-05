@@ -1,0 +1,273 @@
+{
+  "card": "4b1874af-4ea5-4e22-a4d4-e718d75fe95e",
+  "name": "Invasion of Zendikar",
+  "tests": [
+    {
+      "name": "Invasion of Zendikar enters with 3 defense counters; its trigger puts two basic lands onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Invasion of Zendikar"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Mountain",
+              "Grizzly Bears",
+              "Ash Barrens"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Invasion of Zendikar"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Invasion of Zendikar"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Ash Barrens"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Mountain",
+            "Invasion of Zendikar"
+          ],
+          "count": 7
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "counters": "Invasion of Zendikar",
+          "kind": "defense",
+          "is": 3
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Attacking its own Invasion of Zendikar: Hill Giant removes the last 3 defense counters; it is exiled and cast as Awakened Skyclave (4/4, land and creature)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Zendikar",
+                "counters": {
+                  "defense": 3
+                }
+              },
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "Invasion of Zendikar"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "counters": "Invasion of Zendikar",
+              "kind": "defense",
+              "is": 0
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Invasion of Zendikar"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Awakened Skyclave",
+            "Hill Giant"
+          ]
+        },
+        {
+          "face": "Awakened Skyclave",
+          "is": 1
+        },
+        {
+          "chars": "Awakened Skyclave",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Awakened Skyclave: vigilance and haste, a land as well as a creature, taps for one mana of any color",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Zendikar",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Awakened Skyclave",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "keywords": "Awakened Skyclave",
+          "has": [
+            "vigilance",
+            "haste"
+          ]
+        },
+        {
+          "chars": "Awakened Skyclave",
+          "types": [
+            "Creature",
+            "Land"
+          ],
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Awakened Skyclave"
+        }
+      ]
+    },
+    {
+      "name": "Awakened Skyclave's {T} mana ability is refused while it is tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Invasion of Zendikar",
+                "face": 1,
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Awakened Skyclave",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

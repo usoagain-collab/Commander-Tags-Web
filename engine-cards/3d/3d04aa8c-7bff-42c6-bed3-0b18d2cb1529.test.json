@@ -1,0 +1,221 @@
+{
+  "card": "3d04aa8c-7bff-42c6-bed3-0b18d2cb1529",
+  "name": "Nogi, Draco-Zealot",
+  "tests": [
+    {
+      "name": "Nogi: Reckless Barbarian (a Dragon, {1}{R}) costs {R}: one Mountain casts it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckless Barbarian"
+            ],
+            "battlefield": [
+              "Nogi, Draco-Zealot",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Barbarian"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Reckless Barbarian"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nogi: Goblin Raider (not a Dragon) still costs {1}{R}: one Mountain can't cast it, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Goblin Raider"
+            ],
+            "battlefield": [
+              "Nogi, Draco-Zealot",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Goblin Raider"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Goblin Raider"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nogi attacks with three other Dragons: becomes a 5/5 flying Dragon this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nogi, Draco-Zealot",
+              "Reckless Barbarian",
+              "Reckless Barbarian",
+              "Reckless Barbarian"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Nogi, Draco-Zealot": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Nogi, Draco-Zealot",
+              "power": 5,
+              "toughness": 5,
+              "subtypes": [
+                "Dragon"
+              ]
+            },
+            {
+              "keywords": "Nogi, Draco-Zealot",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "chars": "Nogi, Draco-Zealot",
+          "power": 3,
+          "toughness": 3,
+          "notSubtypes": [
+            "Dragon"
+          ]
+        },
+        {
+          "keywords": "Nogi, Draco-Zealot",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nogi attacks with only two Dragons: no trigger, stays 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nogi, Draco-Zealot",
+              "Reckless Barbarian",
+              "Reckless Barbarian"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Nogi, Draco-Zealot": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Nogi, Draco-Zealot",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    }
+  ]
+}

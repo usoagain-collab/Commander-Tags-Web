@@ -1,0 +1,265 @@
+{
+  "card": "9abecd23-a2d9-43c7-8d01-f8afdc53026e",
+  "name": "Arvinox, the Mind Flail",
+  "tests": [
+    {
+      "name": "Arvinox alone isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arvinox, the Mind Flail"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "chars": "Arvinox, the Mind Flail",
+          "types": [
+            "Enchantment"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arvinox becomes a 9/9 creature only once you control three permanents you don't own (Act of Treason three times)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Act of Treason",
+              "Act of Treason",
+              "Act of Treason"
+            ],
+            "battlefield": [
+              "Arvinox, the Mind Flail",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Act of Treason"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Act of Treason"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Arvinox, the Mind Flail",
+              "notTypes": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Act of Treason"
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Arvinox, the Mind Flail",
+          "types": [
+            "Creature"
+          ],
+          "power": 9,
+          "toughness": 9
+        }
+      ]
+    },
+    {
+      "name": "Arvinox: at your end step exile the opponent's bottom card face down; next turn cast it (Grizzly Bears) with Swamps",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arvinox, the Mind Flail",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Grizzly Bears",
+              "is": true
+            },
+            {
+              "librarySize": 2,
+              "seat": 1
+            },
+            {
+              "top": [
+                "Island",
+                "Island"
+              ],
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Grizzly Bears@1"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "controller": 0
+        }
+      ]
+    },
+    {
+      "name": "Arvinox: an exiled Quick Thought (not a permanent spell) can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Arvinox, the Mind Flail",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought@1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

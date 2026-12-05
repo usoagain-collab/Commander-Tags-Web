@@ -1,0 +1,383 @@
+{
+  "card": "7fffbe7f-ad78-4bb6-a611-c37e495c6ee0",
+  "name": "Kappa Cannoneer",
+  "tests": [
+    {
+      "name": "Kappa Cannoneer: improvise lets four Trinkets help pay {5}{U}; entering gives it a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kappa Cannoneer"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Trinket",
+              "Trinket",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kappa Cannoneer"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Kappa Cannoneer",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Kappa Cannoneer",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "tapped": "Trinket"
+        },
+        {
+          "keywords": "Kappa Cannoneer",
+          "has": [
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kappa Cannoneer: another artifact you control entering adds a counter; a non-artifact or an opponent's artifact doesn't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket",
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Kappa Cannoneer",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Kappa Cannoneer",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Kappa Cannoneer",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Kappa Cannoneer",
+          "power": 5,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Kappa Cannoneer: after the trigger it can't be blocked this turn (Grizzly Bears still can be)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Kappa Cannoneer",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Kappa Cannoneer": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Kappa Cannoneer@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kappa Cannoneer: ward {4} counters an opponent's Swords to Plowshares when they don't pay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Kappa Cannoneer"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Kappa Cannoneer@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Kappa Cannoneer"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kappa Cannoneer: ward {4} paid, Swords to Plowshares exiles it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Kappa Cannoneer"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Kappa Cannoneer@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 1,
+          "has": [
+            "Kappa Cannoneer"
+          ]
+        },
+        {
+          "life": [
+            40,
+            44
+          ]
+        }
+      ]
+    }
+  ]
+}

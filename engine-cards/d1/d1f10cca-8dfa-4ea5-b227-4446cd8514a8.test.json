@@ -1,0 +1,203 @@
+{
+  "card": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8",
+  "name": "Drannith Ruins",
+  "tests": [
+    {
+      "name": "Drannith Ruins taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drannith Ruins"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Drannith Ruins"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drannith Ruins: two +1/+1 counters on Grizzly Bears that entered this turn; not the Human Squire nor the older Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Human Squire"
+            ],
+            "battlefield": [
+              "Drannith Ruins",
+              "Forest",
+              "Forest",
+              "Plains",
+              "Island",
+              "Island",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "mana": "Plains"
+        },
+        {
+          "cast": "Human Squire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Drannith Ruins",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Human Squire",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "tapped": "Drannith Ruins"
+        }
+      ]
+    },
+    {
+      "name": "Drannith Ruins: no creature entered this turn, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Drannith Ruins",
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Drannith Ruins",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Drannith Ruins",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "a tapped Drannith Ruins can't use its counter ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              {
+                "card": "Drannith Ruins",
+                "tapped": true
+              },
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "activate": "Drannith Ruins",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

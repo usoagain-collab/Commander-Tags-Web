@@ -1,0 +1,216 @@
+{
+  "card": "7f7c917b-f940-4f43-bafa-31f50a6d9d6f",
+  "name": "Gandalf, Friend of the Shire",
+  "tests": [
+    {
+      "name": "Gandalf has flash (cast on the opponent's turn), then Slow Thought (a sorcery) can be cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gandalf, Friend of the Shire",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Gandalf, Friend of the Shire"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gandalf, Friend of the Shire"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gandalf: without Gandalf, Slow Thought can't be cast on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gandalf: Inherited Envelope's Ring tempts you, Grizzly Bears chosen as Ring-bearer: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inherited Envelope"
+            ],
+            "battlefield": [
+              "Gandalf, Friend of the Shire",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inherited Envelope"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "chars": "Grizzly Bears",
+          "supertypes": [
+            "Legendary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gandalf: choosing Gandalf himself as Ring-bearer draws nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inherited Envelope"
+            ],
+            "battlefield": [
+              "Gandalf, Friend of the Shire",
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inherited Envelope"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Gandalf, Friend of the Shire"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

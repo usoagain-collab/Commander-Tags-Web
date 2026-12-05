@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 const OPTIONS: { value: boolean; name: string; about: string }[] = [
   {
@@ -24,11 +24,7 @@ export function OwnedPrintingSetting({ userId, initial }: { userId: string; init
     setOn(next);
     setMessage(null);
     // tag_view holds other choices too, so read the latest copy and change only this one.
-    const supabase = createClient();
-    const { data, error: readError } = await supabase.from("profiles").select("tag_view").eq("id", userId).single();
-    const { error } = readError
-      ? { error: readError }
-      : await supabase.from("profiles").update({ tag_view: { ...(data.tag_view as object | null), ownedPrintings: next } }).eq("id", userId);
+    const { error } = await browserApi().profiles.setTagView(userId, { ownedPrintings: next });
     if (error) {
       setOn(before);
       setMessage(`Couldn't save that: ${error.message}`);
@@ -44,8 +40,8 @@ export function OwnedPrintingSetting({ userId, initial }: { userId: string; init
       <p className="mt-1 text-sm opacity-80">Which printing a card shows when you add or import it into a deck.</p>
       <div className="mt-3 space-y-2">
         {OPTIONS.map((o) => (
-          <label key={String(o.value)} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${on === o.value ? "border-gold" : ""}`}>
-            <input type="radio" name="owned-printings" checked={on === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-gold" />
+          <label key={String(o.value)} className={`panel flex min-h-14 cursor-pointer items-start gap-3 p-3 ${on === o.value ? "border-accent" : ""}`}>
+            <input type="radio" name="owned-printings" checked={on === o.value} onChange={() => choose(o.value)} className="mt-1 h-4 w-4 accent-accent" />
             <span>
               <span className="block font-medium">{o.name}</span>
               <span className="block text-sm opacity-80">{o.about}</span>

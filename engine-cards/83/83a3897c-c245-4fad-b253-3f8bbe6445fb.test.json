@@ -1,0 +1,250 @@
+{
+  "card": "83a3897c-c245-4fad-b253-3f8bbe6445fb",
+  "name": "Agility Bobblehead",
+  "tests": [
+    {
+      "name": "Agility Bobblehead {T}: add {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agility Bobblehead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Agility Bobblehead",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Agility Bobblehead"
+        }
+      ]
+    },
+    {
+      "name": "Agility Bobblehead: one Bobblehead, so summoning-sick Grizzly Bears gains haste, attacks, and can't be blocked by Hill Giant but can by Hasty Runner",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agility Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Hasty Runner"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agility Bobblehead",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Hill Giant",
+                "Grizzly Bears@0"
+              ]
+            ]
+          }
+        },
+        {
+          "block": [
+            [
+              "Hasty Runner",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "tapped": "Agility Bobblehead"
+        }
+      ]
+    },
+    {
+      "name": "Agility Bobblehead: with one Bobblehead, X is 1, so two targets are refused; seat 1's Hill Giant isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agility Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agility Bobblehead",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "targets": [
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        }
+      ]
+    },
+    {
+      "name": "Agility Bobblehead with Luck Bobblehead also out: X is 2, Grizzly Bears and Savannah Lions both gain haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Agility Bobblehead",
+              "Luck Bobblehead",
+              "Island",
+              "Island",
+              "Island",
+              {
+                "card": "Grizzly Bears",
+                "sick": true
+              },
+              {
+                "card": "Savannah Lions",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Agility Bobblehead",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

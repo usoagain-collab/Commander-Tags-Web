@@ -1,0 +1,139 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "3aeba3c2-5517-4870-8802-29b0fa70ffae",
+  "name": "Semester's End",
+  "oracleHash": "c89dfb25f6b7e85e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "creature",
+                  "planeswalker"
+                ],
+                "controller": "you"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "count": {
+                    "type": [
+                      "creature",
+                      "planeswalker"
+                    ],
+                    "controller": "you"
+                  }
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "forEach": {
+                      "over": "$ex",
+                      "as": "o",
+                      "do": [
+                        {
+                          "if": {
+                            "exists": {
+                              "is": "$o",
+                              "allOf": [
+                                {
+                                  "type": "creature"
+                                },
+                                {
+                                  "type": "planeswalker"
+                                }
+                              ]
+                            }
+                          },
+                          "then": [
+                            {
+                              "returnToBattlefield": {
+                                "objects": "$o",
+                                "counters": {
+                                  "+1/+1": 1,
+                                  "loyalty": 1
+                                }
+                              }
+                            }
+                          ],
+                          "else": [
+                            {
+                              "if": {
+                                "exists": {
+                                  "is": "$o",
+                                  "type": "creature"
+                                }
+                              },
+                              "then": [
+                                {
+                                  "returnToBattlefield": {
+                                    "objects": "$o",
+                                    "counters": {
+                                      "+1/+1": 1
+                                    }
+                                  }
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "if": {
+                                    "exists": {
+                                      "is": "$o",
+                                      "type": "planeswalker"
+                                    }
+                                  },
+                                  "then": [
+                                    {
+                                      "returnToBattlefield": {
+                                        "objects": "$o",
+                                        "counters": {
+                                          "loyalty": 1
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "returnToBattlefield": {
+                                        "objects": "$o"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The returning cards' types are checked in exile as each returns, to pick the additional counter."
+}

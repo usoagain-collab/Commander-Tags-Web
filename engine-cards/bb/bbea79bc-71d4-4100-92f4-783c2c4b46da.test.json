@@ -1,0 +1,226 @@
+{
+  "card": "bbea79bc-71d4-4100-92f4-783c2c4b46da",
+  "name": "Qarsi Revenant",
+  "tests": [
+    {
+      "name": "Qarsi Revenant has flying, deathtouch and lifelink; attacking for 3 gains me 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Qarsi Revenant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Qarsi Revenant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Qarsi Revenant",
+          "has": [
+            "flying",
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Qarsi Revenant renew {2}{B} from the graveyard: exile it, Grizzly Bears gets flying, deathtouch and lifelink counters",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Qarsi Revenant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Qarsi Revenant",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Qarsi Revenant"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying",
+            "deathtouch",
+            "lifelink"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "flying",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "deathtouch",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "lifelink",
+          "is": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Qarsi Revenant renew is sorcery speed: refused while my Quick Thought is on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "graveyard": [
+              "Qarsi Revenant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Qarsi Revenant",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Qarsi Revenant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Qarsi Revenant renew can't be paid without {B} (three Islands): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Qarsi Revenant"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Qarsi Revenant",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Qarsi Revenant"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

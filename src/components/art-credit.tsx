@@ -1,4 +1,4 @@
-import { artCreditText } from "@/lib/art-credit";
+import { artCreditText } from "@/core/art-credit";
 
 /** The art credit line Scryfall asks for beside an art crop, or nothing when no artist is known. */
 export function ArtCredit({ artists, className = "", inline = false }: { artists: (string | null | undefined)[]; className?: string; inline?: boolean }) {

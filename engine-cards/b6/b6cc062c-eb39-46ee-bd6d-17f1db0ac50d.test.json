@@ -1,0 +1,192 @@
+{
+  "card": "b6cc062c-eb39-46ee-bd6d-17f1db0ac50d",
+  "name": "Phyrexia's Core",
+  "tests": [
+    {
+      "name": "Phyrexia's Core taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexia's Core"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Phyrexia's Core"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Phyrexia's Core"
+        }
+      ]
+    },
+    {
+      "name": "Phyrexia's Core: {1}, {T}, sacrifice Trinket: you gain 1 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexia's Core",
+              "Island",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexia's Core",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Ruby Golem",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "tapped": "Phyrexia's Core"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Phyrexia's Core with no artifact to sacrifice: the life ability is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Phyrexia's Core",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Phyrexia's Core",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "tapped": "Phyrexia's Core",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Phyrexia's Core tapped: the {T} life ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Phyrexia's Core",
+                "tapped": true
+              },
+              "Island",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Phyrexia's Core",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

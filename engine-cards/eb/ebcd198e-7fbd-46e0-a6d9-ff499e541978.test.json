@@ -1,0 +1,169 @@
+{
+  "card": "ebcd198e-7fbd-46e0-a6d9-ff499e541978",
+  "name": "Reckless Ransacking",
+  "tests": [
+    {
+      "name": "Reckless Ransacking: Grizzly Bears gets +3/+2 (5/4) and seat 0 creates a Treasure; the bonus ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckless Ransacking"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Ransacking"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 4
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Treasure"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reckless Ransacking"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reckless Ransacking can pump seat 1's Hill Giant; the Treasure is still seat 0's",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckless Ransacking"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Ransacking"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 6,
+          "toughness": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reckless Ransacking with no creature to target: rolled back, no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reckless Ransacking"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reckless Ransacking"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    }
+  ]
+}

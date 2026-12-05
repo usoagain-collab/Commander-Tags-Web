@@ -1,0 +1,267 @@
+{
+  "card": "ec7699e3-ce56-46e4-9e4d-5ed2bd5fca83",
+  "name": "Null Elemental Blast",
+  "tests": [
+    {
+      "name": "Null Elemental Blast destroys seat 1's Baleful Strix (blue-black); mono-green Grizzly Bears isn't a choice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Null Elemental Blast"
+            ],
+            "battlefield": [
+              "Sol Ring"
+            ]
+          },
+          {
+            "battlefield": [
+              "Baleful Strix",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Null Elemental Blast"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Baleful Strix"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Sol Ring"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Baleful Strix"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Baleful Strix"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Null Elemental Blast"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Null Elemental Blast counters seat 1's Coiling Oracle (green-blue spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Null Elemental Blast"
+            ],
+            "battlefield": [
+              "Sol Ring"
+            ]
+          },
+          {
+            "hand": [
+              "Coiling Oracle"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Coiling Oracle"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Null Elemental Blast",
+          "seat": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "targets": [
+            "Coiling Oracle"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "countered"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Coiling Oracle"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Coiling Oracle"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Null Elemental Blast's counter mode offers Coiling Oracle but not the mono-blue Quick Thought above it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Null Elemental Blast"
+            ],
+            "battlefield": [
+              "Sol Ring"
+            ]
+          },
+          {
+            "hand": [
+              "Coiling Oracle",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Coiling Oracle"
+        },
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Null Elemental Blast",
+          "seat": 0
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Coiling Oracle"
+              ],
+              "notChoices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Null Elemental Blast needs colorless mana: with only an Island it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Null Elemental Blast"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Baleful Strix"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Null Elemental Blast"
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "targets": [
+            "Baleful Strix"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Null Elemental Blast"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Baleful Strix"
+          ]
+        }
+      ]
+    }
+  ]
+}

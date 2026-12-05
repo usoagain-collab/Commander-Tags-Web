@@ -1,0 +1,203 @@
+{
+  "card": "647d7988-9a5d-4700-9238-938d0d5fae12",
+  "name": "Karlov of the Ghost Council",
+  "tests": [
+    {
+      "name": "Karlov: gaining 1 life (Scoured Barrens) puts two +1/+1 counters on Karlov",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scoured Barrens"
+            ],
+            "battlefield": [
+              "Karlov of the Ghost Council"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Scoured Barrens"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                41,
+                40
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Karlov of the Ghost Council",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Karlov of the Ghost Council",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Karlov: {W}{B}, remove six +1/+1 counters: exile seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Karlov of the Ghost Council",
+                "counters": {
+                  "+1/+1": 6
+                }
+              },
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Karlov of the Ghost Council",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "counters": "Karlov of the Ghost Council",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Karlov's exile ability is refused with only five +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Karlov of the Ghost Council",
+                "counters": {
+                  "+1/+1": 5
+                }
+              },
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Karlov of the Ghost Council",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Karlov of the Ghost Council",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karlov: seat 1 gaining life (their Scoured Barrens) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Karlov of the Ghost Council"
+            ]
+          },
+          {
+            "hand": [
+              "Scoured Barrens"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Scoured Barrens"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            41
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Karlov of the Ghost Council",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

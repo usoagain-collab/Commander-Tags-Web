@@ -1,0 +1,277 @@
+{
+  "card": "a9243760-b9b1-4d43-8550-3528b5571dae",
+  "name": "Ardbert, Warrior of Darkness",
+  "tests": [
+    {
+      "name": "Ardbert: casting a white spell (Savannah Lions) puts a +1/+1 counter on each legendary creature you control (Ardbert, Lone Legend; not Grizzly Bears) and they gain vigilance",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Ardbert, Warrior of Darkness",
+              "Lone Legend",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ardbert, Warrior of Darkness",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Lone Legend",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Ancient Dragon",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "keywords": "Ardbert, Warrior of Darkness",
+          "has": [
+            "vigilance"
+          ],
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "keywords": "Lone Legend",
+          "has": [
+            "vigilance"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "vigilance"
+          ]
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Ardbert: casting a black spell (Dusk Imp) gives counters and menace, not vigilance; it ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dusk Imp"
+            ],
+            "battlefield": [
+              "Ardbert, Warrior of Darkness",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dusk Imp"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Ardbert, Warrior of Darkness",
+              "has": [
+                "menace"
+              ],
+              "lacks": [
+                "vigilance"
+              ]
+            },
+            {
+              "counters": "Ardbert, Warrior of Darkness",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Ardbert, Warrior of Darkness",
+          "lacks": [
+            "menace"
+          ]
+        },
+        {
+          "counters": "Ardbert, Warrior of Darkness",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Ardbert: a colorless spell (Trinket) triggers neither ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "Ardbert, Warrior of Darkness",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ardbert, Warrior of Darkness",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Ardbert: a white and black spell (Vindicate) triggers both: two counters, vigilance and menace",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Vindicate"
+            ],
+            "battlefield": [
+              "Ardbert, Warrior of Darkness",
+              "Plains",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Vindicate"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "check": [
+            {
+              "stack": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ardbert, Warrior of Darkness",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "keywords": "Ardbert, Warrior of Darkness",
+          "has": [
+            "vigilance",
+            "menace"
+          ]
+        },
+        {
+          "chars": "Ardbert, Warrior of Darkness",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "card": "7336a541-3ae9-4ab2-acb8-f574c0a5b3a9",
+  "name": "Vito, Thorn of the Dusk Rose",
+  "tests": [
+    {
+      "name": "you gain life: target opponent loses that much",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Exsanguinate"
+            ],
+            "battlefield": [
+              "Vito, Thorn of the Dusk Rose",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Exsanguinate"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                42,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "{3}{B}{B}: your creatures gain lifelink until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vito, Thorn of the Dusk Rose",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vito, Thorn of the Dusk Rose",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Vito, Thorn of the Dusk Rose",
+          "has": [
+            "lifelink"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lifelink combat damage feeds the trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Vito, Thorn of the Dusk Rose",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Vito, Thorn of the Dusk Rose",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            42,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

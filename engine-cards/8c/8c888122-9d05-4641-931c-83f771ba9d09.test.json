@@ -1,0 +1,181 @@
+{
+  "card": "8c888122-9d05-4641-931c-83f771ba9d09",
+  "name": "Blessed Respite",
+  "tests": [
+    {
+      "name": "Blessed Respite: target player shuffles their graveyard (3 cards) into their library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blessed Respite"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blessed Respite"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "librarySize": 13,
+          "seat": 1
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Blessed Respite"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Blessed Respite prevents combat damage this turn: attacking Grizzly Bears deal none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blessed Respite"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Blessed Respite"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "event": "prevented"
+        }
+      ]
+    },
+    {
+      "name": "Blessed Respite doesn't prevent noncombat damage: Shock still deals 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Blessed Respite",
+              "Shock"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Blessed Respite"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Shock"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

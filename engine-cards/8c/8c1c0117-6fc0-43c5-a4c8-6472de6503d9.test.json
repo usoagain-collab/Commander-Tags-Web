@@ -1,0 +1,323 @@
+{
+  "card": "8c1c0117-6fc0-43c5-a4c8-6472de6503d9",
+  "name": "Toph, Hardheaded Teacher",
+  "tests": [
+    {
+      "name": "Toph enters: discard Island to return target instant or sorcery card (Quick Thought) to hand; creatures and opponent's cards aren't targets",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toph, Hardheaded Teacher",
+              "Island",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Quick Thought",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toph, Hardheaded Teacher"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Quick Thought"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Quick Thought",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph enters: declining the discard returns nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Toph, Hardheaded Teacher",
+              "Island",
+              "Swamp"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Slow Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Toph, Hardheaded Teacher"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Slow Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph: casting Grizzly Bears earthbends 1: target Mountain becomes a 1/1 creature land with haste (the opponent's Swamp isn't a target)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Toph, Hardheaded Teacher",
+              "Forest",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            },
+            {
+              "notChoices": [
+                "Swamp",
+                "Toph, Hardheaded Teacher"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mountain",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Mountain",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Mountain",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Toph: casting a Lesson (Shared Roots) puts an additional +1/+1 counter on the earthbent land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Shared Roots"
+            ],
+            "battlefield": [
+              "Toph, Hardheaded Teacher",
+              "Forest",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Shared Roots"
+        },
+        {
+          "targets": [
+            "Mountain"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Mountain",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Mountain",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toph: an opponent's spell doesn't earthbend",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Toph, Hardheaded Teacher",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "chars": "Mountain",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "card": "b5b43d01-fce6-4a00-9c19-7a7e2a09d833",
+  "name": "Ultimate Green Goblin",
+  "tests": [
+    {
+      "name": "Ultimate Green Goblin upkeep: discard a card (chosen), then create a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Ultimate Green Goblin"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure",
+            "Ultimate Green Goblin"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Ultimate Green Goblin upkeep with an empty hand: still creates a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ultimate Green Goblin"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Ultimate Green Goblin discarded to Faithless Looting this turn: cast from the graveyard with mayhem {2}{B/R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Faithless Looting",
+              "Ultimate Green Goblin"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Faithless Looting"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Ultimate Green Goblin",
+            "Island"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Ultimate Green Goblin"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Ultimate Green Goblin",
+          "via": "mayhem"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ultimate Green Goblin"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Ultimate Green Goblin"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ultimate Green Goblin in the graveyard without being discarded this turn: mayhem is refused",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Ultimate Green Goblin"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "cast": "Ultimate Green Goblin",
+            "via": "mayhem"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ultimate Green Goblin"
+          ]
+        }
+      ]
+    }
+  ]
+}

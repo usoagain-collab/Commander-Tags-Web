@@ -1,0 +1,145 @@
+{
+  "card": "d2075f58-b0e9-4e85-b7e6-0523a27a1d5b",
+  "name": "Bala Ged Recovery // Bala Ged Sanctuary",
+  "tests": [
+    {
+      "name": "front: return target card from your graveyard to your hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bala Ged Recovery"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Trinket"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bala Ged Recovery"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Bala Ged Recovery"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "back: played as a land, it enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bala Ged Recovery"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Bala Ged Recovery",
+          "face": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bala Ged Sanctuary"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Bala Ged Sanctuary"
+        },
+        {
+          "face": "Bala Ged Sanctuary",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "back: taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Bala Ged Recovery",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Bala Ged Sanctuary",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Bala Ged Sanctuary"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "card": "8a83d284-75a0-4901-b7d9-c4b7586ee327",
+  "name": "River of Tears",
+  "tests": [
+    {
+      "name": "River of Tears: no land played this turn: adds {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "River of Tears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "River of Tears"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          }
+        },
+        {
+          "tapped": "River of Tears",
+          "is": true
+        }
+      ]
+    },
+    {
+      "name": "River of Tears: after playing an Island this turn it adds {B} instead",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "River of Tears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "mana": "River of Tears"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "River of Tears played this turn itself counts as your land: adds {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "River of Tears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "River of Tears"
+        },
+        {
+          "mana": "River of Tears"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "U": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "River of Tears: an opponent playing a land doesn't count: still {U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "River of Tears"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "pass": true
+        },
+        {
+          "mana": "River of Tears",
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          },
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "River of Tears: a land put onto the battlefield by Rampant Growth wasn't played: still {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rampant Growth"
+            ],
+            "battlefield": [
+              "River of Tears",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Rampant Growth"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "count": 4
+            }
+          ]
+        },
+        {
+          "mana": "River of Tears"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "River of Tears: a land played last turn doesn't count this turn: {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Island"
+            ],
+            "battlefield": [
+              "River of Tears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Island"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "River of Tears"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1,
+            "B": 0
+          }
+        }
+      ]
+    }
+  ]
+}

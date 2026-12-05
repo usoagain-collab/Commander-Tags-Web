@@ -1,0 +1,208 @@
+{
+  "card": "8fba247e-9849-4a06-84ff-242894b0503a",
+  "name": "Recon Craft Theta",
+  "tests": [
+    {
+      "name": "Recon Craft Theta enters: a 0/0 blue Alien token with a +1/+1 counter (1/1); the Vehicle isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Recon Craft Theta"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Recon Craft Theta"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Alien",
+            "Recon Craft Theta"
+          ]
+        },
+        {
+          "counters": "Alien",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Alien",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "subtypes": [
+            "Alien"
+          ]
+        },
+        {
+          "chars": "Recon Craft Theta",
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recon Craft Theta crewed by Hill Giant attacks: proliferate gives Grizzly Bears a second +1/+1 counter; 4 flying damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Recon Craft Theta",
+              "Hill Giant",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Recon Craft Theta",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Recon Craft Theta",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 4,
+              "toughness": 4
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Recon Craft Theta": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "keywords": "Recon Craft Theta",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recon Craft Theta's crew 2 can't be paid with Elvish Scout (power 1): refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Recon Craft Theta",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Recon Craft Theta",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Recon Craft Theta",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

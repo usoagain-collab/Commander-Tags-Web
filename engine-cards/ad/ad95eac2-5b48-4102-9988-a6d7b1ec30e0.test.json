@@ -1,0 +1,170 @@
+{
+  "card": "ad95eac2-5b48-4102-9988-a6d7b1ec30e0",
+  "name": "Patriar's Seal",
+  "tests": [
+    {
+      "name": "Patriar's Seal taps for one mana of any color (white)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Patriar's Seal"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Patriar's Seal",
+          "ability": 0,
+          "color": "W"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "Patriar's Seal"
+        }
+      ]
+    },
+    {
+      "name": "Patriar's Seal: {1},{T} untaps the tapped Ancient Dragon (legendary); Lone Legend stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Patriar's Seal",
+              "Island",
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              },
+              {
+                "card": "Lone Legend",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Patriar's Seal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Ancient Dragon",
+          "is": false
+        },
+        {
+          "tapped": "Lone Legend"
+        },
+        {
+          "tapped": "Patriar's Seal"
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Patriar's Seal: only legendary creatures you control are targets (not Grizzly Bears, not the opponent's Lone Legend)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Patriar's Seal",
+              "Island",
+              "Ancient Dragon",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Lone Legend"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Patriar's Seal",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Ancient Dragon",
+            "Lone Legend@0"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Patriar's Seal: no mana for the {1}: the untap is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Patriar's Seal",
+              {
+                "card": "Ancient Dragon",
+                "tapped": true
+              },
+              {
+                "card": "Lone Legend",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Patriar's Seal",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Patriar's Seal",
+          "is": false
+        },
+        {
+          "tapped": "Ancient Dragon"
+        }
+      ]
+    }
+  ]
+}

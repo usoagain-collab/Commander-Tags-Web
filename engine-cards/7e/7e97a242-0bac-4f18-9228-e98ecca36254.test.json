@@ -1,0 +1,260 @@
+{
+  "card": "7e97a242-0bac-4f18-9228-e98ecca36254",
+  "name": "Scavenger Regent // Exude Toxin",
+  "tests": [
+    {
+      "name": "Exude Toxin (Omen) X=2: non-Dragons get -2/-2 (Grizzly Bears and the opponent's Savannah Lions die, Hill Giant is 1/1), Ancient Dragon is untouched; the card is shuffled into the library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scavenger Regent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Ancient Dragon"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scavenger Regent",
+          "face": 1
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Scavenger Regent"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Scavenger Regent"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Exude Toxin's -X/-X ends at end of turn: Hill Giant (X=1, 2/2 this turn) is 3/3 on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scavenger Regent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scavenger Regent",
+          "face": 1
+        },
+        {
+          "x": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Scavenger Regent cast as a creature: a 4/4 flyer with ward",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Scavenger Regent"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Scavenger Regent",
+          "face": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Scavenger Regent"
+          ]
+        },
+        {
+          "chars": "Scavenger Regent",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Scavenger Regent",
+          "has": [
+            "flying",
+            "ward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scavenger Regent's ward: the opponent won't discard, so Lightning Bolt is countered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Scavenger Regent"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt",
+              "Forest"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Scavenger Regent"
+          ]
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Scavenger Regent",
+          "is": 0
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}

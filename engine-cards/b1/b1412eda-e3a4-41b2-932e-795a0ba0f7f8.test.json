@@ -1,0 +1,184 @@
+{
+  "card": "b1412eda-e3a4-41b2-932e-795a0ba0f7f8",
+  "name": "PuPu UFO",
+  "tests": [
+    {
+      "name": "PuPu UFO: {T}: put Forest from your hand onto the battlefield; you can still play a land this turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Island"
+            ],
+            "battlefield": [
+              "PuPu UFO"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "PuPu UFO",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        },
+        {
+          "play": "Island"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Island",
+            "PuPu UFO"
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "PuPu UFO"
+        }
+      ]
+    },
+    {
+      "name": "PuPu UFO: a tapped UFO can't use its {T} ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "PuPu UFO",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "PuPu UFO",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "PuPu UFO: {3}: base power becomes the number of Towns you control (Starting Town: 1)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "PuPu UFO",
+              "Starting Town",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "PuPu UFO",
+              "power": 0
+            }
+          ]
+        },
+        {
+          "activate": "PuPu UFO",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "PuPu UFO",
+          "power": 1,
+          "toughness": 4
+        },
+        {
+          "keywords": "PuPu UFO",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PuPu UFO: {3} with two Towns makes it 2/4 until end of turn, back to 0/4 next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "PuPu UFO",
+              "Starting Town",
+              "Adventurer's Inn",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "PuPu UFO",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "PuPu UFO",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "PuPu UFO",
+          "power": 0,
+          "toughness": 4
+        }
+      ]
+    }
+  ]
+}

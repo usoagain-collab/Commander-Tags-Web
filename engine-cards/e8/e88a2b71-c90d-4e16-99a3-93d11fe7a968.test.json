@@ -1,0 +1,183 @@
+{
+  "card": "e88a2b71-c90d-4e16-99a3-93d11fe7a968",
+  "name": "Poison Dart Frog",
+  "tests": [
+    {
+      "name": "Poison Dart Frog taps for one mana of any color ({B})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Poison Dart Frog"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Poison Dart Frog",
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Poison Dart Frog"
+        }
+      ]
+    },
+    {
+      "name": "Poison Dart Frog is a 1/1 with reach and no deathtouch at first",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Poison Dart Frog"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Poison Dart Frog",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "keywords": "Poison Dart Frog",
+          "has": [
+            "reach"
+          ],
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poison Dart Frog {2}: gains deathtouch until end of turn; gone on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Poison Dart Frog",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Poison Dart Frog",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Poison Dart Frog",
+              "has": [
+                "deathtouch"
+              ]
+            },
+            {
+              "tapped": "Forest"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Poison Dart Frog",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poison Dart Frog {2} can't be paid with one Forest (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Poison Dart Frog",
+                "sick": true
+              },
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Poison Dart Frog",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Poison Dart Frog",
+          "lacks": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poison Dart Frog: a tapped Frog can't tap for mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Poison Dart Frog",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Poison Dart Frog",
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

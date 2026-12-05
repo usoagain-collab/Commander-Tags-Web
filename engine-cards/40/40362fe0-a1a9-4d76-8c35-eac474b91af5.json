@@ -1,0 +1,132 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "40362fe0-a1a9-4d76-8c35-eac474b91af5",
+  "name": "Mizzix's Mastery",
+  "oracleHash": "43c984007ee90b76",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "if": {
+                "castWith": "overload"
+              },
+              "then": [
+                {
+                  "exile": {
+                    "select": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": [
+                        "instant",
+                        "sorcery"
+                      ]
+                    },
+                    "as": "ex"
+                  }
+                },
+                {
+                  "if": {
+                    "compare": [
+                      {
+                        "count": {
+                          "is": "$ex"
+                        }
+                      },
+                      ">",
+                      0
+                    ]
+                  },
+                  "then": [
+                    {
+                      "may": {
+                        "prompt": "Cast the copies without paying their mana costs?",
+                        "do": [
+                          {
+                            "castSpell": {
+                              "objects": "$ex",
+                              "copy": true,
+                              "free": true,
+                              "optional": false,
+                              "count": "any"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "targets": [
+                    {
+                      "id": "t",
+                      "select": {
+                        "zone": "graveyard",
+                        "owner": "you",
+                        "kind": "card",
+                        "type": [
+                          "instant",
+                          "sorcery"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "exile": {
+                    "objects": "$t",
+                    "as": "ex"
+                  }
+                },
+                {
+                  "if": {
+                    "compare": [
+                      {
+                        "count": {
+                          "is": "$ex"
+                        }
+                      },
+                      ">",
+                      0
+                    ]
+                  },
+                  "then": [
+                    {
+                      "may": {
+                        "prompt": "Cast the copies without paying their mana costs?",
+                        "do": [
+                          {
+                            "castSpell": {
+                              "objects": "$ex",
+                              "copy": true,
+                              "free": true,
+                              "optional": false,
+                              "count": "any"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "exile": "self"
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "overload",
+          "cost": "{5}{R}{R}{R}"
+        }
+      ]
+    }
+  ]
+}

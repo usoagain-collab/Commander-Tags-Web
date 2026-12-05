@@ -1,0 +1,202 @@
+{
+  "card": "3d713c11-36a7-4b19-8c42-a9b61ef5902c",
+  "name": "Thundering Raiju",
+  "tests": [
+    {
+      "name": "Thundering Raiju attacks: +1/+1 counter on Grizzly Bears, then 1 damage (one modified creature) to the opponent, then 3 combat damage",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thundering Raiju",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thundering Raiju": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            },
+            {
+              "counters": "Grizzly Bears",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thundering Raiju targeting itself: it isn't counted, so 0 damage from the trigger; it hits for 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Thundering Raiju"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thundering Raiju": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Thundering Raiju"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "counters": "Thundering Raiju",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Thundering Raiju with haste (summoning sick) and two opponents: counter on Savannah Lions plus Grizzly Bears already modified = 2 damage to each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Thundering Raiju",
+                "sick": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Savannah Lions"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Thundering Raiju": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35,
+            38
+          ]
+        },
+        {
+          "keywords": "Thundering Raiju",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "card": "b7fb0141-4fbd-4269-a2e9-92f75ec95271",
+  "name": "Lyla, Holographic Assistant",
+  "tests": [
+    {
+      "name": "Lyla: your draw step draw puts a +1/+1 counter on target creature, here the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lyla, Holographic Assistant",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant",
+                "Lyla, Holographic Assistant"
+              ]
+            },
+            {
+              "turn": {
+                "seat": 0,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 4,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Lyla: drawing with Mind Stone puts a counter on Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lyla, Holographic Assistant",
+              "Grizzly Bears",
+              "Mind Stone",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mind Stone",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Lyla: the opponent's draw doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lyla, Holographic Assistant",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

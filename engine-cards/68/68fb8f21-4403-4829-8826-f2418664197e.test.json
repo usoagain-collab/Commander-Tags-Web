@@ -1,0 +1,214 @@
+{
+  "card": "68fb8f21-4403-4829-8826-f2418664197e",
+  "name": "Cliffhaven Kitesail",
+  "tests": [
+    {
+      "name": "Cliffhaven Kitesail enters: its trigger attaches it to your Grizzly Bears (not the opponent's Hill Giant), which gains flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cliffhaven Kitesail"
+            ],
+            "battlefield": [
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cliffhaven Kitesail"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Cliffhaven Kitesail",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cliffhaven Kitesail enters with no creature you control: the trigger has no target and it stays unattached",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Cliffhaven Kitesail"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Cliffhaven Kitesail"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "attached": "Cliffhaven Kitesail",
+          "to": null
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Cliffhaven Kitesail"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cliffhaven Kitesail equip {2}: moves from Grizzly Bears to Savannah Lions; flying moves with it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Cliffhaven Kitesail",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Savannah Lions",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cliffhaven Kitesail",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Cliffhaven Kitesail",
+          "to": "Savannah Lions"
+        },
+        {
+          "keywords": "Savannah Lions",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Cliffhaven Kitesail equip {2} with one Island is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Cliffhaven Kitesail",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Cliffhaven Kitesail",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Cliffhaven Kitesail",
+          "to": null
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "card": "be668c2d-71ea-4346-8980-1fbf5e4cbed3",
+  "name": "Otherworldly Gaze",
+  "tests": [
+    {
+      "name": "Otherworldly Gaze: surveil 3, two to the graveyard, one stays on top",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Otherworldly Gaze"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Otherworldly Gaze"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Plains"
+              ],
+              "notChoices": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Mountain"
+            ],
+            "bottom": [
+              "Forest",
+              "Plains"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Plains",
+            "Otherworldly Gaze"
+          ],
+          "count": 3
+        },
+        {
+          "top": [
+            "Mountain",
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Otherworldly Gaze flashback {1}{U} from the graveyard: surveil 3, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Otherworldly Gaze"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Plains",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Otherworldly Gaze",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest",
+              "Mountain",
+              "Plains"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Otherworldly Gaze"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "tapped": "Island"
+        }
+      ]
+    },
+    {
+      "name": "Otherworldly Gaze flashback with one Island can't be paid: rolled back, stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Island"
+            ],
+            "graveyard": [
+              "Otherworldly Gaze"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Otherworldly Gaze",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Otherworldly Gaze"
+          ]
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

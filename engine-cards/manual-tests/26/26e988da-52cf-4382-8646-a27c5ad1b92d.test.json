@@ -1,0 +1,283 @@
+{
+  "card": "26e988da-52cf-4382-8646-a27c5ad1b92d",
+  "name": "Dino DNA",
+  "tests": [
+    {
+      "name": "Dino DNA {1},{T}: exile target creature card from a graveyard (Hill Giant or your Savannah Lions; not Lightning Bolt)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dino DNA",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dino DNA",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ],
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Dino DNA"
+        }
+      ]
+    },
+    {
+      "name": "Dino DNA {6}: token copy of the exiled Grizzly Bears as a 6/6 green Dinosaur with trample (Savannah Lions exiled otherwise isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dino DNA",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ],
+            "exile": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dino DNA",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Dino DNA",
+          "ability": 1
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears@0",
+          "power": 6,
+          "toughness": 6,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Dinosaur"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@0",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "event": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Dino DNA {6} with five lands left is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dino DNA",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Dino DNA",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Dino DNA",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dino DNA imprint is sorcery-speed: refused in the beginning of combat step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Dino DNA",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Dino DNA",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Dino DNA",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

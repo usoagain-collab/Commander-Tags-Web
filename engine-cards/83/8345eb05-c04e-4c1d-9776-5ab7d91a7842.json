@@ -1,0 +1,88 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "8345eb05-c04e-4c1d-9776-5ab7d91a7842",
+  "name": "Rev, Tithe Extractor",
+  "oracleHash": "53dae27d5c0f88d3",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "player": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "deathtouch"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature",
+              "controller": "you"
+            },
+            "to": {
+              "kind": "player"
+            },
+            "perPlayer": true,
+            "as": {
+              "count": "n",
+              "target": "p"
+            }
+          },
+          "effect": [
+            {
+              "createToken": "Treasure"
+            },
+            {
+              "look": {
+                "top": 1,
+                "player": "$p",
+                "as": "seen"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$seen",
+                "faceDown": true,
+                "as": "ex"
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "what": "spells",
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

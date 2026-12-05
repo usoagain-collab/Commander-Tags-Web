@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "be4f47e9-1bd2-4aa9-bc85-3f203ad21639",
+  "name": "Rionya, Fire Dancer",
+  "oracleHash": "50b4f6a35191fc96",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "beginCombat",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "other": true
+              }
+            }
+          ],
+          "effect": [
+            {
+              "copy": {
+                "object": "$t",
+                "count": {
+                  "add": [
+                    1,
+                    {
+                      "castThisTurn": {
+                        "types": [
+                          "instant",
+                          "sorcery"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "as": "tok"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$tok",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": {
+                      "objects": "$tok"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

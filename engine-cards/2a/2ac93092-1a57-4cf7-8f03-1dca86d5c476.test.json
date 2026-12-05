@@ -1,0 +1,262 @@
+{
+  "card": "2ac93092-1a57-4cf7-8f03-1dca86d5c476",
+  "name": "Resplendent Angel",
+  "tests": [
+    {
+      "name": "Resplendent Angel {3}{W}{W}{W}: becomes 5/5 with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Resplendent Angel",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Resplendent Angel",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Resplendent Angel",
+          "power": 5,
+          "toughness": 5
+        },
+        {
+          "keywords": "Resplendent Angel",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Resplendent Angel gains 5 life by lifelink attacking: at the end step a 4/4 flying vigilance Angel token is made",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Resplendent Angel",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Resplendent Angel",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Resplendent Angel": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                45,
+                35
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Angel",
+          "power": 4,
+          "toughness": 4,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Angel",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "name": "Resplendent Angel attacking without lifelink (no life gained): no token at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Resplendent Angel"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Resplendent Angel": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Resplendent Angel's pump can't be paid with five Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Resplendent Angel",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Resplendent Angel",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Resplendent Angel",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Resplendent Angel's pump ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Resplendent Angel",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Resplendent Angel",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Resplendent Angel",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Resplendent Angel",
+          "lacks": [
+            "lifelink"
+          ]
+        }
+      ]
+    }
+  ]
+}

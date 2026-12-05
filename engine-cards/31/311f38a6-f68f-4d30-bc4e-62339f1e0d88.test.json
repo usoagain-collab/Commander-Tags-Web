@@ -1,0 +1,195 @@
+{
+  "card": "311f38a6-f68f-4d30-bc4e-62339f1e0d88",
+  "name": "Desert of the Fervent",
+  "tests": [
+    {
+      "name": "Desert of the Fervent enters tapped; next turn it taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Fervent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Desert of the Fervent"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Desert of the Fervent"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Desert of the Fervent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "chars": "Desert of the Fervent",
+          "subtypes": [
+            "Desert"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Fervent cycling {1}{R}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Fervent"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Fervent",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Desert of the Fervent"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Fervent cycling with one Mountain can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Fervent"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Fervent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Desert of the Fervent"
+          ]
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Desert of the Fervent cycling with two Islands (no red) can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Desert of the Fervent"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Desert of the Fervent",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Desert of the Fervent"
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

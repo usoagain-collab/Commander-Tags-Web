@@ -1,0 +1,187 @@
+{
+  "card": "d37e595f-afe7-4ad9-87db-b9ceb3f435e8",
+  "name": "Ring of the Lucii",
+  "tests": [
+    {
+      "name": "Ring of the Lucii taps for {C}{C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ring of the Lucii"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Ring of the Lucii",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 2
+          }
+        },
+        {
+          "tapped": "Ring of the Lucii"
+        }
+      ]
+    },
+    {
+      "name": "Ring of the Lucii: {2}, {T}, pay 1 life: tap the opponent's Hill Giant (their Forest isn't a choice)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ring of the Lucii",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ring of the Lucii",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Ring of the Lucii"
+              ],
+              "notChoices": [
+                "Forest",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "tapped": "Ring of the Lucii"
+        },
+        {
+          "tapped": "Forest@1",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Ring of the Lucii: tapped, its {T} ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ring of the Lucii",
+                "tapped": true
+              },
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ring of the Lucii",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ring of the Lucii: one Island can't pay {2}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ring of the Lucii",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ring of the Lucii",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "tapped": "Ring of the Lucii",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

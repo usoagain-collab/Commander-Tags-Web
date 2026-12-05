@@ -1,0 +1,184 @@
+{
+  "card": "0dfdf1a1-a3a9-490f-bd9d-dcba088c6785",
+  "name": "Teyo, Geometric Tactician",
+  "tests": [
+    {
+      "name": "Teyo enters with 3 loyalty and makes a 0/4 white Wall token with defender and flying",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Teyo, Geometric Tactician"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Teyo, Geometric Tactician"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teyo, Geometric Tactician",
+          "kind": "loyalty",
+          "is": 3
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "chars": "Wall",
+          "power": 0,
+          "toughness": 4,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Wall"
+          ]
+        },
+        {
+          "keywords": "Wall",
+          "has": [
+            "defender",
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teyo +1: you and target opponent (seat 1) each draw a card; Teyo goes to 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teyo, Geometric Tactician"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teyo, Geometric Tactician",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "player:1"
+              ],
+              "notChoices": [
+                "player:0"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 1,
+          "seat": 1
+        },
+        {
+          "counters": "Teyo, Geometric Tactician",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Teyo -2 at a 3-player table: Grizzly Bears and Hill Giant can't attack both opponents (only the nearest one in one direction)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teyo, Geometric Tactician",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Teyo, Geometric Tactician",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            0
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "refused": {
+            "attack": {
+              "Grizzly Bears": "player:1",
+              "Hill Giant": "player:2"
+            }
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Teyo, Geometric Tactician",
+          "kind": "loyalty",
+          "is": 1
+        },
+        {
+          "decision": "declareAttackers",
+          "seat": 0
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,8 @@
 // Game log (V3): record a game with this deck (date, result, pod, opponents, which cards stood out or flopped),
 // see the record so far, and how each card has done. Flopped cards count as playtest flags.
 import { useState } from "react";
-import { CARD_PICKS_MAX, GAME_NOTE_MAX, OPPONENTS_MAX, cardRecord, localToday, summarize, type GameLog, type GameResult } from "@/lib/deck/game-log";
+import { CARD_PICKS_MAX, GAME_NOTE_MAX, OPPONENTS_MAX, cardRecord, localToday, summarize, type GameResult } from "@/core/deck/game-log";
+import { type GameLog } from "@/lib/deck/game-log";
 import { Panel } from "./deck-text-panel";
 
 type Props = { log: GameLog; deckCards: { oracle_id: string; name: string }[]; nameOf: (id: string) => string; onClose: () => void };
@@ -93,7 +94,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
           </p>
 
           {!adding ? (
-            <button type="button" className="btn btn-gold min-h-11" onClick={() => setAdding(true)}>
+            <button type="button" className="btn btn-accent min-h-11" onClick={() => setAdding(true)}>
               + Log a game
             </button>
           ) : (
@@ -124,7 +125,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
                         type="button"
                         aria-pressed={form.result === r.key}
                         onClick={() => setForm({ ...form, result: r.key })}
-                        className={`min-h-11 rounded-md border px-3 ${form.result === r.key ? "border-gold bg-gold/15 font-medium" : "border-foreground/20"}`}
+                        className={`min-h-11 rounded-md border px-3 ${form.result === r.key ? "border-accent bg-accent/15 font-medium" : "border-foreground/20"}`}
                       >
                         {r.label}
                       </button>
@@ -170,7 +171,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
                 />
               </label>
               <div className="flex gap-2">
-                <button className="btn btn-gold min-h-11" disabled={busy}>
+                <button className="btn btn-accent min-h-11" disabled={busy}>
                   {busy ? "Saving…" : "Save game"}
                 </button>
                 <button type="button" className="min-h-11 px-2 text-sm opacity-75" onClick={() => setAdding(false)}>
@@ -187,7 +188,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
 
           {record.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">How cards have done</h3>
+              <h3 className="mb-2 text-xs font-semibold opacity-70">How cards have done</h3>
               <ul className="space-y-1 text-sm">
                 {record.map((r) => (
                   <li key={r.oracle_id} className="flex justify-between gap-3">
@@ -203,7 +204,7 @@ export function GameLogPanel({ log, deckCards, nameOf, onClose }: Props) {
 
           {log.games.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-70">Games</h3>
+              <h3 className="mb-2 text-xs font-semibold opacity-70">Games</h3>
               <ul className="space-y-2">
                 {log.games.map((g) => (
                   <li key={g.id} className="rounded-md border border-foreground/10 px-3 py-2 text-sm">

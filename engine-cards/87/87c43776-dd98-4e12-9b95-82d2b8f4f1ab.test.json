@@ -1,0 +1,222 @@
+{
+  "card": "87c43776-dd98-4e12-9b95-82d2b8f4f1ab",
+  "name": "Duskwatch Recruiter // Krallenhorde Howler",
+  "tests": [
+    {
+      "name": "Duskwatch Recruiter {2}{G}: Hill Giant from the top three to hand, Forest and Mountain to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Duskwatch Recruiter // Krallenhorde Howler",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Duskwatch Recruiter",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Forest",
+                "Mountain"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "choose": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 4
+        }
+      ]
+    },
+    {
+      "name": "Duskwatch Recruiter's {2}{G} with two Forests is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Duskwatch Recruiter // Krallenhorde Howler",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Duskwatch Recruiter",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Duskwatch Recruiter: no spells cast this turn, so at seat 1's upkeep it transforms into a 3/3 Krallenhorde Howler",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Duskwatch Recruiter // Krallenhorde Howler"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Duskwatch Recruiter // Krallenhorde Howler",
+          "name": "Krallenhorde Howler",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Krallenhorde Howler: Hill Giant costs {2}{R}; two spells this turn transform it back at the next upkeep",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hill Giant",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              {
+                "card": "Duskwatch Recruiter // Krallenhorde Howler",
+                "face": 1
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Duskwatch Recruiter // Krallenhorde Howler",
+          "name": "Duskwatch Recruiter",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

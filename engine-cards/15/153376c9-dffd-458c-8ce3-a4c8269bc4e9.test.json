@@ -1,0 +1,136 @@
+{
+  "card": "153376c9-dffd-458c-8ce3-a4c8269bc4e9",
+  "name": "Smothering Tithe",
+  "tests": [
+    {
+      "name": "an opponent draws and doesn't pay {2}: you get a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smothering Tithe"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "payOrNot",
+              "seat": 1
+            },
+            {
+              "turn": {
+                "seat": 1,
+                "step": "draw"
+              }
+            }
+          ]
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Island@1",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "they pay {2}: no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smothering Tithe"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "decision": "payOrNot"
+          }
+        },
+        {
+          "pay": "auto"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "tapped": "Island@1"
+        }
+      ]
+    },
+    {
+      "name": "your own draws don't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Smothering Tithe"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

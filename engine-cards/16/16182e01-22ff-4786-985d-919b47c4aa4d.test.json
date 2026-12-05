@@ -1,0 +1,246 @@
+{
+  "card": "16182e01-22ff-4786-985d-919b47c4aa4d",
+  "name": "Matzalantli, the Great Door // The Core",
+  "tests": [
+    {
+      "name": "Matzalantli {T}: draw Grizzly Bears, then discard the Forest",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              "Matzalantli, the Great Door"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Matzalantli, the Great Door",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Matzalantli, the Great Door"
+        },
+        {
+          "librarySize": 2,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Matzalantli: tapped, its loot ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest"
+            ],
+            "battlefield": [
+              {
+                "card": "Matzalantli, the Great Door",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Matzalantli, the Great Door",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Matzalantli transforms for {4},{T} with artifact, creature (Ornithopter), enchantment and land in the graveyard; it becomes The Core, a land",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Matzalantli, the Great Door",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Ornithopter",
+              "Charm Bauble",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Matzalantli, the Great Door",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "Matzalantli, the Great Door",
+          "is": 1
+        },
+        {
+          "chars": "The Core",
+          "name": "The Core",
+          "types": [
+            "Land"
+          ],
+          "notTypes": [
+            "Artifact"
+          ]
+        },
+        {
+          "tapped": "The Core"
+        },
+        {
+          "event": "transformed"
+        }
+      ]
+    },
+    {
+      "name": "Matzalantli: only creature, land and artifact (three types; four permanent cards, an instant) in the graveyard, the transform ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Matzalantli, the Great Door",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest",
+              "Trinket",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Matzalantli, the Great Door",
+            "ability": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "face": "Matzalantli, the Great Door",
+          "is": 0
+        },
+        {
+          "tapped": "Matzalantli, the Great Door",
+          "is": false
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Core taps for 3 red with three permanent cards (Grizzly Bears, Forest, Trinket) and an instant in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Matzalantli, the Great Door",
+                "face": 1
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Forest",
+              "Trinket",
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Core",
+          "ability": 0,
+          "color": "R"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 3,
+            "G": 0
+          }
+        },
+        {
+          "tapped": "The Core"
+        }
+      ]
+    }
+  ]
+}

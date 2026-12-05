@@ -1,0 +1,84 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "01f29158-2dc9-4b9d-b726-add5d3fd5782",
+  "name": "Comeuppance",
+  "oracleHash": "8ab7b3ec8821eada",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "spell",
+          "effect": [
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "damage",
+                  "source": {
+                    "not": {
+                      "controller": "you"
+                    }
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "kind": "player",
+                        "player": "you"
+                      },
+                      {
+                        "type": "planeswalker",
+                        "controller": "you"
+                      }
+                    ]
+                  },
+                  "as": {
+                    "source": "src"
+                  }
+                },
+                "with": [
+                  {
+                    "prevent": "all"
+                  },
+                  {
+                    "if": {
+                      "exists": {
+                        "is": "$src",
+                        "type": "creature"
+                      }
+                    },
+                    "then": [
+                      {
+                        "dealDamage": {
+                          "amount": "$prevented",
+                          "to": "$src"
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "forEach": {
+                          "player": {
+                            "controllerOf": "$src"
+                          },
+                          "as": "cp",
+                          "do": [
+                            {
+                              "dealDamage": {
+                                "amount": "$prevented",
+                                "to": "$cp"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

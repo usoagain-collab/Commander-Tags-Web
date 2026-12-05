@@ -1,0 +1,202 @@
+{
+  "card": "e22824cf-07a1-4c83-b6c4-9d8fcff3892f",
+  "name": "Tezzeret, Artifice Master",
+  "tests": [
+    {
+      "name": "Tezzeret +1: a 1/1 colorless flying Thopter artifact creature token; loyalty 6",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Artifice Master"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Artifice Master",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Thopter",
+          "power": 1,
+          "toughness": 1,
+          "colors": [],
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "Thopter",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "counters": "Tezzeret, Artifice Master",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret 0 with two artifacts: draw one card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Artifice Master",
+              "Trinket",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Artifice Master",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "counters": "Tezzeret, Artifice Master",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret 0 with three artifacts (two Trinkets, Ornithopter): draw two instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tezzeret, Artifice Master",
+              "Trinket",
+              "Trinket",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Artifice Master",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        }
+      ]
+    },
+    {
+      "name": "Tezzeret −9: at your end step the emblem puts a permanent card (Hill Giant, not Quick Thought) from your library onto the battlefield",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Tezzeret, Artifice Master",
+                "counters": {
+                  "loyalty": 9
+                }
+              }
+            ],
+            "library": [
+              "Quick Thought",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tezzeret, Artifice Master",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Island"
+              ],
+              "notChoices": [
+                "Quick Thought"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    }
+  ]
+}

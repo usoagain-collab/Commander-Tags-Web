@@ -2,16 +2,18 @@
 
 // Spin the wheel (v2): five random commanders on the frosted overlay, each with its full card, its tags and the
 // archetypes those tags point to. Choosing one makes it the commander; Spin again deals five new ones.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { archetypesFor, shownTags, spinCommanders, SPIN_COUNT } from "@/lib/commanders/spin";
-import type { CardSummary } from "@/lib/deck/model";
-import { createClient } from "@/lib/supabase/client";
-import { prettyTag } from "@/lib/tags/pretty";
-import type { TagTree } from "@/lib/tags/tree";
+import type { CardSummary } from "@/core/deck/model";
+import { browserApi } from "@/api/browser";
+import { prettyTag } from "@/core/tags/pretty";
+import type { TagTree } from "@/core/tags/tree";
 import { GlassOverlay } from "./glass-overlay";
+import { Dices } from "@/components/icons/dices";
+import { RefreshCw } from "@/components/icons/refresh-cw";
 
 export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; onChoose: (card: CardSummary) => void; onClose: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const [cards, setCards] = useState<CardSummary[] | null>(null);
   const [tags, setTags] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<string | null>(null);
@@ -23,16 +25,16 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
     setCards(null);
     setError(null);
     try {
-      const picked = await spinCommanders(supabase, { exclude: dealt.current });
+      const picked = await spinCommanders(api, { exclude: dealt.current });
       picked.forEach((c) => dealt.current.add(c.oracle_id));
-      const res = picked.length ? await supabase.rpc("card_tags_for", { oracle_ids: picked.map((c) => c.oracle_id) }) : { data: null };
+      const res = picked.length ? await api.tags.forCards(picked.map((c) => c.oracle_id)) : { data: null };
       setTags(((res.data as { o?: Record<string, string[]> } | null)?.o ?? {}) as Record<string, string[]>);
       setCards(picked);
       setSpins((n) => n + 1);
     } catch (e) {
       setError(`Couldn't spin: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }, [supabase]);
+  }, [api]);
 
   // Once per opening (React's development mode runs effects twice).
   const started = useRef(false);
@@ -53,8 +55,9 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
             </p>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => void spin()} disabled={cards === null && !error} className="btn btn-gold min-h-11 px-4">
-              ↻ Spin again
+            <button type="button" onClick={() => void spin()} disabled={cards === null && !error} className="btn btn-accent min-h-11 px-4">
+              <RefreshCw size={16} aria-hidden />
+              Spin again
             </button>
             <button type="button" autoFocus onClick={onClose} className="btn min-h-11">
               Close
@@ -65,15 +68,15 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
         {error && <p className="text-red-400">{error}</p>}
         {cards === null && !error && (
           <p className="text-center text-lg" aria-live="polite">
-            <span className="dice-roll" aria-hidden>
-              🎲
+            <span className="dice-roll inline-block" aria-hidden>
+              <Dices size={28} />
             </span>{" "}
             Rolling…
           </p>
         )}
         <ul key={spins} className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {cards === null && !error
-            ? Array.from({ length: SPIN_COUNT }, (_, i) => <li key={i} className="aspect-[63/88] animate-pulse rounded-xl bg-foreground/10" />)
+            ? Array.from({ length: SPIN_COUNT }, (_, i) => <li key={i} className="aspect-[63/88] motion-safe:animate-pulse rounded-xl bg-foreground/10" />)
             : (cards ?? []).map((c, i) => {
                 const own = tags[c.oracle_id] ?? [];
                 const shown = tree ? shownTags(own, tree) : [];
@@ -85,7 +88,7 @@ export function SpinPanel({ tree, onChoose, onClose }: { tree: TagTree | null; o
                     ) : (
                       <div className="panel flex aspect-[63/88] items-center justify-center p-3 text-center font-medium">{c.name}</div>
                     )}
-                    <button type="button" onClick={() => onChoose(c)} className="btn btn-gold min-h-11 w-full">
+                    <button type="button" onClick={() => onChoose(c)} className="btn btn-accent min-h-11 w-full">
                       Lead with {c.name.split(" // ")[0].split(",")[0]}
                     </button>
                     {kinds.length > 0 && (

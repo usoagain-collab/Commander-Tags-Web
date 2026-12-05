@@ -1,0 +1,238 @@
+{
+  "card": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed",
+  "name": "Savage Order",
+  "tests": [
+    {
+      "name": "Savage Order: sacrifice Ancient Dragon (not power-3 Hill Giant), find Gigantosaurus (a Dinosaur), it gains indestructible",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Order"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Ancient Dragon",
+              "Hill Giant"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Gigantosaurus",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savage Order"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Gigantosaurus"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Gigantosaurus"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gigantosaurus",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon",
+            "Savage Order"
+          ]
+        },
+        {
+          "keywords": "Gigantosaurus",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Savage Order: Gigantosaurus stays indestructible through seat 1's turn and loses it at seat 0's next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Order"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Ancient Dragon"
+            ],
+            "library": [
+              "Gigantosaurus",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savage Order"
+        },
+        {
+          "choose": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Gigantosaurus"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "keywords": "Gigantosaurus",
+              "has": [
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Gigantosaurus",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savage Order with only power-3 Hill Giant to sacrifice: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savage Order"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Hill Giant"
+            ],
+            "library": [
+              "Gigantosaurus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Savage Order"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savage Order"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "card": "0b7393aa-d563-45bc-9946-8e7d1729d498",
+  "name": "Mountain Valley",
+  "tests": [
+    {
+      "name": "Mountain Valley enters tapped and has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mountain Valley"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mountain Valley"
+        },
+        {
+          "check": [
+            {
+              "activations": "Mountain Valley",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Mountain Valley"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Mountain Valley"
+        },
+        {
+          "noEvent": "manaAdded"
+        }
+      ]
+    },
+    {
+      "name": "Mountain Valley: {T}, sacrifice: Forest onto the battlefield untapped; Plains and Grizzly Bears aren't offered, Breeding Pool (a Forest) is",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain Valley"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains",
+              "Breeding Pool",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mountain Valley",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mountain Valley"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Forest",
+                "Mountain",
+                "Breeding Pool"
+              ],
+              "notChoices": [
+                "Plains",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Mountain Valley: no Mountain or Forest card in the library: finds nothing, still sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mountain Valley"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mountain Valley",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mountain Valley"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Mountain Valley tapped: its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mountain Valley",
+                "tapped": true
+              }
+            ],
+            "library": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mountain Valley",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain Valley"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    }
+  ]
+}

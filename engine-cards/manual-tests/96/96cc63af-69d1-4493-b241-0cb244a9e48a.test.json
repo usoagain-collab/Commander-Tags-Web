@@ -1,0 +1,262 @@
+{
+  "card": "96cc63af-69d1-4493-b241-0cb244a9e48a",
+  "name": "Firebender Ascension",
+  "tests": [
+    {
+      "name": "Firebender Ascension enters: a 2/2 red Soldier token with firebending 1",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Firebender Ascension"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Firebender Ascension"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Soldier",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "R"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Soldier"
+          ]
+        },
+        {
+          "keywords": "Soldier",
+          "has": [
+            "firebending"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Firebender Ascension",
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Firebender Ascension: Krenko attacks and its attack trigger triggers: one quest counter, no copy yet (Krenko gets 1 counter, 2 Goblins)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firebender Ascension",
+              "Krenko, Tin Street Kingpin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Krenko, Tin Street Kingpin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Firebender Ascension",
+          "kind": "quest",
+          "is": 1
+        },
+        {
+          "counters": "Krenko, Tin Street Kingpin",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Firebender Ascension at 3 quest counters: the fourth lets you copy Krenko's attack trigger (2 counters, 2 + 3 Goblins)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Firebender Ascension",
+                "counters": {
+                  "quest": 3
+                }
+              },
+              "Krenko, Tin Street Kingpin"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Krenko, Tin Street Kingpin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "orderTriggers"
+          }
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Firebender Ascension",
+          "kind": "quest",
+          "is": 4
+        },
+        {
+          "counters": "Krenko, Tin Street Kingpin",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Goblin"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "name": "Firebender Ascension: an attacking creature with no triggered ability (Grizzly Bears) adds no quest counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Firebender Ascension",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Firebender Ascension",
+          "kind": "quest",
+          "is": 0
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

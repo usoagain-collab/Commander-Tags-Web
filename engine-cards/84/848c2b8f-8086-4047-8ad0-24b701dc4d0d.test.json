@@ -1,0 +1,226 @@
+{
+  "card": "848c2b8f-8086-4047-8ad0-24b701dc4d0d",
+  "name": "Tyvar, Jubilant Brawler",
+  "tests": [
+    {
+      "name": "Tyvar, Jubilant Brawler: your summoning-sick Llanowar Elves can tap for {G}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar, Jubilant Brawler",
+              {
+                "card": "Llanowar Elves",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Llanowar Elves"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Llanowar Elves"
+        }
+      ]
+    },
+    {
+      "name": "Tyvar, Jubilant Brawler +1: untap your tapped Hill Giant; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar, Jubilant Brawler",
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyvar, Jubilant Brawler",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Hill Giant",
+          "is": false
+        },
+        {
+          "counters": "Tyvar, Jubilant Brawler",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Tyvar, Jubilant Brawler -2: mill Hill Giant, Grizzly Bears, Forest; return Grizzly Bears (mana value 2) to the battlefield, not Hill Giant (4); loyalty 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar, Jubilant Brawler"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyvar, Jubilant Brawler",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Hill Giant",
+                "Grizzly Bears",
+                "Forest"
+              ]
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "counters": "Tyvar, Jubilant Brawler",
+          "kind": "loyalty",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Tyvar, Jubilant Brawler -2: a creature card already in the graveyard (Savannah Lions) can come back; or you may return nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Tyvar, Jubilant Brawler"
+            ],
+            "graveyard": [
+              "Savannah Lions"
+            ],
+            "library": [
+              "Trinket",
+              "Forest",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Tyvar, Jubilant Brawler",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions",
+            "Trinket",
+            "Forest",
+            "Hill Giant"
+          ],
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

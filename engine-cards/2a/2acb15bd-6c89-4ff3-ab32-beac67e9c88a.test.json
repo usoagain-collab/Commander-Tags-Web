@@ -1,0 +1,220 @@
+{
+  "card": "2acb15bd-6c89-4ff3-ab32-beac67e9c88a",
+  "name": "Quina, Qu Gourmet",
+  "tests": [
+    {
+      "name": "Quina: Raise the Alarm makes two Soldiers plus a 1/1 green Frog",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Quina, Qu Gourmet",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier",
+            "Frog"
+          ]
+        },
+        {
+          "chars": "Frog",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "G"
+          ],
+          "subtypes": [
+            "Frog"
+          ],
+          "types": [
+            "Creature"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quina: the opponent's Raise the Alarm makes no Frog",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quina, Qu Gourmet"
+            ]
+          },
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Raise the Alarm",
+          "seat": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 4
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Frog"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quina {2}, sacrifice a Frog (not a Soldier, not Quina): a +1/+1 counter on Quina",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Quina, Qu Gourmet",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "activate": "Quina, Qu Gourmet",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Frog"
+              ],
+              "notChoices": [
+                "Soldier",
+                "Quina, Qu Gourmet"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Frog"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Quina, Qu Gourmet",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "lacks": [
+            "Frog"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quina: with no Frog the ability can't be activated (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Quina, Qu Gourmet",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Quina, Qu Gourmet",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Quina, Qu Gourmet",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

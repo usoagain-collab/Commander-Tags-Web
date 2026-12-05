@@ -1,0 +1,127 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "bcbe879a-4609-4493-bd7d-47c26d27e83c",
+  "name": "Bandit's Talent",
+  "oracleHash": "c9399c73ee622b90",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "unless": {
+                      "player": "$p",
+                      "pay": [
+                        {
+                          "discard": {
+                            "select": {
+                              "kind": "card",
+                              "not": {
+                                "type": "land"
+                              }
+                            }
+                          }
+                        }
+                      ],
+                      "then": [
+                        {
+                          "discard": {
+                            "amount": 2,
+                            "player": "$p"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 2,
+          "cost": "{B}"
+        },
+        {
+          "kind": "triggered",
+          "level": 2,
+          "when": {
+            "event": "beginStep",
+            "step": "upkeep",
+            "player": "opponent",
+            "as": {
+              "player": "p"
+            }
+          },
+          "if": {
+            "compare": [
+              {
+                "handSize": "$p"
+              },
+              "<=",
+              1
+            ]
+          },
+          "effect": [
+            {
+              "loseLife": {
+                "amount": 2,
+                "player": "$p"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "keyword",
+          "keyword": "classLevel",
+          "to": 3,
+          "cost": "{3}{B}"
+        },
+        {
+          "kind": "triggered",
+          "level": 3,
+          "when": {
+            "event": "beginStep",
+            "step": "draw",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "handSize": "$p"
+                        },
+                        "<=",
+                        1
+                      ]
+                    },
+                    "then": [
+                      {
+                        "draw": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "card": "adfd6c2d-a7f8-4f5c-bc31-d65c8150ed49",
+  "name": "Gornog, the Red Reaper",
+  "tests": [
+    {
+      "name": "Gornog attacks: Grizzly Bears becomes a Coward, Gornog gets +1/+0 while attacking, and the Coward can't block it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gornog, the Red Reaper"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gornog, the Red Reaper": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "subtypes": [
+                "Coward"
+              ],
+              "notSubtypes": [
+                "Bear"
+              ]
+            },
+            {
+              "chars": "Gornog, the Red Reaper",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Grizzly Bears",
+                "Gornog, the Red Reaper"
+              ]
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "chars": "Gornog, the Red Reaper",
+          "power": 2
+        },
+        {
+          "chars": "Grizzly Bears",
+          "subtypes": [
+            "Coward"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gornog: Goblin Raider (a Warrior) attacking with it also gets +1/+0 per Coward; one trigger for both",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gornog, the Red Reaper",
+              "Goblin Raider"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Gornog, the Red Reaper": "player:1",
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Goblin Raider",
+              "power": 3
+            },
+            {
+              "chars": "Gornog, the Red Reaper",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gornog: attacking with only Grizzly Bears (not a Warrior) doesn't trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Gornog, the Red Reaper",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "notSubtypes": [
+            "Coward"
+          ],
+          "subtypes": [
+            "Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

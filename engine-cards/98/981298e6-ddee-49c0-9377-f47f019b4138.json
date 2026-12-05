@@ -1,0 +1,128 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "981298e6-ddee-49c0-9377-f47f019b4138",
+  "name": "Currency Converter",
+  "oracleHash": "7b83625ee13ee4bc",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "discard",
+            "player": "you",
+            "as": {
+              "object": "o"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile that card from your graveyard?",
+                "do": [
+                  {
+                    "move": {
+                      "object": "$o",
+                      "to": "exile",
+                      "link": "converter"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{2}",
+            "tap"
+          ],
+          "effect": [
+            {
+              "draw": 1
+            },
+            {
+              "discard": 1
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "tap",
+          "effect": [
+            {
+              "choose": {
+                "select": {
+                  "linked": "converter",
+                  "zone": "exile"
+                },
+                "as": "c"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$c",
+                  "zone": "exile",
+                  "type": "land"
+                }
+              },
+              "then": [
+                {
+                  "move": {
+                    "objects": "$c",
+                    "to": "graveyard"
+                  }
+                },
+                {
+                  "createToken": "Treasure"
+                }
+              ],
+              "else": [
+                {
+                  "if": {
+                    "exists": {
+                      "is": "$c",
+                      "zone": "exile"
+                    }
+                  },
+                  "then": [
+                    {
+                      "move": {
+                        "objects": "$c",
+                        "to": "graveyard"
+                      }
+                    },
+                    {
+                      "createToken": "rogue"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Rogue"
+      ],
+      "colors": [
+        "black"
+      ],
+      "pt": [
+        2,
+        2
+      ]
+    }
+  ]
+}

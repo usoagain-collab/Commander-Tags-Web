@@ -1,0 +1,134 @@
+{
+  "card": "28a52ba1-95da-44e1-8ac5-0dc23c902394",
+  "name": "Healer's Hawk",
+  "tests": [
+    {
+      "name": "Healer's Hawk attacks unblocked: 1 damage and you gain 1 (lifelink); Grizzly Bears can't block a flyer",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Healer's Hawk"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Healer's Hawk",
+              "has": [
+                "flying",
+                "lifelink"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Healer's Hawk": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Healer's Hawk blocks Sky Drake: deals 1 (you gain 1) and dies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Healer's Hawk"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Sky Drake": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Healer's Hawk",
+              "Sky Drake"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Healer's Hawk"
+          ]
+        },
+        {
+          "damage": "Sky Drake",
+          "is": 1
+        }
+      ]
+    }
+  ]
+}

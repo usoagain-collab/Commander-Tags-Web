@@ -1,0 +1,242 @@
+{
+  "card": "77ccafd9-6d76-4658-81ab-bde0454fcc15",
+  "name": "Endless Foot Assault",
+  "tests": [
+    {
+      "name": "Endless Foot Assault squad paid once ({2}{W} + {1}{W}): one token copy enters too",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Endless Foot Assault"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Endless Foot Assault"
+        },
+        {
+          "number": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 7
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Endless Foot Assault: Grizzly Bears attacks in a 3-player game: a tapped, attacking 1/1 black Ninja for each opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endless Foot Assault",
+              "Grizzly Bears"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Ninja"
+              ],
+              "count": 4
+            },
+            {
+              "tapped": "Ninja"
+            },
+            {
+              "chars": "Ninja",
+              "power": 1,
+              "toughness": 1,
+              "colors": [
+                "B"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Endless Foot Assault: two copies (original + squad token) attack trigger twice: two Ninjas at the one opponent",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Endless Foot Assault",
+              {
+                "card": "Endless Foot Assault",
+                "token": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "orderTriggers"
+            }
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Endless Foot Assault: squad twice with five Plains can't be paid (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Endless Foot Assault"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Endless Foot Assault"
+        },
+        {
+          "number": 2
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Endless Foot Assault"
+          ]
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

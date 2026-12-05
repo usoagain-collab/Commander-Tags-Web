@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Check } from "@/components/icons/check";
+import { ChevronDown } from "@/components/icons/chevron-down";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { Pencil } from "@/components/icons/pencil";
 import { ManaSymbol } from "@/components/mana-cost";
 import { ManaConfetti } from "./mana-confetti";
 import { ArtCredit } from "@/components/art-credit";
-import type { CardSummary } from "@/lib/deck/model";
+import type { CardSummary } from "@/core/deck/model";
 
 const WUBRG = ["W", "U", "B", "R", "G"];
 
@@ -27,6 +31,9 @@ export function DeckHero({
   wide,
   coverArt,
   coverArtist,
+  genome,
+  onRename,
+  aboutLink,
 }: {
   name: string;
   commanders: CardSummary[];
@@ -50,6 +57,12 @@ export function DeckHero({
   coverArt?: string | null;
   /** Illustrator of coverArt, for the art credit. */
   coverArtist?: string | null;
+  /** The genome strip, drawn full width along the bottom of the banner. */
+  genome?: React.ReactNode;
+  /** Owners: click the name to rename the deck here (David, Nov 21, 2026: it only lived on My decks). Returns an error. */
+  onRename?: (name: string) => Promise<string | null>;
+  /** A link down to the About this deck section at the bottom of the page. */
+  aboutLink?: boolean;
 }) {
   const artCard = commanders.find((c) => c.image_art_crop);
   const art = coverArt || artCard?.image_art_crop;
@@ -73,7 +86,7 @@ export function DeckHero({
         />
         {celebrate && <div className="shimmer absolute inset-0" />}
       </div>
-      <div className={`mx-auto flex ${wide ? "" : "max-w-[1500px]"} items-end gap-5 px-4 pb-4 sm:px-6 ${art ? "pt-2 lg:pt-8" : "pt-2 sm:pt-4"}`}>
+      <div className={`mx-auto flex flex-wrap ${wide ? "" : "max-w-[1500px]"} items-end gap-x-5 gap-y-3 px-4 pb-3 sm:px-6 ${art ? "pt-2 lg:pt-6" : "pt-2 sm:pt-4"}`}>
         {commanders.length > 0 && (
           <div className="hidden shrink-0 md:flex lg:hidden">
             {commanders.map((c, i) => (
@@ -92,86 +105,219 @@ export function DeckHero({
         <div className="min-w-0 flex-1">
           {backLink && (
             <Link href="/decks" className="-ml-1 inline-flex min-h-9 items-center px-1 text-sm opacity-85 hover:opacity-100">
-              ← My decks
+              <ChevronLeft size={16} aria-hidden />
+              My decks
             </Link>
           )}
-          <h1 className="display text-3xl leading-tight [text-shadow:0_2px_16px_var(--art-shadow)] lg:text-5xl">{name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 [text-shadow:0_1px_8px_var(--art-shadow)]">
+          {/* Design refresh (option E): the commander and colors sit above the name, the numbers beside them. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 [text-shadow:0_1px_8px_var(--art-shadow)]">
             {pips.length > 0 && (
               <span className="inline-flex gap-1">
                 {pips.map((c) => (
-                  <ManaSymbol key={c} symbol={c} size={20} />
+                  <ManaSymbol key={c} symbol={c} size={18} />
                 ))}
               </span>
             )}
-            {commanders.length > 0 && <span className="min-w-0 opacity-90">{commanders.map((c) => c.name).join(" & ")}</span>}
+            {commanders.length > 0 && <span className="min-w-0 text-[15px] font-semibold text-foreground/85">{commanders.map((c) => c.name).join(" & ")}</span>}
           </div>
+          <DeckName name={name} onRename={onRename} />
           {note}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            {complete && <span className={`${celebrate ? "complete " : ""}inline-flex min-h-9 items-center rounded-lg bg-gold px-3 font-semibold text-gold-ink`}>✦ Complete</span>}
+            {complete && <span className={`${celebrate ? "complete " : ""}inline-flex min-h-9 items-center rounded-full bg-accent px-3 font-bold text-accent-ink gap-1.5`}><Check size={16} strokeWidth={2.5} aria-hidden />Complete</span>}
             <Stat good={size === 100}>
               <span key={size} className="pop inline-block">
-                {size} / 100
+                {size}
+                <span className="font-normal text-foreground/65"> of 100</span>
               </span>
             </Stat>
             <Stat>${price.toFixed(0)}</Stat>
             {status}
+            {aboutLink && (
+              <a href="#about" className="inline-flex min-h-9 items-center rounded-full px-2 underline opacity-85 [text-shadow:0_1px_8px_var(--art-shadow)] hover:opacity-100">
+                About this deck
+              </a>
+            )}
           </div>
           {plays && <div className="hidden sm:block">{plays}</div>}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2">{actions}</div>
-          {art && <ArtCredit artists={[artist]} className="mt-2 [text-shadow:0_1px_8px_var(--art-shadow)]" />}
         </div>
+        <div className="flex w-full flex-wrap items-center gap-1.5 sm:gap-2 lg:w-auto lg:max-w-[46%] lg:justify-end">{actions}</div>
       </div>
+      {(genome || art) && (
+        <div className={`mx-auto ${wide ? "" : "max-w-[1500px]"} px-4 pb-3 sm:px-6`}>
+          {genome}
+          {art && <ArtCredit artists={[artist]} className="mt-1.5 [text-shadow:0_1px_8px_var(--art-shadow)]" />}
+        </div>
+      )}
       {celebrate && <ManaConfetti colors={pips.length ? pips : ["C"]} />}
     </header>
   );
 }
 
+const NAME_CLASS = "display mt-1 text-balance text-[2rem] leading-[1.02] [text-shadow:0_2px_16px_var(--art-shadow)] lg:text-[3.25rem]";
+
+/** The deck's name. With onRename, a click turns it into a box: Enter or Save keeps it, Esc or Cancel doesn't. */
+function DeckName({ name, onRename }: { name: string; onRename?: (name: string) => Promise<string | null> }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name);
+  const [shown, setShown] = useState(name);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => setShown(name), [name]);
+  useEffect(() => {
+    if (editing) box.current?.select();
+  }, [editing]);
+
+  if (!onRename) return <h1 className={NAME_CLASS}>{shown}</h1>;
+  if (!editing)
+    return (
+      <h1 className={NAME_CLASS}>
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(shown);
+            setError(null);
+            setEditing(true);
+          }}
+          title="Rename this deck"
+          className="group text-left"
+        >
+          {shown}
+          <span aria-hidden className="ml-2 align-middle text-base opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70 [@media(hover:none)]:opacity-60">
+            <Pencil size={16} className="inline-block align-[-1px]" />
+          </span>
+          <span className="sr-only"> (rename)</span>
+        </button>
+      </h1>
+    );
+
+  const save = async () => {
+    const next = draft.trim().slice(0, 120);
+    if (!next) return setError("A deck needs a name.");
+    if (next === shown) return setEditing(false);
+    setBusy(true);
+    const problem = await onRename(next);
+    setBusy(false);
+    if (problem) return setError(problem);
+    setShown(next);
+    setEditing(false);
+  };
+  return (
+    <form
+      className="mt-1 flex flex-wrap items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <input
+        ref={box}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            setEditing(false);
+          }
+        }}
+        maxLength={120}
+        aria-label="Deck name"
+        disabled={busy}
+        className="display min-h-11 w-full max-w-xl rounded-lg border border-accent bg-background/80 px-3 text-2xl lg:text-3xl"
+      />
+      <button type="submit" disabled={busy} className="btn btn-accent min-h-11 px-4">
+        {busy ? "Saving…" : "Save"}
+      </button>
+      <button type="button" onClick={() => setEditing(false)} disabled={busy} className="btn min-h-11 px-4">
+        Cancel
+      </button>
+      {error && <p className="w-full text-sm text-red-400">{error}</p>}
+    </form>
+  );
+}
+
 function Stat({ good, children }: { good?: boolean; children: React.ReactNode }) {
   return (
-    <span className={`inline-flex min-h-9 items-center rounded-lg bg-background/65 px-3 font-semibold tabular-nums backdrop-blur ${good ? "text-green-400" : ""}`}>
+    <span className={`inline-flex min-h-9 items-center rounded-full border border-line bg-panel/90 px-3 font-bold tabular-nums ${good ? "text-green-400" : ""}`}>
       {children}
     </span>
   );
 }
 
-/** Less frequent tools, one click away. Closes on picking, clicking elsewhere, or Esc. */
-export function MoreMenu({ items }: { items: { key: string; label: string; active?: boolean; onPick: () => void }[] }) {
-  const [open, setOpen] = useState(false);
+export type MoreItem = { key: string; label: string; active?: boolean; onPick: () => void };
+export type MoreGroup = { title: string; items: MoreItem[] };
+
+/**
+ * Less frequent tools, one click away, under short headings (two columns from 640 px, so the list stays short).
+ * Opens toward the side of the screen with room and never runs past the bottom of the window (David, Nov 21, 2026:
+ * it hung off the right edge on his laptop). Closes on picking, clicking elsewhere, or Esc.
+ */
+export function MoreMenu({ groups }: { groups: MoreGroup[] }) {
+  const [place, setPlace] = useState<{ left: number; width: number; maxHeight: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const open = place !== null;
+  const shown = groups.filter((g) => g.items.length > 0);
+
+  function toggle() {
+    if (open) return setPlace(null);
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    const vw = window.innerWidth;
+    const width = Math.min(vw >= 640 ? 496 : 240, vw - 16);
+    // Hang from the button's right edge when it's in the right half of the screen (the usual spot on wide screens),
+    // its left edge otherwise, then nudge it so it stays 8 px inside the window either way.
+    const want = r.left + r.width / 2 > vw / 2 ? r.right - width : r.left;
+    const left = Math.max(8, Math.min(want, vw - width - 8));
+    // Left is relative to the button's box, which the menu is positioned in.
+    setPlace({ left: left - r.left, width, maxHeight: Math.max(240, window.innerHeight - r.bottom - 12) });
+  }
+
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      if (!box.current?.contains(e.target as Node)) setPlace(null);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setPlace(null);
+    const close = () => setPlace(null);
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
+    window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", esc);
+      window.removeEventListener("resize", close);
     };
   }, [open]);
+
   return (
     <div ref={box} className="relative">
-      <button type="button" className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        More <span aria-hidden>▾</span>
+      <button type="button" className="btn" aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
+        More <ChevronDown size={16} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && (
-        <div role="menu" className="panel absolute right-0 z-40 mt-1 w-44 overflow-hidden bg-panel-raised py-1 shadow-2xl sm:left-0 sm:right-auto">
-          {items.map((i) => (
-            <button
-              key={i.key}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                i.onPick();
-              }}
-              className={`block min-h-11 w-full px-4 text-left text-sm hover:bg-foreground/10 ${i.active ? "text-gold" : ""}`}
-            >
-              {i.label}
-            </button>
+      {place && (
+        <div
+          role="menu"
+          style={{ left: place.left, width: place.width, maxHeight: place.maxHeight }}
+          className="panel absolute z-40 mt-1 overflow-y-auto overscroll-contain bg-panel-raised px-1 py-2 shadow-2xl sm:columns-2 sm:gap-1"
+        >
+          {shown.map((g) => (
+            <div key={g.title} role="group" aria-label={g.title} className="mb-1 break-inside-avoid last:mb-0">
+              <div className="px-3 pb-0.5 pt-2 text-xs font-bold text-foreground/60">{g.title}</div>
+              {g.items.map((i) => (
+                <button
+                  key={i.key}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setPlace(null);
+                    i.onPick();
+                  }}
+                  className={`block min-h-11 w-full rounded-md px-3 text-left text-sm hover:bg-foreground/10 ${i.active ? "text-accent" : ""}`}
+                >
+                  {i.label}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       )}
@@ -184,10 +330,10 @@ export function Toast({ message, onUndo }: { message: string | null; onUndo?: ()
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-16 left-1/2 z-50 w-[min(92vw,34rem)] -translate-x-1/2">
       {message && (
-        <div key={message} className="toast panel pointer-events-auto flex items-center gap-3 border-gold/50 bg-panel-raised px-4 py-2.5 text-sm shadow-2xl">
+        <div key={message} className="toast panel pointer-events-auto flex items-center gap-3 border-accent/50 bg-panel-raised px-4 py-2.5 text-sm shadow-2xl">
           <span className="min-w-0 flex-1">{message}</span>
           {onUndo && (
-            <button type="button" onClick={onUndo} className="min-h-9 shrink-0 px-2 font-semibold text-gold hover:underline">
+            <button type="button" onClick={onUndo} className="min-h-9 shrink-0 px-2 font-semibold text-accent hover:underline">
               Undo
             </button>
           )}

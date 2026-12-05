@@ -1,0 +1,293 @@
+{
+  "card": "99915b5a-5092-4900-8824-6de2aab1b2c1",
+  "name": "Delayed Blast Fireball",
+  "tests": [
+    {
+      "name": "Delayed Blast Fireball from hand: 2 damage to the opponent and each of their creatures, not to you or yours",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delayed Blast Fireball"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Delayed Blast Fireball"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "damage": "Grizzly Bears",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Delayed Blast Fireball with three players hits each opponent",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delayed Blast Fireball"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Delayed Blast Fireball"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 2,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Delayed Blast Fireball without {R}{R} can't be cast (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delayed Blast Fireball"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Delayed Blast Fireball"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Delayed Blast Fireball"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Delayed Blast Fireball foretold ({2}) and cast from exile next turn for {4}{R}{R} deals 5 to the opponent and their Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delayed Blast Fireball"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Delayed Blast Fireball"
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "count": 1
+            },
+            {
+              "faceDown": "Delayed Blast Fireball",
+              "is": true
+            },
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Delayed Blast Fireball"
+              },
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "cast": "Delayed Blast Fireball",
+          "via": "foretell"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foretell only during your turn, and not cast from exile the same turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delayed Blast Fireball"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "special": "foretell",
+          "card": "Delayed Blast Fireball"
+        },
+        {
+          "refused": {
+            "cast": "Delayed Blast Fireball",
+            "via": "foretell"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

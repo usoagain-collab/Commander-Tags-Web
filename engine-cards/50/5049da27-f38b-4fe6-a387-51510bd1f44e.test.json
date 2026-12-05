@@ -1,0 +1,246 @@
+{
+  "card": "5049da27-f38b-4fe6-a387-51510bd1f44e",
+  "name": "Nine-Lives Familiar",
+  "tests": [
+    {
+      "name": "Nine-Lives Familiar cast: enters with eight revival counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Nine-Lives Familiar"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Nine-Lives Familiar"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Nine-Lives Familiar",
+          "kind": "revival",
+          "is": 8
+        },
+        {
+          "chars": "Nine-Lives Familiar",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Nine-Lives Familiar dies with 8 revival counters: returns at the next end step with 7",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Nine-Lives Familiar",
+                "counters": {
+                  "revival": 8
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Nine-Lives Familiar"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "counters": "Nine-Lives Familiar",
+          "kind": "revival",
+          "is": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Nine-Lives Familiar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nine-Lives Familiar with no revival counter (not cast) stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              "Nine-Lives Familiar",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Nine-Lives Familiar with its last revival counter returns with none",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Murder"
+            ],
+            "battlefield": [
+              {
+                "card": "Nine-Lives Familiar",
+                "counters": {
+                  "revival": 1
+                }
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Nine-Lives Familiar"
+          ]
+        },
+        {
+          "counters": "Nine-Lives Familiar",
+          "kind": "revival",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

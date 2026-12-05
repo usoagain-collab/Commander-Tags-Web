@@ -1,0 +1,182 @@
+{
+  "card": "7e3085d8-9d46-41e0-ad9d-54c44d9ef267",
+  "name": "Freya Crescent",
+  "tests": [
+    {
+      "name": "Freya Crescent has flying during your turn but not during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Freya Crescent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Freya Crescent",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Freya Crescent",
+          "lacks": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Freya Crescent's {R} helps cast Lightning Greaves (an Equipment spell)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Greaves"
+            ],
+            "battlefield": [
+              "Freya Crescent",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Freya Crescent",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "pool": {
+                "R": 1
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Greaves"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lightning Greaves"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Freya Crescent"
+        }
+      ]
+    },
+    {
+      "name": "Freya Crescent's {R} pays Swiftfoot Boots' equip {1}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Freya Crescent",
+              "Swiftfoot Boots",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Freya Crescent",
+          "ability": 0
+        },
+        {
+          "activate": "Swiftfoot Boots",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Swiftfoot Boots",
+          "to": "Grizzly Bears"
+        },
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Freya Crescent's {R} can't cast a creature spell (Hasty Runner): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hasty Runner"
+            ],
+            "battlefield": [
+              "Freya Crescent"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Freya Crescent",
+          "ability": 0
+        },
+        {
+          "cast": "Hasty Runner"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Hasty Runner"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

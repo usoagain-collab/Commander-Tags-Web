@@ -1,0 +1,206 @@
+{
+  "card": "b8ef65df-f8e7-44e3-9864-9c127232a2b6",
+  "name": "The Wandering Rescuer",
+  "tests": [
+    {
+      "name": "The Wandering Rescuer: flash on the opponent's turn, convoked by Grizzly Bears and Savannah Lions; the tapped Bears then have hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Wandering Rescuer"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "The Wandering Rescuer",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Wandering Rescuer"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "tapped": "Savannah Lions"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "The Wandering Rescuer",
+          "has": [
+            "double strike"
+          ],
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Wandering Rescuer: only your other tapped creatures have hexproof (not untapped Lions, not itself, not the opponent's tapped Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Wandering Rescuer",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Savannah Lions",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "The Wandering Rescuer",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Wandering Rescuer: the opponent's Lightning Bolt can't target the tapped Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wandering Rescuer",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              },
+              "Savannah Lions"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Savannah Lions",
+            "The Wandering Rescuer"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Wandering Rescuer's double strike deals 6 unblocked",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Wandering Rescuer"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "The Wandering Rescuer": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

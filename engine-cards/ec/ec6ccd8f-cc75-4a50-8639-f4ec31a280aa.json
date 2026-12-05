@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "ec6ccd8f-cc75-4a50-8639-f4ec31a280aa",
+  "name": "Priest of Fell Rites",
+  "oracleHash": "e5e37b3db2b048cf",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            "tap",
+            {
+              "payLife": 3
+            },
+            {
+              "sacrifice": {
+                "object": "self"
+              }
+            }
+          ],
+          "timing": "sorcery",
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "type": "creature"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "returnToBattlefield": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "zone": "graveyard",
+          "notes": "Unearth {3}{W}{B} (702.84a) written out.",
+          "cost": "{3}{W}{B}",
+          "timing": "sorcery",
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "object": "self",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$r",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end"
+                },
+                "effect": [
+                  {
+                    "exile": "$r"
+                  }
+                ]
+              }
+            },
+            {
+              "addReplacement": {
+                "replaces": {
+                  "event": "zoneChange",
+                  "from": "battlefield",
+                  "object": "$r"
+                },
+                "with": {
+                  "moveTo": "exile"
+                },
+                "duration": "forever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

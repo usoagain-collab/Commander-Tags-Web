@@ -1,0 +1,176 @@
+{
+  "card": "bdf476e5-1d57-4b17-b45b-d52fd75aadeb",
+  "name": "Lake of the Dead",
+  "tests": [
+    {
+      "name": "Lake of the Dead: played with a Swamp, sacrifices the Swamp and enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lake of the Dead"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lake of the Dead"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lake of the Dead"
+          ],
+          "lacks": [
+            "Swamp"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "lacks": [
+            "Lake of the Dead"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lake of the Dead: with no Swamp (only an Island), it goes to the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lake of the Dead"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lake of the Dead"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lake of the Dead"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "lacks": [
+            "Lake of the Dead"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lake of the Dead: {T}: Add {B}; tapped, it can't add {B}{B}{B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lake of the Dead",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lake of the Dead",
+          "ability": 0
+        },
+        {
+          "refused": {
+            "mana": "Lake of the Dead",
+            "ability": 1,
+            "sacrifice": [
+              "Swamp"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lake of the Dead: {T}, sacrifice a Swamp: Add {B}{B}{B}{B}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lake of the Dead",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lake of the Dead",
+          "ability": 1,
+          "sacrifice": [
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 4
+          }
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Swamp"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

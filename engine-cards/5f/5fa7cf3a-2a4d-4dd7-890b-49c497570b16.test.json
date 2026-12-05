@@ -1,0 +1,291 @@
+{
+  "card": "5fa7cf3a-2a4d-4dd7-890b-49c497570b16",
+  "name": "District Mascot",
+  "tests": [
+    {
+      "name": "District Mascot cast for {G} enters with a +1/+1 counter (1/1); with only one counter its destroy ability (remove two counters) can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "District Mascot"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "District Mascot"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "District Mascot",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "chars": "District Mascot",
+              "power": 1,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "activate": "District Mascot",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "District Mascot",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "District Mascot with three counters: {1}{G}, remove two counters destroys seat 1's Trinket; Mascot keeps one counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "District Mascot",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "District Mascot",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "check": [
+            {
+              "counters": "District Mascot",
+              "kind": "+1/+1",
+              "is": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "District Mascot",
+          "power": 1,
+          "toughness": 1
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "District Mascot saddled (saddle 1) by Elvish Scout attacks: its attack trigger adds a counter (2), it deals 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "District Mascot",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "District Mascot",
+          "ability": 1
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "District Mascot": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "District Mascot",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "tapped": "Elvish Scout"
+        }
+      ]
+    },
+    {
+      "name": "District Mascot attacking while not saddled: no counter, it deals 1",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "District Mascot",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "District Mascot": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "District Mascot",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

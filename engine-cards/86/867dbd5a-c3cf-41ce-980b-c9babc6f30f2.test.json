@@ -1,0 +1,264 @@
+{
+  "card": "867dbd5a-c3cf-41ce-980b-c9babc6f30f2",
+  "name": "Minas Morgul, Dark Fortress",
+  "tests": [
+    {
+      "name": "Minas Morgul enters tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Minas Morgul, Dark Fortress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Minas Morgul, Dark Fortress"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Minas Morgul, Dark Fortress"
+        },
+        {
+          "chars": "Minas Morgul, Dark Fortress",
+          "types": [
+            "Land"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Minas Morgul entered tapped; on the next turn it taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Minas Morgul, Dark Fortress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Minas Morgul, Dark Fortress"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Minas Morgul, Dark Fortress",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        },
+        {
+          "tapped": "Minas Morgul, Dark Fortress"
+        }
+      ]
+    },
+    {
+      "name": "Minas Morgul: {3}{B},{T} puts a shadow counter on target Grizzly Bears, which becomes a Bear Wraith",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minas Morgul, Dark Fortress",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minas Morgul, Dark Fortress",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "shadow",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Bear",
+            "Wraith"
+          ],
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "tapped": "Minas Morgul, Dark Fortress"
+        }
+      ]
+    },
+    {
+      "name": "Minas Morgul: the shadow counter gives Grizzly Bears shadow (122.1b keyword counter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minas Morgul, Dark Fortress",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minas Morgul, Dark Fortress",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "shadow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Minas Morgul's shadow ability can't be paid with four Islands: its own {B} isn't available because {T} is part of the cost (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Minas Morgul, Dark Fortress",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Minas Morgul, Dark Fortress",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Minas Morgul, Dark Fortress",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "shadow",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Minas Morgul: the shadow ability of a tapped Minas Morgul is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Minas Morgul, Dark Fortress",
+                "tapped": true
+              },
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Minas Morgul, Dark Fortress",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "shadow",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

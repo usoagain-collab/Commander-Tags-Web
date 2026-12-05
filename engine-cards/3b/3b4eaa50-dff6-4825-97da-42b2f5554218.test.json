@@ -1,0 +1,188 @@
+{
+  "card": "3b4eaa50-dff6-4825-97da-42b2f5554218",
+  "name": "Knight of the Ebon Legion",
+  "tests": [
+    {
+      "name": "Knight of the Ebon Legion {2}{B}: +3/+3 and deathtouch until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Ebon Legion",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Knight of the Ebon Legion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Knight of the Ebon Legion",
+          "power": 4,
+          "toughness": 5
+        },
+        {
+          "keywords": "Knight of the Ebon Legion",
+          "has": [
+            "deathtouch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Knight of the Ebon Legion's pump can't be paid with one Swamp: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Ebon Legion",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Knight of the Ebon Legion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Knight of the Ebon Legion",
+          "power": 1,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Knight of the Ebon Legion: the opponent lost 4 this turn (Grizzly Bears 2 + Savannah Lions 2), so a +1/+1 counter at your end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Ebon Legion",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "counters": "Knight of the Ebon Legion",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Knight of the Ebon Legion",
+          "power": 2,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Knight of the Ebon Legion: only 3 life lost (Hill Giant), no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Knight of the Ebon Legion",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Knight of the Ebon Legion",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
+  "name": "Necromancy",
+  "oracleHash": "a28f0f691f532b7b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flash",
+          "asThough": true,
+          "cleanupSacrifice": true
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "if": {
+            "exists": {
+              "is": "self",
+              "zone": "battlefield"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "card",
+                "type": "creature",
+                "zone": "graveyard"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "returnToBattlefield": {
+                "objects": "$t",
+                "underControlOf": "you",
+                "as": "r"
+              }
+            },
+            {
+              "continuous": {
+                "layer": "4",
+                "affects": "self",
+                "do": {
+                  "addSubtypes": [
+                    "Aura"
+                  ]
+                }
+              }
+            },
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "enchant",
+                      "select": {
+                        "is": "$r"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "attach": {
+                "object": "self",
+                "to": "$r"
+              }
+            },
+            {
+              "link": {
+                "name": "animated",
+                "objects": "$r"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "zoneChange",
+            "from": "battlefield",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "sacrifice": {
+                "select": {
+                  "linked": "animated",
+                  "zone": "battlefield"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

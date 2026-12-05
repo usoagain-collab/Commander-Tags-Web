@@ -1,0 +1,173 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "97652492-7906-4d79-983c-fa1dc1239eba",
+  "name": "Sheoldred // The True Scriptures",
+  "oracleHash": "eb73f16e471504a7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "menace"
+        },
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "sacrifice": {
+                "players": "opponents",
+                "select": {
+                  "type": [
+                    "creature",
+                    "planeswalker"
+                  ],
+                  "kind": "nontoken"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": "{4}{B}",
+          "timing": "sorcery",
+          "if": {
+            "anyPlayer": {
+              "players": "opponents",
+              "as": "p",
+              "if": {
+                "compare": [
+                  {
+                    "graveyardSize": "$p"
+                  },
+                  ">=",
+                  8
+                ]
+              }
+            }
+          },
+          "effect": [
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex",
+                "transformed": true,
+                "underControlOf": {
+                  "ownerOf": "$ex"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 1
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "creature",
+                  "planeswalker"
+                ],
+                "controller": "opponent"
+              },
+              "count": {
+                "min": 0,
+                "max": {
+                  "minus": [
+                    {
+                      "playersInGame": true
+                    },
+                    1
+                  ]
+                }
+              },
+              "group": {
+                "distinct": "controller"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "destroy": "$t"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 2
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "discard": {
+                      "amount": 3,
+                      "player": "$p"
+                    }
+                  },
+                  {
+                    "mill": {
+                      "amount": 3,
+                      "player": "$p"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "chapter",
+            "chapter": 3
+          },
+          "effect": [
+            {
+              "move": {
+                "select": {
+                  "zone": "graveyard",
+                  "type": "creature",
+                  "kind": "card"
+                },
+                "to": "battlefield",
+                "underControlOf": "you"
+              }
+            },
+            {
+              "exile": {
+                "object": "self",
+                "as": "ex"
+              }
+            },
+            {
+              "returnToBattlefield": {
+                "object": "$ex"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

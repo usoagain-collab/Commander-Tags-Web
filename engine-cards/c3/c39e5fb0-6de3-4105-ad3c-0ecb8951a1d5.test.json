@@ -1,0 +1,284 @@
+{
+  "card": "c39e5fb0-6de3-4105-ad3c-0ecb8951a1d5",
+  "name": "Misdirection",
+  "tests": [
+    {
+      "name": "Misdirection moves seat 1's Swords to Plowshares from seat 0's Grizzly Bears to seat 1's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Misdirection"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Misdirection"
+        },
+        {
+          "targets": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Savannah Lions"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "life": [
+            40,
+            42
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Misdirection"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Swords to Plowshares"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Misdirection: only a spell with a single target can be targeted (Quick Thought, with no target, isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Misdirection"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares",
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Misdirection"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Swords to Plowshares"
+              ],
+              "notChoices": [
+                "Quick Thought",
+                "Hill Giant"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "Misdirection's alternative cost: exile a blue card (Blue Drake) from hand instead of paying mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Misdirection",
+              "Blue Drake",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "hand": [
+              "Swords to Plowshares"
+            ],
+            "battlefield": [
+              "Plains",
+              "Savannah Lions"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Swords to Plowshares"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Misdirection",
+          "via": "exileBlue"
+        },
+        {
+          "targets": [
+            "Swords to Plowshares"
+          ]
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Blue Drake"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Blue Drake"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Blue Drake",
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "card": "7a3e50a5-c163-4c41-b62d-d52c233c55b7",
+  "name": "Dire Fleet Daredevil",
+  "tests": [
+    {
+      "name": "Dire Fleet Daredevil exiles the opponent's Lightning Bolt; you cast it with an Island (any type of mana), and it's exiled after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dire Fleet Daredevil"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Island"
+            ],
+            "graveyard": [
+              "Shock"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dire Fleet Daredevil"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Shock"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Lightning Bolt"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt@1"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "lacks": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "keywords": "Dire Fleet Daredevil",
+          "has": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dire Fleet Daredevil: the exiled Lightning Bolt can't be cast on a later turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dire Fleet Daredevil"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dire Fleet Daredevil"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "seat": 0,
+          "refused": {
+            "cast": "Lightning Bolt@1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dire Fleet Daredevil: with no instant or sorcery in an opponent's graveyard, the trigger does nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Dire Fleet Daredevil"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Shock"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Dire Fleet Daredevil"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Shock"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

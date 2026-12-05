@@ -1,0 +1,231 @@
+{
+  "card": "34994475-b914-44f6-8ca1-c2747b6d5956",
+  "name": "Mole Man, Moloid Master",
+  "tests": [
+    {
+      "name": "Mole Man: play a Forest from the graveyard; landfall makes a 1/1 green Minion token named Moloid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mole Man, Moloid Master"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Moloid",
+            "Mole Man, Moloid Master"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Moloid",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Minion"
+          ],
+          "colors": [
+            "G"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Mole Man: a land played from the graveyard uses the land drop: a Plains from hand is refused after",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Plains"
+            ],
+            "battlefield": [
+              "Mole Man, Moloid Master"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "play": "Plains"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Mole Man: the Moloid token attacking next turn may mill a card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mole Man, Moloid Master"
+            ],
+            "graveyard": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Moloid": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mole Man: an opponent's land entering doesn't make a Moloid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mole Man, Moloid Master"
+            ]
+          },
+          {
+            "hand": [
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "play": "Forest",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

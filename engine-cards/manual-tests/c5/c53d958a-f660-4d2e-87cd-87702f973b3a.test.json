@@ -1,0 +1,282 @@
+{
+  "card": "c53d958a-f660-4d2e-87cd-87702f973b3a",
+  "name": "Ghostly Dancers",
+  "tests": [
+    {
+      "name": "Ghostly Dancers enters: returns Charm Bauble (an enchantment card) from your graveyard to your hand; no Spirit token (Dancers isn't an enchantment)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ghostly Dancers"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Charm Bauble",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ghostly Dancers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Charm Bauble"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Spirit"
+          ]
+        },
+        {
+          "keywords": "Ghostly Dancers",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Ghostly Dancers",
+          "power": 2,
+          "toughness": 5
+        }
+      ]
+    },
+    {
+      "name": "Ghostly Dancers eerie: Charm Bauble (an enchantment) enters under your control, create a 3/1 white flying Spirit",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Ghostly Dancers",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Spirit",
+            "Charm Bauble"
+          ]
+        },
+        {
+          "chars": "Spirit",
+          "power": 3,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Spirit"
+          ]
+        },
+        {
+          "keywords": "Spirit",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Ghostly Dancers eerie: the opponent's Charm Bauble entering makes no Spirit",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghostly Dancers"
+            ]
+          },
+          {
+            "hand": [
+              "Charm Bauble"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Charm Bauble"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Spirit"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Spirit"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghostly Dancers enters with Unholy Annex (Ritual Chamber locked): unlock Ritual Chamber, the Room is fully unlocked, so a 6/6 Demon and a 3/1 Spirit",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unholy Annex // Ritual Chamber",
+              "Ghostly Dancers"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Unholy Annex"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "cast": "Ghostly Dancers"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "modes": [
+            1
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Demon",
+            "Spirit"
+          ]
+        },
+        {
+          "chars": "Spirit",
+          "power": 3,
+          "toughness": 1
+        },
+        {
+          "chars": "Demon",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "96b909ab-55f1-4cde-a675-2504de3da772",
+  "name": "Cavalier of Thorns",
+  "oracleHash": "3f7f0850d51029c8",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "reach"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "reveal": {
+                "top": 5,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "land"
+                },
+                "count": 1,
+                "prompt": "Put a land card from among them onto the battlefield",
+                "as": "land"
+              }
+            },
+            {
+              "move": {
+                "objects": "$land",
+                "to": "battlefield"
+              }
+            },
+            {
+              "move": {
+                "objects": {
+                  "select": {
+                    "is": "$seen",
+                    "zone": "library"
+                  }
+                },
+                "to": "graveyard"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": "self",
+            "as": {
+              "object": "o"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "zone": "graveyard",
+                "owner": "you",
+                "kind": "card",
+                "other": true,
+                "not": {
+                  "is": {
+                    "follow": "$o",
+                    "to": "graveyard"
+                  }
+                }
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile Cavalier of Thorns from your graveyard?",
+                "do": [
+                  {
+                    "exile": {
+                      "object": {
+                        "follow": "$o",
+                        "to": "graveyard"
+                      },
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "if": "$ex",
+                    "then": [
+                      {
+                        "putOnTop": {
+                          "object": "$t"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

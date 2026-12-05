@@ -1,0 +1,257 @@
+{
+  "card": "fbd37284-35ff-4409-b6d5-f813c06c4931",
+  "name": "Wakka, Devoted Guardian",
+  "tests": [
+    {
+      "name": "Wakka deals combat damage: destroy the opponent's Trinket, +1/+1 counter on Wakka; at end step Grizzly Bears gets a counter (Wakka doesn't)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wakka, Devoted Guardian",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wakka, Devoted Guardian": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 1,
+              "has": [
+                "Trinket"
+              ]
+            },
+            {
+              "counters": "Wakka, Devoted Guardian",
+              "kind": "+1/+1",
+              "is": 1
+            },
+            {
+              "life": [
+                40,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Wakka, Devoted Guardian",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Wakka: up to one target, so with no artifact chosen Wakka still gets its counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wakka, Devoted Guardian"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wakka, Devoted Guardian": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "counters": "Wakka, Devoted Guardian",
+          "kind": "+1/+1",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Wakka blocked by Wall of Blossoms (no trample damage left over): no counter, so nothing at the end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Wakka, Devoted Guardian",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Wall of Blossoms",
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Wakka, Devoted Guardian": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Wall of Blossoms",
+              "Wakka, Devoted Guardian@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Wakka, Devoted Guardian",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "keywords": "Wakka, Devoted Guardian",
+          "has": [
+            "reach",
+            "trample"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "card": "0dd894cb-1968-471c-af08-ea7ec5ce8428",
+  "name": "Ghoulcaller Gisa",
+  "tests": [
+    {
+      "name": "Ghoulcaller Gisa: {B}, {T}, sacrifice Hill Giant (power 3): three 2/2 black Zombies",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghoulcaller Gisa",
+              "Hill Giant",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghoulcaller Gisa",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Hill Giant"
+              ],
+              "notChoices": [
+                "Ghoulcaller Gisa"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ghoulcaller Gisa",
+            "Zombie",
+            "Swamp"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Zombie",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Zombie"
+          ]
+        },
+        {
+          "tapped": "Ghoulcaller Gisa"
+        },
+        {
+          "tapped": "Swamp"
+        }
+      ]
+    },
+    {
+      "name": "Ghoulcaller Gisa: the sacrificed Grizzly Bears' last power counts its +1/+1 counters (4 Zombies)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghoulcaller Gisa",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghoulcaller Gisa",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Zombie"
+          ],
+          "count": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghoulcaller Gisa: with no other creature to sacrifice it can't be activated (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ghoulcaller Gisa",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ghoulcaller Gisa",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Ghoulcaller Gisa",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ghoulcaller Gisa"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Ghoulcaller Gisa: a tapped Gisa can't activate",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ghoulcaller Gisa",
+                "tapped": true
+              },
+              "Hill Giant",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Ghoulcaller Gisa",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "card": "29e3a3d9-4839-44d0-ad48-159c01645a6a",
+  "name": "Revenge of the Rats",
+  "tests": [
+    {
+      "name": "Revenge of the Rats: two creature cards in seat 0's graveyard (not the land, not seat 1's) make two tapped 1/1 Rats",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Revenge of the Rats"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revenge of the Rats"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Rat",
+          "is": true
+        },
+        {
+          "chars": "Rat",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B"
+          ],
+          "subtypes": [
+            "Rat"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Revenge of the Rats"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revenge of the Rats flashback {2}{B}{B}: one creature card, one Rat; then exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Revenge of the Rats",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revenge of the Rats",
+          "via": "flashback"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rat"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Revenge of the Rats"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Revenge of the Rats flashback with three Swamps can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Revenge of the Rats",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Revenge of the Rats",
+          "via": "flashback"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Revenge of the Rats"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

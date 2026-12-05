@@ -1,0 +1,186 @@
+{
+  "card": "412f57e8-76af-4636-bab0-e0940300ee2e",
+  "name": "Ring of Valkas",
+  "tests": [
+    {
+      "name": "Ring of Valkas: equip {1} to a summoning-sick Goblin Raider, which gets haste and attacks",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ring of Valkas",
+              "Island",
+              {
+                "card": "Goblin Raider",
+                "sick": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ring of Valkas",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Goblin Raider"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Ring of Valkas",
+              "to": "Goblin Raider"
+            },
+            {
+              "keywords": "Goblin Raider",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Goblin Raider": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ring of Valkas: at your upkeep the equipped red Goblin Raider gets a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ring of Valkas",
+                "attachedTo": "Goblin Raider"
+              },
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Goblin Raider",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Goblin Raider",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Ring of Valkas: an equipped green Grizzly Bears gets no counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ring of Valkas",
+                "attachedTo": "Grizzly Bears"
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "draw"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ring of Valkas: equip can't be paid with no mana (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ring of Valkas",
+              "Goblin Raider"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ring of Valkas",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Goblin Raider"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Ring of Valkas",
+          "to": null
+        }
+      ]
+    }
+  ]
+}

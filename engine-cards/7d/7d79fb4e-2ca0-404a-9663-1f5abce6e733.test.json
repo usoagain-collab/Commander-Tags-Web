@@ -1,0 +1,191 @@
+{
+  "card": "7d79fb4e-2ca0-404a-9663-1f5abce6e733",
+  "name": "Ancient Brass Dragon",
+  "tests": [
+    {
+      "name": "Ancient Brass Dragon deals combat damage: after the d20 roll, return the opponent's Ornithopter (mana value 0) and your Elvish Scout (1) from graveyards; Forest isn't a creature card",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Brass Dragon"
+            ],
+            "graveyard": [
+              "Elvish Scout",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "keywords": "Ancient Brass Dragon",
+              "has": [
+                "flying"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Brass Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                33
+              ]
+            },
+            {
+              "choices": [
+                "Ornithopter",
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ornithopter",
+            "Elvish Scout"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ancient Brass Dragon",
+            "Ornithopter",
+            "Elvish Scout"
+          ],
+          "count": 3
+        },
+        {
+          "chars": "Ornithopter",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Ancient Brass Dragon blocked by Tall Spider deals no damage to a player: no roll, Grizzly Bears stays in the graveyard",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ancient Brass Dragon"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Brass Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Ancient Brass Dragon"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Tall Spider"
+          ]
+        }
+      ]
+    }
+  ]
+}

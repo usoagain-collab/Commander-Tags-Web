@@ -1,0 +1,229 @@
+{
+  "card": "cdf41cf4-4e77-453d-be5b-0abbbd358934",
+  "name": "Castle Vantress",
+  "tests": [
+    {
+      "name": "Castle Vantress enters untapped when you control an Island",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Vantress"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Vantress"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Vantress",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Vantress enters tapped without an Island (the opponent's doesn't count)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Vantress"
+            ],
+            "battlefield": [
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Vantress"
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Castle Vantress"
+        }
+      ]
+    },
+    {
+      "name": "Castle Vantress entered tapped; next turn it taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Castle Vantress"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Castle Vantress"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Castle Vantress",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Castle Vantress"
+        }
+      ]
+    },
+    {
+      "name": "Castle Vantress: {2}{U}{U},{T} scries 2 (both to the bottom)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Vantress",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Mountain",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Vantress",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "bottom": [
+              "Forest",
+              "Mountain"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Swamp"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Castle Vantress"
+        }
+      ]
+    },
+    {
+      "name": "Castle Vantress: three Islands can't pay {2}{U}{U}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Castle Vantress",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Castle Vantress",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Castle Vantress",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Castle Vantress: a tapped Castle can't scry",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Castle Vantress",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Castle Vantress",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

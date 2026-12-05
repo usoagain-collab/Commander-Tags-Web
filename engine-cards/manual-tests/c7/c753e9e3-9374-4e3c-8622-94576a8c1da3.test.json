@@ -1,0 +1,196 @@
+{
+  "card": "c753e9e3-9374-4e3c-8622-94576a8c1da3",
+  "name": "Oubliette",
+  "tests": [
+    {
+      "name": "Oubliette enters: seat 1's Hill Giant phases out (any creature can be targeted, not a land)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oubliette"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oubliette"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Hill Giant"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oubliette: Hill Giant doesn't phase in at seat 1's untap step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oubliette"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oubliette"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Oubliette destroyed by Beast Within: Hill Giant phases back in tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Oubliette",
+              "Beast Within"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Oubliette"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Beast Within"
+        },
+        {
+          "targets": [
+            "Oubliette"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "phasedOut": "Hill Giant",
+          "is": false
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Hill Giant"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Oubliette"
+          ]
+        }
+      ]
+    }
+  ]
+}

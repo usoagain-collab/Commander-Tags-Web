@@ -1,0 +1,149 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
+  "name": "The Eternal Wanderer",
+  "oracleHash": "a69a04440b27125b",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "ruleEffect": {
+                "maxAttackers": {
+                  "count": 1,
+                  "self": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": [
+                  "artifact",
+                  "creature"
+                ]
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "object": "$t",
+                "as": "ex"
+              }
+            },
+            {
+              "forEach": {
+                "player": {
+                  "ownerOf": "$ex"
+                },
+                "as": "o",
+                "do": [
+                  {
+                    "delayed": {
+                      "when": {
+                        "event": "beginStep",
+                        "step": "end",
+                        "player": "$o"
+                      },
+                      "effect": [
+                        {
+                          "returnToBattlefield": {
+                            "object": "$ex"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 0,
+          "effect": [
+            {
+              "createToken": {
+                "token": {
+                  "name": "Samurai",
+                  "colors": [
+                    "white"
+                  ],
+                  "types": [
+                    "creature"
+                  ],
+                  "subtypes": [
+                    "Samurai"
+                  ],
+                  "pt": [
+                    2,
+                    2
+                  ],
+                  "abilities": [
+                    {
+                      "kind": "keyword",
+                      "keyword": "double strike"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -4,
+          "effect": [
+            {
+              "forEach": {
+                "player": "each",
+                "as": "p",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "as": "k"
+                    }
+                  }
+                ],
+                "collect": {
+                  "k": "kept"
+                }
+              }
+            },
+            {
+              "sacrifice": {
+                "objects": {
+                  "select": {
+                    "type": "creature",
+                    "not": {
+                      "is": "$kept"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

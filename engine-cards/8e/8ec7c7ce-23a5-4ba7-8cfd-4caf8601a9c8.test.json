@@ -1,0 +1,169 @@
+{
+  "card": "8ec7c7ce-23a5-4ba7-8cfd-4caf8601a9c8",
+  "name": "Whisperwood Elemental",
+  "tests": [
+    {
+      "name": "Whisperwood Elemental: at my end step it manifests the top card (Hill Giant) as a face-down 2/2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whisperwood Elemental"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2,
+          "controller": 0
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Whisperwood Elemental sacrificed: Grizzly Bears then dies to Lightning Bolt and manifests the top card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Whisperwood Elemental",
+              "Grizzly Bears",
+              "Mountain"
+            ],
+            "library": [
+              "Hill Giant",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Whisperwood Elemental",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Whisperwood Elemental"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Hill Giant",
+          "is": true
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Whisperwood Elemental"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Whisperwood Elemental doesn't manifest at the opponent's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Whisperwood Elemental"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    }
+  ]
+}

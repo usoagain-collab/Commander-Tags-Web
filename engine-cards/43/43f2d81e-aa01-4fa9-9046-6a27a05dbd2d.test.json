@@ -1,0 +1,225 @@
+{
+  "card": "43f2d81e-aa01-4fa9-9046-6a27a05dbd2d",
+  "name": "Contagion Clasp",
+  "tests": [
+    {
+      "name": "Contagion Clasp entering puts a -1/-1 counter on seat 1's Savannah Lions (2/1), which dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Contagion Clasp"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Contagion Clasp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Contagion Clasp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contagion Clasp entering: -1/-1 counter on Hill Giant makes it 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Contagion Clasp"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Contagion Clasp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 1
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Contagion Clasp: {4}, {T} proliferates seat 1's Hill Giant (-1/-1) and your Grizzly Bears (+1/+1); Ornithopter without counters isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contagion Clasp",
+              {
+                "card": "Grizzly Bears",
+                "counters": {
+                  "+1/+1": 1
+                }
+              },
+              "Ornithopter",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant",
+                "counters": {
+                  "-1/-1": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Contagion Clasp",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Hill Giant",
+          "kind": "-1/-1",
+          "is": 2
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 2
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Contagion Clasp: proliferate {4} with three Islands rolls back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Contagion Clasp",
+              {
+                "card": "Contagion Clasp",
+                "tapped": true
+              },
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Contagion Clasp",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "event": "castRolledBack"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

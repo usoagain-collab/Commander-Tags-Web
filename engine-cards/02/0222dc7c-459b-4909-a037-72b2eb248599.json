@@ -1,0 +1,123 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "0222dc7c-459b-4909-a037-72b2eb248599",
+  "name": "Gluntch, the Bestower",
+  "oracleHash": "faf49ebc99ad8c0c",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "flying"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "player": "you"
+          },
+          "effect": [
+            {
+              "choose": {
+                "playerWith": {
+                  "player": "any"
+                },
+                "prompt": "Choose a player to put two +1/+1 counters on a creature they control",
+                "as": "p1"
+              }
+            },
+            {
+              "forEach": {
+                "player": "$p1",
+                "as": "q1",
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "controller": "$q1"
+                      },
+                      "count": 1,
+                      "player": "$q1",
+                      "prompt": "Choose a creature you control to put two +1/+1 counters on",
+                      "as": "c"
+                    }
+                  },
+                  {
+                    "addCounters": {
+                      "kind": "+1/+1",
+                      "amount": 2,
+                      "on": "$c"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "choose": {
+                "playerWith": {
+                  "player": "any",
+                  "not": {
+                    "is": "$p1"
+                  }
+                },
+                "prompt": "Choose a second player to draw a card",
+                "as": "p2"
+              }
+            },
+            {
+              "forEach": {
+                "player": "$p2",
+                "as": "q2",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 1,
+                      "player": "$q2"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "choose": {
+                "playerWith": {
+                  "player": "any",
+                  "not": {
+                    "anyOf": [
+                      {
+                        "is": "$p1"
+                      },
+                      {
+                        "is": "$p2"
+                      }
+                    ]
+                  }
+                },
+                "prompt": "Choose a third player to create two Treasure tokens",
+                "as": "p3"
+              }
+            },
+            {
+              "forEach": {
+                "player": "$p3",
+                "as": "q3",
+                "do": [
+                  {
+                    "createToken": {
+                      "token": "Treasure",
+                      "count": 2,
+                      "controller": "$q3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The three chosen players are different players (a second, a third); with fewer players the later choices are skipped."
+}

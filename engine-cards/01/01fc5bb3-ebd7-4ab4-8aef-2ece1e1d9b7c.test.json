@@ -1,0 +1,216 @@
+{
+  "card": "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c",
+  "name": "Lotus Vale",
+  "tests": [
+    {
+      "name": "Lotus Vale: sacrifice Island and Swamp (tapped Forest not offered) and it enters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lotus Vale"
+            ],
+            "battlefield": [
+              "Island",
+              "Swamp",
+              "Mountain",
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lotus Vale"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Island",
+                "Swamp",
+                "Mountain"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island",
+            "Swamp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lotus Vale",
+            "Mountain",
+            "Forest"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "count": 2
+        },
+        {
+          "tapped": "Lotus Vale",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Lotus Vale with no untapped lands goes to the graveyard; nothing is sacrificed",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Lotus Vale"
+            ],
+            "battlefield": [
+              {
+                "card": "Island",
+                "tapped": true
+              },
+              {
+                "card": "Swamp",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Lotus Vale"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lotus Vale"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Island",
+            "Swamp"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Lotus Vale taps for three green mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lotus Vale"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lotus Vale",
+          "ability": 0,
+          "color": "G"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 3,
+            "W": 0
+          }
+        },
+        {
+          "tapped": "Lotus Vale"
+        }
+      ]
+    },
+    {
+      "name": "Lotus Vale taps for three black mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Lotus Vale"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Lotus Vale",
+          "ability": 0,
+          "color": "B"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 3,
+            "G": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lotus Vale tapped: its mana ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Lotus Vale",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Lotus Vale",
+            "ability": 0,
+            "color": "G"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 0
+          }
+        }
+      ]
+    }
+  ]
+}

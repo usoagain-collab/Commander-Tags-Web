@@ -1,0 +1,201 @@
+{
+  "card": "50d6fd91-23d3-4d32-804f-6233e4386904",
+  "name": "Ouroboroid",
+  "tests": [
+    {
+      "name": "Ouroboroid (power 1) at the beginning of your combat: one +1/+1 counter on it and on Grizzly Bears, none on the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ouroboroid",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ouroboroid",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Ouroboroid",
+          "power": 2,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Ouroboroid with 2 counters (power 3) puts three counters on each creature you control, itself included",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Ouroboroid",
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ouroboroid",
+          "kind": "+1/+1",
+          "is": 5
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Ouroboroid: X is its power as the trigger resolves (Giant Growth in response makes it 4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Giant Growth"
+            ],
+            "battlefield": [
+              "Ouroboroid",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "cast": "Giant Growth"
+        },
+        {
+          "targets": [
+            "Ouroboroid"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Ouroboroid",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Ouroboroid",
+          "power": 8,
+          "toughness": 10
+        }
+      ]
+    },
+    {
+      "name": "Ouroboroid doesn't trigger at the beginning of the opponent's combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ouroboroid",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "counters": "Ouroboroid",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

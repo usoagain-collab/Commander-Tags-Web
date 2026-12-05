@@ -1,0 +1,202 @@
+{
+  "card": "f6ea8085-5ba9-43b6-994d-04be35c5793b",
+  "name": "The Prydwen, Steel Flagship",
+  "tests": [
+    {
+      "name": "The Prydwen: casting Trinket (nontoken artifact) creates a Human Knight token that is 4/4 this turn and 2/2 on the next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trinket"
+            ],
+            "battlefield": [
+              "The Prydwen, Steel Flagship",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trinket"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Human Knight"
+              ]
+            },
+            {
+              "chars": "Human Knight",
+              "power": 4,
+              "toughness": 4,
+              "colors": [
+                "W"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Human Knight",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "The Prydwen: casting Grizzly Bears (not an artifact) creates no token",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "The Prydwen, Steel Flagship",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Human Knight"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "The Prydwen crew 2 with Grizzly Bears: becomes a 6/6 flying artifact creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Prydwen, Steel Flagship",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Prydwen, Steel Flagship",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Prydwen, Steel Flagship",
+          "power": 6,
+          "toughness": 6,
+          "types": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        {
+          "keywords": "The Prydwen, Steel Flagship",
+          "has": [
+            "flying"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "The Prydwen: Elvish Scout (power 1) alone can't crew 2",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Prydwen, Steel Flagship",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Prydwen, Steel Flagship",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "The Prydwen, Steel Flagship",
+          "notTypes": [
+            "Creature"
+          ]
+        },
+        {
+          "tapped": "Elvish Scout",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

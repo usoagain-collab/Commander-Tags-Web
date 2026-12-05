@@ -1,0 +1,97 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2c0061ab-4123-4b0c-8286-3207e8f9497d",
+  "name": "Djeru and Hazoret",
+  "oracleHash": "0ba9e1a67ec20242",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "static",
+          "if": {
+            "compare": [
+              {
+                "handSize": "you"
+              },
+              "<=",
+              1
+            ]
+          },
+          "effects": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "self",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "vigilance"
+                    },
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "look": {
+                "top": 6,
+                "as": "seen"
+              }
+            },
+            {
+              "choose": {
+                "from": "$seen",
+                "select": {
+                  "type": "creature",
+                  "supertype": "legendary"
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may exile a legendary creature card from among them",
+                "as": "h"
+              }
+            },
+            {
+              "exile": {
+                "objects": "$h",
+                "as": "ex"
+              }
+            },
+            {
+              "putOnBottom": {
+                "objects": {
+                  "minus": [
+                    "$seen",
+                    "$h"
+                  ]
+                },
+                "random": true
+              }
+            },
+            {
+              "grantPermission": {
+                "objects": "$ex",
+                "what": "spells",
+                "free": true,
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

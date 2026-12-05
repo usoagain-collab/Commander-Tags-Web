@@ -1,0 +1,145 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "37714eb9-a39d-4534-a2d3-27908c418f8a",
+  "name": "Ajani, Sleeper Agent",
+  "oracleHash": "7cd4f2bb4d258375",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "compleated"
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 1,
+          "effect": [
+            {
+              "reveal": {
+                "top": 1,
+                "as": "r"
+              }
+            },
+            {
+              "if": {
+                "exists": {
+                  "is": "$r",
+                  "zone": "library",
+                  "type": [
+                    "creature",
+                    "planeswalker"
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "move": {
+                    "objects": "$r",
+                    "to": "hand"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "may": {
+                    "prompt": "Put it on the bottom of your library?",
+                    "do": [
+                      {
+                        "putOnBottom": {
+                          "objects": "$r"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -3,
+          "targets": [
+            {
+              "id": "c",
+              "select": {
+                "type": "creature"
+              },
+              "count": {
+                "min": 0,
+                "max": 3
+              },
+              "divide": 3
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "on": "$c",
+                "divided": true
+              }
+            },
+            {
+              "continuous": {
+                "affects": "$c",
+                "layer": "6",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "vigilance"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -6,
+          "effect": [
+            {
+              "createEmblem": {
+                "abilities": [
+                  {
+                    "kind": "triggered",
+                    "when": {
+                      "event": "cast",
+                      "by": "you",
+                      "object": {
+                        "type": [
+                          "creature",
+                          "planeswalker"
+                        ]
+                      }
+                    },
+                    "targets": [
+                      {
+                        "id": "p",
+                        "select": {
+                          "kind": "player",
+                          "player": "opponent"
+                        }
+                      }
+                    ],
+                    "effect": [
+                      {
+                        "addCounters": {
+                          "kind": "poison",
+                          "amount": 2,
+                          "on": "$p"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

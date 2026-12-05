@@ -4,16 +4,16 @@
 //            npm run bracket:check -- --precons  (every precon, plus how many play like each bracket)
 //            npm run bracket:check -- <deck id> …  (just those decks)
 import pg from "pg";
-import { estimateBracket } from "@/lib/brackets/evaluate";
-import { bracketRolesOf, estimatePower, FREE_SPELLS, powerSlugs } from "@/lib/brackets/power";
-import { BRACKET_RULES } from "@/lib/brackets/rules";
-import { SPEED, speedSlugs, turnWords } from "@/lib/brackets/speed";
-import { detectArchetypes, type CutterCard } from "@/lib/cutter/archetype";
-import { ARCHETYPES, GENERAL_KEY } from "@/lib/cutter/archetypes";
-import type { CardSummary, DeckLine } from "@/lib/deck/model";
-import { readPlays } from "@/lib/tags/plays";
-import { CREATURE_ONLY_COUNTERS, resolveRoles, rolesOf as roleKeys, STANDARD_ROLES } from "@/lib/tags/roles";
-import { TagTree } from "@/lib/tags/tree";
+import { estimateBracket } from "@/core/brackets/evaluate";
+import { bracketRolesOf, estimatePower, FREE_SPELLS, powerSlugs } from "@/core/brackets/power";
+import { BRACKET_RULES } from "@/core/brackets/rules";
+import { SPEED, speedSlugs, turnWords } from "@/core/brackets/speed";
+import { detectArchetypes, type CutterCard } from "@/core/cutter/archetype";
+import { ARCHETYPES, GENERAL_KEY } from "@/core/cutter/archetypes";
+import type { CardSummary, DeckLine } from "@/core/deck/model";
+import { readPlays } from "@/core/tags/plays";
+import { CREATURE_ONLY_COUNTERS, resolveRoles, rolesOf as roleKeys, STANDARD_ROLES } from "@/core/tags/roles";
+import { TagTree } from "@/core/tags/tree";
 
 const OMO = "7364f160-46e9-4365-a779-53969cc0f445";
 const url = process.env.SUPABASE_DB_URL;

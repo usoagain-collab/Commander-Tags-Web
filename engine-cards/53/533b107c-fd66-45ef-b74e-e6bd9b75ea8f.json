@@ -1,0 +1,68 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "533b107c-fd66-45ef-b74e-e6bd9b75ea8f",
+  "name": "Combustion Man",
+  "oracleHash": "a21ca469dc4d048e",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "permanent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "may": {
+                "player": {
+                  "controllerOf": "$t"
+                },
+                "prompt": "Have Combustion Man deal damage to you equal to his power? If you don't, the permanent is destroyed.",
+                "do": [
+                  {
+                    "forEach": {
+                      "player": {
+                        "controllerOf": "$t"
+                      },
+                      "as": "cp",
+                      "do": [
+                        {
+                          "dealDamage": {
+                            "amount": {
+                              "power": "self"
+                            },
+                            "to": "$cp"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "as": "d"
+              }
+            },
+            {
+              "if": {
+                "not": "$d"
+              },
+              "then": [
+                {
+                  "destroy": "$t"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

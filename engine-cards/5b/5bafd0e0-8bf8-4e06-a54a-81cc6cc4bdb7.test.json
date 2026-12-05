@@ -1,0 +1,193 @@
+{
+  "card": "5bafd0e0-8bf8-4e06-a54a-81cc6cc4bdb7",
+  "name": "Stolen by the Fae",
+  "tests": [
+    {
+      "name": "Stolen by the Fae X=2 returns Grizzly Bears (mana value 2) to its owner's hand and makes two 1/1 blue flying Faeries",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stolen by the Fae"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stolen by the Fae"
+        },
+        {
+          "x": 2
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Savannah Lions"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Faerie"
+          ],
+          "count": 6
+        },
+        {
+          "chars": "Faerie",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "U"
+          ],
+          "subtypes": [
+            "Faerie"
+          ]
+        },
+        {
+          "keywords": "Faerie",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stolen by the Fae X=0 returns Ornithopter and makes no Faeries",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stolen by the Fae"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stolen by the Fae"
+        },
+        {
+          "x": 0
+        },
+        {
+          "targets": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Stolen by the Fae X=3 with no creature of mana value 3 is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Stolen by the Fae"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Stolen by the Fae"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Stolen by the Fae"
+          ]
+        }
+      ]
+    }
+  ]
+}

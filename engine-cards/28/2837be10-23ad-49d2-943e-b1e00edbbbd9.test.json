@@ -1,0 +1,212 @@
+{
+  "card": "2837be10-23ad-49d2-943e-b1e00edbbbd9",
+  "name": "Sam, Loyal Attendant",
+  "tests": [
+    {
+      "name": "Sam: at the beginning of combat on your turn, create a Food token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sam, Loyal Attendant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "chars": "Food",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Food"
+          ]
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "name": "Sam: the Food's {2} ability costs {1} less, so one Forest pays it: gain 3 life",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sam, Loyal Attendant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "activate": "Food",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            43,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        }
+      ]
+    },
+    {
+      "name": "Sam enters (partner with): target player (you) puts Frodo from the library into hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sam, Loyal Attendant"
+            ],
+            "battlefield": [
+              "Forest",
+              "Plains",
+              "Forest"
+            ],
+            "library": [
+              "Island",
+              "Frodo, Adventurous Hobbit",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sam, Loyal Attendant"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "choose": [
+            "Frodo, Adventurous Hobbit"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Frodo, Adventurous Hobbit"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Sam: one Food on your turn, none at seat 1's beginning of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sam, Loyal Attendant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ],
+              "count": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "event": "tokenCreated",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}

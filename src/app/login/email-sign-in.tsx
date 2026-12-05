@@ -5,7 +5,7 @@
 // through the same /auth/callback link the OAuth buttons use.
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -24,17 +24,17 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
     e.preventDefault();
     setPending(true);
     setError(null);
-    const supabase = createClient();
+    const api = browserApi();
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await api.auth.signInWithPassword({ email, password });
         if (error) throw error;
         // A full load, so the server-rendered header picks up the new session.
         window.location.assign(next);
         return;
       }
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await api.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: callback(next), data: { name: name.trim().slice(0, 40) || undefined } },
@@ -55,7 +55,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
         }
         setSent(`We sent a link to ${email}. Open it to finish creating your account.`);
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: callback("/auth/new-password") });
+        const { error } = await api.auth.resetPassword(email, callback("/auth/new-password"));
         if (error) throw error;
         setSent(`If ${email} has an account, a link to set a new password is on its way.`);
       }
@@ -67,7 +67,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
 
   if (sent) {
     return (
-      <div role="status" className="rounded-md border border-gold/40 bg-gold/10 px-4 py-3 text-sm">
+      <div role="status" className="rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
         <p>{sent}</p>
         <button type="button" className="mt-2 underline" onClick={() => { setSent(null); setMode("signin"); }}>
           Back to sign in
@@ -104,7 +104,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
         </label>
       )}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <button type="submit" disabled={pending} className="btn btn-gold min-h-11 disabled:opacity-60">
+      <button type="submit" disabled={pending} className="btn btn-accent min-h-11 disabled:opacity-60">
         {pending ? "One moment…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
       </button>
       <p className="flex flex-wrap justify-between gap-2 text-sm">

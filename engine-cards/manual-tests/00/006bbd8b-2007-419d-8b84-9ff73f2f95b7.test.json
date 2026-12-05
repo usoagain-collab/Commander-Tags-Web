@@ -1,0 +1,178 @@
+{
+  "card": "006bbd8b-2007-419d-8b84-9ff73f2f95b7",
+  "name": "Thunderherd Migration",
+  "tests": [
+    {
+      "name": "Thunderherd Migration with no Dinosaur: pays {1} more (three Forests), Mountain onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thunderherd Migration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thunderherd Migration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Island"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ]
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Thunderherd Migration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thunderherd Migration with no Dinosaur and only two Forests can't pay the {1}: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thunderherd Migration"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thunderherd Migration"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Thunderherd Migration"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Thunderherd Migration with two Forests: revealing Ghalta (a Dinosaur) pays the extra cost; Ghalta stays in hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Thunderherd Migration",
+              "Ghalta, Primal Hunger"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Thunderherd Migration"
+        },
+        {
+          "choose": [
+            "Ghalta, Primal Hunger"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ghalta, Primal Hunger"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

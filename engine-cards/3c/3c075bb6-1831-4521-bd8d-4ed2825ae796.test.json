@@ -1,0 +1,202 @@
+{
+  "card": "3c075bb6-1831-4521-bd8d-4ed2825ae796",
+  "name": "World Shaper",
+  "tests": [
+    {
+      "name": "World Shaper attacks: you may mill three (Forest, Hill Giant, Mountain)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "World Shaper"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "World Shaper": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Hill Giant",
+            "Mountain"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "World Shaper attacks: the mill may be declined",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "World Shaper"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "World Shaper": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 5
+        }
+      ]
+    },
+    {
+      "name": "World Shaper dies: every land card in your graveyard (Forest, Mountain) returns tapped; Grizzly Bears and the opponent's Plains stay",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Wrath of God"
+            ],
+            "battlefield": [
+              "World Shaper",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Wrath of God"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest",
+            "Mountain"
+          ],
+          "count": 6
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "World Shaper",
+            "Wrath of God"
+          ],
+          "lacks": [
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

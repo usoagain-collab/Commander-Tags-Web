@@ -1,0 +1,247 @@
+{
+  "card": "2380fd04-6d19-4f5a-8a9e-c17d9ae09fb6",
+  "name": "Case of the Locked Hothouse",
+  "tests": [
+    {
+      "name": "Case of the Locked Hothouse: you play two Forests in one turn, a third is refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "battlefield": [
+              "Case of the Locked Hothouse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Forest"
+        },
+        {
+          "play": "Forest"
+        },
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    },
+    {
+      "name": "Case of the Locked Hothouse with seven lands is solved at your end step; next turn you cast Grizzly Bears and play Forest from the top of your library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Case of the Locked Hothouse",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "legal": {
+                "kind": "cast",
+                "card": "Grizzly Bears"
+              }
+            }
+          ]
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "play": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 10
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case of the Locked Hothouse with six lands isn't solved: next turn Grizzly Bears on top of the library can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Case of the Locked Hothouse",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 0
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Grizzly Bears"
+          },
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Case of the Locked Hothouse solved: a sorcery (Slow Thought) on top of the library can't be cast",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Case of the Locked Hothouse",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Island",
+              "Island",
+              "Island",
+              "Swamp"
+            ],
+            "library": [
+              "Island",
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "legal": {
+            "kind": "cast",
+            "card": "Slow Thought"
+          },
+          "is": false
+        }
+      ]
+    }
+  ]
+}

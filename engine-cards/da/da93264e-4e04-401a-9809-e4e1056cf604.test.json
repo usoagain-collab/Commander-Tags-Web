@@ -1,0 +1,208 @@
+{
+  "card": "da93264e-4e04-401a-9809-e4e1056cf604",
+  "name": "Inkshield",
+  "tests": [
+    {
+      "name": "Inkshield: 5 combat damage prevented, five 2/1 flying Inklings",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inkshield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0",
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Inkshield",
+          "seat": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Inkling"
+          ],
+          "count": 10
+        },
+        {
+          "chars": "Inkling",
+          "power": 2,
+          "toughness": 1,
+          "colors": [
+            "W",
+            "B"
+          ]
+        },
+        {
+          "keywords": "Inkling",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inkshield doesn't prevent noncombat damage (no Inklings)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inkshield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inkshield"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Lightning Bolt",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Inkshield with no combat damage dealt makes no tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Inkshield"
+            ],
+            "battlefield": [
+              "Plains",
+              "Swamp",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Inkshield"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Inkling"
+          ],
+          "count": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Inkshield"
+          ]
+        }
+      ]
+    }
+  ]
+}

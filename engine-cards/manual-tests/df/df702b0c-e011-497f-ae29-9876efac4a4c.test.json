@@ -1,0 +1,270 @@
+{
+  "card": "df702b0c-e011-497f-ae29-9876efac4a4c",
+  "name": "Moonlit Meditation",
+  "tests": [
+    {
+      "name": "Moonlit Meditation on Grizzly Bears: Raise the Alarm makes two Grizzly Bears tokens instead of Soldiers",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Moonlit Meditation",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Soldier"
+          ],
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Moonlit Meditation applies only the first time each turn: the second Raise the Alarm makes Soldiers without asking",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm",
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Moonlit Meditation",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier",
+            "Grizzly Bears"
+          ],
+          "count": 10
+        }
+      ]
+    },
+    {
+      "name": "Moonlit Meditation declined the first time: that was the turn's first token creation, so the second Raise the Alarm isn't offered the copy",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm",
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears",
+              {
+                "card": "Moonlit Meditation",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "decision": "priority"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Soldier"
+          ],
+          "count": 10
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Moonlit Meditation enchants an artifact or creature you control: Grizzly Bears and Trinket, not Charm Bauble or seat 1's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Moonlit Meditation"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Grizzly Bears",
+              "Trinket",
+              "Charm Bauble"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Moonlit Meditation"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Trinket"
+              ],
+              "notChoices": [
+                "Charm Bauble",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Moonlit Meditation",
+          "to": "Trinket"
+        }
+      ]
+    },
+    {
+      "name": "Moonlit Meditation on Trinket: Raise the Alarm makes two Trinket tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Raise the Alarm"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Trinket",
+              {
+                "card": "Moonlit Meditation",
+                "attachedTo": "Trinket"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Raise the Alarm"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Soldier"
+          ],
+          "has": [
+            "Trinket"
+          ],
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "card": "2dd1450e-902e-480a-9c42-1c47549d2eeb",
+  "name": "Gift of Doom",
+  "tests": [
+    {
+      "name": "Gift of Doom cast as an Aura on Grizzly Bears: deathtouch and indestructible; Murder doesn't kill it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gift of Doom",
+              "Murder"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gift of Doom"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Gift of Doom",
+              "to": "Grizzly Bears"
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "deathtouch",
+                "indestructible"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Gift of Doom"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Murder"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Gift of Doom cast face down (morph) for {3}; turned face up by sacrificing Savannah Lions, it attaches to Grizzly Bears",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gift of Doom"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gift of Doom",
+          "via": "morph"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "faceDown": "Gift of Doom",
+              "is": true
+            },
+            {
+              "chars": "Gift of Doom",
+              "power": 2,
+              "toughness": 2,
+              "types": [
+                "Creature"
+              ]
+            }
+          ]
+        },
+        {
+          "special": "turnFaceUp",
+          "card": "Gift of Doom",
+          "via": "morph"
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Gift of Doom",
+          "is": false
+        },
+        {
+          "attached": "Gift of Doom",
+          "to": "Grizzly Bears"
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "deathtouch",
+            "indestructible"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gift of Doom face down can't be turned face up with no other creature to sacrifice",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Gift of Doom"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Gift of Doom",
+          "via": "morph"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "special": "turnFaceUp",
+            "card": "Gift of Doom",
+            "via": "morph"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "faceDown": "Gift of Doom",
+          "is": true
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Gift of Doom"
+          ]
+        }
+      ]
+    }
+  ]
+}

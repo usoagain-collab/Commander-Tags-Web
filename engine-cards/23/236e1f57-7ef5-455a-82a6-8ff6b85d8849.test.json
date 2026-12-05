@@ -1,0 +1,207 @@
+{
+  "card": "236e1f57-7ef5-455a-82a6-8ff6b85d8849",
+  "name": "Nine Lives",
+  "tests": [
+    {
+      "name": "Nine Lives: Hill Giant's combat damage to you is prevented, an incarnation counter instead",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nine Lives"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Nine Lives",
+          "kind": "incarnation",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "name": "Nine Lives at eight counters: Lightning Bolt at you makes nine, it's exiled (leaves the battlefield), and you lose the game",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Nine Lives",
+                "counters": {
+                  "incarnation": 8
+                }
+              }
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nine Lives leaves the battlefield (your own Disenchant): you lose the game",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Nine Lives",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        },
+        {
+          "targets": [
+            "Nine Lives"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nine Lives has hexproof: the opponent's Disenchant can target Trinket, not Nine Lives",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Nine Lives",
+              "Trinket"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Disenchant"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket"
+          ],
+          "notChoices": [
+            "Nine Lives"
+          ]
+        },
+        {
+          "keywords": "Nine Lives",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    }
+  ]
+}

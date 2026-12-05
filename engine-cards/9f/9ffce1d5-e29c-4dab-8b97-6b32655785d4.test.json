@@ -1,0 +1,253 @@
+{
+  "card": "9ffce1d5-e29c-4dab-8b97-6b32655785d4",
+  "name": "Tend the Pests",
+  "tests": [
+    {
+      "name": "Tend the Pests: sacrifice Hill Giant (power 3), create three 1/1 black and green Pests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tend the Pests"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tend the Pests"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Tend the Pests"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Pest"
+          ],
+          "count": 5
+        },
+        {
+          "chars": "Pest",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B",
+            "G"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Pest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tend the Pests: a Pest token dying gains you 1 life",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tend the Pests",
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tend the Pests"
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Pest"
+              ],
+              "count": 5
+            }
+          ]
+        },
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Pest"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "name": "Tend the Pests: sacrificing Ornithopter (power 0) creates no Pests",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tend the Pests"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest",
+              "Ornithopter",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tend the Pests"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "lacks": [
+            "Pest",
+            "Ornithopter"
+          ],
+          "count": 3
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ornithopter",
+            "Tend the Pests"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tend the Pests with no creature to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tend the Pests"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tend the Pests"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Tend the Pests"
+          ]
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

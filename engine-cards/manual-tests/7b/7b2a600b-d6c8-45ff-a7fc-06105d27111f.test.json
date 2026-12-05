@@ -1,0 +1,250 @@
+{
+  "card": "7b2a600b-d6c8-45ff-a7fc-06105d27111f",
+  "name": "Chandra, Awakened Inferno",
+  "tests": [
+    {
+      "name": "Chandra +2: seat 1 gets an emblem that deals 1 damage at its upkeep; loyalty 6 to 8; it doesn't hurt you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Awakened Inferno"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Awakened Inferno",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Chandra, Awakened Inferno",
+              "kind": "loyalty",
+              "is": 8
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                40,
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chandra -3: 3 damage to each non-Elemental creature (both Grizzly Bears and Hill Giant die, Big Colossus is damaged); loyalty 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Awakened Inferno",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Awakened Inferno",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 3
+        },
+        {
+          "counters": "Chandra, Awakened Inferno",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Chandra -X with X=2 on seat 1's Grizzly Bears: it would die, so it is exiled instead; loyalty 4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Chandra, Awakened Inferno"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Chandra, Awakened Inferno",
+          "ability": 2
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 0
+        },
+        {
+          "counters": "Chandra, Awakened Inferno",
+          "kind": "loyalty",
+          "is": 4
+        }
+      ]
+    },
+    {
+      "name": "Chandra can't be countered: seat 1's Counterspell does nothing, she enters with 6 loyalty",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Chandra, Awakened Inferno"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Counterspell"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Chandra, Awakened Inferno"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Counterspell",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "Chandra, Awakened Inferno"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Chandra, Awakened Inferno"
+          ]
+        },
+        {
+          "counters": "Chandra, Awakened Inferno",
+          "kind": "loyalty",
+          "is": 6
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Counterspell"
+          ]
+        }
+      ]
+    }
+  ]
+}

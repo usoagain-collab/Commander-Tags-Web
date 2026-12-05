@@ -1,0 +1,105 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "1f82e4b9-e67f-4f34-ac4c-57b0b300ee42",
+  "name": "Mardu Siegebreaker",
+  "oracleHash": "b4f0875022c7f0db",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "deathtouch"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "haste"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "enters",
+            "object": "self"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "controller": "you",
+                "other": true,
+                "zone": "battlefield"
+              },
+              "count": {
+                "min": 0,
+                "max": 1
+              }
+            }
+          ],
+          "effect": [
+            {
+              "exile": {
+                "objects": "$t",
+                "untilLeaves": true,
+                "as": "ex"
+              }
+            },
+            {
+              "link": {
+                "name": "siege",
+                "objects": "$ex"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "attacks",
+            "object": "self"
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "tk": "allTk"
+                },
+                "do": [
+                  {
+                    "copy": {
+                      "select": {
+                        "linked": "siege",
+                        "zone": "exile"
+                      },
+                      "tapped": true,
+                      "attacking": "$p",
+                      "as": "tk"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "delayed": {
+                "when": {
+                  "event": "beginStep",
+                  "step": "end",
+                  "turnOf": "you"
+                },
+                "effect": [
+                  {
+                    "sacrifice": {
+                      "objects": "$allTk"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "The exiled card is linked to this object (607.2a); it returns when this leaves the battlefield (610.3)."
+}

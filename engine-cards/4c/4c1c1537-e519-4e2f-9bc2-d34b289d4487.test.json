@@ -1,0 +1,228 @@
+{
+  "card": "4c1c1537-e519-4e2f-9bc2-d34b289d4487",
+  "name": "Kozilek, the Great Distortion",
+  "tests": [
+    {
+      "name": "Kozilek, the Great Distortion: cast with one other card in hand, draw six (up to seven)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kozilek, the Great Distortion",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kozilek, the Great Distortion"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 7
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Kozilek, the Great Distortion"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "keywords": "Kozilek, the Great Distortion",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kozilek, the Great Distortion: cast with seven other cards in hand, draw nothing (the \"if\" is false as it is cast, so the ability doesn't trigger, 603.4)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kozilek, the Great Distortion",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "battlefield": [
+              "Sol Ring",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Kozilek, the Great Distortion"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 7
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    },
+    {
+      "name": "Kozilek, the Great Distortion: discard Hill Giant (mana value 4) to counter the opponent's Hill Giant; cards of other mana values can't be discarded",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Kozilek, the Great Distortion"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Hill Giant"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Kozilek, the Great Distortion",
+          "seat": 0,
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant@1"
+          ]
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            },
+            {
+              "choices": [
+                "Hill Giant@0"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant@0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "lacks": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

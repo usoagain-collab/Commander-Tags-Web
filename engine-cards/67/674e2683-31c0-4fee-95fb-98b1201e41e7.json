@@ -1,0 +1,119 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "674e2683-31c0-4fee-95fb-98b1201e41e7",
+  "name": "Mirrodin Besieged",
+  "oracleHash": "403ba0aea047ae78",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "option": [
+                  "Mirran",
+                  "Phyrexian"
+                ],
+                "prompt": "Choose Mirran or Phyrexian",
+                "as": "mode"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "type": "artifact"
+            }
+          },
+          "if": {
+            "chosenOption": "Mirran"
+          },
+          "effect": [
+            {
+              "createToken": {
+                "token": "myr"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "if": {
+            "chosenOption": "Phyrexian"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "draw": 1
+            },
+            {
+              "discard": 1
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "zone": "graveyard",
+                      "owner": "you",
+                      "kind": "card",
+                      "type": "artifact"
+                    }
+                  },
+                  ">=",
+                  15
+                ]
+              },
+              "then": [
+                {
+                  "loseGame": "$t"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "id": "myr",
+      "name": "Myr",
+      "types": [
+        "artifact",
+        "creature"
+      ],
+      "subtypes": [
+        "Myr"
+      ],
+      "colors": [],
+      "pt": [
+        1,
+        1
+      ]
+    }
+  ]
+}

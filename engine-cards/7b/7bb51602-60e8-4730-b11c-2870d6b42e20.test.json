@@ -1,0 +1,271 @@
+{
+  "card": "7bb51602-60e8-4730-b11c-2870d6b42e20",
+  "name": "Azure Beastbinder",
+  "tests": [
+    {
+      "name": "Azure Beastbinder attacks and targets the opponent's Big Colossus: it becomes a 2/2 and still can't block (power 2); Ornithopter can block; vigilance keeps the Beastbinder untapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azure Beastbinder"
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus",
+              "Ornithopter"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Azure Beastbinder": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            },
+            {
+              "choices": [
+                "Big Colossus",
+                "Ornithopter"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Big Colossus",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "tapped": "Azure Beastbinder",
+              "is": false
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Ornithopter"
+          ],
+          "notChoices": [
+            "Big Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Azure Beastbinder's effect lasts until your next turn: the opponent's Hill Giant is still 2/2 on the opponent's turn and 3/3 again on your next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azure Beastbinder"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Hill Giant"
+              },
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Azure Beastbinder": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Hill Giant",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Azure Beastbinder's trigger makes Sky Drake lose flying",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azure Beastbinder"
+            ]
+          },
+          {
+            "battlefield": [
+              "Sky Drake"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Azure Beastbinder": "player:1"
+          }
+        },
+        {
+          "targets": [
+            "Sky Drake"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Sky Drake",
+          "lacks": [
+            "flying"
+          ]
+        },
+        {
+          "chars": "Sky Drake",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Azure Beastbinder's trigger is up to one: choosing no target is fine and nothing changes; the opponent's Island and your own creature aren't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Azure Beastbinder",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Trinket",
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Azure Beastbinder": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Trinket",
+                "Big Colossus"
+              ],
+              "notChoices": [
+                "Island",
+                "Grizzly Bears",
+                "Azure Beastbinder"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Big Colossus",
+          "power": 7,
+          "toughness": 7
+        }
+      ]
+    }
+  ]
+}

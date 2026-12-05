@@ -1,0 +1,322 @@
+{
+  "card": "583cdebe-0195-45be-bd2e-5765f07cb902",
+  "name": "Mines of Moria",
+  "tests": [
+    {
+      "name": "Mines of Moria with a legendary creature: enters untapped, taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mines of Moria"
+            ],
+            "battlefield": [
+              "Lone Legend"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Mines of Moria"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mines of Moria",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Mines of Moria"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mines of Moria without a legendary creature (an opponent's doesn't count): enters tapped, next turn taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mines of Moria"
+            ],
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Mines of Moria"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Mines of Moria"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Mines of Moria"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mines of Moria: {3}{R}, {T}, exile three cards from your graveyard: two Treasures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mines of Moria",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mines of Moria",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "seat": 0,
+              "count": 3
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 7
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Island"
+          ],
+          "count": 1
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "has": [
+            "Hill Giant",
+            "Grizzly Bears",
+            "Forest"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mines of Moria: only two cards in the graveyard, rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mines of Moria",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mines of Moria",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 2
+        },
+        {
+          "tapped": "Mines of Moria",
+          "is": false
+        },
+        {
+          "noEvent": "tokenCreated"
+        }
+      ]
+    },
+    {
+      "name": "Mines of Moria: without {3}{R} it's rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mines of Moria",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mines of Moria",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant",
+            "Forest",
+            "Island"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        },
+        {
+          "zone": "exile",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Mines of Moria: tapped, the Treasure ability can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Mines of Moria",
+                "tapped": true
+              },
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "graveyard": [
+              "Hill Giant",
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Mines of Moria",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

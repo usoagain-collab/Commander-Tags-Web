@@ -1,0 +1,252 @@
+{
+  "card": "7aa34ef4-5e11-491b-8dbe-6ef80e0ad26c",
+  "name": "Disorienting Choice",
+  "tests": [
+    {
+      "name": "Disorienting Choice: seat 1 exiles its targeted Trinket, so you search for no land",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorienting Choice"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorienting Choice"
+        },
+        {
+          "targets": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Disorienting Choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Disorienting Choice: seat 1 keeps its Charm Bauble, so you put a Forest onto the battlefield tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorienting Choice"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Charm Bauble"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorienting Choice"
+        },
+        {
+          "targets": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Charm Bauble"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 5
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant",
+            "Forest"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Disorienting Choice only targets an opponent's artifact or enchantment (not your Trinket, not seat 1's Grizzly Bears)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorienting Choice"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Trinket"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorienting Choice"
+        }
+      ],
+      "expect": [
+        {
+          "choices": [
+            "Trinket@1"
+          ],
+          "notChoices": [
+            "Trinket@0",
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Disorienting Choice with no target chosen (up to one): nothing is exiled and no land is found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Disorienting Choice"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Disorienting Choice"
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 4
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

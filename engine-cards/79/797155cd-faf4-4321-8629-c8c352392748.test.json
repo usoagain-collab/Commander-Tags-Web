@@ -1,0 +1,164 @@
+{
+  "card": "797155cd-faf4-4321-8629-c8c352392748",
+  "name": "Reclaim",
+  "tests": [
+    {
+      "name": "Reclaim puts Grizzly Bears from your graveyard on top of your library",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reclaim"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Lightning Bolt"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reclaim"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 11
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Lightning Bolt",
+            "Reclaim"
+          ],
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reclaim targets only cards in your own graveyard (Lightning Bolt, not seat 1's Hill Giant)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reclaim"
+            ],
+            "battlefield": [
+              "Forest"
+            ],
+            "graveyard": [
+              "Lightning Bolt"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reclaim"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lightning Bolt"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        }
+      ]
+    },
+    {
+      "name": "Reclaim with an empty graveyard is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reclaim"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reclaim"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Reclaim"
+          ]
+        }
+      ]
+    }
+  ]
+}

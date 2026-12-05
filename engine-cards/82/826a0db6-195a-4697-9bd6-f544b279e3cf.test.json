@@ -1,0 +1,185 @@
+{
+  "card": "826a0db6-195a-4697-9bd6-f544b279e3cf",
+  "name": "Betor, Kin to All",
+  "tests": [
+    {
+      "name": "Betor alone (total toughness 7): no end step trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Kin to All"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    },
+    {
+      "name": "Betor with Big Colossus (toughness 14): draw a card at your end step, no untap",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Kin to All",
+              {
+                "card": "Big Colossus",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Big Colossus",
+          "is": true
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Betor with two tapped Big Colossi (toughness 21): draw and untap each creature you control",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Kin to All",
+              {
+                "card": "Big Colossus",
+                "tapped": true
+              },
+              {
+                "card": "Big Colossus",
+                "tapped": true
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "tapped": "Big Colossus",
+          "is": false
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": true
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Betor with five Big Colossi (toughness 42): each opponent loses half their life rounded up (41 -> 20)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Betor, Kin to All",
+              "Big Colossus",
+              "Big Colossus",
+              "Big Colossus",
+              "Big Colossus",
+              "Big Colossus"
+            ]
+          },
+          {
+            "life": 41
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            20
+          ]
+        },
+        {
+          "handSize": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "card": "7fbcd256-c132-406f-a490-df9709835504",
+  "name": "Renegade Tactics",
+  "tests": [
+    {
+      "name": "Renegade Tactics: seat 1's Hill Giant can't block, Grizzly Bears hits for 2; you draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Renegade Tactics"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Savannah Lions",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Renegade Tactics"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Savannah Lions"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Renegade Tactics"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Renegade Tactics: an untargeted Tall Spider can still block",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Renegade Tactics"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Tall Spider"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Renegade Tactics"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Tall Spider"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "block": [
+            [
+              "Tall Spider",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "damage": "Tall Spider",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Renegade Tactics with no creature to target is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Renegade Tactics"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Renegade Tactics"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Renegade Tactics"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

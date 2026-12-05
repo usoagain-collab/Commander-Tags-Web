@@ -1,0 +1,297 @@
+{
+  "card": "d16fcb45-7fe7-4640-a325-badb64cadd62",
+  "name": "Terisian Mindbreaker",
+  "tests": [
+    {
+      "name": "Terisian Mindbreaker attacks: the defending player with 7 cards in library mills 4 (half, rounded up)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terisian Mindbreaker"
+            ]
+          },
+          {
+            "library": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Terisian Mindbreaker": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 3,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 4
+        },
+        {
+          "librarySize": 10,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Terisian Mindbreaker in a three-player game: only the defending player (seat 2, 10 cards) mills 5",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Terisian Mindbreaker"
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Terisian Mindbreaker": "player:2"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 5,
+          "seat": 2
+        },
+        {
+          "librarySize": 10,
+          "seat": 1
+        },
+        {
+          "life": [
+            40,
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terisian Mindbreaker unearth {1}{U}{U}{U}: back with haste, attacks (mill 5), exiled at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Terisian Mindbreaker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terisian Mindbreaker",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "keywords": "Terisian Mindbreaker",
+              "has": [
+                "haste"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Terisian Mindbreaker": "player:1"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "librarySize": 5,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Terisian Mindbreaker"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "life": [
+            40,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terisian Mindbreaker unearth with three Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Terisian Mindbreaker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Terisian Mindbreaker",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Terisian Mindbreaker"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Terisian Mindbreaker unearth only as a sorcery: refused with Quick Thought on the stack",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "graveyard": [
+              "Terisian Mindbreaker"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "refused": {
+            "activate": "Terisian Mindbreaker",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Terisian Mindbreaker"
+          ]
+        }
+      ]
+    }
+  ]
+}

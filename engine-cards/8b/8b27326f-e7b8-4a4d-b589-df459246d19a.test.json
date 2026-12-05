@@ -1,0 +1,193 @@
+{
+  "card": "8b27326f-e7b8-4a4d-b589-df459246d19a",
+  "name": "Shadowspear",
+  "tests": [
+    {
+      "name": "equipped creature gets +1/+1, trample and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              {
+                "card": "Shadowspear",
+                "attachedTo": "Grizzly Bears"
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "trample",
+            "lifelink"
+          ]
+        },
+        {
+          "life": [
+            43,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "{1}: opponents' permanents lose hexproof and indestructible until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadowspear",
+              "Swamp",
+              "Darksteel Citadel"
+            ]
+          },
+          {
+            "battlefield": [
+              "Darksteel Citadel",
+              "Carnage Tyrant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shadowspear",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Darksteel Citadel@1",
+          "lacks": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Carnage Tyrant",
+          "lacks": [
+            "hexproof"
+          ]
+        },
+        {
+          "keywords": "Darksteel Citadel@0",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the effect ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadowspear",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Carnage Tyrant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shadowspear",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Carnage Tyrant",
+          "has": [
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equip {2}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Shadowspear",
+              "Grizzly Bears",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Shadowspear",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Shadowspear",
+          "to": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3
+        }
+      ]
+    }
+  ]
+}

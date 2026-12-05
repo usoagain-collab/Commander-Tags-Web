@@ -1,0 +1,120 @@
+{
+  "card": "01d0156f-c26a-4668-a3a4-15ee0790d1b6",
+  "name": "Delete",
+  "tests": [
+    {
+      "name": "Delete with X=2: 2 damage to each nonartifact creature and each player; Grizzly Bears dies, Ornithopter and Ruby Golem untouched",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delete"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant",
+              "Ornithopter",
+              "Ruby Golem"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Delete"
+        },
+        {
+          "x": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            38,
+            38
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Delete"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "damage": "Ornithopter",
+          "is": 0
+        },
+        {
+          "damage": "Ruby Golem",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "name": "Delete with X=3 and only four Mountains can't be paid: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Delete"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Delete"
+        },
+        {
+          "x": 3
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Delete"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

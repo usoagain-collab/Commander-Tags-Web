@@ -1,0 +1,226 @@
+{
+  "card": "e519cebf-0f09-4da9-abef-82928738514d",
+  "name": "Eagles of the North",
+  "tests": [
+    {
+      "name": "Eagles of the North enters: your creatures get +1/+0 and first strike; the opponent's don't",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagles of the North"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eagles of the North"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "first strike"
+          ]
+        },
+        {
+          "chars": "Eagles of the North",
+          "power": 4,
+          "toughness": 3
+        },
+        {
+          "keywords": "Eagles of the North",
+          "has": [
+            "flying",
+            "first strike"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 3
+        },
+        {
+          "keywords": "Hill Giant",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eagles of the North: the bonus ends at end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagles of the North"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Eagles of the North"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "first strike"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eagles of the North plainscycling {1} finds a Plains",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagles of the North"
+            ],
+            "battlefield": [
+              "Island"
+            ],
+            "library": [
+              "Island",
+              "Plains",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eagles of the North",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "notChoices": [
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Eagles of the North"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Eagles of the North plainscycling can't be paid with no mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Eagles of the North"
+            ],
+            "library": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Eagles of the North",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Eagles of the North"
+          ]
+        }
+      ]
+    }
+  ]
+}

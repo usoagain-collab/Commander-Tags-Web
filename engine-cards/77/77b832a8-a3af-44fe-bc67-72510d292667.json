@@ -1,0 +1,101 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "77b832a8-a3af-44fe-bc67-72510d292667",
+  "name": "Gev, Scaled Scorch",
+  "oracleHash": "bcf4f7f06785c6b7",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "ward",
+          "cost": {
+            "payLife": 2
+          }
+        },
+        {
+          "kind": "replacement",
+          "replaces": {
+            "event": "enters",
+            "object": {
+              "type": "creature",
+              "controller": "you",
+              "other": true
+            }
+          },
+          "with": [
+            {
+              "let": {
+                "n": 0
+              }
+            },
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "do": [
+                  {
+                    "if": {
+                      "compare": [
+                        {
+                          "lifeLost": "$p"
+                        },
+                        ">",
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "let": {
+                          "n": {
+                            "add": [
+                              "$n",
+                              1
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "enterWithCounters": {
+                "kind": "+1/+1",
+                "amount": "$n"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "cast",
+            "by": "you",
+            "object": {
+              "subtype": "Lizard"
+            }
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "dealDamage": {
+                "amount": 1,
+                "to": "$t"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

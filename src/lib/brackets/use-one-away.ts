@@ -3,16 +3,13 @@
 // Loads the combos for "Combos one card away" (V3). The combos table is readable by anyone (migration 0015), so the
 // browser asks it for combos touching the deck's cards, then loads the missing cards' details to check colors.
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchSummaries } from "@/lib/deck/fetch-summaries";
-import type { CardSummary } from "@/lib/deck/model";
-import type { ComboRow } from "./evaluate";
-import { combosOneAway, type OneAway } from "./one-away";
-
-const COLUMNS = "id, card_a, card_b, results, bracket_tag, requires, popularity";
+import { browserApi } from "@/api/browser";
+import type { CardSummary } from "@/core/deck/model";
+import type { ComboRow } from "@/core/brackets/evaluate";
+import { combosOneAway, type OneAway } from "@/core/brackets/one-away";
 
 export function useCombosOneAway(ids: string[], identity: Set<string> | null, enabled: boolean) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const key = useMemo(() => [...new Set(ids)].sort().join(","), [ids]);
   const colors = identity ? [...identity].sort().join("") : null;
   const [state, setState] = useState<{ groups: OneAway[]; cards: Map<string, CardSummary>; error: string | null; loading: boolean }>({
@@ -34,7 +31,7 @@ export function useCombosOneAway(ids: string[], identity: Set<string> | null, en
         for (let i = 0; i < deck.length; i += 100) batches.push(deck.slice(i, i + 100));
         const asks = batches.flatMap((b) =>
           (["card_a", "card_b"] as const).map((side) =>
-            supabase.from("combos").select(COLUMNS).eq("requires", 0).in(side, b).order("popularity", { ascending: false, nullsFirst: false }).limit(400),
+            api.combos.touching(side, b),
           ),
         );
         const results = await Promise.all(asks);
@@ -43,7 +40,7 @@ export function useCombosOneAway(ids: string[], identity: Set<string> | null, en
         const rows = results.flatMap((r) => (r.data ?? []) as ComboRow[]);
         const inDeck = new Set(deck);
         const missing = [...new Set(rows.flatMap((c) => (inDeck.has(c.card_a) === inDeck.has(c.card_b) ? [] : [inDeck.has(c.card_a) ? c.card_b : c.card_a])))];
-        const cards = new Map((await fetchSummaries(supabase, missing)).map((c) => [c.oracle_id, c]));
+        const cards = new Map((await api.cards.summaries(missing)).map((c) => [c.oracle_id, c]));
         const allowed = (id: string) => {
           const c = cards.get(id);
           if (!c || !c.commander_legal) return false;
@@ -58,7 +55,7 @@ export function useCombosOneAway(ids: string[], identity: Set<string> | null, en
       live = false;
       clearTimeout(timer);
     };
-  }, [key, colors, enabled, supabase]);
+  }, [key, colors, enabled, api]);
 
   return state;
 }

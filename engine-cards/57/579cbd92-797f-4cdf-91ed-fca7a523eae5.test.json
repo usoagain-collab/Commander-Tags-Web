@@ -1,0 +1,198 @@
+{
+  "card": "579cbd92-797f-4cdf-91ed-fca7a523eae5",
+  "name": "Deep Analysis",
+  "tests": [
+    {
+      "name": "Deep Analysis: seat 0 targets itself and draws two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deep Analysis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deep Analysis"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "librarySize": 8
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Deep Analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deep Analysis: target opponent (seat 1) draws two",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Deep Analysis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deep Analysis"
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "handSize": 0,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Deep Analysis flashback {1}{U} and 3 life from the graveyard: draw two, then it's exiled",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Deep Analysis"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deep Analysis",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 2
+        },
+        {
+          "life": [
+            37,
+            40
+          ]
+        },
+        {
+          "zone": "exile",
+          "has": [
+            "Deep Analysis"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Deep Analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deep Analysis flashback can't be paid with one Island: rolled back, no life paid",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Deep Analysis"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Deep Analysis",
+          "via": "flashback"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Deep Analysis"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

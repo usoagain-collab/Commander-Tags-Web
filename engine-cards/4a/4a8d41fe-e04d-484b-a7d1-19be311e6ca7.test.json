@@ -1,0 +1,218 @@
+{
+  "card": "4a8d41fe-e04d-484b-a7d1-19be311e6ca7",
+  "name": "Sea Gate Restoration // Sea Gate, Reborn",
+  "tests": [
+    {
+      "name": "Sea Gate Restoration: with two other cards in hand, draw three",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sea Gate Restoration // Sea Gate, Reborn",
+              "Grizzly Bears",
+              "Hill Giant"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sea Gate Restoration"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 5
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Sea Gate Restoration"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sea Gate Restoration: no maximum hand size, 13 cards survive cleanup",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sea Gate Restoration // Sea Gate, Reborn",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears",
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sea Gate Restoration"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "handSize": 13
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 13,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "Sea Gate, Reborn: pay 3 life, enters untapped, taps for {U}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sea Gate Restoration // Sea Gate, Reborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sea Gate Restoration",
+          "face": 1
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sea Gate Restoration",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Sea Gate Restoration"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "chars": "Sea Gate Restoration",
+          "name": "Sea Gate, Reborn",
+          "types": [
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sea Gate, Reborn: don't pay, enters tapped, taps for {U} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sea Gate Restoration // Sea Gate, Reborn"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Sea Gate Restoration",
+          "face": 1
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Sea Gate Restoration"
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Sea Gate Restoration"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        }
+      ]
+    }
+  ]
+}

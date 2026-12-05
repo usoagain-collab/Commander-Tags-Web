@@ -4,10 +4,11 @@
 // cut from the text. Both open the Search panel with a Scryfall rules-text search (o:"…", the card's name as ~).
 
 import { useEffect, useRef, useState } from "react";
-import { fetchCardDetails, type CardDetails } from "@/lib/scryfall/card-details";
-import { selectionPhrase, wordingPhrases, wordingQuery } from "@/lib/search/wording";
-import { wordingPlan, type Angle, type WordingPlan } from "@/lib/search/wording-pairs";
-import type { CardSummary } from "@/lib/deck/model";
+import { fetchCardDetails, type CardDetails } from "@/core/scryfall/card-details";
+import { selectionPhrase, wordingPhrases, wordingQuery } from "@/core/search/wording";
+import { wordingPlan, type Angle, type WordingPlan } from "@/core/search/wording-pairs";
+import type { CardSummary } from "@/core/deck/model";
+import { Search } from "@/components/icons/search";
 
 const cardText = (details: CardDetails) => details.faces.map((f) => f.oracleText).join("\n");
 
@@ -40,16 +41,19 @@ export function WordingSearch({
 
   if (!details) return null;
   const phrases = wordingPhrases(cardText(details), card.name, card.type_line, 8);
-  if (!phrases.length && !selected) return null;
 
+  // The hint and the button take the same height, so the sheet doesn't shift under the mouse while selecting.
   return (
     <div className="space-y-2 text-sm">
       {selected ? (
-        <button type="button" onClick={() => onSearch(wordingQuery(selected), `cards that say “${selected}”`)} className="btn btn-gold min-h-11 w-full justify-start px-3 text-left">
+        <button type="button" onClick={() => onSearch(wordingQuery(selected), `cards that say “${selected}”`)} className="btn btn-accent min-h-11 w-full justify-start px-3 text-left">
           <span className="min-w-0 truncate">Search cards that say “{selected}”</span>
         </button>
       ) : (
-        <p className="text-xs opacity-60">Search this wording: tap a phrase, or select any text above.</p>
+        <p className="flex min-h-11 items-center rounded-lg border border-dashed border-foreground/20 px-3 text-xs opacity-75">
+          <Search size={14} aria-hidden className="mr-1.5 shrink-0" />
+          Select any words in the rules text above to find other cards that say them{phrases.length ? ", or tap a phrase below." : "."}
+        </p>
       )}
       {phrases.length > 0 && <WordingChips phrases={phrases} onSearch={(q, p) => onSearch(q, `cards that say “${p}”`)} />}
     </div>
@@ -69,7 +73,7 @@ export function WordingChips({ phrases, active, onSearch }: { phrases: string[];
             type="button"
             onClick={() => onSearch(q, p)}
             aria-pressed={on}
-            className={`min-h-11 rounded-full border px-3 text-left ${on ? "border-gold text-gold" : "border-foreground/20 hover:bg-foreground/10"}`}
+            className={`min-h-11 rounded-full border px-3 text-left ${on ? "border-accent text-accent" : "border-foreground/20 hover:bg-foreground/10"}`}
           >
             “{p}”
           </button>
@@ -108,7 +112,7 @@ export function AngleButtons({
             onClick={() => onPick(a)}
             aria-pressed={on}
             title={why[a.phrases[0]] ?? a.key}
-            className={`min-h-11 rounded-xl border px-3 py-1 text-left text-sm ${on ? "border-gold text-gold" : "border-foreground/20 hover:bg-foreground/10"}`}
+            className={`min-h-11 rounded-xl border px-3 py-1 text-left text-sm ${on ? "border-accent text-accent" : "border-foreground/20 hover:bg-foreground/10"}`}
           >
             <span className="font-medium">{a.name}</span>
             {n && (

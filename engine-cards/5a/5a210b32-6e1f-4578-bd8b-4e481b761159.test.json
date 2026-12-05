@@ -1,0 +1,183 @@
+{
+  "card": "5a210b32-6e1f-4578-bd8b-4e481b761159",
+  "name": "Izoni, Thousand-Eyed",
+  "tests": [
+    {
+      "name": "Izoni enters with Grizzly Bears, Hill Giant and a Forest in your graveyard: two 1/1 black and green Insects",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Izoni, Thousand-Eyed"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Forest",
+              "Forest",
+              "Swamp",
+              "Forest"
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {
+            "graveyard": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Izoni, Thousand-Eyed"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Insect"
+          ],
+          "count": 9
+        },
+        {
+          "chars": "Insect",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "B",
+            "G"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Izoni's {B}{G}, sacrifice Grizzly Bears: gain 1 and draw a card; Izoni itself isn't offered",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Izoni, Thousand-Eyed",
+              "Grizzly Bears",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Izoni, Thousand-Eyed",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "notChoices": [
+                "Izoni, Thousand-Eyed"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            41,
+            40
+          ]
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Izoni, Thousand-Eyed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Izoni's ability with no other creature to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Izoni, Thousand-Eyed",
+              "Swamp",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Izoni, Thousand-Eyed",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "tapped": "Swamp",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

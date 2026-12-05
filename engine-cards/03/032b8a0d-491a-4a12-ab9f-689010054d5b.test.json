@@ -1,0 +1,241 @@
+{
+  "card": "032b8a0d-491a-4a12-ab9f-689010054d5b",
+  "name": "Prismatic Vista",
+  "tests": [
+    {
+      "name": "pay 1 life, sacrifice: a basic land onto the battlefield untapped, then shuffle",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prismatic Vista"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Mountain",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Prismatic Vista",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "life": [
+                39,
+                40
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Prismatic Vista"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Mountain",
+                "Island"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mountain"
+          ],
+          "count": 1
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "finding nothing is allowed (no basic in the library)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prismatic Vista"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Prismatic Vista",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "life": [
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it has no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prismatic Vista"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Prismatic Vista"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "{T} is part of the cost: an already tapped one can't be activated",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Prismatic Vista",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Prismatic Vista",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Prismatic Vista"
+          ]
+        },
+        {
+          "life": 40
+        }
+      ]
+    },
+    {
+      "name": "activating it taps it: it's in the graveyard and the life is paid",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prismatic Vista"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Prismatic Vista",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Prismatic Vista"
+              ]
+            },
+            {
+              "life": 39
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Prismatic Vista"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "card": "690c7f8e-fea2-4920-afa7-02ff120701a1",
+  "name": "Spinerock Knoll",
+  "tests": [
+    {
+      "name": "Spinerock Knoll enters tapped; hideaway 4 exiles one of the top four, the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spinerock Knoll"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Spinerock Knoll"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Spinerock Knoll"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Hill Giant",
+                "Forest",
+                "Island",
+                "Swamp"
+              ],
+              "notChoices": [
+                "Mountain",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 5
+        },
+        {
+          "top": [
+            "Mountain",
+            "Plains"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Spinerock Knoll taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Spinerock Knoll"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Spinerock Knoll",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Spinerock Knoll"
+        }
+      ]
+    },
+    {
+      "name": "Spinerock Knoll: without 7 damage to an opponent this turn, the exiled card stays exiled",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spinerock Knoll"
+            ],
+            "battlefield": [
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Spinerock Knoll"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Spinerock Knoll",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Spinerock Knoll"
+        }
+      ]
+    },
+    {
+      "name": "Spinerock Knoll: after an opponent took 7 combat damage, play the exiled card for free",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Spinerock Knoll"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Big Colossus"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Spinerock Knoll"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Big Colossus": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": 33,
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "activate": "Spinerock Knoll",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "tapped": "Mountain"
+        }
+      ]
+    },
+    {
+      "name": "Spinerock Knoll: a tapped one can't use its {R} ability",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Spinerock Knoll",
+                "tapped": true
+              },
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Spinerock Knoll",
+            "ability": 0
+          }
+        }
+      ]
+    }
+  ]
+}

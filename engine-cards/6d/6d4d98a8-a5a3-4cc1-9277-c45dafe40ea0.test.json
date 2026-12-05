@@ -1,0 +1,162 @@
+{
+  "card": "6d4d98a8-a5a3-4cc1-9277-c45dafe40ea0",
+  "name": "Zookeeper Mechan",
+  "tests": [
+    {
+      "name": "Zookeeper Mechan taps for {R}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zookeeper Mechan"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Zookeeper Mechan"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          }
+        },
+        {
+          "tapped": "Zookeeper Mechan"
+        }
+      ]
+    },
+    {
+      "name": "Zookeeper Mechan's mana ability is refused while it's tapped",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Zookeeper Mechan",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "mana": "Zookeeper Mechan"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zookeeper Mechan {6}{R}: your Grizzly Bears gets +4/+0; seat 1's Hill Giant isn't a legal target",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zookeeper Mechan",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zookeeper Mechan",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears",
+                "Zookeeper Mechan"
+              ],
+              "notChoices": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 6,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Zookeeper Mechan {6}{R} can't be paid with six mana (five Mountains and itself): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Zookeeper Mechan",
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Zookeeper Mechan",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    }
+  ]
+}

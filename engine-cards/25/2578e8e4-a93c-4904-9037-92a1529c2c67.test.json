@@ -1,0 +1,237 @@
+{
+  "card": "2578e8e4-a93c-4904-9037-92a1529c2c67",
+  "name": "Hoard Hauler",
+  "tests": [
+    {
+      "name": "Hoard Hauler crewed by Hill Giant hits seat 1 for 5; seat 1 controls two artifacts (Trinket, Ornithopter): two Treasures for you",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hoard Hauler",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Ornithopter",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hoard Hauler",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "crew"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Hoard Hauler",
+              "types": [
+                "Artifact",
+                "Creature"
+              ],
+              "power": 5,
+              "toughness": 5
+            },
+            {
+              "tapped": "Hill Giant"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hoard Hauler": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Treasure"
+          ],
+          "count": 4
+        },
+        {
+          "event": "tokenCreated",
+          "times": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Hoard Hauler's trample: blocked by Savannah Lions, 4 tramples over; seat 1 has no artifacts so no Treasure",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hoard Hauler",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Hoard Hauler",
+          "ability": 0
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hoard Hauler": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Savannah Lions",
+              "Hoard Hauler@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hoard Hauler",
+          "has": [
+            "trample"
+          ]
+        },
+        {
+          "life": [
+            40,
+            36
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hoard Hauler: crew 3 can't be paid by Grizzly Bears (power 2) alone; uncrewed it isn't a creature",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hoard Hauler",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Hoard Hauler",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "chars": "Hoard Hauler",
+          "types": [
+            "Artifact"
+          ],
+          "notTypes": [
+            "Creature"
+          ]
+        }
+      ]
+    }
+  ]
+}

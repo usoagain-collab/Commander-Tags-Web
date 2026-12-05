@@ -1,0 +1,224 @@
+{
+  "card": "18a5e71e-eb75-4ac7-bedd-2220aaa24f78",
+  "name": "Valkyrie Harbinger",
+  "tests": [
+    {
+      "name": "Valkyrie Harbinger: lifelink gains 4 in combat, then at your end step a 4/4 flying, vigilant Angel token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valkyrie Harbinger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Valkyrie Harbinger": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "check": [
+            {
+              "life": [
+                44,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel",
+            "Valkyrie Harbinger"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Angel",
+          "power": 4,
+          "toughness": 4
+        },
+        {
+          "keywords": "Angel",
+          "has": [
+            "flying",
+            "vigilance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valkyrie Harbinger: no life gained, no Angel at end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valkyrie Harbinger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Valkyrie Harbinger: gaining 4 by blocking on the opponent's turn makes an Angel at their end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valkyrie Harbinger"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hill Giant": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Valkyrie Harbinger",
+              "Hill Giant"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            44,
+            40
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Angel"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valkyrie Harbinger has flying and lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Valkyrie Harbinger"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [],
+      "expect": [
+        {
+          "keywords": "Valkyrie Harbinger",
+          "has": [
+            "flying",
+            "lifelink"
+          ]
+        },
+        {
+          "chars": "Valkyrie Harbinger",
+          "power": 4,
+          "toughness": 5
+        }
+      ]
+    }
+  ]
+}

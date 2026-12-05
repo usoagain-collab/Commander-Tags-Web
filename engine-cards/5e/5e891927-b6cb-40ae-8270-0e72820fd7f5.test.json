@@ -1,0 +1,226 @@
+{
+  "card": "5e891927-b6cb-40ae-8270-0e72820fd7f5",
+  "name": "Reinforced Ronin",
+  "tests": [
+    {
+      "name": "Reinforced Ronin has haste: cast this turn, it attacks for 2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reinforced Ronin"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reinforced Ronin"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Reinforced Ronin": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "keywords": "Reinforced Ronin",
+          "has": [
+            "haste"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reinforced Ronin returns to its owner's hand at your end step; seat 1's Ronin doesn't return at seat 0's end step",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Reinforced Ronin"
+            ]
+          },
+          {
+            "battlefield": [
+              "Reinforced Ronin"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Reinforced Ronin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Reinforced Ronin"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Reinforced Ronin"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Reinforced Ronin channel {1}{R}, discard it: draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reinforced Ronin"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reinforced Ronin",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Reinforced Ronin"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Reinforced Ronin"
+          ]
+        },
+        {
+          "librarySize": 9
+        }
+      ]
+    },
+    {
+      "name": "Reinforced Ronin channel can't be paid with one Mountain: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reinforced Ronin"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Reinforced Ronin",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Reinforced Ronin"
+          ]
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

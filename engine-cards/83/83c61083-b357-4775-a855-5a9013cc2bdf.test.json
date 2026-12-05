@@ -1,0 +1,187 @@
+{
+  "card": "83c61083-b357-4775-a855-5a9013cc2bdf",
+  "name": "Verdant Kraken",
+  "tests": [
+    {
+      "name": "Verdant Kraken: at your upkeep, a 3/3 green Forest Tentacle land creature token; it's summoning sick this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Verdant Kraken"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "refused": {
+            "mana": "Forest Tentacle"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Forest Tentacle",
+          "power": 3,
+          "toughness": 3,
+          "types": [
+            "Land",
+            "Creature"
+          ],
+          "subtypes": [
+            "Forest",
+            "Tentacle"
+          ],
+          "colors": [
+            "G"
+          ],
+          "controller": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Verdant Kraken: at seat 1's upkeep you (not seat 1) get the token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Verdant Kraken"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Forest Tentacle"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Verdant Kraken: a token made in seat 1's upkeep is still sick in seat 1's turn, but taps for {G} in your next upkeep",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Verdant Kraken"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "end"
+          }
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "mana": "Forest Tentacle"
+          },
+          "seat": 0
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "upkeep"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "mana": "Forest Tentacle"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Forest Tentacle"
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "card": "4df579df-fdbb-418a-af2d-709e140ee569",
+  "name": "Forge Anew",
+  "tests": [
+    {
+      "name": "Forge Anew enters: return Colossus Hammer from your graveyard to the battlefield (not a creature card)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Forge Anew"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "graveyard": [
+              "Colossus Hammer",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "graveyard": [
+              "Lightning Greaves"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Forge Anew"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Colossus Hammer"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Colossus Hammer"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Colossus Hammer"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Greaves"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forge Anew: the first equip this turn (Colossus Hammer, equip {8}) costs {0}; the second one is rolled back with no mana",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forge Anew",
+              "Colossus Hammer",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Colossus Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Colossus Hammer",
+              "to": "Grizzly Bears"
+            }
+          ]
+        },
+        {
+          "activate": "Colossus Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Colossus Hammer",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Forge Anew: equip at instant speed on your turn (Lightning Greaves at the beginning of combat)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forge Anew",
+              "Lightning Greaves",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "activate": "Lightning Greaves",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lightning Greaves",
+          "to": "Grizzly Bears"
+        }
+      ]
+    },
+    {
+      "name": "Forge Anew: equip still only as a sorcery on an opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forge Anew",
+              "Lightning Greaves",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "activate": "Lightning Greaves",
+            "ability": 0
+          },
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Lightning Greaves",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Forge Anew: the free equip comes back on your next turn (Colossus Hammer moves to Hill Giant for {0})",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Forge Anew",
+              "Colossus Hammer",
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Colossus Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "activate": "Colossus Hammer",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "attached": "Colossus Hammer",
+          "to": "Hill Giant"
+        }
+      ]
+    }
+  ]
+}

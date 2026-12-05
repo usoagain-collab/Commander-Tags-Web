@@ -1,0 +1,167 @@
+{
+  "card": "9e500094-c430-4c10-89cc-97f4f18b08bc",
+  "name": "Magewright's Stone",
+  "tests": [
+    {
+      "name": "Magewright's Stone {1},{T}: untap tapped Royal Assassin (it has a {T} ability)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magewright's Stone",
+              "Island",
+              {
+                "card": "Royal Assassin",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magewright's Stone",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Royal Assassin"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Royal Assassin",
+          "is": false
+        },
+        {
+          "tapped": "Magewright's Stone"
+        }
+      ]
+    },
+    {
+      "name": "Magewright's Stone targets only creatures with a {T} ability: Royal Assassin and Llanowar Elves yes, Grizzly Bears no",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magewright's Stone",
+              "Island",
+              {
+                "card": "Royal Assassin",
+                "tapped": true
+              },
+              {
+                "card": "Llanowar Elves",
+                "tapped": true
+              },
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magewright's Stone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "decision": "chooseTargets"
+        },
+        {
+          "choices": [
+            "Royal Assassin",
+            "Llanowar Elves"
+          ],
+          "notChoices": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magewright's Stone: tapped, its ability is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Magewright's Stone",
+                "tapped": true
+              },
+              "Island",
+              {
+                "card": "Royal Assassin",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Magewright's Stone",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Royal Assassin"
+        }
+      ]
+    },
+    {
+      "name": "Magewright's Stone: {1} can't be paid with no lands (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Magewright's Stone",
+              {
+                "card": "Royal Assassin",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Magewright's Stone",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Royal Assassin"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Royal Assassin"
+        },
+        {
+          "tapped": "Magewright's Stone",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

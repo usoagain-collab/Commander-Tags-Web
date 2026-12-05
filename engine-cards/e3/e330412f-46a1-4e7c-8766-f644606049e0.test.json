@@ -1,0 +1,157 @@
+{
+  "card": "e330412f-46a1-4e7c-8766-f644606049e0",
+  "name": "Into the Pit",
+  "tests": [
+    {
+      "name": "Into the Pit: cast Grizzly Bears from the top of your library by sacrificing Trinket (a land isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Into the Pit",
+              "Forest",
+              "Forest",
+              "Trinket"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket",
+                "Into the Pit"
+              ],
+              "notChoices": [
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Into the Pit"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Into the Pit: it can sacrifice itself to cast Slow Thought from the top of the library",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Into the Pit",
+              "Swamp",
+              "Swamp"
+            ],
+            "library": [
+              "Slow Thought",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Slow Thought"
+        },
+        {
+          "choose": [
+            "Into the Pit"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Into the Pit",
+            "Slow Thought"
+          ]
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Into the Pit only allows casting spells: a Forest on top can't be played",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Into the Pit"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "play": "Forest"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Forest"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

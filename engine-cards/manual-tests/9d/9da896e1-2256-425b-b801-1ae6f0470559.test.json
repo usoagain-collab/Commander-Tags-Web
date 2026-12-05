@@ -1,0 +1,175 @@
+{
+  "card": "9da896e1-2256-425b-b801-1ae6f0470559",
+  "name": "Omnath, Locus of Mana",
+  "tests": [
+    {
+      "name": "Omnath gets +1/+1 for each unspent green mana: two Forests tapped make it 3/3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omnath, Locus of Mana",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "chars": "Omnath, Locus of Mana",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Omnath: green mana stays as the step ends, red mana empties (Forest + Mountain, then to beginning of combat)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omnath, Locus of Mana",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Mountain"
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "R": 0
+          }
+        },
+        {
+          "chars": "Omnath, Locus of Mana",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Omnath: green mana stays into the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Omnath, Locus of Mana",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 2
+          }
+        },
+        {
+          "chars": "Omnath, Locus of Mana",
+          "power": 3,
+          "toughness": 3
+        }
+      ]
+    },
+    {
+      "name": "Omnath: spending one of two green mana on Elvish Scout leaves it 2/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Elvish Scout"
+            ],
+            "battlefield": [
+              "Omnath, Locus of Mana",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Elvish Scout"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "chars": "Omnath, Locus of Mana",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        }
+      ]
+    }
+  ]
+}

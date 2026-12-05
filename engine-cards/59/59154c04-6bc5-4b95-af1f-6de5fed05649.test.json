@@ -1,0 +1,184 @@
+{
+  "card": "59154c04-6bc5-4b95-af1f-6de5fed05649",
+  "name": "Legolas's Quick Reflexes",
+  "tests": [
+    {
+      "name": "Legolas's Quick Reflexes untaps the tapped Grizzly Bears and gives it reach and hexproof",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legolas's Quick Reflexes"
+            ],
+            "battlefield": [
+              "Forest",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Legolas's Quick Reflexes"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "has": [
+            "reach",
+            "hexproof"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legolas's Quick Reflexes has split second: the opponent can't cast Lightning Bolt in response, but can tap Mountain for mana",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legolas's Quick Reflexes"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Legolas's Quick Reflexes"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Lightning Bolt",
+            "seat": 1
+          }
+        },
+        {
+          "mana": "Mountain",
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "R": 1
+          },
+          "seat": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Legolas's Quick Reflexes: when Grizzly Bears becomes tapped by attacking it deals 2 damage to the opponent's Savannah Lions",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Legolas's Quick Reflexes"
+            ],
+            "battlefield": [
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Legolas's Quick Reflexes"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Savannah Lions@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    }
+  ]
+}

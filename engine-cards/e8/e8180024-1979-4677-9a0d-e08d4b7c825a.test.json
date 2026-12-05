@@ -1,0 +1,283 @@
+{
+  "card": "e8180024-1979-4677-9a0d-e08d4b7c825a",
+  "name": "Hazel's Brewmaster",
+  "tests": [
+    {
+      "name": "Hazel's Brewmaster enters: exiles Llanowar Elves from a graveyard, makes a Food that taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hazel's Brewmaster"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "graveyard": [
+              "Llanowar Elves"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hazel's Brewmaster"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Llanowar Elves@1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Llanowar Elves"
+              ]
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Food",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Food"
+        },
+        {
+          "keywords": "Hazel's Brewmaster",
+          "has": [
+            "menace"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hazel's Brewmaster: up to one target, none chosen: still a Food; a noncreature card (Mind Stone) exiled gives the Food no ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hazel's Brewmaster"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hazel's Brewmaster"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": []
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Food"
+              ]
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Mind Stone"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "Hazel's Brewmaster: exiling Mind Stone (not a creature card) gives Food no mana ability",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Hazel's Brewmaster"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "graveyard": [
+              "Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Hazel's Brewmaster"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Mind Stone"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Mind Stone"
+              ]
+            }
+          ]
+        },
+        {
+          "refused": {
+            "mana": "Food",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        },
+        {
+          "tapped": "Food",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Hazel's Brewmaster attacks: exiles Grizzly Bears from the opponent's graveyard and makes a Food",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Hazel's Brewmaster"
+            ]
+          },
+          {
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Hazel's Brewmaster": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseTargets"
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears@1"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "count": 0
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Food"
+          ]
+        }
+      ]
+    }
+  ]
+}

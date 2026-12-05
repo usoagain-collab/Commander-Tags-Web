@@ -1,0 +1,302 @@
+{
+  "card": "b175e826-09e8-4fae-9f2e-b902f95b282d",
+  "name": "The Mind Stone",
+  "tests": [
+    {
+      "name": "The Mind Stone: indestructible, {T}: add {W}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mind Stone"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "The Mind Stone"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "tapped": "The Mind Stone"
+        },
+        {
+          "keywords": "The Mind Stone",
+          "has": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Mind Stone: indestructible, the opponent's Disenchant doesn't destroy it",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mind Stone"
+            ]
+          },
+          {
+            "hand": [
+              "Disenchant"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "cast": "Disenchant",
+          "seat": 1
+        },
+        {
+          "targets": [
+            "The Mind Stone"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "The Mind Stone"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Disenchant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Mind Stone: harnessed, at your end step it blinks your tapped Grizzly Bears (returns untapped, counters gone); not itself, lands or the opponent's Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mind Stone",
+              {
+                "card": "Grizzly Bears",
+                "tapped": true,
+                "counters": {
+                  "+1/+1": 2
+                }
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Mind Stone",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "The Mind Stone"
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "step": "end"
+              }
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "The Mind Stone",
+                "Plains",
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears",
+          "is": false
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "The Mind Stone: not harnessed, no end step trigger",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mind Stone",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Mind Stone: harness costs {5}{W}; five Plains aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Mind Stone",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Mind Stone",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Mind Stone",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "The Mind Stone: tapped, harness is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "The Mind Stone",
+                "tapped": true
+              },
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "The Mind Stone",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Plains",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

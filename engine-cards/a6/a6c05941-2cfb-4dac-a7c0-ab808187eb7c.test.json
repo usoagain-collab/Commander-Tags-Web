@@ -1,0 +1,236 @@
+{
+  "card": "a6c05941-2cfb-4dac-a7c0-ab808187eb7c",
+  "name": "Liliana Vess",
+  "tests": [
+    {
+      "name": "Liliana Vess +1: seat 1 discards a card (Grizzly Bears); loyalty 6; a second activation this turn is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liliana Vess"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana Vess",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "player:1"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "refused": {
+            "activate": "Liliana Vess",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        },
+        {
+          "counters": "Liliana Vess",
+          "kind": "loyalty",
+          "is": 6
+        }
+      ]
+    },
+    {
+      "name": "Liliana Vess -2: search for Hill Giant, shuffle, put it on top; loyalty 3",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liliana Vess"
+            ],
+            "library": [
+              "Island",
+              "Hill Giant",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana Vess",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "counters": "Liliana Vess",
+          "kind": "loyalty",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "name": "Liliana Vess -8: creature cards from all graveyards come under your control; Slow Thought stays; Liliana dies at 0",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Liliana Vess",
+                "counters": {
+                  "loyalty": 8
+                }
+              }
+            ],
+            "graveyard": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana Vess",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Slow Thought",
+            "Liliana Vess"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Forest"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "Liliana Vess -8 needs 8 loyalty: with 5 it is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liliana Vess"
+            ],
+            "graveyard": [
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "refused": {
+            "activate": "Liliana Vess",
+            "ability": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Liliana Vess",
+          "kind": "loyalty",
+          "is": 5
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

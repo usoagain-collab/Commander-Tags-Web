@@ -1,0 +1,218 @@
+{
+  "card": "420c6dcf-966d-4a4c-a0ef-23037ab8b325",
+  "name": "Neoform",
+  "tests": [
+    {
+      "name": "Neoform sacrificing Grizzly Bears (mana value 2): finds Dusk Imp (mana value 3) and it enters with a +1/+1 counter",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Neoform"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Hill Giant",
+              "Dusk Imp",
+              "Elvish Scout",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Neoform"
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Dusk Imp"
+              ],
+              "notChoices": [
+                "Hill Giant",
+                "Elvish Scout",
+                "Island"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Dusk Imp"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Dusk Imp"
+          ]
+        },
+        {
+          "counters": "Dusk Imp",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Dusk Imp",
+          "power": 3,
+          "toughness": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Neoform"
+          ]
+        },
+        {
+          "librarySize": 3
+        }
+      ]
+    },
+    {
+      "name": "Neoform sacrificing Ornithopter (mana value 0) finds a mana value 1 creature (Elvish Scout)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Neoform"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island",
+              "Ornithopter"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Elvish Scout"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Neoform"
+        },
+        {
+          "choose": [
+            "Ornithopter"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Elvish Scout"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Elvish Scout"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Elvish Scout"
+          ]
+        },
+        {
+          "chars": "Elvish Scout",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neoform with no creature to sacrifice is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Neoform"
+            ],
+            "battlefield": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Neoform"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Neoform"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

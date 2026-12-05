@@ -1,0 +1,331 @@
+{
+  "card": "f89d093d-c815-4df7-a348-2005aa227586",
+  "name": "Planetarium of Wan Shi Tong",
+  "tests": [
+    {
+      "name": "Planetarium of Wan Shi Tong {1},{T}: scry 2 keeping Hill Giant on top, then cast Hill Giant without paying its mana cost",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planetarium of Wan Shi Tong",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planetarium of Wan Shi Tong",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "scry"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "tapped": "Planetarium of Wan Shi Tong"
+        },
+        {
+          "tapped": "Island"
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Forest",
+            "Mountain"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Planetarium of Wan Shi Tong: decline to cast the top card; Hill Giant stays on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planetarium of Wan Shi Tong",
+              "Island"
+            ],
+            "library": [
+              "Hill Giant",
+              "Forest",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planetarium of Wan Shi Tong",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Hill Giant",
+              "Forest"
+            ]
+          }
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Hill Giant",
+            "Forest",
+            "Mountain"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Planetarium of Wan Shi Tong: only once each turn; the first Opt's scry casts Hill Giant free, the second Opt's scry casts nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Opt",
+              "Opt"
+            ],
+            "battlefield": [
+              "Planetarium of Wan Shi Tong",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions",
+              "Big Colossus",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Grizzly Bears"
+            ]
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "hand",
+              "seat": 0,
+              "has": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Hill Giant"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Opt"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Savannah Lions"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "top": [
+            "Big Colossus"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Savannah Lions"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Planetarium of Wan Shi Tong: a land on top (Forest) can't be cast, so it stays there; a tapped Planetarium is refused",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Planetarium of Wan Shi Tong",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Forest",
+              "Hill Giant"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Planetarium of Wan Shi Tong",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "arrange": {
+            "top": [
+              "Forest",
+              "Hill Giant"
+            ]
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        },
+        {
+          "refused": {
+            "activate": "Planetarium of Wan Shi Tong",
+            "ability": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "top": [
+            "Forest",
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Forest"
+          ]
+        },
+        {
+          "handSize": 0
+        }
+      ]
+    }
+  ]
+}

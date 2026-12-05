@@ -1,0 +1,315 @@
+{
+  "card": "ad01df89-29fe-44c7-a133-91425f8ff09c",
+  "name": "Fake Your Own Death",
+  "tests": [
+    {
+      "name": "Fake Your Own Death on your Grizzly Bears: 4/2; Pongify destroys it, it returns tapped and you get a Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fake Your Own Death",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fake Your Own Death"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 4,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Treasure",
+            "Ape"
+          ]
+        },
+        {
+          "tapped": "Grizzly Bears"
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2,
+          "controller": 0
+        },
+        {
+          "chars": "Treasure",
+          "types": [
+            "Artifact"
+          ],
+          "subtypes": [
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fake Your Own Death on seat 1's Hill Giant: it returns under its owner's (seat 1) control, and the trigger's controller (seat 1, not the caster) gets the Treasure",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fake Your Own Death",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Island"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fake Your Own Death"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant",
+            "Ape",
+            "Treasure"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Treasure"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "controller": 1,
+          "power": 3
+        },
+        {
+          "tapped": "Hill Giant"
+        }
+      ]
+    },
+    {
+      "name": "Fake Your Own Death lasts until end of turn: next turn Grizzly Bears is 2/2 again and, destroyed, stays in the graveyard (no Treasure)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fake Your Own Death",
+              "Pongify"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fake Your Own Death"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Pongify"
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Fake Your Own Death",
+            "Pongify"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Grizzly Bears",
+            "Treasure"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Fake Your Own Death: only creatures can be targeted (Trinket isn't offered)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Fake Your Own Death"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Trinket",
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Fake Your Own Death"
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Grizzly Bears"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Forest"
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnchoredPopover, useAnchoredPopover } from "@/components/anchored-popover";
-import { createClient } from "@/lib/supabase/client";
-import { rankTags } from "@/lib/search/query";
-import { roleNameFromLabel, roleStatus, statusText, type CustomRole } from "@/lib/tags/role-settings";
-import type { ResolvedRole } from "@/lib/tags/roles";
-import type { TagTree } from "@/lib/tags/tree";
-import { roleColor } from "@/lib/tags/pretty";
+import { useState } from "react";
+import { roleStatus, statusText, type CustomRole } from "@/core/tags/role-settings";
+import type { ResolvedRole } from "@/core/tags/roles";
+import type { TagTree } from "@/core/tags/tree";
+import { roleColor } from "@/core/tags/pretty";
+import { Check } from "@/components/icons/check";
+import { DnaIcon } from "@/components/icons/dna";
+import { Mountain } from "@/components/icons/mountain";
+import { X } from "@/components/icons/x";
 import { useDragReorder } from "@/lib/ui/use-drag-reorder";
+import { InfoTip, AddRole } from "./role-parts";
 
 type Props = {
   roles: ResolvedRole[];
@@ -59,7 +61,8 @@ export function RoleProfile(props: Props) {
   const reorder = useDragReorder("role", roles.map((r) => r.key), props.onReorder, adjust);
 
   return (
-    <div className="space-y-3" data-tour="roles">
+    // While editing, an accent frame and an accent Done (top and bottom) say so, so nobody forgets the mode is on.
+    <div className={`space-y-3 ${adjust ? "-m-2 rounded-lg p-2 ring-1 ring-accent/70" : ""}`} data-tour="roles">
       {(!props.hideTitle || !readOnly) && (
         <div className="flex items-baseline justify-between gap-2">
           {!props.hideTitle ? <h2 className="display text-lg">What this deck needs</h2> : <span />}
@@ -69,14 +72,14 @@ export function RoleProfile(props: Props) {
               onClick={() => props.onEditing(!adjust)}
               aria-expanded={adjust}
               title="Change targets, hide roles, and drag roles and top tags into your own order"
-              className="min-h-8 shrink-0 text-[13px] underline opacity-80 hover:opacity-100"
+              className={adjust ? "btn-accent min-h-8 shrink-0 rounded-md px-3 text-[13px]" : "min-h-8 shrink-0 text-[13px] underline opacity-80 hover:opacity-100"}
             >
-              {adjust ? "Done" : "Edit targets"}
+              {adjust ? "Done editing" : "Edit targets"}
             </button>
           )}
         </div>
       )}
-      {adjust && <p className="text-xs opacity-75">Drag a role or a top tag to move it. Your order is used in all your decks.</p>}
+      {adjust && <p className="text-xs text-accent">Editing targets. Drag a role or a top tag to move it; your order is used in all your decks.</p>}
       {roles.length === 0 && <p className="text-sm opacity-60">Loading roles…</p>}
       <ul className="space-y-3">
         {roles.map((r) => {
@@ -85,7 +88,7 @@ export function RoleProfile(props: Props) {
           const max = r.land ? 50 : 30; // David, Oct 19, 2026
           const active = props.highlight === `role:${r.key}`;
           return (
-            <li key={r.key} {...reorder.rowProps(r.key)} className={`relative rounded ${reorder.dragging === r.key ? "bg-foreground/10 ring-1 ring-gold" : ""}`}>
+            <li key={r.key} {...reorder.rowProps(r.key)} className={`relative rounded ${reorder.dragging === r.key ? "bg-foreground/10 ring-1 ring-accent" : ""}`}>
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="flex min-w-0 items-center gap-0.5">
                   <span aria-hidden className="mr-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: roleColor(r.name) }} />
@@ -106,9 +109,10 @@ export function RoleProfile(props: Props) {
                       type="button"
                       onClick={props.onBuildLands}
                       title={props.buildLandsAbout}
-                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-gold hover:opacity-100"
+                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-accent hover:opacity-100"
                     >
-                      ⛰ Auto build
+                      <Mountain size={14} aria-hidden className="mr-1" />
+                      Auto build
                     </button>
                   )}
                   {props.onSuggest && (
@@ -117,9 +121,10 @@ export function RoleProfile(props: Props) {
                       onClick={() => props.onSuggest!(r.key)}
                       aria-label={`Suggest cards for ${r.name}`}
                       title={`Suggest cards for ${r.name}`}
-                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-gold hover:opacity-100"
+                      className="flex min-h-8 items-center rounded px-1.5 text-[13px] opacity-85 hover:bg-foreground/10 hover:text-accent hover:opacity-100"
                     >
-                      ✦ Suggest
+                      <DnaIcon size={14} className="mr-1" />
+                      Suggest
                     </button>
                   )}
                 </span>
@@ -131,7 +136,7 @@ export function RoleProfile(props: Props) {
                 <span>
                   {count} of {r.target}
                 </span>
-                <span className={TEXT[status]}>{status === "over" ? `${count - r.target} over` : status === "met" ? "✓ on target" : statusText(count, r.target)}</span>
+                <span className={TEXT[status]}>{status === "over" ? `${count - r.target} over` : status === "met" ? <><Check size={13} aria-hidden className="inline-block align-[-2px]" /> on target</> : statusText(count, r.target)}</span>
               </p>
               {!readOnly && adjust && (
                 <div className="mt-1 flex items-center gap-2">
@@ -151,7 +156,7 @@ export function RoleProfile(props: Props) {
                     value={r.target}
                     onChange={(e) => props.onTarget(r.key, Number(e.target.value))}
                     aria-label={`${r.name} target`}
-                    className="h-8 min-w-0 flex-1 accent-gold"
+                    className="h-8 min-w-0 flex-1 accent-accent"
                   />
                   {r.custom && (
                     <button
@@ -161,7 +166,7 @@ export function RoleProfile(props: Props) {
                       title="Remove this role"
                       className="min-h-8 min-w-8 rounded border border-foreground/15 text-xs text-red-400"
                     >
-                      ✕
+                      <X size={14} aria-hidden className="mx-auto" />
                     </button>
                   )}
                 </div>
@@ -235,6 +240,9 @@ export function RoleProfile(props: Props) {
               {message}
             </p>
           )}
+          <button type="button" onClick={() => props.onEditing(false)} className="btn-accent min-h-9 w-full rounded-md text-sm">
+            Done editing
+          </button>
         </div>
       )}
     </div>
@@ -316,188 +324,6 @@ export function RoleRail({
           </ul>
         </div>
       )}
-    </div>
-  );
-}
-
-/** "a", "a or b", "a, b or c" */
-const orList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`);
-
-/**
- * The ⓘ next to a role: what it counts and which tags it uses. Hover on desktop; tap on a phone (there's no
- * hover there). The tap area is 32px even though the icon is small (CLAUDE.md: Mobile matters). The text is an
- * AnchoredPopover so the scrolling role column can't clip it.
- */
-function InfoTip({ role, tree }: { role: ResolvedRole; tree: TagTree | null }) {
-  const button = useRef<HTMLButtonElement>(null);
-  const { pos, open, show, hide } = useAnchoredPopover(256, 180);
-  const id = `role-info-${role.key}`;
-  const label = (s: string) => tree?.label(s) ?? s;
-
-  const roots = (role.slugs ?? []).filter((s) => tree?.has(s) ?? true);
-  const subtags = role.tagSet ? [...role.tagSet].filter((s) => !roots.includes(s)) : [];
-  const examples = tree
-    ? [...subtags].sort((a, b) => (tree.info(b)?.size ?? 0) - (tree.info(a)?.size ?? 0)).slice(0, 4).map(label)
-    : [];
-  const about = role.about ?? (role.custom ? `A role you made from the ${label(roots[0] ?? "")} tag.` : "");
-
-  return (
-    <>
-      <button
-        ref={button}
-        type="button"
-        aria-label={`How ${role.name} is counted`}
-        aria-expanded={open}
-        aria-controls={id}
-        onPointerEnter={(e) => e.pointerType === "mouse" && show(button.current)}
-        onPointerLeave={(e) => e.pointerType === "mouse" && hide()}
-        onClick={() => (open ? hide() : show(button.current))}
-        onBlur={hide}
-        onKeyDown={(e) => e.key === "Escape" && hide()}
-        className="flex h-8 w-8 shrink-0 items-center justify-center"
-      >
-        <span
-          aria-hidden
-          className="flex h-4 w-4 items-center justify-center rounded-full border border-foreground/60 text-[11px] font-semibold italic leading-none"
-        >
-          i
-        </span>
-      </button>
-      <AnchoredPopover pos={pos} id={id}>
-        {about && <span className="block">{about}</span>}
-        {!role.land && roots.length > 0 && (
-          <span className="mt-2 block opacity-80">
-            Counts cards tagged <strong>{orList(roots.map(label))}</strong> on Scryfall Tagger
-            {subtags.length > 0 && (
-              <>
-                , plus the {subtags.length} tag{subtags.length === 1 ? "" : "s"} under {roots.length === 1 ? "it" : "them"}
-                {examples.length > 0 && <> (such as {examples.join(", ")})</>}
-              </>
-            )}
-            .
-          </span>
-        )}
-        {role.exclude && (
-          <span className="mt-2 block opacity-80">
-            Cards that are also {role.exclude === "wipes" ? "board wipes" : role.exclude} don&apos;t count here.
-          </span>
-        )}
-      </AnchoredPopover>
-    </>
-  );
-}
-
-type Tag = { slug: string; label: string; size: number; description: string | null };
-
-/** Pick any oracle tag, name the role, set a target: e.g. "Sac outlets: 6" (spec). */
-export function AddRole({ existing, onAdd, onCancel }: { existing: string[]; onAdd: (r: CustomRole) => void; onCancel: () => void }) {
-  const supabase = useMemo(() => createClient(), []);
-  const [text, setText] = useState("");
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [picked, setPicked] = useState<Tag | null>(null);
-  const [name, setName] = useState("");
-  const [target, setTarget] = useState(5);
-  const latest = useRef(0);
-
-  useEffect(() => {
-    const q = text.trim().toLowerCase().replace(/\s+/g, "-");
-    if (picked || q.length < 2) {
-      setTags([]);
-      return;
-    }
-    const id = ++latest.current;
-    const timer = setTimeout(async () => {
-      const { data } = await supabase
-        .from("tags")
-        .select("slug, label, size, description")
-        .eq("kind", "oracle")
-        .ilike("slug", `%${q.replace(/[^a-z0-9-]/g, "")}%`)
-        .order("size", { ascending: false })
-        .limit(40);
-      if (id === latest.current) setTags(rankTags((data ?? []) as Tag[], q).slice(0, 8));
-    }, 120);
-    return () => clearTimeout(timer);
-  }, [text, picked, supabase]);
-
-  const duplicate = picked ? existing.includes(`c:${picked.slug}`) : false;
-
-  return (
-    <div className="space-y-2 rounded-md border border-foreground/15 p-2 text-sm">
-      {!picked ? (
-        <>
-          <input
-            autoFocus
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Search tags, e.g. sacrifice outlet"
-            aria-label="Search tags for the new role"
-            className="min-h-9 w-full rounded border border-foreground/20 bg-transparent px-2"
-          />
-          {tags.length > 0 && (
-            <ul className="max-h-56 overflow-auto">
-              {tags.map((t) => (
-                <li key={t.slug}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPicked(t);
-                      setName(roleNameFromLabel(t.label));
-                    }}
-                    title={t.description ?? undefined}
-                    className="flex min-h-9 w-full items-center justify-between gap-2 rounded px-2 text-left hover:bg-foreground/10"
-                  >
-                    <span className="truncate font-mono text-xs">{t.slug}</span>
-                    <span className="shrink-0 text-xs opacity-60">{t.size.toLocaleString()}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      ) : (
-        <>
-          <p className="text-xs opacity-70">
-            Tag: <span className="font-mono">{picked.slug}</span> and everything under it{" "}
-            <button type="button" onClick={() => setPicked(null)} className="underline">
-              change
-            </button>
-          </p>
-          <label className="block">
-            <span className="text-xs opacity-70">Role name</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={40}
-              className="min-h-9 w-full rounded border border-foreground/20 bg-transparent px-2"
-            />
-          </label>
-          <label className="flex items-center gap-2">
-            <span className="text-xs opacity-70">Target</span>
-            <input
-              type="number"
-              min={0}
-              max={99}
-              value={target}
-              onChange={(e) => setTarget(Math.max(0, Math.min(99, Number(e.target.value) || 0)))}
-              className="min-h-9 w-20 rounded border border-foreground/20 bg-transparent px-2"
-            />
-          </label>
-          {duplicate && <p className="text-xs text-amber-700 dark:text-amber-400">This deck already has a role for that tag.</p>}
-        </>
-      )}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={!picked || duplicate || !name.trim()}
-          onClick={() => picked && onAdd({ slug: picked.slug, name: name.trim(), target })}
-          className="min-h-9 flex-1 rounded bg-gold text-gold-ink disabled:opacity-40"
-        >
-          Add role
-        </button>
-        <button type="button" onClick={onCancel} className="min-h-9 px-3 opacity-70">
-          Cancel
-        </button>
-      </div>
     </div>
   );
 }

@@ -1,0 +1,297 @@
+{
+  "card": "fe00278d-4385-4e3f-919c-12a794fd86f5",
+  "name": "King T'Challa // Black Panther, Hope Enduring",
+  "tests": [
+    {
+      "name": "King T'Challa: you draw your second card this turn (Quick Study), so you draw one more",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Study"
+            ],
+            "battlefield": [
+              "King T'Challa",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Study"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "handSize": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 3
+        },
+        {
+          "librarySize": 7
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "King T'Challa: an opponent drawing their second card this turn makes King T'Challa's controller draw",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "King T'Challa"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Study"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Study"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 1,
+          "seat": 0
+        },
+        {
+          "handSize": 2,
+          "seat": 1
+        },
+        {
+          "librarySize": 9,
+          "seat": 0
+        }
+      ]
+    },
+    {
+      "name": "King T'Challa {4}{W}{U} (sorcery speed): transforms into Black Panther, a 3/3 with double strike",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "King T'Challa",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "King T'Challa",
+              "power": 3,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "activate": "King T'Challa",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "face": "King T'Challa",
+          "is": 1
+        },
+        {
+          "chars": "Black Panther, Hope Enduring",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "keywords": "Black Panther, Hope Enduring",
+          "has": [
+            "double strike"
+          ]
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Black Panther, Hope Enduring unblocked: double strike deals 3 twice and draws a card for each hit",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "King T'Challa",
+                "face": 1
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Black Panther, Hope Enduring": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            34
+          ]
+        },
+        {
+          "handSize": 2
+        }
+      ]
+    },
+    {
+      "name": "Black Panther, Hope Enduring blocked by Big Colossus: all damage to Black Panther is prevented",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "King T'Challa",
+                "face": 1
+              }
+            ]
+          },
+          {
+            "battlefield": [
+              "Big Colossus"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Black Panther, Hope Enduring": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "block": [
+            [
+              "Big Colossus",
+              "Black Panther, Hope Enduring@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Black Panther, Hope Enduring"
+          ]
+        },
+        {
+          "damage": "Black Panther, Hope Enduring",
+          "is": 0
+        },
+        {
+          "damage": "Big Colossus",
+          "is": 6
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

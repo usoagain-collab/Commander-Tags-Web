@@ -1,0 +1,243 @@
+{
+  "card": "b8020a8b-557b-465d-865d-b59fecd7abc1",
+  "name": "Threefold Thunderhulk",
+  "tests": [
+    {
+      "name": "Threefold Thunderhulk enters with three +1/+1 counters and makes three 1/1 Gnome artifact creature tokens",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Threefold Thunderhulk"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Threefold Thunderhulk"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "counters": "Threefold Thunderhulk",
+              "kind": "+1/+1",
+              "is": 3
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Threefold Thunderhulk",
+            "Gnome"
+          ],
+          "count": 11
+        },
+        {
+          "chars": "Threefold Thunderhulk",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Gnome",
+          "power": 1,
+          "toughness": 1,
+          "types": [
+            "Artifact",
+            "Creature"
+          ],
+          "colors": []
+        }
+      ]
+    },
+    {
+      "name": "Threefold Thunderhulk with four counters attacks: four Gnomes (equal to its power)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Threefold Thunderhulk",
+                "counters": {
+                  "+1/+1": 4
+                }
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Threefold Thunderhulk": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Threefold Thunderhulk",
+            "Gnome"
+          ],
+          "count": 5
+        }
+      ]
+    },
+    {
+      "name": "Threefold Thunderhulk {2}, sacrifice another artifact (Trinket, not itself): one more counter",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Threefold Thunderhulk",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Trinket",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Threefold Thunderhulk",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "cost"
+            },
+            {
+              "choices": [
+                "Trinket"
+              ],
+              "notChoices": [
+                "Threefold Thunderhulk"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Trinket"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Threefold Thunderhulk",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Trinket"
+          ]
+        },
+        {
+          "chars": "Threefold Thunderhulk",
+          "power": 4
+        }
+      ]
+    },
+    {
+      "name": "Threefold Thunderhulk with no other artifact (Grizzly Bears isn't one): rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Threefold Thunderhulk",
+                "counters": {
+                  "+1/+1": 3
+                }
+              },
+              "Grizzly Bears",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Threefold Thunderhulk",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Threefold Thunderhulk",
+          "kind": "+1/+1",
+          "is": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    }
+  ]
+}

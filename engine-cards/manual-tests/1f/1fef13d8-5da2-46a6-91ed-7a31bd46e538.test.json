@@ -1,0 +1,212 @@
+{
+  "card": "1fef13d8-5da2-46a6-91ed-7a31bd46e538",
+  "name": "Bumi, Unleashed",
+  "tests": [
+    {
+      "name": "Bumi enters: earthbend 4 on your Plains, a 0/0 land creature with haste and four +1/+1 counters",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bumi, Unleashed"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Mountain"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "mana": "Forest"
+        },
+        {
+          "cast": "Bumi, Unleashed"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Plains"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Plains",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Plains",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        },
+        {
+          "keywords": "Plains",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "keywords": "Bumi, Unleashed",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bumi deals combat damage: untap your lands, then an extra combat where only land creatures (animated Mutavault, not Bumi) can attack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Bumi, Unleashed",
+              "Mutavault",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Forest"
+        },
+        {
+          "activate": "Mutavault",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Bumi, Unleashed": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "combatDamage"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "tapped": "Forest",
+              "is": false
+            },
+            {
+              "life": [
+                40,
+                35
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "number": 1
+              }
+            },
+            {
+              "choices": [
+                "Mutavault"
+              ],
+              "notChoices": [
+                "Bumi, Unleashed"
+              ]
+            }
+          ]
+        },
+        {
+          "attack": {
+            "Mutavault": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            33
+          ]
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 1
+          }
+        }
+      ]
+    }
+  ]
+}

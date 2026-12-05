@@ -1,0 +1,79 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "f62250c6-0832-46c8-a800-806589504f5f",
+  "name": "Titan of Littjara",
+  "oracleHash": "aa96a1c10593607f",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "chooseCreatureTypeAsEnters",
+          "as": "type"
+        },
+        {
+          "kind": "piece",
+          "piece": "isChosenType"
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "anyOf",
+            "of": [
+              {
+                "event": "enters",
+                "object": "self"
+              },
+              {
+                "event": "attacks",
+                "object": "self"
+              }
+            ]
+          },
+          "effect": [
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": {
+                      "type": "creature",
+                      "controller": "you",
+                      "other": true,
+                      "sharesCreatureType": "self"
+                    }
+                  },
+                  ">",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "may": {
+                    "prompt": "Draw a card for each other creature you control that shares a creature type with it, then discard a card?",
+                    "do": [
+                      {
+                        "draw": {
+                          "amount": {
+                            "count": {
+                              "type": "creature",
+                              "controller": "you",
+                              "other": true,
+                              "sharesCreatureType": "self"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "discard": 1
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

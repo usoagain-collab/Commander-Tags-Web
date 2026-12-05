@@ -1,0 +1,156 @@
+{
+  "card": "da35de40-6fde-4018-bda8-b0ae91ed872a",
+  "name": "Kinbinding",
+  "tests": [
+    {
+      "name": "Kinbinding: with no creature entered this turn Grizzly Bears is 2/2; after Savannah Lions enters, X = 1: Bears 3/3, Lions 3/2",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Savannah Lions"
+            ],
+            "battlefield": [
+              "Kinbinding",
+              "Grizzly Bears",
+              "Plains"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            }
+          ]
+        },
+        {
+          "cast": "Savannah Lions"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Savannah Lions",
+          "power": 3,
+          "toughness": 2
+        }
+      ]
+    },
+    {
+      "name": "Kinbinding: at the beginning of combat on your turn, a 1/1 green and white Kithkin token, which itself makes X = 1 (Kithkin 2/2, Bears 3/3)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kinbinding",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Kithkin",
+          "power": 2,
+          "toughness": 2,
+          "colors": [
+            "G",
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "subtypes": [
+            "Kithkin"
+          ]
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Kinbinding: no Kithkin at the beginning of combat on the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kinbinding",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Kithkin"
+          ],
+          "count": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

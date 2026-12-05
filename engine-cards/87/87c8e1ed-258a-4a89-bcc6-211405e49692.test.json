@@ -1,0 +1,189 @@
+{
+  "card": "87c8e1ed-258a-4a89-bcc6-211405e49692",
+  "name": "Command Bridge",
+  "tests": [
+    {
+      "name": "Command Bridge enters tapped; tapping the untapped Forest keeps it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Command Bridge"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Command Bridge"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Command Bridge"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "seat": 0
+            },
+            {
+              "choices": [
+                "Forest"
+              ],
+              "notChoices": [
+                "Command Bridge"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Forest"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Command Bridge",
+            "Forest"
+          ]
+        },
+        {
+          "tapped": "Forest"
+        },
+        {
+          "tapped": "Command Bridge"
+        }
+      ]
+    },
+    {
+      "name": "Command Bridge: declining to tap a permanent sacrifices it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Command Bridge"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Command Bridge"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": []
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Command Bridge"
+          ]
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        }
+      ]
+    },
+    {
+      "name": "Command Bridge with no other untapped permanent is sacrificed (it entered tapped itself)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Command Bridge"
+            ],
+            "battlefield": [
+              {
+                "card": "Forest",
+                "tapped": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Command Bridge"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Command Bridge"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Command Bridge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Command Bridge taps for one mana of any color (blue)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Command Bridge"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Command Bridge",
+          "color": "U"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "U": 1
+          }
+        },
+        {
+          "tapped": "Command Bridge"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "card": "490a8045-e160-4ccf-a05e-658ad2b7ac2d",
+  "name": "Jodah, the Unifier",
+  "tests": [
+    {
+      "name": "Jodah: legendary creatures you control get +X/+X (X = 2 with Lone Legend); Grizzly Bears and an opponent's legend don't",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jodah, the Unifier",
+              "Lone Legend",
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              "Ancient Dragon"
+            ]
+          }
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Jodah, the Unifier",
+          "power": 7,
+          "toughness": 7
+        },
+        {
+          "chars": "Lone Legend",
+          "power": 3,
+          "toughness": 3
+        },
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "chars": "Ancient Dragon",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Jodah alone is 6/6 (it counts itself)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Jodah, the Unifier"
+            ]
+          },
+          {}
+        ]
+      },
+      "expect": [
+        {
+          "chars": "Jodah, the Unifier",
+          "power": 6,
+          "toughness": 6
+        }
+      ]
+    },
+    {
+      "name": "Jodah: casting Ancient Dragon (legendary, MV 6) exiles past Grizzly Bears, an equal-MV legend and Forest to Lone Legend, cast free; the rest go to the bottom",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ancient Dragon"
+            ],
+            "battlefield": [
+              "Jodah, the Unifier",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Ancient Dragon",
+              "Forest",
+              "Lone Legend",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ancient Dragon"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Lone Legend"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest",
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "stack",
+              "has": [
+                "Lone Legend",
+                "Ancient Dragon"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "top": [
+            "Island"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Jodah: a nonlegendary spell (Grizzly Bears) doesn't trigger it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Jodah, the Unifier",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Lone Legend",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "librarySize": 2
+        },
+        {
+          "top": [
+            "Lone Legend"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

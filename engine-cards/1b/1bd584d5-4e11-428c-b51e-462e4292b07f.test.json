@@ -1,0 +1,232 @@
+{
+  "card": "1bd584d5-4e11-428c-b51e-462e4292b07f",
+  "name": "Bygone Colossus",
+  "tests": [
+    {
+      "name": "Bygone Colossus cast for warp {3}: a 9/9, exiled at the next end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bygone Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bygone Colossus",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Bygone Colossus"
+              ]
+            },
+            {
+              "chars": "Bygone Colossus",
+              "power": 9,
+              "toughness": 9
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "exile",
+          "has": [
+            "Bygone Colossus"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Bygone Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bygone Colossus: warp {3} with two Islands is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bygone Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bygone Colossus",
+          "via": "warp"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Bygone Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bygone Colossus warped and exiled is cast from exile for {9} on a later turn, and stays",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bygone Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bygone Colossus",
+          "via": "warp"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Bygone Colossus"
+              ]
+            }
+          ]
+        },
+        {
+          "cast": "Bygone Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bygone Colossus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bygone Colossus cast normally for {9} isn't exiled at the end step",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Bygone Colossus"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Bygone Colossus"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Bygone Colossus"
+          ]
+        },
+        {
+          "zone": "exile",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

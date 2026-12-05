@@ -1,0 +1,190 @@
+{
+  "card": "9cfc01a7-e291-4388-bd09-94846d72e291",
+  "name": "Rumbleweed",
+  "tests": [
+    {
+      "name": "Rumbleweed costs {7}{G} with three land cards in the graveyard; enters: Grizzly Bears gets +3/+3 and trample until end of turn, Rumbleweed itself stays 8/8",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rumbleweed"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ],
+            "graveyard": [
+              "Forest",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rumbleweed"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Grizzly Bears",
+              "power": 5,
+              "toughness": 5
+            },
+            {
+              "keywords": "Grizzly Bears",
+              "has": [
+                "trample"
+              ]
+            },
+            {
+              "chars": "Rumbleweed",
+              "power": 8,
+              "toughness": 8
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Grizzly Bears",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "keywords": "Grizzly Bears",
+          "lacks": [
+            "trample"
+          ]
+        },
+        {
+          "keywords": "Rumbleweed",
+          "has": [
+            "reach",
+            "vigilance",
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rumbleweed: only land cards reduce it (two Forests + Grizzly Bears in the graveyard = {8}{G}); eight Forests aren't enough (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Rumbleweed"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "graveyard": [
+              "Forest",
+              "Forest",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Rumbleweed"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Rumbleweed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rumbleweed has vigilance: it attacks without tapping and deals 8",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rumbleweed"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rumbleweed": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Rumbleweed",
+          "is": false
+        },
+        {
+          "life": [
+            40,
+            32
+          ]
+        }
+      ]
+    }
+  ]
+}

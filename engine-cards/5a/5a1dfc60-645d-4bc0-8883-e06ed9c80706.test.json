@@ -1,0 +1,219 @@
+{
+  "card": "5a1dfc60-645d-4bc0-8883-e06ed9c80706",
+  "name": "Umbral Expanse",
+  "tests": [
+    {
+      "name": "Umbral Expanse enters tapped; next turn it taps for {W} (Plains, ability 0)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Umbral Expanse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Umbral Expanse"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Umbral Expanse"
+            },
+            {
+              "zone": "battlefield",
+              "seat": 0,
+              "has": [
+                "Umbral Expanse"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Umbral Expanse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "W": 1
+          }
+        },
+        {
+          "chars": "Umbral Expanse",
+          "subtypes": [
+            "Plains",
+            "Swamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Umbral Expanse after entering tapped taps for {B} next turn (Swamp, ability 1)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Umbral Expanse"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Umbral Expanse"
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Umbral Expanse",
+          "ability": 1
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1,
+            "W": 0
+          }
+        },
+        {
+          "tapped": "Umbral Expanse"
+        }
+      ]
+    },
+    {
+      "name": "Umbral Expanse cycling {2}: discard it, draw a card",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Umbral Expanse"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Forest",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umbral Expanse",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Umbral Expanse"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Forest"
+          ],
+          "lacks": [
+            "Umbral Expanse"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 1
+        },
+        {
+          "tapped": "Plains"
+        }
+      ]
+    },
+    {
+      "name": "Umbral Expanse cycling {2} can't be paid with one Plains: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Umbral Expanse"
+            ],
+            "battlefield": [
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Umbral Expanse",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Umbral Expanse"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 10
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "card": "40eb9904-dea3-47cf-963a-04821f98ba64",
+  "name": "The Black Gate",
+  "tests": [
+    {
+      "name": "The Black Gate: pay 3 life, enters untapped, taps for {B}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Black Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Black Gate"
+        },
+        {
+          "pay": "auto"
+        },
+        {
+          "check": [
+            {
+              "tapped": "The Black Gate",
+              "is": false
+            },
+            {
+              "life": [
+                37,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "The Black Gate"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Black Gate: don't pay, enters tapped; taps for {B} next turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "The Black Gate"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "The Black Gate"
+        },
+        {
+          "pay": "decline"
+        },
+        {
+          "check": [
+            {
+              "tapped": "The Black Gate"
+            },
+            {
+              "life": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "The Black Gate"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "B": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Black Gate {1}{B},{T}: Grizzly Bears can't be blocked by the most-life opponent's creatures",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Black Gate",
+              "Swamp",
+              "Island",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ],
+            "life": 30
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Black Gate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Savannah Lions"
+              ],
+              "notChoices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Savannah Lions@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 38,
+          "seat": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Black Gate: a player who doesn't have the most life can still block (seat 2 at 20 blocks; seat 1 at 40 is chosen)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Black Gate",
+              "Swamp",
+              "Island",
+              "Grizzly Bears"
+            ],
+            "life": 10
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "life": 20
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Black Gate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:2"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareBlockers",
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "check": [
+            {
+              "decision": "declareBlockers",
+              "seat": 2
+            },
+            {
+              "choices": [
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "block": [
+            [
+              "Hill Giant",
+              "Grizzly Bears@0"
+            ]
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "end"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": 20,
+          "seat": 2
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Black Gate's {1}{B} ability can't be paid with only a Swamp",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "The Black Gate",
+              "Swamp",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "The Black Gate",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Grizzly Bears"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "The Black Gate",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

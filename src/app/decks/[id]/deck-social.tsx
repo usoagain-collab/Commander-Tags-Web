@@ -5,9 +5,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { timeAgo } from "@/lib/deck/change-log";
-import { COMMENT_MAX, DESCRIPTION_MAX, HELP_NOTE_MAX, likeLabel, useDeckSocial } from "@/lib/deck/deck-social";
+import { timeAgo } from "@/core/deck/change-log";
+import { COMMENT_MAX, DESCRIPTION_MAX, HELP_NOTE_MAX, likeLabel } from "@/core/deck/deck-social";
+import { useDeckSocial } from "@/lib/deck/deck-social";
 import type { Visibility } from "./deck-editor";
+import { Heart } from "@/components/icons/heart";
 
 export function DeckSocialSection({
   deckId,
@@ -52,20 +54,22 @@ export function DeckSocialSection({
         {available && (owner || shared) && (
           <div className="flex items-center gap-2">
             {owner ? (
-              <span className="opacity-80">♥ {likeLabel(data.likes)}</span>
+              <span className="inline-flex items-center gap-1.5 opacity-80"><Heart size={15} aria-hidden fill="currentColor" />{likeLabel(data.likes)}</span>
             ) : signedIn ? (
               <button
                 type="button"
                 aria-pressed={data.liked}
                 disabled={busy}
                 onClick={() => act(social.toggleLike)}
-                className={`btn min-h-11 px-4 ${data.liked ? "btn-gold" : ""}`}
+                className={`btn min-h-11 px-4 ${data.liked ? "btn-accent" : ""}`}
               >
-                {data.liked ? "♥ Liked" : "♡ Like"} · {data.likes}
+                <Heart size={16} aria-hidden fill={data.liked ? "currentColor" : "none"} />
+                {data.liked ? "Liked" : "Like"} · {data.likes}
               </button>
             ) : (
               <Link href={signIn} className="btn min-h-11 px-4">
-                ♡ Sign in to like · {data.likes}
+                <Heart size={16} aria-hidden />
+                Sign in to like · {data.likes}
               </Link>
             )}
           </div>
@@ -93,7 +97,7 @@ export function DeckSocialSection({
             />
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" disabled={busy} className="btn btn-gold min-h-11 px-4">
+            <button type="submit" disabled={busy} className="btn btn-accent min-h-11 px-4">
               Save
             </button>
             <button type="button" onClick={() => setEditing(false)} className="btn min-h-11 px-4">
@@ -134,7 +138,7 @@ export function DeckSocialSection({
       ) : null}
 
       {available && shared && !owner && data.help?.on && (
-        <div className="rounded-lg border border-gold/50 bg-gold/10 p-3">
+        <div className="rounded-lg border border-accent/50 bg-accent/10 p-3">
           <p className="font-semibold">The builder wants feedback on this deck.</p>
           {data.help.note && <p className="mt-1 whitespace-pre-line">{data.help.note}</p>}
           <p className="mt-1 opacity-80">Leave a comment below with a card to try or what you noticed.</p>
@@ -163,7 +167,7 @@ export function DeckSocialSection({
                 />
               </label>
               <div className="flex flex-wrap gap-2">
-                <button type="submit" disabled={busy} className="btn btn-gold min-h-11 px-4">
+                <button type="submit" disabled={busy} className="btn btn-accent min-h-11 px-4">
                   {data.help.on ? "Save" : "Ask for feedback"}
                 </button>
                 <button type="button" onClick={() => setHelpDraft(null)} className="btn min-h-11 px-4">
@@ -229,7 +233,7 @@ export function DeckSocialSection({
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-semibold">{c.author ?? "A Deck Genome player"}</span>
-                    {c.is_owner && <span className="rounded bg-gold px-1.5 text-xs text-gold-ink">Builder</span>}
+                    {c.is_owner && <span className="rounded bg-accent px-1.5 text-xs text-accent-ink">Builder</span>}
                     <span className="text-xs opacity-70">{timeAgo(c.created_at)}</span>
                   </p>
                   <p className="whitespace-pre-line break-words">{c.body}</p>
@@ -271,7 +275,7 @@ export function DeckSocialSection({
                 />
               </label>
               <div className="flex items-center gap-2">
-                <button type="submit" disabled={busy || !comment.trim()} className="btn btn-gold min-h-11 px-4">
+                <button type="submit" disabled={busy || !comment.trim()} className="btn btn-accent min-h-11 px-4">
                   Post comment
                 </button>
                 {comment.length > COMMENT_MAX - 100 && (

@@ -1,0 +1,149 @@
+{
+  "card": "4daa7b7d-e410-4bcf-b3e2-2751774bef47",
+  "name": "Prava of the Steel Legion",
+  "tests": [
+    {
+      "name": "Prava {3}{W}: a 1/1 white Soldier token, 2/5 during your turn; Prava itself stays 1/4",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prava of the Steel Legion",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Prava of the Steel Legion",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Soldier",
+          "power": 2,
+          "toughness": 5,
+          "colors": [
+            "W"
+          ],
+          "types": [
+            "Creature"
+          ]
+        },
+        {
+          "chars": "Prava of the Steel Legion",
+          "power": 1,
+          "toughness": 4
+        }
+      ]
+    },
+    {
+      "name": "Prava: your Savannah Lions token is 3/5 on your turn and 2/1 on seat 1's turn; Grizzly Bears (not a token) and seat 1's token don't change",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prava of the Steel Legion",
+              {
+                "card": "Savannah Lions",
+                "token": true
+              },
+              "Grizzly Bears"
+            ]
+          },
+          {
+            "battlefield": [
+              {
+                "card": "Savannah Lions",
+                "token": true
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "check": [
+            {
+              "chars": "Savannah Lions@0",
+              "power": 3,
+              "toughness": 5
+            },
+            {
+              "chars": "Grizzly Bears",
+              "power": 2,
+              "toughness": 2
+            },
+            {
+              "chars": "Savannah Lions@1",
+              "power": 2,
+              "toughness": 1
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "upkeep"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Savannah Lions@0",
+          "power": 2,
+          "toughness": 1
+        },
+        {
+          "chars": "Savannah Lions@1",
+          "power": 2,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Prava's {3}{W} token ability with three Plains is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Prava of the Steel Legion",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Prava of the Steel Legion",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Soldier"
+          ],
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "card": "9f8f29ba-7e64-455d-be05-ec7973f2bd0a",
+  "name": "Sauron, the Dark Lord",
+  "tests": [
+    {
+      "name": "Sauron: an opponent casting Quick Thought makes you amass Orcs 1 (a 1/1 Orc Army with a +1/+1 counter)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sauron, the Dark Lord"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 2
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "chars": "Orc Army",
+          "power": 1,
+          "toughness": 1,
+          "controller": 0,
+          "subtypes": [
+            "Orc",
+            "Army"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    },
+    {
+      "name": "Sauron: your own Quick Thought doesn't amass",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Sauron, the Dark Lord",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "lacks": [
+            "Orc Army"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sauron's ward: the opponent controls no legendary artifact or creature to sacrifice, so Lightning Bolt is countered (they still amass you an Army)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sauron, the Dark Lord"
+            ]
+          },
+          {
+            "hand": [
+              "Lightning Bolt"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Lightning Bolt"
+        },
+        {
+          "targets": [
+            "Sauron, the Dark Lord"
+          ]
+        },
+        {
+          "default": true
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "damage": "Sauron, the Dark Lord",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Lightning Bolt"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "counters": "Orc Army",
+          "kind": "+1/+1",
+          "is": 1
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Sauron: the Orc Army hits, the Ring tempts you (Sauron as Ring-bearer), then you discard your hand and draw four",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Sauron, the Dark Lord"
+            ],
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "library": [
+              "Forest",
+              "Plains",
+              "Swamp",
+              "Mountain",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Orc Army": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "chooseObjects"
+          }
+        },
+        {
+          "choose": [
+            "Sauron, the Dark Lord"
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "yesNo"
+          }
+        },
+        {
+          "yes": true
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            39
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears",
+            "Forest"
+          ],
+          "count": 2
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Plains",
+            "Swamp",
+            "Mountain",
+            "Island"
+          ],
+          "count": 4
+        },
+        {
+          "chars": "Sauron, the Dark Lord",
+          "supertypes": [
+            "Legendary"
+          ]
+        }
+      ]
+    }
+  ]
+}

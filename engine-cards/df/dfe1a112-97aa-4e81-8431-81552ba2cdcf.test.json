@@ -1,0 +1,222 @@
+{
+  "card": "dfe1a112-97aa-4e81-8431-81552ba2cdcf",
+  "name": "Crawling Barrens",
+  "tests": [
+    {
+      "name": "Crawling Barrens taps for {C}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Barrens"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Crawling Barrens"
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "C": 1
+          }
+        },
+        {
+          "tapped": "Crawling Barrens"
+        }
+      ]
+    },
+    {
+      "name": "Crawling Barrens {4}: two +1/+1 counters, becomes a 2/2 Elemental land creature until end of turn; counters stay next turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Barrens",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crawling Barrens",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "yesNo"
+            }
+          ]
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Crawling Barrens",
+              "power": 2,
+              "toughness": 2,
+              "types": [
+                "Land",
+                "Creature"
+              ],
+              "subtypes": [
+                "Elemental"
+              ]
+            },
+            {
+              "counters": "Crawling Barrens",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Crawling Barrens",
+          "notTypes": [
+            "Creature"
+          ],
+          "types": [
+            "Land"
+          ]
+        },
+        {
+          "counters": "Crawling Barrens",
+          "kind": "+1/+1",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "name": "Crawling Barrens {4} twice, declining the first time: four counters, a 4/4 after the second",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Barrens",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crawling Barrens",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        },
+        {
+          "check": [
+            {
+              "chars": "Crawling Barrens",
+              "notTypes": [
+                "Creature"
+              ]
+            },
+            {
+              "counters": "Crawling Barrens",
+              "kind": "+1/+1",
+              "is": 2
+            }
+          ]
+        },
+        {
+          "activate": "Crawling Barrens",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Crawling Barrens",
+          "kind": "+1/+1",
+          "is": 4
+        },
+        {
+          "chars": "Crawling Barrens",
+          "power": 4,
+          "toughness": 4,
+          "types": [
+            "Creature",
+            "Land"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crawling Barrens {4} can't be paid with two Islands and itself (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Crawling Barrens",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Crawling Barrens",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "counters": "Crawling Barrens",
+          "kind": "+1/+1",
+          "is": 0
+        },
+        {
+          "tapped": "Island",
+          "is": false
+        }
+      ]
+    }
+  ]
+}

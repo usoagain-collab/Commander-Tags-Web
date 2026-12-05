@@ -1,0 +1,246 @@
+{
+  "card": "9fee2572-8864-475c-bade-a64e36ef69c4",
+  "name": "Rot-Curse Rakshasa",
+  "tests": [
+    {
+      "name": "Rot-Curse Rakshasa (decayed) attacks for 5, then is sacrificed at end of combat",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rot-Curse Rakshasa"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Rot-Curse Rakshasa": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            35
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rot-Curse Rakshasa"
+          ]
+        },
+        {
+          "keywords": "Rot-Curse Rakshasa",
+          "has": [
+            "trample"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rot-Curse Rakshasa (decayed) can't block",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Rot-Curse Rakshasa"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:0"
+          }
+        },
+        {
+          "passTo": {
+            "decision": "declareBlockers"
+          }
+        },
+        {
+          "refused": {
+            "block": [
+              [
+                "Rot-Curse Rakshasa",
+                "Grizzly Bears@1"
+              ]
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Rot-Curse Rakshasa"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rot-Curse Rakshasa renew X=2 from the graveyard: exile it, a decayed counter on seat 1's Grizzly Bears and Hill Giant",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Rot-Curse Rakshasa"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant",
+              "Savannah Lions"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rot-Curse Rakshasa",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "exile",
+              "has": [
+                "Rot-Curse Rakshasa"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "counters": "Grizzly Bears",
+          "kind": "decayed",
+          "is": 1
+        },
+        {
+          "counters": "Hill Giant",
+          "kind": "decayed",
+          "is": 1
+        },
+        {
+          "counters": "Savannah Lions",
+          "kind": "decayed",
+          "is": 0
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "Rot-Curse Rakshasa renew X=2 can't be paid with three Swamps: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "graveyard": [
+              "Rot-Curse Rakshasa"
+            ],
+            "battlefield": [
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears",
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Rot-Curse Rakshasa",
+          "ability": 0
+        },
+        {
+          "x": 2
+        },
+        {
+          "targets": [
+            "Grizzly Bears",
+            "Hill Giant"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Rot-Curse Rakshasa"
+          ]
+        },
+        {
+          "counters": "Grizzly Bears",
+          "kind": "decayed",
+          "is": 0
+        }
+      ]
+    }
+  ]
+}

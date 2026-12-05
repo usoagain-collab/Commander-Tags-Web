@@ -1,0 +1,220 @@
+{
+  "card": "e38b8ecb-e7ae-474d-b6a4-29cc1aa8ccd9",
+  "name": "Unwind",
+  "tests": [
+    {
+      "name": "Unwind counters seat 1's Quick Thought and untaps the Island, Plains and Mountain that paid for it",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unwind"
+            ],
+            "battlefield": [
+              "Island",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Unwind"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects"
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Island@0",
+            "Plains",
+            "Mountain"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Unwind"
+          ]
+        },
+        {
+          "tapped": "Island@0",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Mountain",
+          "is": false
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Unwind untaps up to three: only seat 1's Island and your Plains, your Mountain stays tapped",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unwind"
+            ],
+            "battlefield": [
+              "Island",
+              "Plains",
+              "Mountain"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Unwind"
+        },
+        {
+          "targets": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "choose": [
+            "Island@1",
+            "Plains"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "tapped": "Island@1",
+          "is": false
+        },
+        {
+          "tapped": "Plains",
+          "is": false
+        },
+        {
+          "tapped": "Mountain"
+        },
+        {
+          "tapped": "Island@0"
+        }
+      ]
+    },
+    {
+      "name": "Unwind can't target a creature spell: with only seat 1's Grizzly Bears on the stack it has no target (rolled back)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Unwind"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "cast": "Unwind"
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Unwind"
+          ]
+        },
+        {
+          "tapped": "Island@0",
+          "is": false
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

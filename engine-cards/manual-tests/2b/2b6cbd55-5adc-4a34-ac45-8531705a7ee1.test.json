@@ -1,0 +1,214 @@
+{
+  "card": "2b6cbd55-5adc-4a34-ac45-8531705a7ee1",
+  "name": "Teferi, Mage of Zhalfir",
+  "tests": [
+    {
+      "name": "Teferi, Mage of Zhalfir has flash: cast during the opponent's turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Teferi, Mage of Zhalfir"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island",
+              "Island",
+              "Island"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 0
+            }
+          ]
+        },
+        {
+          "cast": "Teferi, Mage of Zhalfir"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Teferi, Mage of Zhalfir"
+          ]
+        },
+        {
+          "keywords": "Teferi, Mage of Zhalfir",
+          "has": [
+            "flash"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Mage of Zhalfir: Grizzly Bears in your hand has flash and is cast on the opponent's turn; Slow Thought (a sorcery) still can't be",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears",
+              "Slow Thought"
+            ],
+            "battlefield": [
+              "Teferi, Mage of Zhalfir",
+              "Forest",
+              "Forest",
+              "Swamp",
+              "Swamp"
+            ]
+          },
+          {}
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "pass": true
+        },
+        {
+          "refused": {
+            "cast": "Slow Thought"
+          }
+        },
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Slow Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Mage of Zhalfir: the opponent can't cast Quick Thought in response on your turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Teferi, Mage of Zhalfir",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teferi, Mage of Zhalfir: the opponent may still cast Quick Thought in their own main phase with an empty stack",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Teferi, Mage of Zhalfir"
+            ]
+          },
+          {
+            "hand": [
+              "Quick Thought"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Quick Thought"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

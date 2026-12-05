@@ -1,0 +1,192 @@
+{
+  "card": "08afc0d7-192f-4ab6-b6a0-c4265cf5e225",
+  "name": "Trophy Mage",
+  "tests": [
+    {
+      "name": "Trophy Mage enters: searches for an artifact card with mana value 3 (Ruby Golem), reveals it, into hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trophy Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Ruby Golem",
+              "Dusk Imp",
+              "Sword of Fire and Ice",
+              "Big Colossus"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trophy Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Ruby Golem",
+                "Sword of Fire and Ice"
+              ],
+              "notChoices": [
+                "Trinket",
+                "Dusk Imp",
+                "Big Colossus"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ruby Golem"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ruby Golem"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 4
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        }
+      ]
+    },
+    {
+      "name": "Trophy Mage: the search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trophy Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Ruby Golem",
+              "Trinket"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trophy Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "noEvent": "shuffle"
+        },
+        {
+          "top": [
+            "Ruby Golem",
+            "Trinket"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trophy Mage: no artifact with mana value 3 (Trinket is 1, Dusk Imp isn't an artifact), nothing found",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Trophy Mage"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Island"
+            ],
+            "library": [
+              "Trinket",
+              "Dusk Imp"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Trophy Mage"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    }
+  ]
+}

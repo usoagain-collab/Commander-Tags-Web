@@ -1,0 +1,297 @@
+{
+  "card": "cada3481-cc2b-4412-b9b5-0436af53aad2",
+  "name": "Ranger-Captain of Eos",
+  "tests": [
+    {
+      "name": "Ranger-Captain of Eos enters: search for a creature card with mana value 1 or less",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ranger-Captain of Eos"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Forest",
+              "Ornithopter"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ranger-Captain of Eos"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        },
+        {
+          "check": [
+            {
+              "decision": "chooseObjects",
+              "purpose": "search"
+            },
+            {
+              "choices": [
+                "Savannah Lions",
+                "Ornithopter"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Forest"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Savannah Lions"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Savannah Lions"
+          ],
+          "count": 1
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Ranger-Captain of Eos"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ranger-Captain of Eos: the search may be declined",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ranger-Captain of Eos"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ranger-Captain of Eos"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": false
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Ranger-Captain of Eos: no creature card with mana value 1 or less, finds nothing",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Ranger-Captain of Eos"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains"
+            ],
+            "library": [
+              "Grizzly Bears",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Ranger-Captain of Eos"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "yes": true
+        }
+      ],
+      "expect": [
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Ranger-Captain of Eos sacrificed: an opponent can't cast a noncreature spell this turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ranger-Captain of Eos"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ranger-Captain of Eos",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Ranger-Captain of Eos"
+              ]
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pass": true
+        },
+        {
+          "check": [
+            {
+              "decision": "priority",
+              "seat": 1
+            }
+          ]
+        },
+        {
+          "refused": {
+            "cast": "Quick Thought"
+          },
+          "seat": 1
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 1,
+          "has": [
+            "Quick Thought"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ranger-Captain of Eos sacrificed: its controller can still cast a noncreature spell",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Ranger-Captain of Eos",
+              "Island"
+            ],
+            "hand": [
+              "Quick Thought"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Ranger-Captain of Eos",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        },
+        {
+          "cast": "Quick Thought"
+        }
+      ],
+      "expect": [
+        {
+          "stack": 1
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Ranger-Captain of Eos"
+          ]
+        }
+      ]
+    }
+  ]
+}

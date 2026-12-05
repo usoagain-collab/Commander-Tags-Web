@@ -1,0 +1,239 @@
+{
+  "card": "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe",
+  "name": "Liliana, Waker of the Dead",
+  "tests": [
+    {
+      "name": "Liliana, Waker of the Dead +1: each player discards a card (Grizzly Bears, Hill Giant); nobody loses life; loyalty 5",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Liliana, Waker of the Dead"
+            ]
+          },
+          {
+            "hand": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana, Waker of the Dead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "life": [
+            40,
+            40
+          ]
+        },
+        {
+          "counters": "Liliana, Waker of the Dead",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Liliana, Waker of the Dead +1: seat 1 has no card to discard and loses 3 life; seat 0 with an empty hand loses nothing",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liliana, Waker of the Dead"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana, Waker of the Dead",
+          "ability": 0
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            37
+          ]
+        },
+        {
+          "counters": "Liliana, Waker of the Dead",
+          "kind": "loyalty",
+          "is": 5
+        }
+      ]
+    },
+    {
+      "name": "Liliana, Waker of the Dead −3 with 2 cards in your graveyard (seat 1's don't count): Hill Giant is 1/1 until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Liliana, Waker of the Dead"
+            ],
+            "graveyard": [
+              "Forest",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ],
+            "graveyard": [
+              "Island",
+              "Island",
+              "Island"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana, Waker of the Dead",
+          "ability": 1
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "chars": "Hill Giant",
+          "power": 1,
+          "toughness": 1
+        }
+      ]
+    },
+    {
+      "name": "Liliana, Waker of the Dead −7: at the beginning of combat the emblem returns seat 1's Hill Giant from its graveyard under your control with haste",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              {
+                "card": "Liliana, Waker of the Dead",
+                "counters": {
+                  "loyalty": 7
+                }
+              }
+            ]
+          },
+          {
+            "graveyard": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Liliana, Waker of the Dead",
+          "ability": 2
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "event": "emblemCreated"
+            },
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Liliana, Waker of the Dead"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "decision": "chooseTargets"
+          }
+        },
+        {
+          "check": [
+            {
+              "turn": {
+                "seat": 0,
+                "number": 1,
+                "step": "beginCombat"
+              }
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Hill Giant",
+          "controller": 0
+        },
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "haste"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "card": "36a3c910-95b8-45a2-9f84-5681336d868c",
+  "name": "Frontline Medic",
+  "tests": [
+    {
+      "name": "Frontline Medic battalion: it attacks with Grizzly Bears and Savannah Lions, all your creatures (Hill Giant at home too) gain indestructible",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Frontline Medic",
+              "Grizzly Bears",
+              "Savannah Lions",
+              "Hill Giant"
+            ]
+          },
+          {
+            "battlefield": [
+              "Grizzly Bears"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Frontline Medic": "player:1",
+            "Grizzly Bears": "player:1",
+            "Savannah Lions": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "keywords": "Hill Giant",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Frontline Medic",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@0",
+          "has": [
+            "indestructible"
+          ]
+        },
+        {
+          "keywords": "Grizzly Bears@1",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Frontline Medic attacking with only one other creature: no battalion",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Frontline Medic",
+              "Grizzly Bears",
+              "Savannah Lions"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Frontline Medic": "player:1",
+            "Grizzly Bears": "player:1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "stack": 0
+        },
+        {
+          "keywords": "Frontline Medic",
+          "lacks": [
+            "indestructible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Frontline Medic sacrificed: counters Awaken the Woods (has {X}) when its controller doesn't pay {3}",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Frontline Medic"
+            ]
+          },
+          {
+            "hand": [
+              "Awaken the Woods"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Awaken the Woods"
+        },
+        {
+          "x": 1
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Frontline Medic",
+          "ability": 0,
+          "seat": 0
+        },
+        {
+          "targets": [
+            "Awaken the Woods"
+          ]
+        },
+        {
+          "check": [
+            {
+              "zone": "graveyard",
+              "seat": 0,
+              "has": [
+                "Frontline Medic"
+              ]
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "pay": "decline"
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Awaken the Woods"
+          ]
+        },
+        {
+          "event": "countered"
+        },
+        {
+          "stack": 0
+        }
+      ]
+    },
+    {
+      "name": "Frontline Medic can't target Grizzly Bears (no {X} in its cost)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Frontline Medic"
+            ]
+          },
+          {
+            "hand": [
+              "Grizzly Bears"
+            ],
+            "battlefield": [
+              "Forest",
+              "Forest"
+            ]
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Grizzly Bears"
+        },
+        {
+          "pass": true
+        },
+        {
+          "activate": "Frontline Medic",
+          "ability": 0,
+          "seat": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Frontline Medic"
+          ]
+        },
+        {
+          "stack": 1
+        }
+      ]
+    }
+  ]
+}

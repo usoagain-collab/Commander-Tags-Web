@@ -1,0 +1,225 @@
+{
+  "card": "4eb428ab-f5b0-46ca-98dd-b3466a91ef97",
+  "name": "Kishla Village",
+  "tests": [
+    {
+      "name": "Kishla Village enters untapped when you control an Island and taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kishla Village"
+            ],
+            "battlefield": [
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "play": "Kishla Village"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kishla Village",
+              "is": false
+            }
+          ]
+        },
+        {
+          "mana": "Kishla Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1,
+            "U": 0
+          }
+        },
+        {
+          "tapped": "Kishla Village"
+        }
+      ]
+    },
+    {
+      "name": "Kishla Village enters tapped with only a Forest (the opponent's Island and Swamp don't count); next turn it taps for {G}",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Kishla Village"
+            ],
+            "battlefield": [
+              "Forest"
+            ]
+          },
+          {
+            "battlefield": [
+              "Island",
+              "Swamp"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "play": "Kishla Village"
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kishla Village"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        },
+        {
+          "mana": "Kishla Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "tapped": "Kishla Village"
+        }
+      ]
+    },
+    {
+      "name": "Kishla Village {3}{G},{T}: surveil 2, Hill Giant to the graveyard, Grizzly Bears kept on top",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kishla Village",
+              "Forest",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Hill Giant",
+              "Grizzly Bears",
+              "Island"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kishla Village",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "tapped": "Kishla Village"
+            },
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "decision": "arrange",
+              "purpose": "surveil"
+            }
+          ]
+        },
+        {
+          "arrange": {
+            "top": [
+              "Grizzly Bears"
+            ],
+            "bottom": [
+              "Hill Giant"
+            ]
+          }
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Hill Giant"
+          ],
+          "count": 1
+        },
+        {
+          "top": [
+            "Grizzly Bears",
+            "Island"
+          ]
+        },
+        {
+          "librarySize": 2
+        }
+      ]
+    },
+    {
+      "name": "Kishla Village's surveil with only three Forests (no {3}{G} besides itself) is rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Kishla Village",
+              "Forest",
+              "Forest",
+              "Forest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Kishla Village",
+          "ability": 0
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "tapped": "Kishla Village",
+          "is": false
+        },
+        {
+          "tapped": "Forest",
+          "is": false
+        },
+        {
+          "librarySize": 10
+        }
+      ]
+    }
+  ]
+}

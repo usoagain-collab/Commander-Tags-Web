@@ -1,0 +1,156 @@
+{
+  "card": "c4c1e49d-5f14-486c-acf2-1952512b12b2",
+  "name": "Energybending",
+  "tests": [
+    {
+      "name": "Energybending: seat 0's Plains gains every basic land type and taps for {G}; Energybending draws a card; seat 1's Forest is unchanged",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Energybending"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Plains"
+            ]
+          },
+          {
+            "battlefield": [
+              "Forest"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Energybending"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Plains",
+              "subtypes": [
+                "Plains",
+                "Island",
+                "Swamp",
+                "Mountain",
+                "Forest"
+              ]
+            },
+            {
+              "chars": "Forest@1",
+              "notSubtypes": [
+                "Island",
+                "Plains"
+              ]
+            }
+          ]
+        },
+        {
+          "mana": "Plains",
+          "ability": 4
+        }
+      ],
+      "expect": [
+        {
+          "pool": {
+            "G": 1
+          }
+        },
+        {
+          "handSize": 1
+        },
+        {
+          "librarySize": 9
+        },
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Energybending"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Energybending's land types last only until end of turn",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Energybending"
+            ],
+            "battlefield": [
+              "Island",
+              "Island",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "mana": "Island"
+        },
+        {
+          "mana": "Island"
+        },
+        {
+          "cast": "Energybending"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "chars": "Island",
+              "subtypes": [
+                "Swamp"
+              ]
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "chars": "Plains@0",
+          "subtypes": [
+            "Plains"
+          ],
+          "notSubtypes": [
+            "Island",
+            "Swamp",
+            "Mountain",
+            "Forest"
+          ]
+        },
+        {
+          "chars": "Island@0",
+          "notSubtypes": [
+            "Swamp",
+            "Plains"
+          ]
+        }
+      ]
+    }
+  ]
+}

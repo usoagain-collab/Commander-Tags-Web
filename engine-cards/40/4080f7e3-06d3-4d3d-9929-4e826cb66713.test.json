@@ -1,0 +1,225 @@
+{
+  "card": "4080f7e3-06d3-4d3d-9929-4e826cb66713",
+  "name": "Herald of Eternal Dawn",
+  "tests": [
+    {
+      "name": "Herald of Eternal Dawn: at 0 life you don't lose; after Murder kills it, you lose",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Sign in Blood",
+              "Murder"
+            ],
+            "battlefield": [
+              "Herald of Eternal Dawn",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp",
+              "Swamp"
+            ],
+            "life": 2
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Sign in Blood"
+        },
+        {
+          "targets": [
+            "player:0"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "life": [
+                0,
+                40
+              ]
+            },
+            {
+              "lost": []
+            },
+            {
+              "decision": "priority"
+            }
+          ]
+        },
+        {
+          "cast": "Murder"
+        },
+        {
+          "targets": [
+            "Herald of Eternal Dawn"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": [
+            0
+          ]
+        },
+        {
+          "winner": 1
+        }
+      ]
+    },
+    {
+      "name": "Herald of Eternal Dawn: drawing from an empty library doesn't make you lose",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herald of Eternal Dawn"
+            ],
+            "library": []
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 1,
+            "step": "main1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main1"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "turn": {
+            "seat": 0,
+            "number": 3,
+            "step": "main1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Herald of Eternal Dawn: the opponent's Thassa's Oracle with an empty library can't win",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Herald of Eternal Dawn"
+            ]
+          },
+          {
+            "hand": [
+              "Thassa's Oracle"
+            ],
+            "battlefield": [
+              "Island",
+              "Island"
+            ],
+            "library": []
+          }
+        ],
+        "active": 1
+      },
+      "do": [
+        {
+          "cast": "Thassa's Oracle"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "lost": []
+        },
+        {
+          "decision": "priority"
+        }
+      ]
+    },
+    {
+      "name": "Herald of Eternal Dawn has flash and flying: cast in the beginning of combat step, a 6/6",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Herald of Eternal Dawn"
+            ],
+            "battlefield": [
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains",
+              "Plains"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "beginCombat"
+          }
+        },
+        {
+          "cast": "Herald of Eternal Dawn"
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Herald of Eternal Dawn"
+          ]
+        },
+        {
+          "chars": "Herald of Eternal Dawn",
+          "power": 6,
+          "toughness": 6
+        },
+        {
+          "keywords": "Herald of Eternal Dawn",
+          "has": [
+            "flash",
+            "flying"
+          ]
+        }
+      ]
+    }
+  ]
+}

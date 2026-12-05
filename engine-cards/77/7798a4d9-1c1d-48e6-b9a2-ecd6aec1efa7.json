@@ -1,0 +1,83 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "7798a4d9-1c1d-48e6-b9a2-ecd6aec1efa7",
+  "name": "Palantír of Orthanc",
+  "oracleHash": "6368c018dab22c41",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "beginStep",
+            "step": "end",
+            "turnOf": "you"
+          },
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "kind": "player",
+                "player": "opponent"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "influence",
+                "amount": 1,
+                "on": "self"
+              }
+            },
+            {
+              "scry": 2
+            },
+            {
+              "may": {
+                "player": "$t",
+                "prompt": "Have them draw a card?",
+                "do": [
+                  {
+                    "draw": {
+                      "amount": 1,
+                      "player": "you"
+                    }
+                  }
+                ],
+                "as": "drew"
+              }
+            },
+            {
+              "if": {
+                "not": "$drew"
+              },
+              "then": [
+                {
+                  "mill": {
+                    "amount": {
+                      "counters": {
+                        "on": "self",
+                        "kind": "influence"
+                      }
+                    },
+                    "player": "you",
+                    "as": "m"
+                  }
+                },
+                {
+                  "loseLife": {
+                    "amount": {
+                      "totalManaValue": "$m"
+                    },
+                    "player": "$t"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

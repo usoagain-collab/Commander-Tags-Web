@@ -1,0 +1,226 @@
+{
+  "card": "7f9a8845-d760-44a7-a4c9-8a20dba4e14a",
+  "name": "Mjölnir, Hammer of Thor",
+  "tests": [
+    {
+      "name": "Mjölnir enters: 4 damage to Hill Giant, which dies",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mjölnir, Hammer of Thor"
+            ],
+            "battlefield": [
+              "Mountain",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "cast": "Mjölnir, Hammer of Thor"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "targets": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Mjölnir, Hammer of Thor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mjölnir equip worthy {1}: only Ancient Dragon (legendary, red) is offered, not Grizzly Bears or colorless Lone Legend; it then deals double damage (12)",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mjölnir, Hammer of Thor",
+              "Ancient Dragon",
+              "Grizzly Bears",
+              "Lone Legend",
+              "Mountain"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mjölnir, Hammer of Thor",
+          "ability": 0
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon"
+              ],
+              "notChoices": [
+                "Grizzly Bears",
+                "Lone Legend"
+              ]
+            }
+          ]
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "attached": "Mjölnir, Hammer of Thor",
+              "to": "Ancient Dragon"
+            }
+          ]
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Ancient Dragon": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "life": [
+            40,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mjölnir equip worthy with no mana: rolled back",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mjölnir, Hammer of Thor",
+              "Ancient Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mjölnir, Hammer of Thor",
+          "ability": 0
+        },
+        {
+          "targets": [
+            "Ancient Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "event": "castRolledBack"
+        },
+        {
+          "attached": "Mjölnir, Hammer of Thor",
+          "to": null
+        }
+      ]
+    },
+    {
+      "name": "Mjölnir {2}{R}, discard it from hand: 2 damage to each creature (Grizzly Bears dies, Hill Giant survives with 2 damage)",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Mjölnir, Hammer of Thor"
+            ],
+            "battlefield": [
+              "Grizzly Bears",
+              "Mountain",
+              "Mountain",
+              "Mountain"
+            ]
+          },
+          {
+            "battlefield": [
+              "Hill Giant"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "activate": "Mjölnir, Hammer of Thor",
+          "ability": 1
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "graveyard",
+          "seat": 0,
+          "has": [
+            "Mjölnir, Hammer of Thor",
+            "Grizzly Bears"
+          ]
+        },
+        {
+          "damage": "Hill Giant",
+          "is": 2
+        },
+        {
+          "zone": "battlefield",
+          "seat": 1,
+          "has": [
+            "Hill Giant"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "card": "f00e4df1-13fb-4514-8abb-92954068689a",
+  "name": "Tiamat",
+  "tests": [
+    {
+      "name": "Tiamat cast: search for up to five Dragon cards with different names, not named Tiamat; Ancient Dragon, Balefire Dragon, Kokusho go to hand",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tiamat"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Ancient Dragon",
+              "Ancient Dragon",
+              "Balefire Dragon",
+              "Kokusho, the Evening Star",
+              "Tiamat",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tiamat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        },
+        {
+          "check": [
+            {
+              "choices": [
+                "Ancient Dragon",
+                "Balefire Dragon",
+                "Kokusho, the Evening Star"
+              ],
+              "notChoices": [
+                "Tiamat",
+                "Grizzly Bears"
+              ]
+            }
+          ]
+        },
+        {
+          "choose": [
+            "Ancient Dragon",
+            "Balefire Dragon",
+            "Kokusho, the Evening Star"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon",
+            "Balefire Dragon",
+            "Kokusho, the Evening Star"
+          ],
+          "count": 3
+        },
+        {
+          "librarySize": 3
+        },
+        {
+          "zone": "library",
+          "seat": 0,
+          "has": [
+            "Tiamat",
+            "Grizzly Bears",
+            "Ancient Dragon"
+          ]
+        },
+        {
+          "event": "reveal"
+        },
+        {
+          "event": "shuffle"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tiamat"
+          ]
+        },
+        {
+          "keywords": "Tiamat",
+          "has": [
+            "flying"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tiamat: two cards with the same name (two Ancient Dragons) are refused",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Tiamat"
+            ],
+            "battlefield": [
+              "Plains",
+              "Island",
+              "Swamp",
+              "Mountain",
+              "Forest",
+              "Forest",
+              "Forest"
+            ],
+            "library": [
+              "Ancient Dragon",
+              "Ancient Dragon",
+              "Balefire Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Tiamat"
+        },
+        {
+          "resolve": true
+        },
+        {
+          "resolve": true
+        },
+        {
+          "refused": {
+            "choose": [
+              "Ancient Dragon",
+              "Ancient Dragon"
+            ]
+          }
+        },
+        {
+          "choose": [
+            "Ancient Dragon",
+            "Balefire Dragon"
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "zone": "hand",
+          "seat": 0,
+          "has": [
+            "Ancient Dragon",
+            "Balefire Dragon"
+          ],
+          "count": 2
+        },
+        {
+          "librarySize": 1
+        }
+      ]
+    },
+    {
+      "name": "Tiamat put onto the battlefield without being cast (Reanimate): no search",
+      "setup": {
+        "seats": [
+          {
+            "hand": [
+              "Reanimate"
+            ],
+            "battlefield": [
+              "Swamp"
+            ],
+            "graveyard": [
+              "Tiamat"
+            ],
+            "library": [
+              "Ancient Dragon",
+              "Balefire Dragon"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "cast": "Reanimate"
+        },
+        {
+          "targets": [
+            "Tiamat"
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Tiamat"
+          ]
+        },
+        {
+          "stack": 0
+        },
+        {
+          "handSize": 0
+        },
+        {
+          "librarySize": 2
+        },
+        {
+          "life": [
+            33,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

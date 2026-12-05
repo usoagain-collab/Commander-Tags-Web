@@ -1,0 +1,265 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "2588f348-d7a3-46c8-9ace-dca53ed5ef99",
+  "name": "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger",
+  "oracleHash": "c0c4e51ac17a8073",
+  "tokens": [
+    {
+      "id": "cat",
+      "name": "Cat Warrior",
+      "types": [
+        "creature"
+      ],
+      "subtypes": [
+        "Cat",
+        "Warrior"
+      ],
+      "colors": [
+        "white"
+      ],
+      "pt": [
+        2,
+        1
+      ],
+      "abilities": []
+    }
+  ],
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "piece",
+          "piece": "whenThisEnters",
+          "effect": [
+            {
+              "createToken": "cat"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "dies",
+            "object": {
+              "subtype": "Cat",
+              "controller": "you",
+              "other": true
+            },
+            "as": {
+              "count": "n"
+            }
+          },
+          "effect": [
+            {
+              "may": {
+                "prompt": "Exile Ajani, then return him transformed?",
+                "do": [
+                  {
+                    "exile": {
+                      "object": "self",
+                      "as": "ex"
+                    }
+                  },
+                  {
+                    "returnToBattlefield": {
+                      "object": "$ex",
+                      "transformed": true,
+                      "underControlOf": {
+                        "ownerOf": "$ex"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "abilities": [
+        {
+          "kind": "loyalty",
+          "loyalty": 2,
+          "effect": [
+            {
+              "addCounters": {
+                "kind": "+1/+1",
+                "amount": 1,
+                "on": {
+                  "select": {
+                    "subtype": "Cat",
+                    "controller": "you"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": 0,
+          "effect": [
+            {
+              "createToken": "cat"
+            },
+            {
+              "reflexive": {
+                "if": {
+                  "exists": {
+                    "color": "red",
+                    "controller": "you",
+                    "kind": "permanent",
+                    "other": true
+                  }
+                },
+                "targets": [
+                  {
+                    "id": "t",
+                    "select": {
+                      "anyOf": [
+                        {
+                          "type": [
+                            "creature",
+                            "planeswalker",
+                            "battle"
+                          ]
+                        },
+                        {
+                          "kind": "player"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "effect": [
+                  {
+                    "dealDamage": {
+                      "amount": {
+                        "count": {
+                          "type": "creature",
+                          "controller": "you"
+                        }
+                      },
+                      "to": "$t"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "loyalty",
+          "loyalty": -4,
+          "effect": [
+            {
+              "forEach": {
+                "player": "opponents",
+                "as": "p",
+                "collect": {
+                  "ka": "keptA",
+                  "kc": "keptC",
+                  "ke": "keptE",
+                  "kw": "keptW"
+                },
+                "do": [
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "artifact",
+                        "not": {
+                          "type": "land"
+                        },
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose an artifact to keep",
+                      "as": "ka"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "creature",
+                        "not": {
+                          "type": "land"
+                        },
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose a creature to keep",
+                      "as": "kc"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "enchantment",
+                        "not": {
+                          "type": "land"
+                        },
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose an enchantment to keep",
+                      "as": "ke"
+                    }
+                  },
+                  {
+                    "choose": {
+                      "select": {
+                        "type": "planeswalker",
+                        "not": {
+                          "type": "land"
+                        },
+                        "controller": "$p"
+                      },
+                      "count": 1,
+                      "player": "$p",
+                      "prompt": "Choose a planeswalker to keep",
+                      "as": "kw"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sacrifice": {
+                "players": "opponents",
+                "select": {
+                  "kind": "permanent",
+                  "not": {
+                    "anyOf": [
+                      {
+                        "type": "land"
+                      },
+                      {
+                        "is": {
+                          "union": [
+                            "$keptA",
+                            "$keptC",
+                            "$keptE",
+                            "$keptW"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "count": {
+                  "count": {
+                    "kind": "permanent"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

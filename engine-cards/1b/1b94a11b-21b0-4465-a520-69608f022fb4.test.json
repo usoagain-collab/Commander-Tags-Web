@@ -1,0 +1,214 @@
+{
+  "card": "1b94a11b-21b0-4465-a520-69608f022fb4",
+  "name": "Mavren Fein, Dusk Apostle",
+  "tests": [
+    {
+      "name": "Mavren Fein attacks: one 1/1 white Vampire token with lifelink",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mavren Fein, Dusk Apostle"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mavren Fein, Dusk Apostle": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "has": [
+            "Vampire"
+          ],
+          "count": 2
+        },
+        {
+          "chars": "Vampire",
+          "power": 1,
+          "toughness": 1,
+          "colors": [
+            "W"
+          ]
+        },
+        {
+          "keywords": "Vampire",
+          "has": [
+            "lifelink"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mavren Fein and Marauding Blight-Priest (both Vampires) attack together: still one token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mavren Fein, Dusk Apostle",
+              "Marauding Blight-Priest"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Mavren Fein, Dusk Apostle": "player:1",
+            "Marauding Blight-Priest": "player:1"
+          }
+        },
+        {
+          "check": [
+            {
+              "stack": 1
+            }
+          ]
+        },
+        {
+          "resolve": true
+        }
+      ],
+      "expect": [
+        {
+          "event": "tokenCreated",
+          "times": 1
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "Mavren Fein: only Grizzly Bears (not a Vampire) attacks, no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mavren Fein, Dusk Apostle",
+              "Grizzly Bears"
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Grizzly Bears": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "life": [
+            40,
+            38
+          ]
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "Mavren Fein: a token Vampire (Indulgent Aristocrat token) attacking alone makes no token",
+      "setup": {
+        "seats": [
+          {
+            "battlefield": [
+              "Mavren Fein, Dusk Apostle",
+              {
+                "card": "Indulgent Aristocrat",
+                "token": true
+              }
+            ]
+          },
+          {}
+        ]
+      },
+      "do": [
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "declareAttackers",
+            "decision": "declareAttackers"
+          }
+        },
+        {
+          "attack": {
+            "Indulgent Aristocrat": "player:1"
+          }
+        },
+        {
+          "passTo": {
+            "seat": 0,
+            "step": "main2"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "noEvent": "tokenCreated"
+        },
+        {
+          "zone": "battlefield",
+          "seat": 0,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

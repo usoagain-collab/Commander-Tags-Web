@@ -1,0 +1,92 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "92c43ee1-0f7d-4993-8d3a-689cc87d7480",
+  "name": "Norn's Decree",
+  "oracleHash": "91f17c03df8371dd",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "damage",
+            "combat": true,
+            "source": {
+              "type": "creature",
+              "controller": "opponent"
+            },
+            "to": "you",
+            "as": {
+              "count": "n",
+              "source": "s"
+            }
+          },
+          "effect": [
+            {
+              "forEach": {
+                "player": {
+                  "controllerOf": "$s"
+                },
+                "as": "q",
+                "do": [
+                  {
+                    "addCounters": {
+                      "kind": "poison",
+                      "amount": 1,
+                      "on": "$q"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "when": {
+            "event": "playerAttacks",
+            "as": {
+              "player": "a"
+            }
+          },
+          "if": {
+            "anyPlayer": {
+              "players": "each",
+              "as": "q",
+              "if": {
+                "and": [
+                  {
+                    "compare": [
+                      {
+                        "counters": {
+                          "on": "$q",
+                          "kind": "poison"
+                        }
+                      },
+                      ">=",
+                      1
+                    ]
+                  },
+                  {
+                    "exists": {
+                      "type": "creature",
+                      "attacking": "$q"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "effect": [
+            {
+              "draw": {
+                "amount": 1,
+                "player": "$a"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

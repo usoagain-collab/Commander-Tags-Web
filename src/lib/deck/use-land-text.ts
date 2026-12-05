@@ -3,11 +3,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { browserApi } from "@/api/browser";
 
 /** oracle_id -> oracle text, or null until it has loaded (or if it failed). */
 export function useLandText(ids: string[]) {
-  const supabase = useMemo(() => createClient(), []);
+  const api = browserApi();
   const key = useMemo(() => [...new Set(ids)].sort().join(","), [ids]);
   const [text, setText] = useState<Map<string, string> | null>(null);
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useLandText(ids: string[]) {
     }
     let live = true;
     const timer = setTimeout(async () => {
-      const { data, error } = await supabase.from("cards").select("oracle_id, oracle_text").in("oracle_id", key.split(","));
+      const { data, error } = await api.cards.oracleText(key.split(","));
       if (!live) return;
       setText(error ? null : new Map((data ?? []).map((r: { oracle_id: string; oracle_text: string | null }) => [r.oracle_id, r.oracle_text ?? ""])));
     }, 300);
@@ -25,6 +25,6 @@ export function useLandText(ids: string[]) {
       live = false;
       clearTimeout(timer);
     };
-  }, [key, supabase]);
+  }, [key, api]);
   return text;
 }

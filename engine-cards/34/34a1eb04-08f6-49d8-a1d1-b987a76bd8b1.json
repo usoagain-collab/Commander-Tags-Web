@@ -1,0 +1,96 @@
+{
+  "schema": "dg-card/1",
+  "oracleId": "34a1eb04-08f6-49d8-a1d1-b987a76bd8b1",
+  "name": "Flamekin Village",
+  "oracleHash": "9d48cc4e37d3c46a",
+  "faces": [
+    {
+      "abilities": [
+        {
+          "kind": "replacement",
+          "self": true,
+          "replaces": {
+            "event": "enters",
+            "object": "self"
+          },
+          "with": [
+            {
+              "choose": {
+                "select": {
+                  "zone": "hand",
+                  "owner": "you",
+                  "subtype": "Elemental",
+                  "other": true
+                },
+                "count": {
+                  "min": 0,
+                  "max": 1
+                },
+                "prompt": "You may reveal an Elemental card from your hand",
+                "as": "shown"
+              }
+            },
+            {
+              "reveal": {
+                "objects": "$shown"
+              }
+            },
+            {
+              "if": {
+                "compare": [
+                  {
+                    "count": "$shown"
+                  },
+                  "==",
+                  0
+                ]
+              },
+              "then": [
+                {
+                  "enterTapped": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "mana",
+          "cost": "tap",
+          "add": "{R}"
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            "{R}",
+            "tap"
+          ],
+          "targets": [
+            {
+              "id": "t",
+              "select": {
+                "type": "creature",
+                "zone": "battlefield"
+              }
+            }
+          ],
+          "effect": [
+            {
+              "continuous": {
+                "layer": "6",
+                "affects": "$t",
+                "do": {
+                  "gainAbility": [
+                    {
+                      "keyword": "haste"
+                    }
+                  ]
+                },
+                "duration": "endOfTurn"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
