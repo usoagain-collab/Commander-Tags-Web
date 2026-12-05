@@ -7,4 +7,5 @@ import { publicViewPath } from "@/core/deck/public-view";
 
 export function refreshPublicDeck(deckId: string) {
   revalidatePath(publicViewPath(deckId));
+  revalidatePath(publicViewPath(deckId, true));
 }

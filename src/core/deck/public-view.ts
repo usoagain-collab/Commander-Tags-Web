@@ -5,11 +5,11 @@
 // Supabase sign-in cookie counts as signed in, even an expired one: guessing "signed in" only costs speed, never
 // shows the wrong page.
 
-const DECK_PAGE = /^\/decks\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+const DECK_PAGE = /^\/decks\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/playtest)?\/?$/i;
 
-/** The cached view's path for a deck. */
-export function publicViewPath(deckId: string): string {
-  return `/decks/${deckId.toLowerCase()}/view`;
+/** The cached view's path for a deck page, or for its playtester (Dec 5, 2026). */
+export function publicViewPath(deckId: string, playtest = false): string {
+  return `/decks/${deckId.toLowerCase()}${playtest ? "/playtest" : ""}/view`;
 }
 
 /** True when a cookie by this name means someone may be signed in (Supabase: sb-<ref>-auth-token, maybe split .0, .1). */
@@ -22,5 +22,5 @@ export function publicViewRewrite(pathname: string, cookieNames: string[]): stri
   const m = DECK_PAGE.exec(pathname);
   if (!m) return null;
   if (cookieNames.some(isSignInCookie)) return null;
-  return publicViewPath(m[1]);
+  return publicViewPath(m[1], !!m[2]);
 }
