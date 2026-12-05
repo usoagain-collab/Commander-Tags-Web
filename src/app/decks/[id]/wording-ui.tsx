@@ -3,10 +3,10 @@
 // Search by wording (v2, Nov 10, 2026): select a phrase in a card's rules text and search for it, or tap a phrase
 // cut from the text. Both open the Search panel with a Scryfall rules-text search (o:"…", the card's name as ~).
 
-import { useEffect, useRef, useState } from "react";
-import { fetchCardDetails, type CardDetails } from "@/core/scryfall/card-details";
+import { useEffect, useState } from "react";
+import type { CardDetails } from "@/core/scryfall/card-details";
 import { selectionPhrase, wordingPhrases, wordingQuery } from "@/core/search/wording";
-import { wordingPlan, type Angle, type WordingPlan } from "@/core/search/wording-pairs";
+import type { Angle } from "@/core/search/wording-pairs";
 import type { CardSummary } from "@/core/deck/model";
 import { Search } from "@/components/icons/search";
 
@@ -125,37 +125,4 @@ export function AngleButtons({
       })}
     </div>
   );
-}
-
-type CommanderWording = {
-  /** Chips for the Search panel. */
-  phrases: string[];
-  /** What overall Suggest searches for: the commanders' wording plus what feeds it (null until loaded). */
-  plan: WordingPlan | null;
-};
-
-/** The commanders' wording, for the Search panel and Suggest (details are cached per visit). */
-export function useCommanderWording(commanders: CardSummary[]): CommanderWording {
-  const key = commanders.map((c) => c.oracle_id).join(",");
-  const [state, setState] = useState<{ key: string } & CommanderWording>({ key: "", phrases: [], plan: null });
-  const live = useRef(key);
-
-  useEffect(() => {
-    live.current = key;
-    if (!commanders.length) return;
-    Promise.all(commanders.map((c) => fetchCardDetails(c.oracle_id).then((d) => ({ name: c.name, type_line: c.type_line, text: cardText(d) }))))
-      .then((texts) => {
-        if (live.current !== key) return;
-        const lists = texts.map((t) => wordingPhrases(t.text, t.name, t.type_line, 8));
-        // Each commander gets a turn, so partners both show.
-        const out: string[] = [];
-        for (let i = 0; out.length < 10 && lists.some((l) => l[i]); i++) for (const l of lists) if (l[i] && !out.includes(l[i])) out.push(l[i]);
-        setState({ key, phrases: out, plan: wordingPlan(texts) });
-      })
-      .catch(() => live.current === key && setState({ key, phrases: [], plan: null }));
-    // commanders is read through key.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  return state.key === key ? state : { phrases: [], plan: null };
 }

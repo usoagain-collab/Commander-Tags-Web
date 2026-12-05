@@ -112,7 +112,7 @@ function Select({
 }) {
   return (
     <label className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
-      <span className="sr-only opacity-75 lg:not-sr-only">{label}</span>
+      <span className="sr-only opacity-75 xl:not-sr-only">{label}</span>
       <select
         value={value}
         aria-label={label}

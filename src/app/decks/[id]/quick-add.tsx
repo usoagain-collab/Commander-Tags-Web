@@ -54,7 +54,12 @@ export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ on
     return () => window.clearTimeout(t);
   }, [refusal]);
 
-  useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }));
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      inputRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      inputRef.current?.focus({ preventScroll: true });
+    },
+  }));
 
   // A string, so a new Set with the same colors on each render doesn't re-run the search.
   const colors = commanderOnly || !identity ? null : [...identity].sort().join("");
@@ -200,7 +205,7 @@ export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ on
         role="combobox"
         aria-expanded={open}
         aria-controls="quick-add-results"
-        className="min-h-12 w-full rounded-lg border border-foreground/25 bg-background/60 px-3 text-base"
+        className="peer min-h-12 w-full rounded-lg border border-foreground/25 bg-background/60 px-3 text-base"
       />
       {refusal && (
         <p role="status" className="mt-1 text-sm text-amber-700 dark:text-amber-300">
@@ -214,7 +219,8 @@ export const QuickAdd = forwardRef<QuickAddHandle, Props>(function QuickAdd({ on
         </label>
       )}
       {!commanderOnly && (
-        <p className="mt-1 hidden text-[13px] opacity-75 lg:block" title="Press / to come back to this box">
+        // Only while typing, so it doesn't take a line above the deck the rest of the time (Dec 5, 2026 review).
+        <p className="mt-1 hidden text-[13px] opacity-75 lg:peer-focus:block" title="Press / to come back to this box">
           Enter: main · Shift+Enter: maybe · Ctrl+Enter: commander
         </p>
       )}

@@ -11,7 +11,7 @@ import { GENERAL_KEY } from "@/core/cutter/archetype-key";
 import { PLAYS_ASK_MAX_CARDS, isAutomatic, steerThemes, type Plays } from "@/core/tags/plays";
 import { useArtTree } from "@/lib/tags/use-art-tree";
 import { shouldShowTour } from "@/lib/tour/steps";
-import { useCommanderWording } from "../wording-ui";
+import { useCommanderWording } from "@/lib/deck/use-commander-wording";
 import type { PlaysHeadline } from "../plays-line";
 import type { DeckStore } from "./store";
 import type { EditorUi } from "./ui";

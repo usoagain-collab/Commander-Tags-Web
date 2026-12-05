@@ -124,7 +124,7 @@ export function SheetButton({ onClick, label, children }: { onClick: () => void;
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="min-h-11 rounded-full border border-line px-4 text-sm hover:bg-foreground/5"
+      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line px-4 text-sm hover:bg-foreground/5"
     >
       {children}
     </button>

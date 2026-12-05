@@ -86,16 +86,16 @@ export function DeckHero({
         />
         {celebrate && <div className="shimmer absolute inset-0" />}
       </div>
-      <div className={`mx-auto flex flex-wrap ${wide ? "" : "max-w-[1500px]"} items-end gap-x-5 gap-y-3 px-4 pb-3 sm:px-6 ${art ? "pt-2 lg:pt-6" : "pt-2 sm:pt-4"}`}>
+      <div className={`mx-auto flex flex-wrap ${wide ? "" : "max-w-[1500px]"} items-end gap-x-5 gap-y-3 px-4 pb-3 sm:px-6 ${art ? "pt-2 lg:pt-4" : "pt-2 sm:pt-4"}`}>
         {commanders.length > 0 && (
-          <div className="hidden shrink-0 md:flex lg:hidden">
+          <div className="hidden shrink-0 md:flex">
             {commanders.map((c, i) => (
               <button
                 key={c.oracle_id}
                 type="button"
                 onClick={() => onOpenCommander(i)}
                 title={`Open ${c.name}`}
-                className={`card-lift w-32 rounded-[4.75%/3.5%] shadow-2xl ${i > 0 ? "-ml-24" : ""}`}
+                className={`card-lift w-28 rounded-[4.75%/3.5%] shadow-2xl ${i > 0 ? "-ml-20" : ""}`}
               >
                 {c.image_normal && <img src={c.image_normal} alt={c.name} className="w-full rounded-[4.75%/3.5%]" />}
               </button>
@@ -123,29 +123,40 @@ export function DeckHero({
           <DeckName name={name} onRename={onRename} />
           {note}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-            {complete && <span className={`${celebrate ? "complete " : ""}inline-flex min-h-9 items-center rounded-full bg-accent px-3 font-bold text-accent-ink gap-1.5`}><Check size={16} strokeWidth={2.5} aria-hidden />Complete</span>}
-            <Stat good={size === 100}>
+            {/* Complete is a status, not an action, so it rides on the card count instead of a teal pill (Dec 5, 2026 review). */}
+            <Stat good={size === 100} className={celebrate ? "complete" : ""} title={complete ? "Complete: 100 cards and every role on target" : undefined}>
+              {complete && <Check size={16} strokeWidth={2.5} aria-hidden className="mr-1.5" />}
               <span key={size} className="pop inline-block">
                 {size}
                 <span className="font-normal text-foreground/65"> of 100</span>
               </span>
+              {complete && <span className="ml-1.5 hidden font-semibold sm:inline">· Complete</span>}
+              {complete && <span className="sr-only sm:hidden"> (complete)</span>}
             </Stat>
             <Stat>${price.toFixed(0)}</Stat>
             {status}
             {aboutLink && (
-              <a href="#about" className="inline-flex min-h-9 items-center rounded-full px-2 underline opacity-85 [text-shadow:0_1px_8px_var(--art-shadow)] hover:opacity-100">
+              <a href="#about" className="hidden min-h-9 items-center sm:inline-flex rounded-full px-2 underline opacity-85 [text-shadow:0_1px_8px_var(--art-shadow)] hover:opacity-100">
                 About this deck
               </a>
             )}
           </div>
           {plays && <div className="hidden sm:block">{plays}</div>}
         </div>
-        <div className="flex w-full flex-wrap items-center gap-1.5 sm:gap-2 lg:w-auto lg:max-w-[46%] lg:justify-end">{actions}</div>
+        <div className="flex w-full flex-wrap items-center gap-1.5 sm:gap-2 lg:w-auto lg:max-w-[58%] lg:justify-end">{actions}</div>
       </div>
       {(genome || art) && (
         <div className={`mx-auto ${wide ? "" : "max-w-[1500px]"} px-4 pb-3 sm:px-6`}>
           {genome}
-          {art && <ArtCredit artists={[artist]} className="mt-1.5 [text-shadow:0_1px_8px_var(--art-shadow)]" />}
+          <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 [text-shadow:0_1px_8px_var(--art-shadow)]">
+            {/* The stripe explained once, for first-time visitors (Dec 5, 2026 review). */}
+            {genome && (
+              <p className="text-xs opacity-75">
+                Each stripe is a card, colored by its role.<span className="hidden sm:inline"> Click a color to highlight those cards.</span>
+              </p>
+            )}
+            {art && <ArtCredit artists={[artist]} />}
+          </div>
         </div>
       )}
       {celebrate && <ManaConfetti colors={pips.length ? pips : ["C"]} />}
@@ -153,7 +164,7 @@ export function DeckHero({
   );
 }
 
-const NAME_CLASS = "display mt-1 text-balance text-[2rem] leading-[1.02] [text-shadow:0_2px_16px_var(--art-shadow)] lg:text-[3.25rem]";
+const NAME_CLASS = "display mt-1 text-balance text-[1.75rem] leading-[1.02] [text-shadow:0_2px_16px_var(--art-shadow)] sm:text-[2rem] lg:text-[2.75rem]";
 
 /** The deck's name. With onRename, a click turns it into a box: Enter or Save keeps it, Esc or Cancel doesn't. */
 function DeckName({ name, onRename }: { name: string; onRename?: (name: string) => Promise<string | null> }) {
@@ -236,15 +247,24 @@ function DeckName({ name, onRename }: { name: string; onRename?: (name: string) 
   );
 }
 
-function Stat({ good, children }: { good?: boolean; children: React.ReactNode }) {
+function Stat({ good, className = "", title, children }: { good?: boolean; className?: string; title?: string; children: React.ReactNode }) {
   return (
-    <span className={`inline-flex min-h-9 items-center rounded-full border border-line bg-panel/90 px-3 font-bold tabular-nums ${good ? "text-green-400" : ""}`}>
+    <span title={title} className={`inline-flex min-h-9 items-center rounded-full border border-line bg-panel/90 px-3 font-bold tabular-nums ${good ? "text-green-400" : ""} ${className}`}>
       {children}
     </span>
   );
 }
 
-export type MoreItem = { key: string; label: string; active?: boolean; onPick: () => void };
+export type MoreItem = {
+  key: string;
+  label: string;
+  active?: boolean;
+  onPick: () => void;
+  /** Opens a page instead (onPick still runs first). */
+  href?: string;
+  /** Only listed on phones, where the header button itself is hidden to keep the banner to one row (Dec 5, 2026). */
+  phoneOnly?: boolean;
+};
 export type MoreGroup = { title: string; items: MoreItem[] };
 
 /**
@@ -301,22 +321,24 @@ export function MoreMenu({ groups }: { groups: MoreGroup[] }) {
           className="panel absolute z-40 mt-1 overflow-y-auto overscroll-contain bg-panel-raised px-1 py-2 shadow-2xl sm:columns-2 sm:gap-1"
         >
           {shown.map((g) => (
-            <div key={g.title} role="group" aria-label={g.title} className="mb-1 break-inside-avoid last:mb-0">
+            <div key={g.title} role="group" aria-label={g.title} className={`${g.items.every((i) => i.phoneOnly) ? "sm:hidden " : ""}mb-1 break-inside-avoid last:mb-0`}>
               <div className="px-3 pb-0.5 pt-2 text-xs font-bold text-foreground/60">{g.title}</div>
-              {g.items.map((i) => (
-                <button
-                  key={i.key}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setPlace(null);
-                    i.onPick();
-                  }}
-                  className={`block min-h-11 w-full rounded-md px-3 text-left text-sm hover:bg-foreground/10 ${i.active ? "text-accent" : ""}`}
-                >
-                  {i.label}
-                </button>
-              ))}
+              {g.items.map((i) => {
+                const cls = `${i.phoneOnly ? "flex sm:hidden" : "flex"} min-h-11 w-full items-center rounded-md px-3 text-left text-sm hover:bg-foreground/10 ${i.active ? "text-accent" : ""}`;
+                const pick = () => {
+                  setPlace(null);
+                  i.onPick();
+                };
+                return i.href ? (
+                  <Link key={i.key} href={i.href} role="menuitem" onClick={pick} className={cls}>
+                    {i.label}
+                  </Link>
+                ) : (
+                  <button key={i.key} type="button" role="menuitem" onClick={pick} className={cls}>
+                    {i.label}
+                  </button>
+                );
+              })}
             </div>
           ))}
         </div>

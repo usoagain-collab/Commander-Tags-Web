@@ -99,7 +99,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "playtest",
     title: "10. Playtest it",
     points: [
-      "Playtest shuffles the deck, deals a hand and lets you mulligan, then play a few turns alone.",
+      "Playtest (under More on a phone) shuffles the deck, deals a hand and lets you mulligan, then play a few turns alone.",
       "Notice a card that keeps sitting in your hand? Flag it as an underperformer (F on a keyboard, or the card's menu) so you remember to look at it later.",
       "Play with friends starts a room with a code to send them, so you can play together online.",
     ],
@@ -108,7 +108,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "share",
     title: "11. Share it and keep it",
     points: [
-      "New decks are public: anyone can find them in Browse. ↗ Share (or the switch on each My decks tile) makes one Private or link-only. Others can look but never change it.",
+      "New decks are public: anyone can find them in Browse. Share (under More on a phone, or the switch on each My decks tile) makes one Private or link-only. Others can look but never change it.",
       "More › History keeps versions as you edit, so you can see what changed and restore an older list.",
       "More › Compare with another deck puts it beside your other decks or a precon, and Similar decks finds public decks with the same commander.",
       "More › Export gives a list to paste anywhere, and Make a copy gives you a second deck to try ideas in without touching this one. Take the quick tour shows the short walkthrough again.",

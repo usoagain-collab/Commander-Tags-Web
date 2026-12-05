@@ -3,6 +3,10 @@
 import type { SplitPart } from "@/core/deck/splits";
 import { useEffect, useRef, useState } from "react";
 import { ManaCost } from "@/components/mana-cost";
+import { ChevronLeft } from "@/components/icons/chevron-left";
+import { ChevronRight } from "@/components/icons/chevron-right";
+import { Gem } from "@/components/icons/gem";
+import { Star } from "@/components/icons/star";
 import { BOARD_LABELS, type Board, type DeckLine } from "@/core/deck/model";
 import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagData } from "@/lib/tags/use-tag-data";
@@ -148,14 +152,16 @@ export function CardSheet(props: Props) {
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex gap-2">
             <SheetButton onClick={onPrev} label="Previous card (←)">
-              ‹ Prev
+              <ChevronLeft size={16} aria-hidden />
+              Prev
             </SheetButton>
             <SheetButton onClick={onNext} label="Next card (→)">
-              Next ›
+              Next
+              <ChevronRight size={16} aria-hidden />
             </SheetButton>
-            <span className="self-center text-xs opacity-60">
+            <span className="self-center text-xs opacity-60" title={props.candidate ? undefined : "Different cards in this deck (copies of a card, like basic lands, count once)"}>
               {props.candidate && `${props.candidate.context} `}
-              {index + 1} / {total}
+              {index + 1} of {total}
             </span>
           </div>
           <button
@@ -226,8 +232,18 @@ export function CardSheet(props: Props) {
               {printing && (
                 <p className="mt-1 text-sm opacity-85">
                   {printing.set_name} ({printing.set.toUpperCase()}) #{printing.number}
-                  {printing.foil && <span className="text-accent"> · ✦ Foil</span>}
-                  {printing.id === props.myDefault?.id && <span> · ★ Your default</span>}
+                  {printing.foil && (
+                    <span className="text-accent">
+                      {" "}
+                      · <Gem size={13} aria-hidden className="inline-block align-[-2px]" /> Foil
+                    </span>
+                  )}
+                  {printing.id === props.myDefault?.id && (
+                    <span>
+                      {" "}
+                      · <Star size={13} aria-hidden className="inline-block align-[-2px]" /> Your default
+                    </span>
+                  )}
                 </p>
               )}
               <CommanderLegality details={details} />

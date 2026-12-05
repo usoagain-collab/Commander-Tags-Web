@@ -92,6 +92,20 @@ export function roleStatus(count: number, target: number): RoleStatus {
   return count < target ? "under" : count === target ? "met" : "over";
 }
 
+/** Lands this many over target turn amber: extra lands take spell slots (David, Dec 5, 2026). */
+export const LANDS_WARN_OVER = 3;
+
+/**
+ * How a role's count reads at a glance: amber when short, green on target, grey with "+N" when over, and amber
+ * again for Lands that are LANDS_WARN_OVER or more over (David, Dec 5, 2026: "6 of 6 met" with 5 extra lands read
+ * as good).
+ */
+export type RoleTone = RoleStatus | "warn";
+export function roleTone(key: string, count: number, target: number): RoleTone {
+  const s = roleStatus(count, target);
+  return s === "over" && key === "lands" && count - target >= LANDS_WARN_OVER ? "warn" : s;
+}
+
 /** "need 3", "on target", "+2" */
 export function statusText(count: number, target: number) {
   const s = roleStatus(count, target);

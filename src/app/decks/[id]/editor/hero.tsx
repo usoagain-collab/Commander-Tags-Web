@@ -105,6 +105,11 @@ function moreGroups(ed: Editor): MoreGroup[] {
     {
       title: "Play & friends",
       items: [
+        // Phones: the banner keeps only the main buttons, so these header buttons are listed here instead.
+        ...(guest ? [] : [{ key: "playtest", label: "Playtest", href: `/decks/${ed.deck.id}/playtest`, phoneOnly: true, onPick: () => {} }]),
+        ...(ed.props.alpha && !guest ? [{ key: "bots", label: "Play against bots (alpha)", href: `/decks/${ed.deck.id}/table`, phoneOnly: true, onPick: () => {} }] : []),
+        ...(readOnly ? [{ key: "build", label: "Build your own deck", href: userId ? "/decks" : "/try", phoneOnly: true, onPick: () => {} }] : []),
+        ...(ownerOnly || guest ? [] : [{ ...item("share", `Share (${visibility === "public" ? "Public" : visibility === "unlisted" ? "Link only" : "Private"})`), phoneOnly: true }]),
         ...(ownerOnly || !userId ? [] : [item("games", "Game log")]),
         ...(readOnly || guest || !userId ? [] : [item("cobuild", "Build together")]),
         ...(suggestions.available && (!readOnly || visibility !== "private")
@@ -123,7 +128,7 @@ function moreGroups(ed: Editor): MoreGroup[] {
       title: "Help",
       items: [
         ...(readOnly ? [] : [{ key: "tour", label: "Take the quick tour", active: ed.touring, onPick: () => ed.setTouring(true) }]),
-        { key: "guide", label: "How to build a deck ↗", active: false, onPick: () => window.open("/guide", "_blank", "noopener") },
+        { key: "guide", label: "How to build a deck (new tab)", active: false, onPick: () => window.open("/guide", "_blank", "noopener") },
       ],
     },
   ];
@@ -142,7 +147,7 @@ function HeroActions() {
         </button>
       )}
       {readOnly && (
-        <Link href={userId ? "/decks" : "/try"} className="btn">
+        <Link href={userId ? "/decks" : "/try"} className="btn hidden sm:inline-flex">
           <Plus size={16} strokeWidth={2} aria-hidden />
           Build your own
         </Link>
@@ -170,7 +175,7 @@ function HeroActions() {
         </HeaderButton>
       )}
       {!readOnly && (
-        <HeaderButton active={panel === "scan"} title="Add cards by holding them up to your camera" onClick={() => setPanel(panel === "scan" ? null : "scan")}>
+        <HeaderButton className="hidden sm:inline-flex" active={panel === "scan"} title="Add cards by holding them up to your camera" onClick={() => setPanel(panel === "scan" ? null : "scan")}>
           <Camera size={16} strokeWidth={2} aria-hidden />
           Scan
         </HeaderButton>
@@ -180,20 +185,27 @@ function HeroActions() {
           Sign in to save
         </Link>
       ) : (
-        <Link href={`/decks/${deck.id}/playtest`} data-tour="playtest" title="Goldfish this deck: shuffle, draw, mulligan and play" className="btn">
+        <Link href={`/decks/${deck.id}/playtest`} data-tour="playtest" title="Goldfish this deck: shuffle, draw, mulligan and play" className="btn hidden sm:inline-flex">
           <Play size={16} strokeWidth={2} aria-hidden />
           Playtest
         </Link>
       )}
-      {ed.props.alpha && !guest && <AlphaPlay deckId={deck.id} size={size} />}
+      {ed.props.alpha && !guest && <AlphaPlay deckId={deck.id} size={size} className="hidden sm:inline-flex" />}
       {!ownerOnly && size > 100 && (
-        <button type="button" className="btn btn-accent" aria-pressed={panel === "cutter"} onClick={() => setPanel("cutter")} title="Smart Cutter: what to cut, and why">
+        <button
+          type="button"
+          // Amber like other warnings: teal stays for Suggest, the one main action (Dec 5, 2026 review).
+          className="btn border-amber-500/60 text-amber-700 dark:text-amber-300"
+          aria-pressed={panel === "cutter"}
+          onClick={() => setPanel("cutter")}
+          title="Smart Cutter: what to cut, and why"
+        >
           <Scissors size={16} strokeWidth={2} aria-hidden />
           Cut {size - 100}
         </button>
       )}
       {!ownerOnly && !guest && (
-        <HeaderButton active={panel === "share"} onClick={() => setPanel(panel === "share" ? null : "share")} title="Public or private, and the deck's link">
+        <HeaderButton className="hidden sm:inline-flex" active={panel === "share"} onClick={() => setPanel(panel === "share" ? null : "share")} title="Public or private, and the deck's link">
           {/* Always says who can see it (Nov 21, 2026): "Share" alone hid where to make a deck public. */}
           <Share2 size={16} strokeWidth={2} aria-hidden />
           Share <span className="text-xs text-foreground/70">({visibility === "public" ? "Public" : visibility === "unlisted" ? "Link only" : "Private"})</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { roleStatus, statusText, type CustomRole } from "@/core/tags/role-settings";
+import { roleTone, statusText, type CustomRole, type RoleTone } from "@/core/tags/role-settings";
 import type { ResolvedRole } from "@/core/tags/roles";
 import type { TagTree } from "@/core/tags/tree";
 import { roleColor } from "@/core/tags/pretty";
@@ -42,11 +42,26 @@ type Props = {
   onResetOrder: () => void;
 };
 
-const TEXT: Record<string, string> = {
+const TEXT: Record<RoleTone, string> = {
   under: "text-amber-700 dark:text-amber-400",
   met: "text-green-700 dark:text-green-400",
   over: "opacity-75",
+  warn: "text-amber-700 dark:text-amber-400",
 };
+
+/**
+ * A role's "27/10" in the compact views (rail, phone strip): amber when short or too many lands, green on target,
+ * grey when over (David, Dec 5, 2026: over-target counts read as "good" in green).
+ */
+export function RoleCount({ roleKey, count, target, className = "" }: { roleKey: string; count: number; target: number; className?: string }) {
+  const tone = roleTone(roleKey, count, target);
+  return (
+    <span className={`tabular-nums ${TEXT[tone]} ${className}`} title={tone === "over" || tone === "warn" ? `${count - target} over target` : undefined}>
+      {count}/{target}
+      {(tone === "over" || tone === "warn") && <span className="text-[11px]"> +{count - target}</span>}
+    </span>
+  );
+}
 
 /**
  * One bar per role: count against target, green when met, amber when under, grey when over (spec).
@@ -84,7 +99,7 @@ export function RoleProfile(props: Props) {
       <ul className="space-y-3">
         {roles.map((r) => {
           const count = counts[r.key] ?? 0;
-          const status = roleStatus(count, r.target);
+          const status = roleTone(r.key, count, r.target);
           const max = r.land ? 50 : 30; // David, Oct 19, 2026
           const active = props.highlight === `role:${r.key}`;
           return (
@@ -136,7 +151,7 @@ export function RoleProfile(props: Props) {
                 <span>
                   {count} of {r.target}
                 </span>
-                <span className={TEXT[status]}>{status === "over" ? `${count - r.target} over` : status === "met" ? <><Check size={13} aria-hidden className="inline-block align-[-2px]" /> on target</> : statusText(count, r.target)}</span>
+                <span className={TEXT[status]}>{status === "over" || status === "warn" ? `${count - r.target} over` : status === "met" ? <><Check size={13} aria-hidden className="inline-block align-[-2px]" /> on target</> : statusText(count, r.target)}</span>
               </p>
               {!readOnly && adjust && (
                 <div className="mt-1 flex items-center gap-2">
@@ -259,6 +274,7 @@ export function RoleRail({
   onHighlightTag,
   onExpand,
   compact,
+  readOnly,
 }: {
   roles: ResolvedRole[];
   counts: Record<string, number>;
@@ -269,11 +285,13 @@ export function RoleRail({
   onExpand: () => void;
   /** The narrowest size: only each role and its numbers. */
   compact?: boolean;
+  /** Not your deck: the button only shows more, it doesn't edit. */
+  readOnly?: boolean;
 }) {
   return (
     <div className="space-y-4 text-[13px]">
-      <button type="button" onClick={onExpand} className="btn w-full" title="Show the full panel to edit targets and tags">
-        Edit ›
+      <button type="button" onClick={onExpand} className="btn w-full" title={readOnly ? "Show the full panel: what each role counts, and all top tags" : "Show the full panel to edit targets and tags"}>
+        {readOnly ? "Show details" : "Edit targets"}
       </button>
       <ul className="space-y-1">
         {roles.map((r) => {
@@ -289,9 +307,7 @@ export function RoleRail({
               >
                 <span className="flex justify-between gap-1">
                   <span className={compact ? "min-w-0" : "truncate"}>{r.name}</span>
-                  <span className={`shrink-0 tabular-nums ${n < r.target ? "text-amber-400" : "text-green-400"}`}>
-                    {n}/{r.target}
-                  </span>
+                  <RoleCount roleKey={r.key} count={n} target={r.target} className="shrink-0" />
                 </span>
                 {!compact && (
                   <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-foreground/10">
