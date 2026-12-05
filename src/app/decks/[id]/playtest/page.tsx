@@ -1,13 +1,11 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DeckUnavailable } from "@/components/deck-unavailable";
-import { backImageOf, type DeckCard } from "@/core/playtest/game";
 import { readCardLang, type Localized } from "@/core/deck/card-language";
 import { printingIdFromImage, printingImage } from "@/core/deck/printing";
 import { serverApi, getProfileLook } from "@/api/server";
-import { mergeTokens } from "@/core/deck/token-merge";
 import { loadDeck, UUID } from "../load-deck";
-import { PlaytestTable } from "./playtest-table";
+import { PlaytestView, TABLE_FALLBACK, playtestCards } from "./playtest-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,14 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: deck ? `Playtest: ${deck.name} · Deck Genome` : "Playtest · Deck Genome" };
 }
 
-/** The playtester (Phase 6): the commander(s) and mainboard; the maybeboard and companion stay out of the game. */
+/** The playtester (Phase 6), signed in. Signed-out visitors get the cached copy in view/page.tsx (Dec 5, 2026). */
 export default async function PlaytestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   // Streamed like the deck page (refactor M8): the table's code downloads while the deck loads. The placeholder is
   // the empty dark table, so nothing jumps when the cards arrive.
   return (
-    <Suspense fallback={<div data-theme="dark" role="status" aria-label="Loading the table" className="h-full min-h-screen bg-background" />}>
+    <Suspense fallback={TABLE_FALLBACK}>
       <PlaytestContent id={id} />
     </Suspense>
   );
@@ -37,15 +35,7 @@ async function PlaytestContent({ id }: { id: string }) {
     if (!user) return <DeckUnavailable next={`/decks/${id}/playtest`} />;
     notFound();
   }
-  const byId = new Map(loaded.cards.map((c) => [c.oracle_id, c]));
-  const cards: DeckCard[] = loaded.rows
-    .filter((r) => r.board === "commander" || r.board === "main")
-    .flatMap((r) => {
-      const c = byId.get(r.oracle_id);
-      const printing = r.printing ?? loaded.preferred[r.oracle_id];
-      return c ? [{ oracleId: c.oracle_id, name: c.name, image: printing ? printingImage(printing.id, "normal", "front", printing.image_v) : c.image_normal, typeLine: c.type_line, quantity: r.quantity, commander: r.board === "commander" }] : [];
-    });
-  const layouts = new Map(loaded.cards.map((c) => [c.oracle_id, c.layout]));
+  const cards = playtestCards(loaded);
   // Card language (v2): pictures already looked up for your language (the deck page looks up the rest).
   const lang = readCardLang(loaded.profile?.tag_view);
   if (lang !== "en") {
@@ -63,13 +53,5 @@ async function PlaytestContent({ id }: { id: string }) {
     }
   }
 
-  // Two-image cards (transform, modal DFCs) can flip on the table; the back follows the chosen printing and language.
-  for (const c of cards) c.back = backImageOf(c.image, layouts.get(c.oracleId));
-
-  // A game table: dark in both looks, so the felt and the cards keep their contrast.
-  return (
-    <div data-theme="dark" className="h-full bg-background text-foreground">
-      <PlaytestTable deck={{ id: deck.id, name: deck.name }} cards={cards} tokens={mergeTokens(loaded.tokens)} canFlag={deck.owner_id === user?.id} playerName={look.name} />
-    </div>
-  );
+  return <PlaytestView loaded={loaded} cards={cards} playerName={look.name} />;
 }

@@ -101,13 +101,13 @@ export const loadDeck = cache(async (id: string, kind: "editor" | "playtest") =>
  * (public deck cache, Dec 4, 2026). Only signed-out visitors are sent here (src/lib/deck/public-view.ts), so this is
  * exactly what they got before: no user, no profile, no co-builder.
  */
-export const loadPublicDeck = cache(async (id: string) => {
+export const loadPublicDeck = cache(async (id: string, kind: "editor" | "playtest" = "editor") => {
   const api = anonApi();
   const results = await Promise.all([
-    api.decks.bundle(id, { tags: true, tokens: false }),
+    api.decks.bundle(id, { tags: kind === "editor", tokens: kind === "playtest" }),
     api.decks.builder(id),
     Promise.resolve({ data: null, error: null }),
-    api.tags.treeBuiltAt(),
+    kind === "editor" ? api.tags.treeBuiltAt() : Promise.resolve({ data: null, error: null }),
   ]);
   return shape(null, results as unknown as Results);
 });
