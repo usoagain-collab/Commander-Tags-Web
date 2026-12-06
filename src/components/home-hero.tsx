@@ -63,7 +63,7 @@ function Tile({ icon: Icon, title, children }: { icon: ComponentType<IconProps>;
         <Icon size={22} className="text-accent" />
         {title}
       </h2>
-      <div className="mt-auto pt-5">{children}</div>
+      <div className="flex flex-1 items-center justify-center pt-5">{children}</div>
     </li>
   );
 }
@@ -93,7 +93,7 @@ function ScanPicture({ img }: { img: Images }) {
 /** The commander, its role counts, and the card Suggest offers for what is short. */
 function BuildPicture({ img }: { img: Images }) {
   return (
-    <div>
+    <div className="w-full">
       <div className="flex items-center gap-4">
         <Card src={img.get(HERO_CARDS.omo)} width={74} className="shrink-0" />
         <div className="min-w-0 flex-1 space-y-2.5">
@@ -132,11 +132,11 @@ function BuildPicture({ img }: { img: Images }) {
   );
 }
 
-/** An opening hand fanned out. It deals in once (off for reduced motion). */
+/** An opening hand fanned out, centered in its tile (David, Dec 6). It deals in once (off for reduced motion). */
 function PlaytestPicture({ img }: { img: Images }) {
   const mid = (HAND.length - 1) / 2;
   return (
-    <div className="relative mx-auto h-[210px] w-full max-w-[300px]">
+    <div className="relative mx-auto h-[170px] w-[300px] max-w-full">
       {HAND.map((id, i) => {
         const o = i - mid;
         return (
