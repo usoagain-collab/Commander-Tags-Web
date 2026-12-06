@@ -66,7 +66,7 @@ export default function TermsPage() {
           </li>
           <li>
             <strong>Copyright concerns.</strong> If you believe something on Deck Genome infringes your rights, email{" "}
-            <a href="mailto:usoagain@gmail.com" className="underline">usoagain@gmail.com</a> with what it is and where it appears, and we
+            <a href="mailto:hello@deckgenome.com" className="underline">hello@deckgenome.com</a> with what it is and where it appears, and we
             will look into it and remove it where appropriate.
           </li>
           <li>

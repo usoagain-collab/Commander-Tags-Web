@@ -26,7 +26,7 @@ export default function PrivacyPage() {
               settings, and a profile picture if you upload one.
             </li>
             <li>
-              <strong>Monthly check-in:</strong> once a month we may email you three quick questions about your decks. If you answer, we keep
+              <strong>Monthly check-in:</strong> if you ask for it when you sign up (or turn it on in Settings), we email you three quick questions about your decks once a month. If you answer, we keep
               your scores and note. Turn the email off in Settings or with the link at the bottom of any check-in email.
             </li>
             <li>
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
         </Section>
         <Section title="Questions">
           <p>
-            Email <a href="mailto:usoagain@gmail.com" className="underline">usoagain@gmail.com</a>, or use the Feedback button at the top of any
+            Email <a href="mailto:hello@deckgenome.com" className="underline">hello@deckgenome.com</a>, or use the Feedback button at the top of any
             page. You don&apos;t need an account to ask, including after you delete one.
           </p>
         </Section>
