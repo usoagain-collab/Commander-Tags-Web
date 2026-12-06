@@ -624,6 +624,34 @@ export type Database = {
           },
         ]
       }
+      combo_trios: {
+        Row: {
+          bracket_tag: string | null
+          cards: string[]
+          id: string
+          popularity: number | null
+          requires: number
+          results: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          bracket_tag?: string | null
+          cards: string[]
+          id: string
+          popularity?: number | null
+          requires?: number
+          results?: string[]
+        }
+        Update: {
+          bracket_tag?: string | null
+          cards?: string[]
+          id?: string
+          popularity?: number | null
+          requires?: number
+          results?: string[]
+        }
+        Relationships: []
+      }
       combos: {
         Row: {
           bracket_tag: string | null
@@ -1986,6 +2014,7 @@ export type Database = {
         Returns: undefined
       }
       cobuild_invite: { Args: { p_code: string }; Returns: Json }
+      combo_trios_touching: { Args: { p_ids: string[] }; Returns: Json }
       combos_within: { Args: { p_ids: string[] }; Returns: Json }
       commander_status: {
         Args: {
