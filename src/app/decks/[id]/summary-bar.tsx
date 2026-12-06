@@ -20,6 +20,7 @@ export function SummaryBar({ deckLines, size, price, unowned }: { deckLines: Dec
   const mdfc = sum(main.filter((l) => l.card.counts_as_land && !isLand(l.card.type_line)));
   return (
     <div
+      data-bottom-bar
       className="sticky bottom-0 z-30 -mx-4 mt-8 border-t border-foreground/10 bg-background/95 px-4 py-2 text-sm backdrop-blur sm:-mx-6 sm:px-6"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
