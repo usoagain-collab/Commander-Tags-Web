@@ -68,17 +68,11 @@ test("deck page: Follow the mouse puts the preview beside the pointer and moves 
     await card.scrollIntoViewIfNeeded();
     const box = (await card.boundingBox())!;
     const preview = page.locator("[data-hover-preview]");
-    for (const dx of [10, 40]) {
-      const x = box.x + dx;
-      const y = box.y + 10;
+    // Away from the corner, where a grid card's Remove button sits outside the card.
+    for (const dx of [0, 30]) {
+      const x = box.x + box.width / 2 + dx;
+      const y = box.y + box.height / 2;
       await page.mouse.move(x, y, { steps: 3 });
-      // TEMP debug
-      await page.waitForTimeout(500);
-      console.log("DEBUG", JSON.stringify(await page.evaluate(([px, py]) => {
-        const el = document.elementFromPoint(px, py);
-        const sel = [...document.querySelectorAll("select")].map((s) => s.value);
-        return { el: el?.outerHTML.slice(0, 300), inCard: !!el?.closest("[data-preview-card]"), sel, w: innerWidth, h: innerHeight, n: document.querySelectorAll("[data-hover-preview]").length };
-      }, [x, y])));
       await expect(preview).toBeVisible();
       // Never on the pointer: wholly to its right or to its left.
       await expect.poll(async () => {
