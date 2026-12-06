@@ -31,7 +31,7 @@ build. Cross-platform globals that browsers, Node and React Native all have (`fe
 | `scan/` | Scanner math: card finding, collector line, names, catalog, decide, printing check |
 | `search/` | Scryfall query building, filters, wording phrases |
 | `scryfall/` | Live Scryfall reads (card details, printings, catalogs, oracle ids, fetch with retry) |
-| `decks/`, `playgroups/`, `prices/` | Folders, playgroup standings, MTGJSON price parsing |
+| `decks/`, `playgroups/`, `prices/` | Folders, playgroup standings, MTGJSON price parsing, market movers |
 | `trade/` | Trading: readers, offers, totals, trade emails |
 
 ## Adding code

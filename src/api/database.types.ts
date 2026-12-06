@@ -511,6 +511,7 @@ export type Database = {
         Row: {
           added_at: string
           finish: string
+          for_trade: number
           id: string
           location_id: string | null
           oracle_id: string
@@ -524,6 +525,7 @@ export type Database = {
         Insert: {
           added_at?: string
           finish?: string
+          for_trade?: number
           id?: string
           location_id?: string | null
           oracle_id: string
@@ -536,6 +538,7 @@ export type Database = {
         Update: {
           added_at?: string
           finish?: string
+          for_trade?: number
           id?: string
           location_id?: string | null
           oracle_id?: string
@@ -583,6 +586,7 @@ export type Database = {
           kind: string
           name: string
           owner_id: string
+          rule: Json | null
           sort: number
           style: NonNullable<Json>
           updated_at: string
@@ -594,6 +598,7 @@ export type Database = {
           kind?: string
           name: string
           owner_id?: string
+          rule?: Json | null
           sort?: number
           style?: NonNullable<Json>
           updated_at?: string
@@ -604,6 +609,7 @@ export type Database = {
           kind?: string
           name?: string
           owner_id?: string
+          rule?: Json | null
           sort?: number
           style?: NonNullable<Json>
           updated_at?: string

@@ -70,8 +70,8 @@ describe("planMove", () => {
   const rows = [row({ quantity: 3, location_id: BLUE }), row({ quantity: 1, location_id: TRADE })];
   it("shrinks the source and grows the row already there", () => {
     expect(planMove(rows, rows[0], TRADE, 2)).toEqual([
-      { target: rows[0], quantity: 1 },
-      { target: { ...rows[0], location_id: TRADE }, quantity: 3 },
+      { target: rows[0], quantity: 1, forTrade: 0 },
+      { target: { ...rows[0], location_id: TRADE }, quantity: 3, forTrade: 0 },
     ]);
   });
   it("moves everything to Unsorted by default, and nothing onto itself", () => {
@@ -122,8 +122,8 @@ describe("planMoveAll", () => {
     const u = { ...base, quantity: 1, location_id: null };
     const plan = planMoveAll([a, u], [a, u], null);
     expect(plan).toEqual([
-      { target: a, quantity: 0 },
-      { target: { ...a, location_id: null }, quantity: 3 },
+      { target: a, quantity: 0, forTrade: 0 },
+      { target: { ...a, location_id: null }, quantity: 3, forTrade: 0 },
     ]);
   });
   it("does nothing when everything is already there", () => {
@@ -151,8 +151,33 @@ describe("partial moves", () => {
   it("never takes more than a row holds", () => {
     const a = { ...base, quantity: 2, location_id: "A" };
     expect(planMoveCounts([a], [{ from: a, n: 9 }], null)).toEqual([
-      { target: a, quantity: 0 },
-      { target: { ...a, location_id: null }, quantity: 2 },
+      { target: a, quantity: 0, forTrade: 0 },
+      { target: { ...a, location_id: null }, quantity: 2, forTrade: 0 },
     ]);
+  });
+});
+
+describe("for-trade marks on moves (migration 0072)", () => {
+  const base = { oracle_id: A, printing_id: P, finish: "nonfoil" as const, printing_info: null };
+  it("moves copies not for trade first, so a partial move keeps the marks in place", () => {
+    const a = { ...base, quantity: 4, for_trade: 1, location_id: "A" };
+    const plan = planMoveCounts([a], [{ from: a, n: 2 }], "B");
+    expect(plan.map((p) => [p.target.location_id, p.quantity, p.forTrade])).toEqual([
+      ["A", 2, 1],
+      ["B", 2, 0],
+    ]);
+  });
+  it("carries the marks that have to move, adding to the destination row", () => {
+    const a = { ...base, quantity: 3, for_trade: 3, location_id: "A" };
+    const b = { ...base, quantity: 1, for_trade: 1, location_id: "B" };
+    const plan = planMoveCounts([a, b], [{ from: a, n: 2 }], "B");
+    expect(plan.map((p) => [p.target.location_id, p.quantity, p.forTrade])).toEqual([
+      ["A", 1, 1],
+      ["B", 3, 3],
+    ]);
+  });
+  it("lists the trade view: every copy for trade, cut to its count", () => {
+    const rows = [{ ...base, quantity: 4, for_trade: 2, location_id: "A" }, { ...base, quantity: 1, location_id: null }];
+    expect(rowsIn(rows, "trade").map((r) => r.quantity)).toEqual([2]);
   });
 });

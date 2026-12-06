@@ -12,6 +12,7 @@ import type { CollectionLocation } from "@/core/deck/locations";
 import { LOCATION_KINDS } from "@/core/deck/locations";
 import { SquareCheck } from "@/components/icons/square-check";
 import { ChevronUp } from "@/components/icons/chevron-up";
+import { ArrowLeftRight } from "@/components/icons/arrow-left-right";
 
 /** Drag type for cards moved inside the page, so the Scryfall drop overlay ignores them. */
 export const MOVE_TYPE = "application/x-ctw-collection";
@@ -98,8 +99,11 @@ export function MoveMenu({
   onNew,
   onOpen,
   onSelect,
+  onTrade,
   onClose,
 }: {
+  /** Marks every copy for trade (true) or none (false); missing before migration 0072. */
+  onTrade?: (on: boolean) => void;
   x: number;
   y: number;
   title: string;
@@ -146,6 +150,17 @@ export function MoveMenu({
           Select more cards
         </button>
       )}
+      {onTrade && (
+        <>
+          <button type="button" onClick={() => onTrade(true)} className={item}>
+            <ArrowLeftRight size={15} aria-hidden className="inline-block align-[-2px]" />
+            Mark for trade
+          </button>
+          <button type="button" onClick={() => onTrade(false)} className={item}>
+            Not for trade
+          </button>
+        </>
+      )}
       <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide opacity-60">Move {count === 1 ? "it" : `${count} cards`} to</p>
       <Destinations locations={locations} here={here} onMove={onMove} />
       <button type="button" onClick={onNew} className={`${item} text-accent`}>
@@ -167,7 +182,13 @@ export function SelectBar({
   onMove,
   onNew,
   onDone,
+  onTrade,
+  canMove = true,
 }: {
+  /** False in trade views, which show for-trade copies rather than where copies sit. */
+  canMove?: boolean;
+  /** Marks every copy of the selected cards for trade (true) or none (false); missing before migration 0072. */
+  onTrade?: (on: boolean) => void;
   count: number;
   copies: number;
   shown: number;
@@ -217,10 +238,23 @@ export function SelectBar({
         <button type="button" onClick={count === shown ? onNone : onAll} className="btn min-h-11 px-3 text-sm">
           {count === shown && shown > 0 ? "Select none" : `Select all ${shown}`}
         </button>
-        <button type="button" disabled={!count} aria-expanded={picking} onClick={() => setPicking((p) => !p)} className="btn btn-accent min-h-11 px-4 text-sm disabled:opacity-50">
-          Move to…
-          <ChevronUp size={16} aria-hidden />
-        </button>
+        {canMove && (
+          <button type="button" disabled={!count} aria-expanded={picking} onClick={() => setPicking((p) => !p)} className="btn btn-accent min-h-11 px-4 text-sm disabled:opacity-50">
+            Move to…
+            <ChevronUp size={16} aria-hidden />
+          </button>
+        )}
+        {onTrade && (
+          <>
+            <button type="button" disabled={!count} onClick={() => onTrade(true)} className="btn min-h-11 px-3 text-sm disabled:opacity-50">
+              <ArrowLeftRight size={15} aria-hidden />
+              For trade
+            </button>
+            <button type="button" disabled={!count} onClick={() => onTrade(false)} className="btn min-h-11 px-3 text-sm disabled:opacity-50">
+              Not for trade
+            </button>
+          </>
+        )}
         <button type="button" onClick={onDone} className="btn ml-auto min-h-11 px-4 text-sm">
           Done
         </button>

@@ -20,6 +20,7 @@ const SIGNED_IN: NavItem[] = [
 const SIGNED_OUT: NavItem[] = [
   { href: "/precons", label: "Precons", title: "Every Commander precon" },
   { href: "/browse", label: "Browse", title: "Public decks by commander, colors and bracket" },
+  { href: "/market", label: "Market", title: "Biggest price gainers and losers" },
 ];
 
 function SignOut({ className }: { className: string }) {
@@ -51,6 +52,7 @@ export function SiteHeader() {
               <FeedbackButton signedIn className="flex min-h-10 items-center rounded-full px-3 text-sm text-foreground/75 hover:text-foreground" />
               <HeaderMenu label={avatar} burger={false} menuLabel="Account menu" id="account-menu">
                 <Link href="/trades">Trades</Link>
+                <Link href="/market">Market movers</Link>
                 <Link href="/playgroups">Playgroups</Link>
                 <Link href="/settings">Settings</Link>
                 <SignOut className={menuButton} />
@@ -66,6 +68,7 @@ export function SiteHeader() {
                   </Link>
                 ))}
                 <Link href="/trades">Trades</Link>
+                <Link href="/market">Market movers</Link>
                 <Link href="/playgroups">Playgroups</Link>
                 <Link href="/settings">Settings</Link>
                 <FeedbackButton signedIn className="text-left opacity-80 hover:bg-foreground/5" />
@@ -96,6 +99,7 @@ export function SiteHeader() {
                 <Link href="/try">Start building</Link>
                 <Link href="/precons">Precons</Link>
                 <Link href="/browse">Browse</Link>
+                <Link href="/market">Market movers</Link>
                 <FeedbackButton className="text-left opacity-80 hover:bg-foreground/5" />
               </HeaderMenu>
             </div>

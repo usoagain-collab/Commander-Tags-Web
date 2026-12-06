@@ -38,7 +38,7 @@ A Commander (EDH) deck builder where **Scryfall Tagger tags drive everything**: 
 ## Budgets and checks
 
 - Deck editor JavaScript at or under **200 KB gzipped** (`npm run perf:check -- --bundle` after a build). No screen file over **500 lines**: split into `*-parts`, `*-sections` siblings.
-- Edge-cached pages (home, Guide, Terms, Privacy, Login, Try, Precons, Browse, Commander pages) must stay `○` or `●` in `npm run build`. They read public data through `anonApi()` and never read cookies.
+- Edge-cached pages (home, Guide, Terms, Privacy, Login, Try, Precons, Browse, Market, Commander pages) must stay `○` or `●` in `npm run build`. They read public data through `anonApi()` and never read cookies.
 - **Middleware runs only on listed paths** (`src/middleware.ts` matcher). A new page or route that reads the user must be added there; `src/middleware-matcher.test.ts` fails otherwise.
 - No database read in the root layout: theme, name and picture come from the `dg-theme` / `dg-look` cookies (`src/lib/look/`).
 - The design check (`.github/workflows/design-check.yml`, local `node scripts/design-check/run.mjs --base origin/main`) fails new critical findings.

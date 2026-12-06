@@ -9,7 +9,7 @@ Fan Content Policy notices, `LookSync`), and reads no database (theme, name and 
 | My decks, deck page, playtester, bots table | `decks/` (READMEs inside) |
 | Collection | `collection/` |
 | Settings | `settings/` |
-| Browse, Commander pages, Precons | `browse/`, `commanders/`, `precons/` (edge-cached) |
+| Browse, Commander pages, Precons, Market movers | `browse/`, `commanders/`, `precons/`, `market/` (edge-cached) |
 | Guide, Terms, Privacy, Login, Try | `guide/`, `terms/`, `privacy/`, `login/`, `try/` (static) |
 | Playgroups, wish list, check-in | `playgroups/`, `wishlist/`, `checkin/` |
 | Trading (your trades, Traders, trade pages) | `trades/`, `traders/` |

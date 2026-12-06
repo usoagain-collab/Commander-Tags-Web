@@ -2,7 +2,7 @@
 // by id (ManaBox, Archidekt) or set and collector number (Moxfield, plain lists). A printing that names a
 // different card than the line's name is ignored, so the copies count as printing unknown.
 import type { Api } from "@/api";
-import { mergeImported, type ImportedCard, type OwnedRow } from "@/core/deck/collection";
+import { exportCollectionCsv, mergeImported, parseCollection, type ImportedCard, type OwnedChange, type OwnedRow, type OwnedTarget } from "@/core/deck/collection";
 import { finishFor, infoOf } from "@/core/deck/collection-targets";
 import type { CardSummary } from "@/core/deck/model";
 import { fetchPrintingsById, fetchPrintingsByRef, printingRef } from "@/core/scryfall/printings";
@@ -48,4 +48,49 @@ export async function resolveImport(api: Api, parsed: ImportedCard[], progress: 
     });
   }
   return { rows: mergeImported(rows), unknown, printed, copies: rows.reduce((n, r) => n + r.quantity, 0) };
+}
+
+/** Import from the Import box: Add to (or Replace) the collection, new copies going to `addTo`. Answers a message. */
+export async function importCollection(p: {
+  api: Api;
+  text: string;
+  mode: "add" | "replace";
+  collection: { clear: () => Promise<string | null>; setMany: (c: OwnedChange[]) => Promise<string | null>; rowOf: (t: Pick<OwnedTarget, "oracle_id" | "printing_id" | "finish" | "location_id">) => OwnedRow | undefined };
+  addTo: string | null;
+  copies: number;
+  setMessage: (m: string | null) => void;
+}): Promise<string | null> {
+  const { api, text, mode, collection, addTo, copies, setMessage } = p;
+  const { cards: parsed, skipped } = parseCollection(text);
+  if (parsed.length === 0) return "Nothing to import: paste a collection export or a list like “4 Lightning Bolt”.";
+  if (mode === "replace" && !window.confirm(`Replace your whole collection (${copies} copies) with this import?`)) return null;
+  try {
+    const r = await resolveImport(api, parsed, setMessage);
+    if (mode === "replace") {
+      const failed = await collection.clear();
+      if (failed) return failed;
+    }
+    setMessage("Saving…");
+    const changes = r.rows.map((row) => ({ target: { ...row, location_id: addTo }, quantity: row.quantity + (mode === "add" ? (collection.rowOf({ ...row, location_id: addTo })?.quantity ?? 0) : 0) }));
+    const failed = await collection.setMany(changes);
+    if (failed) return failed;
+    setMessage(null);
+    return (
+      `Imported ${r.copies} ${r.copies === 1 ? "copy" : "copies"}, ${r.printed} with their printing.` +
+      (r.unknown ? ` ${r.unknown} name${r.unknown === 1 ? "" : "s"} not found.` : "") +
+      (skipped ? ` ${skipped} line${skipped === 1 ? "" : "s"} skipped.` : "")
+    );
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
+/** Downloads the collection as a Moxfield-style CSV. */
+export function downloadCsv(rows: OwnedRow[], cards: Record<string, CardSummary>) {
+  const url = URL.createObjectURL(new Blob([exportCollectionCsv(rows, (id) => cards[id]?.name)], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "deck-genome-collection.csv";
+  a.click();
+  URL.revokeObjectURL(url);
 }
