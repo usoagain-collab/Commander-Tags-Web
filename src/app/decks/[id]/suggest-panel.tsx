@@ -17,6 +17,7 @@ import { buildQuery } from "@/core/search/query";
 import { scryfallOracleIds } from "@/core/scryfall/oracle-ids";
 import { angleQuery, onePerReason, spreadByReason, type Angle } from "@/core/search/wording-pairs";
 import { AngleButtons } from "./wording-ui";
+import { strongFor } from "@/core/brackets/raise";
 import { DismissedList, WhyLines, FilterInfo, StyleControls } from "./suggest-parts";
 import { type Props } from "./suggest-parts";
 export { type SuggestSource } from "./suggest-parts";
@@ -37,7 +38,10 @@ export function SuggestPanel(props: Props) {
   const [anglePool, setAnglePool] = useState<(PoolCard & { says: string[] })[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [combos, setCombos] = useState<ComboRow[] | null>(null);
-  const [showAbove, setShowAbove] = useState(false);
+  // Raise a stat shows cards above the target too, each with a warning (David, Dec 6, 2026).
+  const [showAbove, setShowAbove] = useState(!!source.raise);
+  const raiseKey = source.raise?.key;
+  useEffect(() => setShowAbove(!!raiseKey), [raiseKey]);
   const [reviewDismissed, setReviewDismissed] = useState(false);
   // Scryfall filters (v2, Nov 8, 2026): the pool is narrowed to the cards a Scryfall search finds. Kept for the visit.
   const [filterDraft, setFilterDraft] = useState<FilterForm>(EMPTY_FILTERS);
@@ -53,7 +57,7 @@ export function SuggestPanel(props: Props) {
     ownedRef.current = props.owned;
   });
   const wordingPhrases = source.wording?.phrases ?? [];
-  const requestKey = `${source.label}|${source.lands ? "lands" : source.slugs.join(",")}|${source.staples?.join(",") ?? ""}|${source.landsShort ? "L" : ""}|${wordingPhrases.join(";")}|${identity.join("")}|${filter}|${ownedOn ? `own${props.owned!.length}` : ""}`;
+  const requestKey = `${source.label}|${source.lands ? "lands" : source.slugs.join(",")}|${source.staples?.join(",") ?? ""}|${source.landsShort ? "L" : ""}|${wordingPhrases.join(";")}|${source.raise?.key ?? ""}|${identity.join("")}|${filter}|${ownedOn ? `own${props.owned!.length}` : ""}`;
 
   useEffect(() => {
     let live = true;
@@ -93,7 +97,8 @@ export function SuggestPanel(props: Props) {
       }
       const ask = async (slugs: string[], lands: boolean, tail: number) => {
         const call = () =>
-          api.suggest.pool({ p_slugs: slugs, p_identity: identity, p_exclude: deckIds, p_lands: lands, p_tail: tail, ...(only ? { p_only: only } : {}) });
+          // Raise a stat keeps only cards that add to it (cheap ramp for Speed), so it asks for the deepest pool.
+          api.suggest.pool({ p_slugs: slugs, p_identity: identity, p_exclude: deckIds, p_lands: lands, p_tail: tail, ...(source.raise ? { p_top: 300 } : {}), ...(only ? { p_only: only } : {}) });
         let res = await call();
         // The first call after a quiet spell can hit the database's time limit while it loads the tag tables
         // into memory; the second try runs warm.
@@ -187,7 +192,10 @@ export function SuggestPanel(props: Props) {
   }, [angle?.key, ownedOn, api]);
 
   const target = props.bracket.target;
-  const eligible = pool && combos ? pool.filter((c) => !isInDeck(c.oracle_id) && (!source.roleKey || score.rolesOf(c).includes(source.roleKey))) : [];
+  const raise = source.raise;
+  const fitsAsk = (c: PoolCard) => (!source.roleKey || score.rolesOf(c).includes(source.roleKey)) && (!raise || raise.reason(c) !== null);
+  const eligible = pool && combos ? pool.filter((c) => !isInDeck(c.oracle_id) && fitsAsk(c)) : [];
+  const gameChangers = props.bracket.deck.lines.filter((l) => l.card.game_changer).reduce((n, l) => n + l.quantity, 0);
   const eligibleStaples = pool && combos ? staplePool.filter((c) => !isInDeck(c.oracle_id)) : [];
   const eligibleLands = pool && combos ? landPool.filter((c) => !isInDeck(c.oracle_id)) : [];
   const deckInput: EvaluateInput = { ...props.bracket.deck, combos: combos ?? [] };
@@ -252,7 +260,7 @@ export function SuggestPanel(props: Props) {
   ).size;
   const rows: Scored[] = scorePool(
     eligible.filter((c) => allowed(c) && !stapleIds.has(c.oracle_id) && !landIds.has(c.oracle_id) && !wordIds.has(c.oracle_id)),
-    { ...score, wording, dismissed: props.dismissed, role: !!source.roleKey },
+    { ...score, wording, dismissed: props.dismissed, role: !!source.roleKey || !!raise },
   );
   const nameOf = (x: string) =>
     pool?.find((c) => c.oracle_id === x)?.name ??
@@ -270,7 +278,9 @@ export function SuggestPanel(props: Props) {
         ? "Popular in your colors"
         : source.lands
           ? "A popular land in your colors"
-          : source.roleKey
+          : raise
+            ? `Adds to ${raise.label}`
+            : source.roleKey
             ? `A popular ${prettyTag(source.label).toLowerCase()} card in your colors`
             : `Has the ${prettyTag(source.label).toLowerCase()} tag, but none of your other themes`;
   // A card opens the sheet, and Prev / Next step through everything shown, in screen order.
@@ -288,12 +298,23 @@ export function SuggestPanel(props: Props) {
       wish={props.wish ? { on: props.wish.has(r.card.oracle_id), toggle: () => props.wish!.toggle(r.card.oracle_id) } : undefined}
       dismiss={{ on: false, toggle: () => props.onDismiss(r.card) }}
     >
-      <WhyLines row={r} why={why(kind)} sayWhy={sayWhy} roleNames={roleNames} above={flagsOf(r.card.oracle_id)} target={target} />
+      <WhyLines
+        row={r}
+        why={why(kind)}
+        sayWhy={sayWhy}
+        roleNames={roleNames}
+        above={flagsOf(r.card.oracle_id)}
+        target={target}
+        raises={raise && kind === "main" ? { label: raise.label, reason: raise.reason(r.card) ?? "" } : null}
+        soft={raise ? strongFor(r.card, target, gameChangers, raise.tutor(r.card)) : []}
+      />
     </ResultCard>
   );
   openList = [...lands, ...staples, ...(angle ? angleRows : words), ...rows].map((r) => r.card);
   const overall = !source.roleKey && !source.lands && !!source.staples;
-  const showing = source.lands
+  const showing = raise
+    ? `picks to raise ${raise.label}`
+    : source.lands
     ? "picks for Lands"
     : source.roleKey
       ? `picks for ${prettyTag(source.label)}`

@@ -91,7 +91,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     title: "9. Check the bracket",
     points: [
       "The bracket badge shows the power bracket the deck looks like, from 1 to 5. Click it to set your Target bracket.",
-      "The Bracket screen shows what pushes the deck up, How it plays, combos in the deck and combos one card away.",
+      "The Bracket screen shows what pushes the deck up, How it plays, combos in the deck and combos one card away. Tap a How it plays tile, then Suggest cards to raise it, for picks that add to that score.",
       "Brackets are a rough guide. Talk to your playgroup before the game, as Wizards of the Coast suggests.",
     ],
   },
