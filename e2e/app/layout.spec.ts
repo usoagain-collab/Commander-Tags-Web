@@ -63,7 +63,9 @@ test("deck page: Follow the mouse puts the preview beside the pointer and moves 
     await openDeck(page, deck);
     await page.getByLabel("Preview", { exact: true }).first().selectOption("mouse");
     await expect.poll(async () => (await tagView()).previewMode).toBe("mouse");
-    const card = page.locator("[data-preview-card]").first();
+    // A card in the deck (quick add's box is a preview card too, for its suggestions).
+    const card = page.locator("[data-preview-card]:not(:has(input))").first();
+    await card.scrollIntoViewIfNeeded();
     const box = (await card.boundingBox())!;
     const preview = page.locator("[data-hover-preview]");
     for (const dx of [10, 40]) {
