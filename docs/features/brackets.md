@@ -19,6 +19,14 @@ Decisions and build notes for this area, moved here from CLAUDE.md on Dec 2, 202
 
 - `src/core/brackets/one-away.ts` (`combosOneAway`, tested) groups `combos` rows with `requires = 0` where exactly one card is in the 100-card deck by the missing card. `use-one-away.ts` reads the public `combos` table directly (card_a and card_b in batches of 100 ids, 400 rows each, most popular first), then `fetchSummaries` for the missing cards to keep Commander-legal ones in the commander's colors. Shown in `bracket-panel.tsx` with **+ Add to maybeboard** (`addWithNotice(card, "maybe")`; hidden on read-only decks). No migration.
 
+## Combos two cards away and substitutes (Dec 6, 2026)
+
+- **Why:** a competitor comparison; David asked for combos two cards away and substitutes for a missing piece.
+- Migration **0074** `combo_trios` (id, `cards uuid[3]` sorted, results, bracket_tag, requires, popularity; GIN index on cards; read-only for everyone) and `combo_trios_touching(ids)` (trios that need nothing else holding any of the ids, most played first, 1000 at most, ids in the body). Kept apart from `combos`, so the bracket estimate (two-card combos only) doesn't change. **Deploy order:** either way. The import checks `to_regclass('public.combo_trios')` and keeps two-card combos only until the table exists; the deck page treats the failed trio call as "no trios".
+- `scripts/import-combos.mts` also keeps three-card variants (3 distinct cards, one copy each, status OK, legal, no generic requirements, all cards known) in the same transaction; `import_runs.counts.trios` says how many.
+- `src/core/brackets/one-away.ts` (tested) now works on `NearCombo` (`pieces` of two or three): **one card away** includes trios with two pieces in the deck ("with A and B"), and each missing card lists up to 3 **substitutes**: other missing cards whose combo makes the same first result with the same deck cards (Phyrexian Altar for Ashnod's Altar). **Two cards away** (`combosTwoAway`): trios with one piece in the deck, both missing cards in the colors and legal, each missing pair once, 8 most played. The hook looks up every one-away trio but only the 150 most played two-away ones.
+- UI moved to `near-combos.tsx` (Bracket screen, under the findings): each card gets its own **+ Add … to maybeboard**.
+
 ## Raise a stat (Dec 6, 2026)
 
 - Idea from a friend of David's: tap a How it plays tile (Speed, Consistency…) and get cards that raise that score. David's call: **show cards even if they'd raise the bracket, with a warning**, instead of keeping the deck at its target.
