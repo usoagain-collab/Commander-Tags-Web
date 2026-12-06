@@ -18,3 +18,10 @@ Decisions and build notes for this area, moved here from CLAUDE.md on Dec 2, 202
 ## Combos one card away (V3, built Nov 15, 2026)
 
 - `src/core/brackets/one-away.ts` (`combosOneAway`, tested) groups `combos` rows with `requires = 0` where exactly one card is in the 100-card deck by the missing card. `use-one-away.ts` reads the public `combos` table directly (card_a and card_b in batches of 100 ids, 400 rows each, most popular first), then `fetchSummaries` for the missing cards to keep Commander-legal ones in the commander's colors. Shown in `bracket-panel.tsx` with **+ Add to maybeboard** (`addWithNotice(card, "maybe")`; hidden on read-only decks). No migration.
+
+## Raise a stat (Dec 6, 2026)
+
+- Idea from a friend of David's: tap a How it plays tile (Speed, Consistency…) and get cards that raise that score. David's call: **show cards even if they'd raise the bracket, with a warning**, instead of keeping the deck at its target.
+- An open tile shows **Suggest cards to raise X** (owner only; not for Commander, which only the commander sets). It opens Suggest with `SuggestSource.raise`, a `RaisePlan` from `src/core/brackets/raise.ts`: the tags to ask `suggestion_pool()` for and, per card, what it adds, read like `power.ts` counts the deck. Speed: fast mana, rituals, ramp and tutors at MV 2 or less. Consistency: tutors, draw (engines named), card selection. Interaction: removal and counterspells (free, cheap, instant noted), wipes, stax. Resilience: protection, recursion, repeatable tokens, draw engines. Card quality: the deck's theme tags, keeping Game Changers and EDHREC's top 1,000. Ranked like a role's picks (theme fit, cheap to cast, popularity).
+- Warnings: cards above the target show by default (the usual "Above bracket N" from `candidateIssues`), plus `strongFor`'s softer "May push past bracket N" for targets 1-3: fast mana (not Sol Ring), free spells, tutors at MV 2 or less, and a Game Changer that uses one of bracket 3's three. None at 4.
+- The plan is built in `editor/bracket-overlay.tsx` (lazy) so `raise.ts` and the speed code stay out of the editor's first download. No migration.
