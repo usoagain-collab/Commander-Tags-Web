@@ -43,7 +43,8 @@ export function BracketBadge({
       }`}
     >
       Bracket {target}
-      <span className="opacity-80">{verdict && ` · ${verdict}`}</span>
+      {/* Phones keep "on target" in the button's name only, so the numbers fit one row (Dec 5, 2026 review). */}
+      <span className={`opacity-80 ${over ? "" : "sr-only sm:not-sr-only"}`}>{verdict && ` · ${verdict}`}</span>
       {over && <TriangleAlert size={13} aria-label="above target" className="ml-1 inline-block align-[-2px]" />}
     </button>
   );

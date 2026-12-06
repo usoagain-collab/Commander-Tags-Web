@@ -51,7 +51,8 @@ export function LayoutMenu({
         className={`btn min-h-10 ${className}`}
       >
         <LayoutGrid size={16} aria-hidden />
-        Layout
+        {/* Icon only on phones, so the deck toolbar keeps to fewer rows (Dec 5, 2026 review). */}
+        <span className="sr-only sm:not-sr-only">Layout</span>
       </button>
       <PopMenu state={m} label="Page layout">
         <p className="px-2.5 pb-1.5 pt-1 text-xs opacity-75">
