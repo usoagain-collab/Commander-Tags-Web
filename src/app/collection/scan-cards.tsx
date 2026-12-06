@@ -10,7 +10,7 @@ import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
 import { finishFor, infoOf } from "@/core/deck/collection-targets";
 import { foilFor, printingPrice } from "@/core/deck/printing";
-import { LOCATION_KINDS, locationNameProblem, NAME_MAX, type CollectionLocation, type LocationKind } from "@/core/deck/locations";
+import { LOCATION_KINDS, PLACE_KINDS, locationNameProblem, NAME_MAX, type CollectionLocation, type LocationKind } from "@/core/deck/locations";
 import type { CardSummary } from "@/core/deck/model";
 import type { OwnedTarget } from "@/core/deck/collection";
 import { createDeck } from "@/app/decks/actions";
@@ -116,7 +116,7 @@ export function ScanCards({
               onChange={(e) => setName(e.target.value)}
             />
             <select aria-label="Kind" className="min-h-11 rounded-md border border-white/20 bg-background px-2" value={kind} onChange={(e) => setKind(e.target.value as LocationKind)}>
-              {(Object.keys(LOCATION_KINDS) as LocationKind[]).map((k) => (
+              {PLACE_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {LOCATION_KINDS[k].label}
                 </option>

@@ -19,8 +19,11 @@ export type OwnedRow = {
   added_at?: string;
   /** Binder or box (migration 0067); null or missing = Unsorted. */
   location_id?: string | null;
+  /** Copies of this row marked for trade (migration 0072), 0 to quantity; missing = none. Trade binders read it. */
+  for_trade?: number;
 };
-/** Rows by oracle id. */
+/** A save: the row's new quantity (0 deletes) and, when given, how many of its copies are for trade. */
+export type OwnedChange = { target: OwnedTarget; quantity: number; forTrade?: number };
 /** A printing of a card in one finish (and binder, once 0067 has run): what a collection row is about. */
 export type OwnedTarget = Pick<OwnedRow, "oracle_id" | "printing_id" | "finish" | "printing_info" | "location_id">;
 

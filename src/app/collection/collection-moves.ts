@@ -20,7 +20,10 @@ export function useCollectionMoves({
   itemsOf,
   setMessage,
   setOpen,
+  canMove = true,
 }: {
+  /** False in trade views: those show for-trade copies, not where copies sit, so cards don't move from there. */
+  canMove?: boolean;
   collection: Collection;
   locations: Locations;
   itemsOf: (keys: string[]) => CollectionItem[];
@@ -82,11 +85,11 @@ export function useCollectionMoves({
       setOpen(it.card);
     },
     onContextMenu: (e) => {
-      if (!locations.ready) return;
+      if (!locations.ready || !canMove) return;
       e.preventDefault();
       setMenu({ x: e.clientX, y: e.clientY, keys: keysFor(it) });
     },
-    draggable: locations.ready && locations.list.length > 0,
+    draggable: canMove && locations.ready && locations.list.length > 0,
     onDragStart: (e) => {
       const keys = keysFor(it);
       dragKeys.current = keys;

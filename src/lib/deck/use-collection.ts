@@ -5,13 +5,15 @@
 // price, Search's "Only cards I own", the card sheet's buttons and bulk "Mark owned". Changes save directly.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { groupRows, rowKey, type OwnedRow, type OwnedTarget } from "@/core/deck/collection";
+import { groupRows, rowKey, type OwnedChange, type OwnedRow, type OwnedTarget } from "@/core/deck/collection";
 import { deltaChanges } from "@/core/deck/locations";
 
 const PAGE = 1000;
 const COLUMNS = "id, oracle_id, printing_id, finish, quantity, printing_info, added_at";
 // Binders and boxes (migration 0067) add location_id to the rows and to the unique key.
 const LOCATED = `${COLUMNS}, location_id`;
+// Trade binders (migration 0072) add for_trade: how many copies of the row are for trade.
+const TRADED = `${LOCATED}, for_trade`;
 const CONFLICT_OLD = "owner_id,oracle_id,printing_id,finish";
 const CONFLICT = `${CONFLICT_OLD},location_id`;
 
@@ -23,6 +25,8 @@ export function useCollection(userId: string | null) {
   const [version, setVersion] = useState(0);
   // False until migration 0067 runs: then rows have no location and saves use the old unique key.
   const [located, setLocated] = useState(true);
+  // False until migration 0072 runs: no for-trade marks, and saves leave for_trade out.
+  const [tradable, setTradable] = useState(true);
   const latest = useRef(rows);
   latest.current = rows;
 
@@ -31,9 +35,13 @@ export function useCollection(userId: string | null) {
     let live = true;
     (async () => {
       const all = new Map<string, OwnedRow>();
-      let columns = LOCATED;
+      let columns = TRADED;
       for (let from = 0; ; from += PAGE) {
         let { data, error } = await api.collection.page(columns, from, from + PAGE - 1);
+        if (error && columns === TRADED && /for_trade/.test(error.message)) {
+          columns = LOCATED;
+          ({ data, error } = await api.collection.page(columns, from, from + PAGE - 1));
+        }
         if (error && columns === LOCATED && /location_id/.test(error.message)) {
           columns = COLUMNS;
           ({ data, error } = await api.collection.page(columns, from, from + PAGE - 1));
@@ -45,7 +53,8 @@ export function useCollection(userId: string | null) {
         if (data.length < PAGE) break;
       }
       if (!live) return;
-      setLocated(columns === LOCATED);
+      setLocated(columns !== COLUMNS);
+      setTradable(columns === TRADED);
       setRows(all);
       setLoaded(true);
     })();
@@ -56,10 +65,11 @@ export function useCollection(userId: string | null) {
 
   /**
    * Sets several rows to these quantities (0 deletes), shown at once and saved in batches. On failure the earlier
-   * rows come back and the message says why. Returns null when saved.
+   * rows come back and the message says why. Returns null when saved. A change without forTrade keeps the row's
+   * for-trade copies, cut to the new quantity (the database does the same).
    */
   const setMany = useCallback(
-    async (changes: { target: OwnedTarget; quantity: number }[]) => {
+    async (changes: OwnedChange[]) => {
       if (!userId) return "Sign in to track your collection.";
       const before = latest.current;
       const next = new Map(before);
@@ -78,7 +88,8 @@ export function useCollection(userId: string | null) {
           continue;
         }
         const info = target.printing_info ?? had?.printing_info ?? null;
-        next.set(k, { ...had, ...target, printing_info: info, quantity: q, added_at: had?.added_at ?? now });
+        const forTrade = Math.max(0, Math.min(q, Math.round(change.forTrade ?? had?.for_trade ?? 0)));
+        next.set(k, { ...had, ...target, printing_info: info, quantity: q, added_at: had?.added_at ?? now, ...(tradable ? { for_trade: forTrade } : {}) });
         upserts.push({
           owner_id: userId,
           oracle_id: target.oracle_id,
@@ -88,6 +99,8 @@ export function useCollection(userId: string | null) {
           printing_info: info,
           updated_at: now,
           ...(located ? { location_id: target.location_id ?? null } : {}),
+          // Always sent once 0072 has run: a batch upsert fills missing columns with null, and for_trade is not null.
+          ...(tradable ? { for_trade: forTrade } : {}),
         });
       }
       setRows(next);
@@ -105,7 +118,7 @@ export function useCollection(userId: string | null) {
       }
       return null;
     },
-    [api, userId, located],
+    [api, userId, located, tradable],
   );
 
   /**
@@ -132,5 +145,5 @@ export function useCollection(userId: string | null) {
   const reload = useCallback(() => setVersion((n) => n + 1), []);
   const rowOf = useCallback((target: Pick<OwnedRow, "oracle_id" | "printing_id" | "finish" | "location_id">) => rows.get(rowKey(target)), [rows]);
 
-  return { rows: list, owned, loaded, error, setMany, add, clear, reload, rowOf, located, tracking: loaded && rows.size > 0 };
+  return { rows: list, owned, loaded, error, setMany, add, clear, reload, rowOf, located, tradable, tracking: loaded && rows.size > 0 };
 }
