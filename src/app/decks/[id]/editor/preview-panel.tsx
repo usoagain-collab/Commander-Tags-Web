@@ -1,17 +1,27 @@
 "use client";
 
 // Card preview (refactor M5a): the docked panel (a movable panel since M5b), or the floating preview that follows the mouse
-// (far side, or right beside the hovered card). Either reads the editor on its own.
-import { useEffect } from "react";
+// (far side, right beside the hovered card, or at the pointer). Either reads the editor on its own.
+import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { myTagHighlight } from "@/core/tags/my-tags";
-import { besidePosition } from "@/lib/tags/layout-prefs";
+import { besidePosition, mousePosition } from "@/lib/tags/layout-prefs";
 import { CardPanel, FloatingPreview } from "../card-panel";
 import { PanelMyTags } from "../my-tags-ui";
 import { useEditor } from "./context";
 
-/** The floating preview sits on the side away from the mouse (or right next to the hovered card), and goes away
- *  as soon as the mouse is off a card. */
-function useFollowMouse() {
+type Pointer = { x: number; y: number };
+
+/** Mouse mode: puts the preview next to the pointer by setting its style directly, so a move doesn't re-render the editor. */
+function placeAtPointer(box: HTMLDivElement | null, pointer: Pointer | null) {
+  if (!box || !pointer) return;
+  const at = mousePosition(pointer, { width: window.innerWidth, height: window.innerHeight }, { width: box.offsetWidth || 270, height: box.offsetHeight || 520 });
+  box.style.left = `${at.left}px`;
+  box.style.top = `${at.top}px`;
+}
+
+/** The floating preview sits on the side away from the mouse (or right next to the hovered card, or at the pointer),
+ *  and goes away as soon as the mouse is off a card. */
+function useFollowMouse(box: RefObject<HTMLDivElement | null>, pointer: RefObject<Pointer | null>) {
   const { floating, previewMode, setPreview, setPreviewSide, setPreviewAt } = useEditor();
   useEffect(() => {
     if (!floating) return;
@@ -24,12 +34,14 @@ function useFollowMouse() {
       if (e.pointerType !== "mouse") return;
       x = e.clientX;
       y = e.clientY;
+      pointer.current = { x, y };
       setPreviewSide(x < window.innerWidth / 2 ? "right" : "left");
       const card = e.target instanceof Element ? e.target.closest("[data-preview-card]") : null;
       if (!card) {
         lastCard = null;
         return clear();
       }
+      if (previewMode === "mouse") placeAtPointer(box.current, pointer.current);
       if (previewMode === "beside" && card !== lastCard) {
         lastCard = card;
         setPreviewAt(besidePosition(card.getBoundingClientRect(), viewport()));
@@ -60,18 +72,26 @@ function useFollowMouse() {
       window.removeEventListener("blur", clear);
       root.removeEventListener("mouseleave", clear);
     };
-  }, [floating, previewMode, setPreview, setPreviewSide, setPreviewAt]);
+  }, [floating, previewMode, setPreview, setPreviewSide, setPreviewAt, box, pointer]);
 }
 
 /** The floating preview, while the mouse is on a card and no card sheet is open. */
 export function HoverPreview() {
-  useFollowMouse();
+  const box = useRef<HTMLDivElement>(null);
+  const pointer = useRef<Pointer | null>(null);
+  useFollowMouse(box, pointer);
   const ed = useEditor();
   const { floating, preview, sheet, previewMode, previewAt } = ed;
-  if (!floating || !preview || sheet || (previewMode !== "float" && !previewAt)) return null;
+  const mouse = previewMode === "mouse";
+  // A new card changes the preview's height, and a fresh preview has no place yet: set it before it paints.
+  useLayoutEffect(() => {
+    if (mouse) placeAtPointer(box.current, pointer.current);
+  }, [mouse, preview, sheet]);
+  if (!floating || !preview || sheet || (previewMode === "beside" && !previewAt)) return null;
   return (
     <FloatingPreview
-      side={ed.previewSide}
+      boxRef={box}
+      side={mouse ? "mouse" : ed.previewSide}
       at={previewMode === "beside" ? previewAt : null}
       card={preview}
       roleKeys={ed.shownLine ? ed.lineRoleKeys(ed.shownLine) : ed.roleKeysOf(preview)}

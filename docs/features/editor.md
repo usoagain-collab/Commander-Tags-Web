@@ -150,3 +150,8 @@ David asked for a usability review of the deck page (project file `deck-review/d
 - Phones get the card size slider; the needs strip fades at the right edge; an Add button in the sticky toolbar jumps back to quick add; a caption under the genome stripe says what it is; leftover text symbols in the card sheet, Bots and Spin the wheel are icons.
 - Budget: commander wording (`src/lib/deck/use-commander-wording.ts`) now loads its code after the page is up, which took the deck page's first load from 202.6 to 198.0 KB.
 
+
+## Follow the mouse preview (Dec 6, 2026)
+
+- A friend of David's found Far side jumping left and right annoying. New Preview mode **Follow the mouse** (`mouse`, `mousePosition` in `layout-prefs.ts`): 20 px right of and below the pointer, flipping left near the right edge, so it never covers the pointer; it takes no clicks. Moves set the box's style directly (`placeAtPointer` in `editor/preview-panel.tsx`) so a mouse move doesn't re-render the editor. Default is still Far side; Docked is the old fixed column on the right.
+- The collection keeps its own preview panel (Layout menu), which isn't a floating preview, so this setting is deck page only. Deck page JS 198.0 to 198.3 KB.

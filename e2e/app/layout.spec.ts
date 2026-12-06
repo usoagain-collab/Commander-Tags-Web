@@ -1,5 +1,5 @@
 // Movable panels and card size (refactor M5b) on the deck page and the collection, on a desktop screen.
-import { removeFromCollection, resetLayouts, seedCollection, tagView } from "../support/admin";
+import { admin, e2eUserId, removeFromCollection, resetLayouts, seedCollection, tagView } from "../support/admin";
 import { expect, needsSignIn, openDeck, test } from "../support/fixtures";
 import type { Page } from "@playwright/test";
 
@@ -56,6 +56,34 @@ test("deck page: drag a panel below the cards, hide one from Layout, and change 
   await expect.poll(async () => ((await tagView())["cardSize:deck"] as { grid?: number } | undefined)?.grid).toBe(200);
   await page.reload();
   await expect(page.getByRole("slider", { name: "Card size" })).toHaveValue("200");
+});
+
+test("deck page: Follow the mouse puts the preview beside the pointer and moves it with the mouse", async ({ page, deck }) => {
+  try {
+    await openDeck(page, deck);
+    await page.getByLabel("Preview", { exact: true }).first().selectOption("mouse");
+    await expect.poll(async () => (await tagView()).previewMode).toBe("mouse");
+    const card = page.locator("[data-preview-card]").first();
+    const box = (await card.boundingBox())!;
+    const preview = page.locator("[data-hover-preview]");
+    for (const dx of [10, 40]) {
+      const x = box.x + dx;
+      const y = box.y + 10;
+      await page.mouse.move(x, y, { steps: 3 });
+      await expect(preview).toBeVisible();
+      // Never on the pointer: wholly to its right or to its left.
+      await expect.poll(async () => {
+        const p = (await preview.boundingBox())!;
+        return p.x > x || p.x + p.width < x;
+      }).toBe(true);
+    }
+    await page.mouse.move(1, 1);
+    await expect(preview).toHaveCount(0);
+  } finally {
+    const tv = await tagView();
+    delete tv.previewMode;
+    await admin().from("profiles").update({ tag_view: tv }).eq("id", e2eUserId());
+  }
 });
 
 test.describe("collection", () => {

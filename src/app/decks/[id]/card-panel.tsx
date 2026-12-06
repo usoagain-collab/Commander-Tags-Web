@@ -26,14 +26,24 @@ export function FloatingPreview({
   side,
   at,
   card,
+  boxRef,
   ...rest
-}: Omit<Props, "onOpen" | "onTag" | "card"> & { side: "left" | "right"; card: CardSummary; at?: { left: number; top: number } | null }) {
+}: Omit<Props, "onOpen" | "onTag" | "card"> & {
+  side: "left" | "right" | "mouse";
+  card: CardSummary;
+  at?: { left: number; top: number } | null;
+  boxRef?: React.Ref<HTMLDivElement>;
+}) {
   // `at` (beside mode): right next to the hovered card instead of the far side of the screen.
+  // side "mouse": the caller moves it with the pointer through `boxRef`, without a re-render per move.
+  const place = at || side === "mouse" ? "" : side === "left" ? "left-4 top-4" : "right-4 top-4";
   return (
     <div
+      ref={boxRef}
+      data-hover-preview
       aria-hidden
       style={at ? { left: at.left, top: at.top } : undefined}
-      className={`panel pointer-events-none fixed z-[45] hidden max-h-[calc(100vh-2rem)] w-[270px] space-y-2 overflow-hidden p-2.5 shadow-2xl lg:block ${at ? "" : side === "left" ? "left-4 top-4" : "right-4 top-4"}`}
+      className={`panel pointer-events-none fixed z-[45] hidden max-h-[calc(100vh-2rem)] w-[270px] space-y-2 overflow-hidden p-2.5 shadow-2xl lg:block ${place}`}
     >
       {card.image_normal && <img src={card.image_normal} alt="" width={250} height={349} className="w-full rounded-[4.75%/3.5%]" />}
       <div className="flex items-baseline justify-between gap-2 text-sm">
