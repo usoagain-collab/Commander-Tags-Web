@@ -63,8 +63,8 @@ test("deck page: Follow the mouse puts the preview beside the pointer and moves 
     await openDeck(page, deck);
     await page.getByLabel("Preview", { exact: true }).first().selectOption("mouse");
     await expect.poll(async () => (await tagView()).previewMode).toBe("mouse");
-    // A card in the deck (quick add's box is a preview card too, for its suggestions).
-    const card = page.locator("[data-preview-card]:not(:has(input))").filter({ visible: true }).first();
+    // A card in the deck, in a list or a grid ("Open <name>" is on both).
+    const card = page.getByTitle("Open Sol Ring", { exact: true }).filter({ visible: true }).first();
     await card.scrollIntoViewIfNeeded();
     const box = (await card.boundingBox())!;
     const preview = page.locator("[data-hover-preview]");
