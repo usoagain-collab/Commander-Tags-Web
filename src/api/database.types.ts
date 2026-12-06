@@ -1613,6 +1613,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           checkin_emails: boolean
+          trade_emails: boolean
           created_at: string
           custom_roles: NonNullable<Json>
           cutter_prefs: NonNullable<Json>
@@ -1628,6 +1629,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           checkin_emails?: boolean
+          trade_emails?: boolean
           created_at?: string
           custom_roles?: NonNullable<Json>
           cutter_prefs?: NonNullable<Json>
@@ -1642,6 +1644,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           checkin_emails?: boolean
+          trade_emails?: boolean
           created_at?: string
           custom_roles?: NonNullable<Json>
           cutter_prefs?: NonNullable<Json>
@@ -1947,6 +1950,23 @@ export type Database = {
       }
     }
     Functions: {
+      // Trading (migration 0073), added by hand until the types are regenerated after it runs.
+      answer_trade: { Args: { p_id: string; p_action: string; p_message?: string }; Returns: string }
+      block_trader: { Args: { p_user: string; p_on: boolean }; Returns: boolean }
+      counter_trade: { Args: { p_id: string; p_items: Json; p_message: string }; Returns: boolean }
+      my_trade_blocks: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_trade_profile: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_trades: { Args: Record<PropertyKey, never>; Returns: Json }
+      propose_trade: { Args: { p_to: string; p_items: Json; p_message: string }; Returns: string }
+      report_trader: { Args: { p_user: string; p_trade: string; p_reason: string }; Returns: boolean }
+      set_trade_profile: {
+        Args: { p_on: boolean; p_listed: boolean; p_area: string; p_note: string; p_show_wants: boolean }
+        Returns: boolean
+      }
+      trade_unread: { Args: Record<PropertyKey, never>; Returns: number }
+      trade_view: { Args: { p_id: string }; Returns: Json }
+      trader_view: { Args: { p_user: string }; Returns: Json }
+      traders_list: { Args: Record<PropertyKey, never>; Returns: Json }
       add_deck_comment: {
         Args: { p_body: string; p_deck: string }
         Returns: string

@@ -11,7 +11,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer", className: "underlin
 export default function TermsPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <p className="eyebrow">Last updated November 11, 2026</p>
+      <p className="eyebrow">Last updated December 6, 2026</p>
       <h1 className="display text-3xl sm:text-4xl">Terms</h1>
       <div className="mt-6 space-y-4 leading-relaxed">
         <p>
@@ -28,6 +28,12 @@ export default function TermsPage() {
           <li>
             <strong>Be decent.</strong> Don&apos;t put abusive or illegal content in deck names, descriptions or tags, and don&apos;t try to
             break, overload or scrape the site. We may remove content or accounts that do, at any time and without notice.
+          </li>
+          <li>
+            <strong>Trades are between players.</strong> Deck Genome only helps you find each other and agree on a trade. It never holds,
+            ships or pays for cards and is not a party to any trade. You are responsible for your own trades, including meeting safely,
+            shipping and the condition of cards. Don&apos;t use trading to sell for money, scam or harass anyone; you can block and report
+            other players, and we may remove accounts that misuse it.
           </li>
           <li>
             <strong>Fan Content.</strong> Deck Genome is unofficial Fan Content permitted under the{" "}

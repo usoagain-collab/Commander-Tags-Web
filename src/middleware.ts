@@ -21,6 +21,8 @@ export const config = {
     "/settings/:path*",
     "/wishlist/:path*",
     "/playgroups/:path*",
+    "/trades/:path*",
+    "/traders/:path*",
     "/admin/:path*",
     "/checkin",
     "/try/save",

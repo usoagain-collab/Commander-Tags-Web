@@ -2,10 +2,11 @@ import Link from "next/link";
 import { HeaderAvatar } from "./header-avatar";
 import { FeedbackButton } from "./feedback-button";
 import { HeaderMenu } from "./header-menu";
+import { TradeBadge } from "./trade-badge";
 import { GenomeMark, NavLinks, type NavItem } from "./nav-links";
 
 // Design refresh (option E, Nov 20, 2026): one slim header on every page. The main places are pills, the page you're on
-// is filled in, and account things (Playgroups, Settings, Sign out) sit in a menu under your picture.
+// is filled in, and account things (Trades, Playgroups, Settings, Sign out) sit in a menu under your picture.
 // Cached for everyone (refactor M2, Dec 1, 2026): the header holds both halves, and CSS shows one by the
 // data-auth attribute the head script sets from the session cookie (.auth-in / .auth-out, globals.css).
 const SIGNED_IN: NavItem[] = [
@@ -46,21 +47,25 @@ export function SiteHeader() {
               <NavLinks items={SIGNED_IN} />
             </nav>
             <div className="auth-in ml-auto hidden items-center gap-1 md:flex">
+              <TradeBadge />
               <FeedbackButton signedIn className="flex min-h-10 items-center rounded-full px-3 text-sm text-foreground/75 hover:text-foreground" />
               <HeaderMenu label={avatar} burger={false} menuLabel="Account menu" id="account-menu">
+                <Link href="/trades">Trades</Link>
                 <Link href="/playgroups">Playgroups</Link>
                 <Link href="/settings">Settings</Link>
                 <SignOut className={menuButton} />
               </HeaderMenu>
             </div>
             {/* Phones and narrow tablets: everything folds into one menu. */}
-            <nav aria-label="Main" className="auth-in ml-auto md:hidden">
+            <nav aria-label="Main" className="auth-in ml-auto flex items-center md:hidden">
+              <TradeBadge />
               <HeaderMenu label={avatar}>
                 {SIGNED_IN.map((item) => (
                   <Link key={item.href} href={item.href}>
                     {item.label}
                   </Link>
                 ))}
+                <Link href="/trades">Trades</Link>
                 <Link href="/playgroups">Playgroups</Link>
                 <Link href="/settings">Settings</Link>
                 <FeedbackButton signedIn className="text-left opacity-80 hover:bg-foreground/5" />

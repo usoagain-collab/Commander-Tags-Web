@@ -116,6 +116,7 @@ CI on every PR (`.github/workflows/ci.yml`): lint + typecheck, site tests, engin
 | Rules engine | `docs/features/rules-engine.md` plus `docs/engine-*.md`, `docs/card-language.md` |
 | Printings, prices, card language | `docs/features/printings-and-prices.md` |
 | Collection, binders | `docs/features/collection.md` |
+| Trading between players | `docs/features/trading.md` |
 | Scanner | `docs/features/scanner.md` plus `docs/scanner-model-spec.md`, `ml/README.md` |
 | Sharing, social, precons, browse | `docs/features/sharing-and-social.md` |
 | Accounts, admin, email, legal | `docs/features/site-and-accounts.md` |
