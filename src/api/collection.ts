@@ -30,13 +30,16 @@ export async function clear(db: Db, userId: string) {
 }
 
 const LOCATION_COLUMNS = "id, name, kind, style, sort";
+// Trade binders (migration 0072) keep their rule in its own column.
+const RULED = `${LOCATION_COLUMNS}, rule`;
 
-export async function locations(db: Db) {
-  return db.from("collection_locations").select(LOCATION_COLUMNS);
+/** Your binders, boxes and trade binders. `ruled` false reads without the rule column (before migration 0072). */
+export async function locations(db: Db, ruled = true) {
+  return db.from("collection_locations").select(ruled ? RULED : LOCATION_COLUMNS);
 }
 
-export async function createLocation(db: Db, row: LocationRow) {
-  return db.from("collection_locations").insert(row).select(LOCATION_COLUMNS).single();
+export async function createLocation(db: Db, row: LocationRow, ruled = true) {
+  return db.from("collection_locations").insert(row).select(ruled ? RULED : LOCATION_COLUMNS).single();
 }
 
 export async function updateLocation(db: Db, id: string, patch: Database["public"]["Tables"]["collection_locations"]["Update"]) {

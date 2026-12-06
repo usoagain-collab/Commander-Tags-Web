@@ -13,7 +13,7 @@ Pure deck logic, each file with a test beside it. The center is `model.ts`.
 | `public-view.ts` | Which deck page requests get the edge-cached public copy (signed out only) |
 | `printing.ts`, `splits.ts`, `owned-printing.ts`, `card-language.ts`, `mana-values.ts` | Printings and foil, mixed copies, use the printings I own, card language, changed mana values |
 | `store-prices.ts`, `deck-totals.ts` | Price sources and deck totals (also used by the nightly price import) |
-| `collection.ts`, `collection-view.ts`, `collection-targets.ts`, `locations.ts` | Collection matching, page view, deck-side ownership, binder styles |
+| `collection.ts`, `collection-view.ts`, `collection-targets.ts`, `locations.ts`, `trade-rules.ts` | Collection matching, page view, deck-side ownership, binder styles, trade binder rules |
 | `compare.ts`, `similar.ts` | Compare two decks, rank similar decks |
 | `card-notes.ts`, `deck-social.ts`, `game-log.ts`, `packages.ts`, `suggestions.ts`, `cobuild.ts` | Logic for notes, comments, game log, packages, suggested changes, co-building (hooks in `src/lib/deck/`) |
 | `precons.ts`, `guest-deck.ts`, `token-merge.ts` | Precon import shaping, the /try guest deck, merging same-name tokens |

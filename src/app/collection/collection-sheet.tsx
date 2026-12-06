@@ -10,11 +10,12 @@ import { rowKey, rowUnitPrice, type Finish, type OwnedRow } from "@/core/deck/co
 import { finishFor, infoOf } from "@/core/deck/collection-targets";
 import type { CardSummary } from "@/core/deck/model";
 import { hasFoil, printingImage, type ChosenPrinting } from "@/core/deck/printing";
-import type { OwnedTarget } from "@/core/deck/collection";
+import type { OwnedChange, OwnedTarget } from "@/core/deck/collection";
 import { fetchPrintings } from "@/core/scryfall/printings";
 import { locationName, planMove, type CollectionLocation } from "@/core/deck/locations";
 import { HowMany } from "./move-ui";
 import { Gem } from "@/components/icons/gem";
+import { TradeControl } from "./trade-ui";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const FINISH_LABELS: Record<Finish, string> = { nonfoil: "Plain", foil: "Foil", etched: "Etched" };
@@ -22,7 +23,7 @@ const FINISH_LABELS: Record<Finish, string> = { nonfoil: "Plain", foil: "Foil", 
 type Props = {
   card: CardSummary;
   rows: OwnedRow[];
-  onSet: (changes: { target: OwnedTarget; quantity: number }[]) => void;
+  onSet: (changes: OwnedChange[]) => void;
   onClose: () => void;
   /** Where prices come from (Settings → Prices). */
   priceSource?: PriceSource;
@@ -32,9 +33,11 @@ type Props = {
   addTo?: string | null;
   /** Inside a binder: make this row's printing the binder's cover. */
   onCover?: (row: OwnedRow) => void;
+  /** Sets how many copies of a row are for trade (migration 0072); missing before it. */
+  onTrade?: (row: OwnedRow, count: number) => void;
 };
 
-export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcgplayer", locations = [], addTo = null, onCover }: Props) {
+export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcgplayer", locations = [], addTo = null, onCover, onTrade }: Props) {
   const cheapest = priceCard(card, priceSource).price_usd;
   const [picking, setPicking] = useState<null | { assign?: OwnedRow }>(rows.length === 0 ? {} : null);
   const [shown, setShown] = useState<string | null>(null);
@@ -52,10 +55,11 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
   const setQty = (r: OwnedRow, q: number) => onSet([{ target: r, quantity: q }]);
   /** Moves a row's copies to another finish or printing, joining any row already there. */
   const move = (from: OwnedRow, to: OwnedTarget) => {
-    const there = rows.find((r) => rowKey(r) === rowKey(to))?.quantity ?? 0;
+    const there = rows.find((r) => rowKey(r) === rowKey(to));
     onSet([
       { target: from, quantity: 0 },
-      { target: to, quantity: there + from.quantity },
+      // For-trade copies keep their mark in the new finish or printing.
+      { target: to, quantity: (there?.quantity ?? 0) + from.quantity, forTrade: (there?.for_trade ?? 0) + (from.for_trade ?? 0) },
     ]);
   };
 
@@ -105,6 +109,7 @@ export function CollectionSheet({ card, rows, onSet, onClose, priceSource = "tcg
                     onQuantity={(q) => setQty(r, q)}
                     onFinish={(f) => move(r, { ...r, finish: f })}
                     onWhich={() => setPicking({ assign: r })}
+                    onTrade={onTrade && ((n) => onTrade(r, n))}
                     place={locations.length ? { name: placeOf(r), options: locations, onMove: (to) => (r.quantity > 1 ? setAskMove({ row: r, to }) : onSet(planMove(rows, r, to))) } : undefined}
                   />
                 ))}
@@ -159,11 +164,13 @@ function OwnedLine({
   onQuantity,
   onFinish,
   onWhich,
+  onTrade,
   cheapest,
   priceSource,
   place,
 }: {
   row: OwnedRow;
+  onTrade?: (count: number) => void;
   /** Which binder or box the copies are in, and a way to move them (asks how many when there are 2+). */
   place?: { name: string; options: CollectionLocation[]; onMove: (to: string | null) => void };
   /** The card's cheapest price at the chosen store, and that store. */
@@ -233,6 +240,7 @@ function OwnedLine({
             ))}
         </select>
       )}
+      {onTrade && <TradeControl have={row.quantity} forTrade={Math.min(row.quantity, row.for_trade ?? 0)} onChange={onTrade} />}
       <span className="flex items-center gap-1">
         <button type="button" aria-label={`One fewer, ${p?.set_name ?? "printing unknown"}`} onClick={() => onQuantity(row.quantity - 1)} className="min-h-10 min-w-10 rounded-md border border-foreground/20">
           −
