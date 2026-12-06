@@ -8,6 +8,7 @@ Solo (or multiplayer room) playtesting in the browser. Game logic is pure in `sr
 | `page.tsx` | Loads commander + mainboard (signed in); picks the desktop or phone table |
 | `playtest-view.tsx`, `view/page.tsx` | Cards for the table, shared with the edge-cached copy signed-out visitors get (never read the user under `view/`) |
 | `playtest-table.tsx`, `table-zones.tsx`, `table-menus.tsx`, `table-dialogs.tsx` | Desktop table (HTML5 drag, keyboard shortcuts, right-click menus) |
+| `mulligan-dialog.tsx` | Opening hand dialog (desktop and phones): mulligan, keep, pin a card with its odds (`src/core/playtest/pin-odds.ts`) |
 | `phone-table.tsx`, `phone-parts.tsx`, `phone-sheets.tsx` | Phone and touch table (pointer events, sheets) |
 | `multiplayer.tsx` | Room code, seats, other players' boards (`src/lib/playtest/use-room.ts`) |
 | `card-picture.tsx` | Card image, card back, flip |
