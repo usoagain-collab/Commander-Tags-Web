@@ -10,6 +10,7 @@ import {
   EXPORT_FORMATS,
   EXPORT_NOTES,
   exportDeck,
+  namesFromPrintings,
   parseDeckText,
   planImport,
   type ExportFormat,
@@ -81,8 +82,21 @@ export function ImportPanel({ entries, printings, deckCards, onApply, onClose }:
         }),
       ),
     ]);
+    // Cards printed under another name only match through their printing: take the card that printing belongs to.
+    const byPrint = prints ? namesFromPrintings(lines, found, (set, number) => prints.get(printingRef(set, number))?.oracleId) : {};
+    const guesses = Object.fromEntries(guessed.filter((g) => g !== null));
+    if (Object.keys(byPrint).length) {
+      const cards = await api.cards.summaries(Object.values(byPrint)).catch(() => [] as CardSummary[]);
+      const byId = new Map(cards.map((c) => [c.oracle_id, c]));
+      for (const [name, id] of Object.entries(byPrint)) {
+        const card = byId.get(id);
+        if (!card) continue;
+        found[name] = card;
+        delete guesses[name];
+      }
+    }
     setBusy(false);
-    setLookup({ lines, ignored, found, prints, printingsFailed: named.length > 0 && !prints, guesses: Object.fromEntries(guessed.filter((g) => g !== null)) });
+    setLookup({ lines, ignored, found, prints, printingsFailed: named.length > 0 && !prints, guesses });
   }
 
   /** "Use Cultivate": treat the misspelled line as that card. */
