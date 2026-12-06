@@ -9,7 +9,7 @@ const ROOT = join(__dirname, "app");
 const READS_USER = /getCurrentUser|getProfileLook|cookies\(\)|serverApi\(|@\/api\/supabase\/server/;
 
 /** Must stay cached for everyone: no middleware, no user reads. */
-const PUBLIC = ["/", "/guide", "/terms", "/privacy", "/login", "/try", "/precons", "/browse", "/commanders/[id]", "/api/browse", "/api/tag-tree"];
+const PUBLIC = ["/", "/guide", "/terms", "/privacy", "/login", "/try", "/precons", "/browse", "/market", "/commanders/[id]", "/api/browse", "/api/tag-tree"];
 
 function matchers(): RegExp[] {
   const src = readFileSync(join(__dirname, "middleware.ts"), "utf8");
