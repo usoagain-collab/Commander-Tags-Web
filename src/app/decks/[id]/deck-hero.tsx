@@ -289,7 +289,11 @@ export function MoreMenu({ groups }: { groups: MoreGroup[] }) {
     const want = r.left + r.width / 2 > vw / 2 ? r.right - width : r.left;
     const left = Math.max(8, Math.min(want, vw - width - 8));
     // Left is relative to the button's box, which the menu is positioned in.
-    setPlace({ left: left - r.left, width, maxHeight: Math.max(240, window.innerHeight - r.bottom - 12) });
+    // Stop above the sticky bar at the bottom of the page, or its last items sit behind it and can't be reached
+    // (David, Dec 6, 2026, on his phone).
+    const bar = document.querySelector("[data-bottom-bar]")?.getBoundingClientRect();
+    const floor = bar && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+    setPlace({ left: left - r.left, width, maxHeight: Math.max(200, floor - r.bottom - 12) });
   }
 
   useEffect(() => {
