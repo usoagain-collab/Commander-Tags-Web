@@ -42,6 +42,17 @@ export function groupRows(rows: OwnedRow[]): Collection {
 
 export const ownedCopies = (c: Collection, oracleId: string) => (c.get(oracleId) ?? []).reduce((s, r) => s + r.quantity, 0);
 
+/** Copies of each card across rows like `{ oracle_id, quantity }` (your other decks, say). */
+export function copiesByCard(rows: { oracle_id: string; quantity: number }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const r of rows) out.set(r.oracle_id, (out.get(r.oracle_id) ?? 0) + r.quantity);
+  return out;
+}
+
+/** Copies you own that no other deck of yours already uses: owned minus the copies in your other decks. */
+export const spareCopies = (c: Collection, inOtherDecks: Map<string, number>, oracleId: string) =>
+  Math.max(0, ownedCopies(c, oracleId) - (inOtherDecks.get(oracleId) ?? 0));
+
 /**
  * Copies of one exact printing, foil or not (etched counts as foil, as in deck prices), as that printing can be:
  * a foil-only printing matches a row that never asked for foil. Unknown printings never match.

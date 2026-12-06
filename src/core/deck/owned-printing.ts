@@ -2,8 +2,10 @@
 // collection. A default printing you chose yourself (preferred_printings) still wins, since you picked it on
 // purpose. Applies to anything added as a new row: search, quick add, drag and drop, imports, the land base.
 // Turned off with Settings › Printings you own (profiles.tag_view.ownedPrintings = false). No migration.
-import { isFoilFinish, type Collection, type OwnedRow } from "./collection";
-import { entryKey, type Change, type PreferredPrintings, type PrintingChange, type Printings } from "./model";
+import { exactCopies, isFoilFinish, type Collection, type OwnedRow } from "./collection";
+import { shownParts } from "./collection-targets";
+import { entryKey, type CardSummary, type Change, type DeckLine, type Plan, type PreferredPrintings, type PrintingChange, type Printings } from "./model";
+import type { Splits } from "./splits";
 import { foilFor, type ChosenPrinting } from "./printing";
 
 /** On unless switched off. */
@@ -51,4 +53,28 @@ export function pinOwnedPrintings(change: Change, printings: Printings, preferre
     touched.add(key);
   }
   return extra.length ? { ...change, printings: [...(change.printings ?? []), ...extra] } : change;
+}
+
+/**
+ * "Use printings I own" (Dec 6, 2026): one edit that switches every deck row to a printing from your collection,
+ * when you own copies of the card but none in the printing the row shows now. Rows already showing a printing you
+ * own, rows with mixed copies, and cards you don't own stay as they are.
+ */
+export function planUseOwnedPrintings(lines: DeckLine[], printings: Printings, splits: Splits, cards: Record<string, CardSummary>, c: Collection): Plan {
+  const changes: PrintingChange[] = [];
+  for (const line of lines) {
+    const id = line.card.oracle_id;
+    const key = entryKey(line.board, id);
+    if (splits[key]?.length) continue;
+    const owned = ownedPrintingFor(c, id);
+    if (!owned) continue;
+    const shown = shownParts(line, splits, cards[id])[0];
+    if (shown && exactCopies(c, id, shown.printingId, shown.foil) > 0) continue;
+    const from = printings[key] ?? null;
+    if (from?.id === owned.id && !!from.foil === !!owned.foil) continue;
+    changes.push({ oracle_id: id, board: line.board, from, to: owned });
+  }
+  if (!changes.length) return { ok: false, reason: "Every card you own already shows a printing from your collection." };
+  const n = changes.length;
+  return { ok: true, change: { label: `Switched ${n === 1 ? "1 card" : `${n} cards`} to printings you own`, rows: [], printings: changes } };
 }
