@@ -14,6 +14,7 @@ file for the area you're about to change before you change it. The code map is i
 | [rules-engine.md](rules-engine.md) | Rules engine PRs 1-6 and every engine round to 0.37.0 |
 | [printings-and-prices.md](printings-and-prices.md) | Printings and foil, owned printings, store prices from MTGJSON, card language, artist credit |
 | [collection.md](collection.md) | Collection by printing, binders and boxes, moving cards, trade binders with rules |
+| [trading.md](trading.md) | Trading between players: trade pages, Traders, offers and counters, collection moves |
 | [scanner.md](scanner.md) | Scanner lab, our own models, scanner v0.1 on the site, R2 hosting |
 | [sharing-and-social.md](sharing-and-social.md) | Built by, copies, compare, folders, notes, packages, game log, comments and likes, suggest changes, playgroups, co-building, browse, precons |
 | [site-and-accounts.md](site-and-accounts.md) | Friend test and autonomy rules, stress test fixes, admin stats, check-in email, legal notices |

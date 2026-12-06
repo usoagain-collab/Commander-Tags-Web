@@ -32,10 +32,12 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const deckPage = /^\/decks\/[0-9a-f-]{36}(\/playtest|\/view|\/playtest\/view)?\/?$/i.test(path);
   // Playgroups (V3) are for signed-in players only, invite links included: the link comes back after sign-in.
-  if (!user && ((path.startsWith("/decks") && !deckPage) || path.startsWith("/playgroups"))) {
+  // Trades and trade pages (migration 0073) too, so a shared trade page link works after signing in.
+  const signedInOnly = path.startsWith("/playgroups") || path.startsWith("/trades") || path.startsWith("/traders");
+  if (!user && ((path.startsWith("/decks") && !deckPage) || signedInOnly)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 
