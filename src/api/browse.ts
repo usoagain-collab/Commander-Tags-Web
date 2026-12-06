@@ -73,6 +73,11 @@ export async function preconDeckIds(db: Db, limit = 1000) {
   return db.from("decks").select("id, updated_at").not("precon", "is", null).eq("visibility", "public").limit(limit);
 }
 
+/** Public decks people built (not precons), newest change first, for the sitemap. */
+export async function publicUserDeckIds(db: Db, limit = 2000) {
+  return db.from("decks").select("id, updated_at").is("precon", null).eq("visibility", "public").order("updated_at", { ascending: false }).limit(limit);
+}
+
 /** Commanders of public decks, for the sitemap's Commander pages. */
 export async function publicCommanderIds(db: Db, limit = 5000) {
   return db.from("deck_cards").select("oracle_id, decks!inner(visibility)").eq("board", "commander").eq("decks.visibility", "public").limit(limit);

@@ -3,6 +3,7 @@
 // Email + password accounts (David, Nov 9, 2026: an account on Deck Genome itself, for people who use neither
 // Discord nor Google). Supabase Auth stores the password; we never see it. New accounts confirm their email first,
 // through the same /auth/callback link the OAuth buttons use.
+import { CHECKIN_OPTIN_COOKIE, wantsCheckin } from "@/lib/checkin/optin";
 import Link from "next/link";
 import { useState } from "react";
 import { browserApi } from "@/api/browser";
@@ -37,7 +38,7 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
         const { data, error } = await api.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: callback(next), data: { name: name.trim().slice(0, 40) || undefined } },
+          options: { emailRedirectTo: callback(next), data: { name: name.trim().slice(0, 40) || undefined, checkin: wantsCheckin(cookieValue(), undefined) || undefined } },
         });
         if (error) throw error;
         // Supabase answers a sign-up for an email that already has an account (Google, Discord or email) with a user
@@ -49,7 +50,8 @@ export function EmailSignIn({ next, startMode }: { next: string; startMode: "sig
           return;
         }
         if (data.session) {
-          // Email confirmation is off in Supabase: signed in already.
+          // Email confirmation is off in Supabase: signed in already, so the callback never runs.
+          if (data.user && wantsCheckin(cookieValue(), undefined)) await api.profiles.update(data.user.id, { checkin_emails: true });
           window.location.assign(next);
           return;
         }
@@ -137,4 +139,8 @@ function friendly(message: string) {
   if (/rate limit|too many/i.test(message)) return "Too many tries for now. Wait a few minutes and try again.";
   if (/email.*(disabled|not enabled)|signups not allowed/i.test(message)) return "Email accounts aren't switched on yet. Use Discord or Google for now.";
   return message;
+}
+
+function cookieValue() {
+  return document.cookie.split("; ").find((c) => c.startsWith(`${CHECKIN_OPTIN_COOKIE}=`))?.split("=")[1];
 }

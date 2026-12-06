@@ -4,7 +4,6 @@ import { isAdmin } from "@/lib/admin/access";
 import { preload } from "react-dom";
 import { tagTreeUrl } from "@/core/tags/tree";
 import { entryKey, type Board, type Categories, type Entries, type Printings } from "@/core/deck/model";
-import { printingImage } from "@/core/deck/printing";
 import { readManaValues } from "@/core/deck/mana-values";
 import { readPlays } from "@/core/tags/plays";
 import { readSplit, type Splits } from "@/core/deck/splits";
@@ -21,21 +20,22 @@ type Found = Exclude<LoadedDeck, { deck: null }>;
 /** What a pasted link shows in Discord and elsewhere. Only someone allowed to open the deck gets this far. */
 export function deckMetadata(loaded: LoadedDeck) {
   if (!loaded.deck) return { title: "Deck · Deck Genome" };
-  const { deck, builder, rows, cards, preferred } = loaded as Found;
+  const { deck, builder, rows, cards } = loaded as Found;
   const commanderIds = new Set(rows.filter((r) => r.board === "commander").map((r) => r.oracle_id));
   const commanders = cards.filter((c) => commanderIds.has(c.oracle_id));
-  const commanderPrinting = rows.filter((r) => r.board === "commander").map((r) => r.printing ?? preferred[r.oracle_id]).find(Boolean);
   const size = rows.filter((r) => r.board === "commander" || r.board === "main").reduce((n, r) => n + r.quantity, 0);
   const title = `${deck.name} · Deck Genome`;
   const description = [commanders.map((c) => c.name).join(" & ") || "Commander deck", `${size} cards`, `Bracket ${deck.target_bracket ?? 3}`, builder?.name && `by ${builder.name}`]
     .filter(Boolean)
     .join(" · ");
-  const art = commanderPrinting ? printingImage(commanderPrinting.id, "art_crop") : commanders.find((c) => c.image_art_crop)?.image_art_crop;
+  // The picture is drawn by /api/og/deck/<id> (deck name, commander, bracket, art with its credit). It reads the deck
+  // with no cookies, so a private deck's owner pasting their own link gets the plain site card.
+  const image = { url: `/api/og/deck/${deck.id}`, width: 1200, height: 630, alt: title };
   return {
     title,
     description,
-    openGraph: { title, description, images: art ? [art] : undefined },
-    twitter: { card: art ? "summary_large_image" : "summary", title, description, images: art ? [art] : undefined },
+    openGraph: { title, description, images: [image] },
+    twitter: { card: "summary_large_image" as const, title, description, images: [image] },
   };
 }
 

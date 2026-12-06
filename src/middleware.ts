@@ -25,6 +25,6 @@ export const config = {
     "/checkin",
     "/try/save",
     "/auth/:path*",
-    "/api/((?!tag-tree|browse|checkin/stop).*)",
+    "/api/((?!tag-tree|browse|checkin/stop|og).*)",
   ],
 };
