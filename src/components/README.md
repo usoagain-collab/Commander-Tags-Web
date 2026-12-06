@@ -17,3 +17,4 @@ Components used by more than one page. Page-specific UI lives with its page in `
 | `icons/` | Drawn icons, one file per icon (lucide shapes as plain SVG, no package); `DnaIcon` for Suggest (README inside) |
 | `add-card-box.tsx`, `card-drop-target.tsx` | Find-any-card name box and Scryfall drop target for Collection and Wish list (the deck page has its own) |
 | `public-deck-tile.tsx`, `deck-unavailable.tsx`, `deleted-notice.tsx` | Deck tiles and notices |
+| `home-hero.tsx` | Home first screen: Scan, Build and Playtest pictures made of real cards |
