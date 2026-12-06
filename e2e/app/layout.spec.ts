@@ -72,6 +72,13 @@ test("deck page: Follow the mouse puts the preview beside the pointer and moves 
       const x = box.x + dx;
       const y = box.y + 10;
       await page.mouse.move(x, y, { steps: 3 });
+      // TEMP debug
+      await page.waitForTimeout(500);
+      console.log("DEBUG", JSON.stringify(await page.evaluate(([px, py]) => {
+        const el = document.elementFromPoint(px, py);
+        const sel = [...document.querySelectorAll("select")].map((s) => s.value);
+        return { el: el?.outerHTML.slice(0, 300), inCard: !!el?.closest("[data-preview-card]"), sel, w: innerWidth, h: innerHeight, n: document.querySelectorAll("[data-hover-preview]").length };
+      }, [x, y])));
       await expect(preview).toBeVisible();
       // Never on the pointer: wholly to its right or to its left.
       await expect.poll(async () => {
