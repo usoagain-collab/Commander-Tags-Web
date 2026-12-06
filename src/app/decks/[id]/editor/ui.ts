@@ -88,7 +88,7 @@ export function useEditorUi(p: UiInput) {
   // The floating preview sits on the side away from the mouse (or, beside, right next to the hovered card).
   // Docked needs the wide layout; below it the preview floats instead (it used to show from 1024 px).
   const wideScreen = useWideScreen();
-  const floating = previewMode === "float" || previewMode === "beside" || (previewMode === "docked" && !wideScreen);
+  const floating = previewMode === "float" || previewMode === "beside" || previewMode === "mouse" || (previewMode === "docked" && !wideScreen);
   // The card size slider changes the cards while it moves, and saves when let go.
   const [liveSize, setLiveSize] = useState<number | null>(null);
   // Movable panels (M5b): where Roles, Top tags, My tags and the docked preview sit, and the card size.
