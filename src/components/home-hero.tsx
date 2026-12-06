@@ -58,7 +58,7 @@ function Card({ src, width, className = "" }: { src: string | null | undefined; 
 
 function Tile({ icon: Icon, title, children }: { icon: ComponentType<IconProps>; title: string; children: React.ReactNode }) {
   return (
-    <li className="panel flex min-h-[19rem] flex-col overflow-hidden p-5 sm:min-h-[21rem]">
+    <li className="panel flex min-h-[19rem] w-[82%] shrink-0 snap-center flex-col overflow-hidden p-5 sm:min-h-[21rem] md:w-auto">
       <h2 className="display flex items-center gap-2.5 text-2xl">
         <Icon size={22} className="text-accent" />
         {title}
@@ -178,7 +178,12 @@ export function HomeHero({ img }: { img: Images }) {
         </div>
       </div>
 
-      <ul className="mt-10 grid gap-4 md:grid-cols-3">
+      {/* Phones: a sideways row with the next tile peeking in, so all three jobs read as one first screen. */}
+      <ul
+        tabIndex={0}
+        aria-label="Scan, Build and Playtest"
+        className="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:overflow-visible md:px-0"
+      >
         <Tile icon={Camera} title="Scan">
           <ScanPicture img={img} />
         </Tile>
