@@ -81,6 +81,7 @@ function moreGroups(ed: Editor): MoreGroup[] {
         ...(readOnly ? [] : [item("scan", "Scan cards with the camera")]),
         ...(readOnly ? [] : [item("import", "Import a list")]),
         ...(readOnly ? [] : [item("lands", "Auto build land base")]),
+        ...(readOnly || !ed.collection.tracking ? [] : [{ key: "owned-printings", label: "Use printings I own", active: false, onPick: ed.switchToOwned }]),
         ...(ownerOnly ? [] : [item("cutter", "Smart Cutter")]),
         ...(userId ? [item("packages", "Packages")] : []),
       ],
