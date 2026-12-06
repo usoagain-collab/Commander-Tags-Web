@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { entryKey, type CardSummary, type Entries } from "./model";
-import { EXPORT_FORMATS, exportDeck, parseDeckText, planImport, type ExportFormat } from "./text-format";
+import { EXPORT_FORMATS, exportDeck, namesFromPrintings, parseDeckText, planImport, type ExportFormat } from "./text-format";
 import { applyChange } from "./model";
 
 const card = (name: string, extra: Partial<CardSummary> = {}): CardSummary => ({
@@ -178,5 +178,18 @@ describe("export round trips", () => {
     expect(exportDeck({ [k("commander", meren.oracle_id)]: 1, [k("main", solRing.oracle_id)]: 1 }, cards, "arena")).toBe(
       "Commander\n1 Meren of Clan Nel Toth\n\nDeck\n1 Sol Ring\n",
     );
+  });
+});
+
+describe("namesFromPrintings", () => {
+  const prints: Record<string, string> = { "fca|24": "oracle-garnet" };
+  const lookup = (set: string, number: string) => prints[`${set.toLowerCase()}|${number}`];
+  it("matches a card printed under another name through its set and number", () => {
+    const lines = parseDeckText("1 Garnet Til Alexandros 17th (FCA) 24\n1 Sol Ring (C21) 263").lines;
+    expect(namesFromPrintings(lines, { "sol ring": {} }, lookup)).toEqual({ "garnet til alexandros 17th": "oracle-garnet" });
+  });
+  it("leaves lines with no printing or an unknown one alone", () => {
+    const lines = parseDeckText("1 Mystery Card\n1 Other Card (XXX) 1").lines;
+    expect(namesFromPrintings(lines, {}, lookup)).toEqual({});
   });
 });
