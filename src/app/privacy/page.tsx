@@ -9,7 +9,7 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <p className="eyebrow">Last updated November 12, 2026</p>
+      <p className="eyebrow">Last updated December 6, 2026</p>
       <h1 className="display text-3xl sm:text-4xl">Privacy</h1>
       <p className="mt-4 text-lg opacity-90">
         Deck Genome is a Commander deck builder. We keep only what it needs to save your decks, and we never sell your data or show ads.
@@ -45,6 +45,13 @@ export default function PrivacyPage() {
           <p>
             New decks are public, so anyone can find and open them (read-only). One tap on My decks or under Share makes a deck private, or visible only to people with its link. A shared deck shows
             your name and picture as its builder.
+          </p>
+        </Section>
+        <Section title="Trading">
+          <p>
+            Trading is off until you turn it on. Then signed-in players can see your trade page: your name, picture, the area you entered, your note, the cards you marked for trade and,
+            if you allow it, your wish list. Your other cards, binders and email address stay private. Trade messages are seen only by the two people in the trade. We never handle money or
+            shipping between players.
           </p>
         </Section>
         <Section title="Services we use">

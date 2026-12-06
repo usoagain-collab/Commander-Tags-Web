@@ -3,6 +3,7 @@
 // The Bracket screen, with the refined estimate of how the deck plays. Loaded only when opened (refactor M5a), so
 // the 1,000 sample games behind "how it plays" run only while the screen is open.
 import { bracketRolesOf, estimatePower } from "@/core/brackets/power";
+import { raisePlan } from "@/core/brackets/raise";
 import { BracketPanel } from "../bracket-panel";
 import { useEditor } from "./context";
 
@@ -26,6 +27,16 @@ export default function BracketOverlay() {
           archetype,
         })
       : null;
+  // Raise a stat (Dec 6, 2026): a tile's picks open in Suggest. Built here, not in actions.ts, so the plan's code
+  // loads with this screen and stays out of the editor's first download.
+  const raise = (key: string) => {
+    if (!tree) return;
+    const slugs = ed.suggestThemes.map((t) => t.slug);
+    const plan = raisePlan(key, tree, ed.themeSettings.specific ? slugs : [...tree.descendants(slugs)]);
+    if (!plan) return;
+    if (!plan.slugs.length) return ed.say("Add a few more cards first: Card quality picks follow the deck's shared themes.");
+    ed.openSuggest({ label: plan.label, slugs: plan.slugs, raise: plan });
+  };
   return (
     <BracketPanel
       target={ed.bracket.target}
@@ -42,6 +53,7 @@ export default function BracketOverlay() {
       identity={ed.identity}
       maybeIds={new Set(ed.maybeLines.map((l) => l.card.oracle_id))}
       onAddToMaybe={readOnly ? undefined : (card) => ed.addWithNotice(card, "maybe")}
+      onRaise={readOnly || !tree ? undefined : raise}
     />
   );
 }

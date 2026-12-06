@@ -7,6 +7,7 @@ Components used by more than one page. Page-specific UI lives with its page in `
 | `site-header.tsx`, `nav-links.tsx`, `header-menu.tsx`, `header-avatar.tsx`, `avatar.tsx` | Site header; both signed-in and signed-out halves are in the HTML, `.auth-in` / `.auth-out` pick one |
 | `look-sync.tsx` | Refreshes the `dg-look` cookie once per tab |
 | `feedback-button.tsx` | Feedback dialog (posts to `/api/feedback`, works signed out) |
+| `trade-badge.tsx` | Header link to Trades with how many trades have news (asked after load, signed in only) |
 | `card-scanner.tsx` | The camera scanner used by Collection and the deck page (state in `src/lib/scan/use-card-scanner.ts`) |
 | `panel-layout/` | Movable panels shell (README inside) |
 | `anchored-popover.tsx` | Floating popovers in a portal, so scrolling columns can't clip them |
