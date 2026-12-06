@@ -14,8 +14,19 @@ const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap", axes: ["opsz", "wdth"] });
 
 export const metadata: Metadata = {
+  // Link previews need full addresses; relative image paths (like /api/og/deck/<id>) are read against this.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://deckgenome.com"),
   title: "Deck Genome",
   description: "Build Commander decks by what cards do. Role targets, tag-driven suggestions and a goldfish table.",
+  // The site card for every page without its own picture: the deck picture route draws it for any id that isn't a
+  // shared deck ("site" here).
+  openGraph: {
+    siteName: "Deck Genome",
+    title: "Deck Genome",
+    description: "Build Commander decks by what cards do. Role targets, tag-driven suggestions and a goldfish table.",
+    images: [{ url: "/api/og/deck/site", width: 1200, height: 630, alt: "Deck Genome" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/api/og/deck/site"] },
 };
 
 /** Browser chrome follows the page background (both looks). */
