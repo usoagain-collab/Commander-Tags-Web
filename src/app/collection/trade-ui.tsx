@@ -131,7 +131,7 @@ export function TradeRuleEditor({
         </p>
         <div className="mt-4 space-y-3">
           <Row label="Name">
-            <input autoFocus={!binder} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Trades over $5, Red trades…" className={`${field} min-h-11 w-full`} />
+            <input autoFocus={!binder} aria-label="Trade binder name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Trades over $5, Red trades…" className={`${field} min-h-11 w-full`} />
           </Row>
           <Row label="Takes from">
             {(Object.keys(SOURCE_LABELS) as RuleSource[]).map((s) => (
@@ -181,7 +181,7 @@ export function TradeRuleEditor({
                 ))}
               </Row>
               <Row label="Sets" hint="Set codes, like MH3, LTR">
-                <input value={setsText} onChange={(e) => setSetsText(e.target.value)} placeholder="Any set" className={`${field} w-full`} />
+                <input aria-label="Set codes" value={setsText} onChange={(e) => setSetsText(e.target.value)} placeholder="Any set" className={`${field} w-full`} />
               </Row>
               <Row label="Mana value">
                 <input inputMode="numeric" aria-label="Lowest mana value" placeholder="From" defaultValue={rule.mvMin ?? ""} onChange={(e) => set({ mvMin: toNum(e.target.value) })} className={`${field} w-24`} />
@@ -195,7 +195,7 @@ export function TradeRuleEditor({
                 ))}
               </Row>
               <Row label="Name has">
-                <input value={rule.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="Any name" className={`${field} w-full sm:w-64`} />
+                <input aria-label="Name has" value={rule.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="Any name" className={`${field} w-full sm:w-64`} />
               </Row>
               <Row label="Only">
                 <button type="button" aria-pressed={rule.gameChanger} onClick={() => set({ gameChanger: !rule.gameChanger })} className={pill(rule.gameChanger)}>
