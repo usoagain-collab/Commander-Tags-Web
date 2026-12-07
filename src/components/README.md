@@ -8,7 +8,8 @@ Components used by more than one page. Page-specific UI lives with its page in `
 | `look-sync.tsx` | Refreshes the `dg-look` cookie once per tab |
 | `feedback-button.tsx` | Feedback dialog (posts to `/api/feedback`, works signed out) |
 | `trade-badge.tsx` | Header link to Trades with how many trades have news (asked after load, signed in only) |
-| `card-scanner.tsx` | The camera scanner used by Collection and the deck page (state in `src/lib/scan/use-card-scanner.ts`) |
+| `card-scanner.tsx`, `scan-printing-fix.tsx` | The camera scanner used by Collection and the deck page (state in `src/lib/scan/use-card-scanner.ts`); the tray's change-printing list |
+| `printing-variants.tsx` | `VariantLine`: Prerelease, Surge foil and so on under a printing, in every printing list |
 | `panel-layout/` | Movable panels shell (README inside) |
 | `anchored-popover.tsx` | Floating popovers in a portal, so scrolling columns can't clip them |
 | `art-credit.tsx` | Artist and copyright line, required wherever an art crop shows |

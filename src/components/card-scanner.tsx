@@ -11,10 +11,11 @@
 // scoring and test captures; this one saves nothing but the cards.
 
 import { useEffect, useState, type ReactNode } from "react";
-import { printingAt, printingImage, printingsOfArt } from "@/core/scan/model/catalog";
+import { printingAt, printingsOfArt } from "@/core/scan/model/catalog";
 import { scannerBase } from "@/lib/scan/model/runtime";
 import { searchCards } from "@/lib/scan/pipeline";
 import { gpuTipFor, isDesktop } from "@/lib/scan/gpu-tip";
+import { PrintingFix, PrintingTiles } from "@/components/scan-printing-fix";
 import { useCardScanner, type ScannedPrinting, type ScanOutcome, type Added, FOIL_KEY, toScanned } from "@/lib/scan/use-card-scanner";
 import { Camera } from "@/components/icons/camera";
 import { Play } from "@/components/icons/play";
@@ -134,9 +135,9 @@ export function CardScanner(props: {
         {phase === "pick" && verdict && cat && (
           <div className="mt-3">
             <h3 className="eyebrow">Best guess and its printings</h3>
-            <Tiles rows={printingsOfArt(cat, verdict.hits[0].art, verdict.sims).slice(0, 12).map((r) => toScanned(printingAt(cat, r)))} onPick={choose} />
+            <PrintingTiles rows={printingsOfArt(cat, verdict.hits[0].art, verdict.sims).slice(0, 12).map((r) => toScanned(printingAt(cat, r)))} onPick={choose} />
             <h3 className="eyebrow mt-3">Or one of these</h3>
-            <Tiles rows={verdict.hits.slice(1, 6).map((h) => toScanned(printingAt(cat, h.rows[0])))} onPick={choose} />
+            <PrintingTiles rows={verdict.hits.slice(1, 6).map((h) => toScanned(printingAt(cat, h.rows[0])))} onPick={choose} />
             <form
               className="mt-3 flex gap-2"
               onSubmit={async (e) => {
@@ -149,7 +150,7 @@ export function CardScanner(props: {
                 aria-label="Card name" value={query} onChange={(e) => setQuery(e.target.value)} />
               <button className="btn min-h-11">Find</button>
             </form>
-            {found && (found.length ? <Tiles rows={found} onPick={choose} /> : <p className="mt-2 text-sm opacity-75">Nothing found.</p>)}
+            {found && (found.length ? <PrintingTiles rows={found} onPick={choose} /> : <p className="mt-2 text-sm opacity-75">Nothing found.</p>)}
             <button type="button" className="btn mt-3 min-h-12 w-full" onClick={() => (pausedRef.current ? setPhase("scanning") : startScanning())}>
               Skip this card
             </button>
@@ -272,14 +273,18 @@ function TrayRow({
   return (
     <li className={`py-2 text-sm ${big ? "pb-3" : ""}`}>
       <div className="flex items-center gap-3">
-        <img src={row.image} alt="" className={`${big ? "h-20 w-14" : "h-14 w-10"} shrink-0 rounded object-cover`} loading="lazy" />
-        <span className="min-w-0 flex-1">
-          <span className="block">{row.label}</span>
-          <span className="opacity-75">
-            {row.price == null ? "No price" : `${money(row.price)} each`}
-            {row.checking > 0 && " · checking the printing…"}
+        {/* The picture and name together: tap to change the printing (any row, not only one marked "!"). */}
+        <button type="button" aria-expanded={fixing} aria-label={`Change the printing of ${row.p.name}`} className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={onFix}>
+          <img src={row.image} alt="" className={`${big ? "h-20 w-14" : "h-14 w-10"} shrink-0 rounded object-cover`} loading="lazy" />
+          <span className="min-w-0 flex-1">
+            <span className="block">{row.label}</span>
+            <span className="opacity-75">
+              {row.price == null ? "No price" : `${money(row.price)} each`}
+              {row.checking > 0 && " · checking the printing…"}
+              {!row.checking && !row.unsure && " · tap to change printing"}
+            </span>
           </span>
-        </span>
+        </button>
         {row.unsure && (
           <button
             type="button"
@@ -301,33 +306,7 @@ function TrayRow({
           </button>
         </span>
       </div>
-      {fixing && row.unsure && (
-        <div className="mt-2">
-          <p className="text-xs text-amber-300">Not sure which printing this is. Tap the one you have{row.count > 1 ? ` (moves all ${row.count})` : ""}.</p>
-          <Tiles rows={row.unsure} onPick={onPick} current={row.p} />
-        </div>
-      )}
+      {fixing && <PrintingFix key={row.p.id} row={row} onPick={onPick} />}
     </li>
-  );
-}
-
-function Tiles({ rows, onPick, current }: { rows: ScannedPrinting[]; onPick: (p: ScannedPrinting) => void; current?: ScannedPrinting }) {
-  return (
-    <div className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-6">
-      {rows.map((p) => (
-        <button
-          key={`${p.id}-${p.face}`}
-          type="button"
-          className={`rounded-md p-1 text-left text-xs hover:bg-white/5 ${current && current.id === p.id && current.face === p.face ? "ring-2 ring-accent" : ""}`}
-          onClick={() => onPick(p)}
-        >
-          <img src={printingImage(p.id, p.face, "small")} alt={p.name} className="w-full rounded" loading="lazy" />
-          <span className="block truncate">{p.name}</span>
-          <span className="opacity-70">
-            {p.set.toUpperCase()} {p.number}
-          </span>
-        </button>
-      ))}
-    </div>
   );
 }

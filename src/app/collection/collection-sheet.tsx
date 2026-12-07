@@ -15,6 +15,7 @@ import { fetchPrintings } from "@/core/scryfall/printings";
 import { locationName, planMove, type CollectionLocation } from "@/core/deck/locations";
 import { HowMany } from "./move-ui";
 import { Gem } from "@/components/icons/gem";
+import { VariantLine } from "@/components/printing-variants";
 import { TradeControl } from "./trade-ui";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
@@ -201,6 +202,7 @@ function OwnedLine({
             {money(rowUnitPrice(row, cheapest, priceSource))} each
             {place ? ` · ${place.name}` : ""}
           </span>
+          {p && <VariantLine p={p} />}
         </span>
       </button>
       {!row.printing_id && (
@@ -322,6 +324,7 @@ function PrintingGrid({ card, assign, onPick, onCancel }: { card: CardSummary; a
                   {p.set.toUpperCase()} #{p.number}
                   {foil && !hasFoil(p.finishes) ? " · no foil" : ""}
                 </span>
+                <VariantLine p={p} />
               </button>
             </li>
           ))}
