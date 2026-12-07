@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { anonApi } from "@/api/anon";
+import { siteOrigin } from "@/lib/checkin/checkin";
 
 // Public pages, every public deck people built, every precon deck (public decks owned by the precon account) and a page per commander of a public
-// deck, so search engines can find them.
+// deck, so search engines can find them. Always on the real address (deckgenome.com): when it followed the request's
+// host, crawling the old vercel.app address listed every page a second time there (Search Console, Dec 7, 2026).
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = `https://${(await headers()).get("host") ?? "deckgenome.com"}`;
+  const base = siteOrigin();
   const pages: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/precons`, changeFrequency: "daily", priority: 0.8 },
