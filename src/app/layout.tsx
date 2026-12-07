@@ -6,6 +6,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { LookSync } from "@/components/look-sync";
 import { HEAD_SCRIPT } from "@/lib/look/look";
+import { siteOrigin } from "@/lib/checkin/checkin";
 
 // Redesign (Dec 4, 2026): Bricolage Grotesque for titles, Atkinson Hyperlegible Next for text (built for legibility;
 // it writes zero with a slash). Was Fraunces + Inter (option E, Nov 20, 2026).
@@ -15,8 +16,12 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-disp
 
 export const metadata: Metadata = {
   // Link previews need full addresses; relative image paths (like /api/og/deck/<id>) are read against this.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://deckgenome.com"),
+  metadataBase: new URL(siteOrigin()),
   title: "Deck Genome",
+  // Search Console (Dec 7, 2026): "Duplicate without user-selected canonical". Every page names its own address on
+  // deckgenome.com, without query strings, so ?next=..., the old vercel.app address and preview links all count as
+  // the same page. "./" resolves to each page's own path; the cached deck views override it with the public path.
+  alternates: { canonical: "./" },
   description: "Build Commander decks by what cards do. Role targets, tag-driven suggestions and a goldfish table.",
   // The site card for every page without its own picture: the deck picture route draws it for any id that isn't a
   // shared deck ("site" here).

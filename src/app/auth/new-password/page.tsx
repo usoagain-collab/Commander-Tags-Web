@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/api/server";
 import { NewPasswordForm } from "./new-password-form";
 
-export const metadata = { title: "Set a password · Deck Genome" };
+export const metadata = { title: "Set a password · Deck Genome", robots: { index: false, follow: false } };
 
 // The password reset email lands here through /auth/callback, which has already signed the user in.
 // Signed-in users can also come here from Settings to change (or add) a password.
