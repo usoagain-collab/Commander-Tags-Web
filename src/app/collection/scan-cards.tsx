@@ -9,7 +9,7 @@ import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/component
 import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
 import { finishFor, infoOf } from "@/core/deck/collection-targets";
-import { foilFor, printingPrice } from "@/core/deck/printing";
+import { foilFor, foilName, printingPrice } from "@/core/deck/printing";
 import { LOCATION_KINDS, PLACE_KINDS, locationNameProblem, NAME_MAX, type CollectionLocation, type LocationKind } from "@/core/deck/locations";
 import type { CardSummary } from "@/core/deck/model";
 import type { OwnedTarget } from "@/core/deck/collection";
@@ -59,7 +59,7 @@ export function ScanCards({
         : { oracle_id: r.card.oracle_id, printing_id: null, finish: "nonfoil", printing_info: null, location_id: step.to };
       const failed = await add(target, 1);
       if (failed) return { ok: false, reason: failed };
-      const where = printing ? ` (${printing.set.toUpperCase()} ${printing.number}${target.finish === "nonfoil" ? "" : `, ${target.finish}`})` : "";
+      const where = printing ? ` (${printing.set.toUpperCase()} ${printing.number}${target.finish === "nonfoil" ? "" : `, ${foilName(printing)}`})` : "";
       return { ok: true, label: `${r.card.name}${where}`, price: (printing ? printingPrice(printing) : null) ?? r.card.price_usd, undo: () => add(target, -1) };
     };
     return <CardScanner title={`Scanning into ${placeName}`} onAdd={scanAdd} onClose={() => onClose(step.to)} />;

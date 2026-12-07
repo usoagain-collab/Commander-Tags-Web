@@ -207,7 +207,7 @@ export function useCardScanner({
   );
 
   const [fixing, setFixing] = useState<number | null>(null);
-  /** The person picked the printing for a row marked "!": every copy in that row moves to it. */
+  /** The person picked another printing for a tray row (a "!" row, or any row they opened): every copy moves to it. */
   const fixPrinting = async (row: Added, to: ScannedPrinting) => {
     setFixing(null);
     if (to.id === row.p.id && to.face === row.p.face) return updateRow(row.key, (a) => ({ ...a, unsure: undefined }));
@@ -461,7 +461,8 @@ export function useCardScanner({
 export const SLOW_GIVE_UP_MS = 15_000;
 
 /** The printing the scanner settled on (or the one the person tapped). */
-export type ScannedPrinting = { id: string; face: number; oracleId: string; name: string; set: string; number: string };
+/** `variants`: prerelease, surge foil and so on, known for printings picked from Scryfall's full list (not the catalog's). */
+export type ScannedPrinting = { id: string; face: number; oracleId: string; name: string; set: string; number: string; variants?: string[] | null };
 
 /** What `onAdd` reports: a line for the list (and how to take it back), or why it couldn't be added. */
 export type ScanOutcome = { ok: true; label: string; price?: number | null; undo?: () => Promise<string | null> } | { ok: false; reason: string };
