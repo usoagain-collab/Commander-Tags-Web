@@ -16,14 +16,14 @@ import { scannerBase } from "@/lib/scan/model/runtime";
 import { searchCards } from "@/lib/scan/pipeline";
 import { gpuTipFor, isDesktop } from "@/lib/scan/gpu-tip";
 import { PrintingFix, PrintingTiles } from "@/components/scan-printing-fix";
-import { useCardScanner, type ScannedPrinting, type ScanOutcome, type Added, FOIL_KEY, toScanned } from "@/lib/scan/use-card-scanner";
+import { useCardScanner, type ScannedPrinting, type ScanOutcome, type Added, type AddHow, FOIL_KEY, toScanned } from "@/lib/scan/use-card-scanner";
 import { Camera } from "@/components/icons/camera";
 import { Play } from "@/components/icons/play";
 import { Pause } from "@/components/icons/pause";
 import { ChevronDown } from "@/components/icons/chevron-down";
 import { ChevronUp } from "@/components/icons/chevron-up";
 import { X } from "@/components/icons/x";
-export type { ScannedPrinting, ScanOutcome, Added } from "@/lib/scan/use-card-scanner";
+export type { ScannedPrinting, ScanOutcome, Added, AddHow } from "@/lib/scan/use-card-scanner";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -32,7 +32,7 @@ export function CardScanner(props: {
   title: string;
   /** Extra choices under the title (the deck's board picker). */
   controls?: ReactNode;
-  onAdd: (p: ScannedPrinting, foil: boolean) => Promise<ScanOutcome>;
+  onAdd: (p: ScannedPrinting, foil: boolean, how?: AddHow) => Promise<ScanOutcome>;
   onClose: () => void;
 }) {
   const { title, closing, close, pending, count, controls, camera, videoRef, overlayRef, phase, start, loadStage, Object, loading, paused, live, scannerRef, resume, pause, foil, setFoil, torch, toggleTorch, lightNote, note, error, verdict, cat, choose, query, setFound, setQuery, found, pausedRef, setPhase, startScanning, latest, trayOpen, added, addOne, minusOne, fixing, setFixing, fixPrinting, setTrayOpen, unsureCount, total } = useCardScanner(props);

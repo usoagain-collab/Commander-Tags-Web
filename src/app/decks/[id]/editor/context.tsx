@@ -13,6 +13,8 @@ import { useEditorActions } from "./actions";
 import { useEditorSelection } from "./selection";
 import type { EditorProps } from "./types";
 
+const NO_SPLITS = {};
+
 export function useEditorModel(props: EditorProps) {
   const { deck, readOnly, userId, guest = false, cobuilder = false } = props;
   const store = useDeckStore({
@@ -21,6 +23,7 @@ export function useEditorModel(props: EditorProps) {
     initialEntries: props.initialEntries,
     initialCategories: props.initialCategories,
     initialPrintings: props.initialPrintings,
+    initialSplits: props.initialSplits ?? NO_SPLITS,
     initialCards: props.initialCards,
     readOnly,
     cobuilder,

@@ -8,6 +8,10 @@ export type ScryfallPrint = {
   set: string;
   set_name: string;
   collector_number: string;
+  /** Scryfall's set type (expansion, commander, token, memorabilia, ...) and the card's layout and type line. */
+  set_type?: string;
+  layout?: string;
+  type_line?: string;
   released_at?: string;
   illustration_id?: string;
   artist?: string;

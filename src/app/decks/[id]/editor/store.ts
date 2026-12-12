@@ -9,10 +9,12 @@ import {
   applyCategories,
   applyChange,
   applyPrintings,
+  applySplits,
   applyTagCards,
   dropTagFromChanges,
   keepCategories,
   keepPrintings,
+  keepSplits,
   toSavePayload,
   type CardSummary,
   type Categories,
@@ -22,6 +24,8 @@ import {
   type Printings,
   type TagCards,
 } from "@/core/deck/model";
+import type { Splits } from "@/core/deck/splits";
+import { applyToNow, type DeckNow } from "@/core/deck/scan-adds";
 import { GUEST_KEY, guestSnapshot } from "@/core/deck/guest-deck";
 import { useAutosave } from "@/lib/deck/use-autosave";
 import { useCobuild } from "@/lib/deck/use-cobuild";
@@ -31,6 +35,7 @@ export type DeckState = {
   entries: Entries;
   categories: Categories; // manual category per row (step 3f)
   printings: Printings; // chosen printing and foil per row
+  splits: Splits; // mixed copies per row (deck_cards.printing_split)
   tagCards: TagCards; // My tags per card (step 3f)
   cards: Record<string, CardSummary>;
   past: Change[]; // undo stack
@@ -43,9 +48,11 @@ type Action =
   | { type: "redo" }
   | { type: "loadTagCards"; tagCards: TagCards }
   | { type: "dropTag"; tagId: string }
+  /** Mixed copies set by hand in the card sheet: saved straight away, not an undo step. */
+  | { type: "setSplit"; key: string; parts: Splits[string] | null }
   /** Co-build: the deck as saved after someone else's edit. Undo and redo start over, since they would replay
    *  your old edits on top of theirs. */
-  | { type: "remote"; entries: Entries; categories: Categories; printings: Printings; cards: Record<string, CardSummary> };
+  | { type: "remote"; entries: Entries; categories: Categories; printings: Printings; splits: Splits; cards: Record<string, CardSummary> };
 
 const HISTORY_LIMIT = 200;
 
@@ -56,6 +63,7 @@ function reducer(state: DeckState, action: Action): DeckState {
         entries: applyChange(state.entries, action.change),
         categories: applyCategories(state.categories, action.change),
         printings: applyPrintings(state.printings, action.change),
+        splits: applySplits(state.splits, action.change),
         tagCards: applyTagCards(state.tagCards, action.change),
         cards: action.cards
           ? { ...state.cards, ...Object.fromEntries(action.cards.map((c) => [c.oracle_id, c])) }
@@ -71,6 +79,7 @@ function reducer(state: DeckState, action: Action): DeckState {
         entries: applyChange(state.entries, change, "back"),
         categories: applyCategories(state.categories, change, "back"),
         printings: applyPrintings(state.printings, change, "back"),
+        splits: applySplits(state.splits, change, "back"),
         tagCards: applyTagCards(state.tagCards, change, "back"),
         past: state.past.slice(0, -1),
         future: [...state.future, change],
@@ -84,6 +93,7 @@ function reducer(state: DeckState, action: Action): DeckState {
         entries: applyChange(state.entries, change),
         categories: applyCategories(state.categories, change),
         printings: applyPrintings(state.printings, change),
+        splits: applySplits(state.splits, change),
         tagCards: applyTagCards(state.tagCards, change),
         past: [...state.past, change],
         future: state.future.slice(0, -1),
@@ -97,10 +107,17 @@ function reducer(state: DeckState, action: Action): DeckState {
         entries: action.entries,
         categories: action.categories,
         printings: action.printings,
+        splits: action.splits,
         cards: { ...state.cards, ...action.cards },
         past: [],
         future: [],
       };
+    case "setSplit": {
+      const splits = { ...state.splits };
+      if (action.parts?.length) splits[action.key] = action.parts;
+      else delete splits[action.key];
+      return { ...state, splits };
+    }
     case "dropTag": {
       // A deleted tag comes off every card, and undo/redo must not try to put it back.
       const tagCards: TagCards = {};
@@ -137,6 +154,7 @@ export type StoreInput = {
   initialEntries: Entries;
   initialCategories: Categories;
   initialPrintings: Printings;
+  initialSplits: Splits;
   initialCards: Record<string, CardSummary>;
   readOnly: boolean;
   cobuilder: boolean;
@@ -149,6 +167,7 @@ export function useDeckStore(p: StoreInput) {
     entries: p.initialEntries,
     categories: p.initialCategories,
     printings: p.initialPrintings,
+    splits: p.initialSplits,
     tagCards: {},
     cards: p.initialCards,
     past: [],
@@ -185,7 +204,7 @@ export function useDeckStore(p: StoreInput) {
     if (!started) return;
     fetching.current = null;
     if (status.state === "saved" && started.mark === editMark) {
-      dispatch({ type: "remote", entries: p.initialEntries, categories: p.initialCategories, printings: p.initialPrintings, cards: p.initialCards });
+      dispatch({ type: "remote", entries: p.initialEntries, categories: p.initialCategories, printings: p.initialPrintings, splits: p.initialSplits, cards: p.initialCards });
     } else {
       wantFresh.current = true;
       setFreshTick((t) => t + 1);
@@ -194,19 +213,30 @@ export function useDeckStore(p: StoreInput) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.initialEntries]);
 
+  // The deck as of the last edit, kept current at once (the screen's state only catches up on the next draw).
+  // Async callers (the scanner) plan from it, so two quick edits never both start from the same old count.
+  const { entries, categories, printings, splits, cards } = state;
+  const nowRef = useRef<DeckNow>({ entries, categories, printings, splits });
+  const drawn = useRef(state);
+  if (drawn.current !== state) {
+    // a new draw: the reducer has applied every edit made so far, so it is the latest deck
+    drawn.current = state;
+    nowRef.current = { entries, categories, printings, splits };
+  }
+
   // Use the printings I own (V3): set by the editor once the collection and your default printings are known.
   const pinOwned = useRef<(change: Change) => Change>((c) => c);
-  /** A planned or built change, made ready to apply: categories and printings carried through moves, owned printings pinned. */
-  const prepare = useCallback(
-    (change: Change, pin = true) => {
-      const kept = keepPrintings(keepCategories(change, state.categories), state.printings);
-      return pin ? pinOwned.current(kept) : kept;
-    },
-    [state.categories, state.printings],
-  );
+  /** A planned or built change, made ready to apply: categories, printings and mixed copies carried through moves
+   *  and removals, owned printings pinned. */
+  const prepare = useCallback((change: Change, pin = true) => {
+    const now = nowRef.current;
+    const kept = keepSplits(keepPrintings(keepCategories(change, now.categories), now.printings), now.splits);
+    return pin ? pinOwned.current(kept) : kept;
+  }, []);
   /** Apply a ready change: update the screen, remember it for undo, queue it for saving. */
   const commit = useCallback(
     (change: Change, cards?: CardSummary[]) => {
+      nowRef.current = applyToNow(nowRef.current, change);
       dispatch({ type: "apply", change, cards });
       save(toSavePayload(change));
     },
@@ -228,6 +258,7 @@ export function useDeckStore(p: StoreInput) {
   const undo = useCallback(() => {
     const change = state.past.at(-1);
     if (!change) return;
+    nowRef.current = applyToNow(nowRef.current, change, "back");
     dispatch({ type: "undo" });
     save(toSavePayload(change, "back"));
     say(`Undid: ${change.label}`);
@@ -236,13 +267,13 @@ export function useDeckStore(p: StoreInput) {
   const redo = useCallback(() => {
     const change = state.future.at(-1);
     if (!change) return;
+    nowRef.current = applyToNow(nowRef.current, change);
     dispatch({ type: "redo" });
     save(toSavePayload(change));
     say(`Redid: ${change.label}`);
   }, [state.future, save, say]);
 
   // A guest deck is kept in this browser after every edit, until signing in moves it into an account.
-  const { entries, categories, printings, cards } = state;
   useEffect(() => {
     if (!p.guest) return;
     const t = setTimeout(() => {
@@ -253,9 +284,7 @@ export function useDeckStore(p: StoreInput) {
     return () => clearTimeout(t);
   }, [p.guest, p.deckName, entries, categories, printings, cards]);
 
-  // Async callers (the scanner) read the latest deck and `run` through these.
-  const entriesRef = useRef(entries);
-  entriesRef.current = entries;
+  // Async callers (the scanner) read the latest deck (nowRef) and `run` through these.
   const runRef = useRef(run);
   runRef.current = run;
 
@@ -270,7 +299,7 @@ export function useDeckStore(p: StoreInput) {
     undo,
     redo,
     pinOwned,
-    entriesRef,
+    nowRef,
     runRef,
     cobuildInfo,
     ...notices,
