@@ -10,5 +10,6 @@ Pure image and matching code for the card scanner, testable without a browser.
 | `stack.ts` | Median of many video frames for sharper strips |
 | `collector-line.ts`, `names.ts` | Scan lab OCR: the corner's collector line, closest card names and set codes |
 | `lab-results.ts` | Scan lab scores and the Copy results text |
+| `tokens.ts` | Token printings the deck scanner won't add on its own |
 
 The OCR files serve only the admin scan lab; users get the model path. History: `docs/features/scanner.md`.

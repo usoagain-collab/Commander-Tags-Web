@@ -21,7 +21,7 @@ export function useCardScanner({
   title: string;
   /** Extra choices under the title (the deck's board picker). */
   controls?: ReactNode;
-  onAdd: (p: ScannedPrinting, foil: boolean) => Promise<ScanOutcome>;
+  onAdd: (p: ScannedPrinting, foil: boolean, how?: AddHow) => Promise<ScanOutcome>;
   onClose: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -132,9 +132,11 @@ export function useCardScanner({
     setAdded(next);
   };
 
-  /** Adds one copy through the page. The same printing again joins its tray row, which moves to the front. */
-  const addOne = useCallback(async (p: ScannedPrinting, foil = foilRef.current, opts: { checking?: boolean; quiet?: boolean; unsure?: ScannedPrinting[] } = {}) => {
-    const out = await onAddRef.current(p, foil).catch((e: unknown): ScanOutcome => ({ ok: false, reason: e instanceof Error ? e.message : String(e) }));
+  /** Adds one copy through the page. The same printing again joins its tray row, which moves to the front.
+   *  "unsure": the page turned down a card the scanner was sure of (the deck scanner's tokens), so show the guesses. */
+  const addOne = useCallback(async (p: ScannedPrinting, foil = foilRef.current, opts: { checking?: boolean; quiet?: boolean; unsure?: ScannedPrinting[]; auto?: boolean } = {}) => {
+    const out = await onAddRef.current(p, foil, { auto: !!opts.auto }).catch((e: unknown): ScanOutcome => ({ ok: false, reason: e instanceof Error ? e.message : String(e) }));
+    if (!out.ok && out.unsure && opts.auto) return "unsure" as const;
     if (!out.ok) {
       setNote(out.reason);
       if (!opts.quiet) beep(false);
@@ -185,7 +187,8 @@ export function useCardScanner({
           updateRow(added.key, (a) => ({ ...a, checking: Math.max(0, a.checking - 1) }));
           const other = pick.id !== guess.id || pick.face !== guess.face;
           if (other && (await takeOut(added.key, added.undo))) {
-            // the frames show another printing: this copy moves to it
+            // the frames show another printing: this copy moves to it (the page keeps that printing even when the
+            // row has other copies: the deck records it in the row's mixed copies)
             await addOne(pick, foil, { quiet: true, unsure });
           } else if (unsure || other) {
             // not sure, or it couldn't be swapped: leave it for the person to check
@@ -331,7 +334,15 @@ export function useCardScanner({
         }
       }
       const foilNow = foilRef.current;
-      const added = await addOne(guess, foilNow, { checking: frames.length > 0, unsure: cands.length > 1 && !frames.length ? cands.map(toScanned) : undefined });
+      const added = await addOne(guess, foilNow, { auto: true, checking: frames.length > 0, unsure: cands.length > 1 && !frames.length ? cands.map(toScanned) : undefined });
+      if (added === "unsure") {
+        // the page won't take this one on its own (a token in the deck scanner): show the guesses instead
+        beep(false);
+        setFound(null);
+        setQuery("");
+        setPhase("pick");
+        break;
+      }
       if (added && frames.length) checkInBackground(guess, foilNow, added, frames, cands);
       if (streamRef.current && !pausedRef.current) startScanning();
       else setPhase("scanning");
@@ -464,8 +475,12 @@ export const SLOW_GIVE_UP_MS = 15_000;
 /** `variants`: prerelease, surge foil and so on, known for printings picked from Scryfall's full list (not the catalog's). */
 export type ScannedPrinting = { id: string; face: number; oracleId: string; name: string; set: string; number: string; variants?: string[] | null };
 
-/** What `onAdd` reports: a line for the list (and how to take it back), or why it couldn't be added. */
-export type ScanOutcome = { ok: true; label: string; price?: number | null; undo?: () => Promise<string | null> } | { ok: false; reason: string };
+/** What `onAdd` reports: a line for the list (and how to take it back), or why it couldn't be added. `unsure` on a
+ *  refusal: treat the scan as not sure and show the guesses (only when the scanner added it on its own). */
+export type ScanOutcome = { ok: true; label: string; price?: number | null; undo?: () => Promise<string | null> } | { ok: false; reason: string; unsure?: boolean };
+
+/** How a copy came in: `auto` when the scanner was sure and added it on its own (not a tap on a guess, + or a printing fix). */
+export type AddHow = { auto: boolean };
 
 export type Phase = "idle" | "loading" | "camera" | "scanning" | "adding" | "pick";
 

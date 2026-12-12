@@ -8,9 +8,11 @@ import type { DropRef } from "./scryfall-drop";
 import type { ChosenPrinting } from "@/core/deck/printing";
 import { oracleIdOf, toPrinting, type ScryfallPrint } from "@/core/scryfall/printings";
 import { importCard } from "@/lib/scryfall/import-card";
+import { isTokenPrint } from "@/core/scan/tokens";
 
-/** `printing`: the exact printing that was dragged, when the drop says which. */
-type Result = { ok: true; card: CardSummary; printing?: ChosenPrinting } | { ok: false; reason: string };
+/** `printing`: the exact printing that was dragged, when the drop says which. `token`: that printing is a token,
+ *  emblem-like helper card or memorabilia (the deck scanner won't add those on its own). */
+type Result = { ok: true; card: CardSummary; printing?: ChosenPrinting; token?: boolean } | { ok: false; reason: string };
 
 async function printFromScryfall(ref: DropRef): Promise<ScryfallPrint | null> {
   const path = ref.scryfallId
@@ -33,11 +35,15 @@ export async function resolveDrop(ref: DropRef, api: Api): Promise<Result> {
   const oracleId = print && oracleIdOf(print);
   if (oracleId) {
     const { data } = await api.cards.summary(oracleId);
-    if (data) return { ok: true, card: data as unknown as CardSummary, printing: toPrinting(print!, false) };
+    if (data) {
+      const card = data as unknown as CardSummary;
+      const token = isTokenPrint({ set_type: print!.set_type, layout: print!.layout ?? card.layout, type_line: print!.type_line ?? card.type_line });
+      return { ok: true, card, printing: toPrinting(print!, false), token };
+    }
     // Not in our nightly data yet (a new spoiler): fetch it live when we know its printing (Phase 7b).
     if (ref.scryfallId) {
       const fetched = await importCard(ref.scryfallId);
-      if (fetched.ok) return fetched;
+      if (fetched.ok) return { ...fetched, token: isTokenPrint({ set_type: print!.set_type, layout: print!.layout, type_line: print!.type_line }) };
     }
     if (!ref.name) return { ok: false, reason: "That card isn't in our card data yet (it refreshes daily)." };
   }
