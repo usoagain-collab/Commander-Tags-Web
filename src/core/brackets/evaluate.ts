@@ -1,8 +1,9 @@
 // Bracket estimate (Phase 5a): the lowest bracket the deck's CARDS allow, with every finding that set it.
-// Cards can't show intent (1 vs 2, 4 vs 5, "early" combos), so the result is a floor: the deck plays at this
-// bracket or higher, and it never claims 5 (docs/features/brackets.md, Phase 5 plan).
+// Cards can't show intent (1 vs 2, 4 vs 5), so the result is a floor: the deck plays at this bracket or higher. It
+// says 5 only when the cards break a bracket 4 rule (more than 6 Game Changers, more than 3 of them fast mana, or mass
+// land denial; Dec 14, 2026 update), never for intent (docs/features/brackets.md).
 import type { DeckLine } from "@/core/deck/model";
-import { BRACKET_RULES, COMBO_TAG_NAMES, type BracketNumber } from "./rules";
+import { BRACKET_RULES, COMBO_TAG_NAMES, FAST_MANA_GAME_CHANGERS, type BracketNumber } from "./rules";
 
 /** A row from combos_within() (migration 0015). */
 export type ComboRow = {
@@ -16,7 +17,7 @@ export type ComboRow = {
 };
 
 export type Finding = {
-  kind: "game-changers" | "mass-land-denial" | "extra-turns" | "combo";
+  kind: "game-changers" | "fast-mana" | "mass-land-denial" | "extra-turns" | "combo";
   /** The lowest bracket this finding allows. */
   minBracket: BracketNumber;
   /** Plain words for the banner, e.g. "4 Game Changers (up to 3 in bracket 3)". */
@@ -51,7 +52,10 @@ export type EvaluateInput = {
 const BRACKET_LIST: BracketNumber[] = [1, 2, 3, 4, 5];
 /** Lowest bracket whose limit allows `count`. */
 const lowestAllowing = (count: number, max: Record<BracketNumber, number>) =>
-  BRACKET_LIST.find((b) => count <= max[b]) ?? 4;
+  BRACKET_LIST.find((b) => count <= max[b]) ?? 5;
+/** "(up to 3 in bracket 3)": the limit one bracket below the one a count needs, when that's 3 or more. */
+const belowLimit = (min: BracketNumber, max: Record<BracketNumber, number>, what = "") =>
+  min >= 4 ? ` (${max[(min - 1) as BracketNumber] === 0 ? "none" : `up to ${max[(min - 1) as BracketNumber]}`}${what} in bracket ${min - 1})` : "";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export function estimateBracket(input: EvaluateInput): BracketEstimate {
@@ -67,8 +71,21 @@ export function estimateBracket(input: EvaluateInput): BracketEstimate {
     findings.push({
       kind: "game-changers",
       minBracket: min,
-      label: `${plural(n, "Game Changer")}${min >= 4 ? ` (up to ${R.gameChangersMax[3]} in bracket 3)` : ""}`,
+      label: `${plural(n, "Game Changer")}${belowLimit(min, R.gameChangersMax)}`,
       cards: gc.map((l) => l.card.oracle_id),
+    });
+  }
+
+  // Fast-mana Game Changers by WotC's category list (Dec 14, 2026): none in bracket 3, up to 3 in bracket 4.
+  const fast = copies((l) => FAST_MANA_GAME_CHANGERS.has(l.card.name));
+  if (fast.length) {
+    const n = fast.reduce((s, l) => s + l.quantity, 0);
+    const min = lowestAllowing(n, R.fastManaGameChangersMax);
+    findings.push({
+      kind: "fast-mana",
+      minBracket: min,
+      label: `${plural(n, "fast-mana Game Changer")}${belowLimit(min, R.fastManaGameChangersMax)}`,
+      cards: fast.map((l) => l.card.oracle_id),
     });
   }
 
@@ -89,7 +106,7 @@ export function estimateBracket(input: EvaluateInput): BracketEstimate {
     findings.push({
       kind: "extra-turns",
       minBracket: min,
-      label: `${plural(n, "extra-turn card")}${min >= 4 ? ` (up to ${R.extraTurnsMax[3]} in brackets 2-3)` : ""}`,
+      label: `${plural(n, "extra-turn card")}${min >= 4 ? ` (up to ${R.extraTurnsMax[3]} in brackets 1-3)` : ""}`,
       cards: turns.map((l) => l.card.oracle_id),
     });
   }
@@ -116,13 +133,13 @@ export function estimateBracket(input: EvaluateInput): BracketEstimate {
   }
 
   findings.sort((a, b) => b.minBracket - a.minBracket);
-  const floor = Math.min(4, Math.max(1, ...findings.map((f) => f.minBracket))) as BracketNumber;
+  const floor = Math.min(5, Math.max(1, ...findings.map((f) => f.minBracket))) as BracketNumber;
   return { floor, findings, alsoNeeds };
 }
 
-/** What the badge says: "2 or lower" (1 vs 2 is intent), "3", "4+" (4 vs 5 is intent). */
+/** What the badge says: "2 or lower" (1 vs 2 is intent), "3", "4+" (4 vs 5 is intent), "5" (breaks a bracket 4 rule). */
 export function estimateLabel(floor: BracketNumber) {
-  return floor <= 2 ? "2 or lower" : floor >= 4 ? "4+" : "3";
+  return floor <= 2 ? "2 or lower" : floor >= 5 ? "5" : floor === 4 ? "4+" : "3";
 }
 
 /** Findings that push the deck above the target (what the banner lists and the badges mark). */
@@ -132,7 +149,7 @@ const limitWords = (max: number, target: BracketNumber) =>
   `${max === Infinity ? "any number" : max === 0 ? "none" : `up to ${max}`} in bracket ${target}`;
 
 export type BracketSection = {
-  kind: "game-changers" | "mass-land-denial" | "extra-turns";
+  kind: "game-changers" | "fast-mana" | "mass-land-denial" | "extra-turns";
   title: string;
   /** What the target bracket allows, in words. */
   limit: string;
@@ -141,7 +158,10 @@ export type BracketSection = {
   cards: string[];
 };
 
-/** The three card limits for the bracket screen. They always show, so "none" reads as checked rather than forgotten. */
+/**
+ * The card limits for the bracket screen. They always show, so "none" reads as checked rather than forgotten. Fast
+ * mana shows only for targets 3 and 4, where it is a limit of its own (1-2 allow no Game Changers at all, 5 anything).
+ */
 export function bracketSections(e: BracketEstimate, target: BracketNumber): BracketSection[] {
   const R = BRACKET_RULES;
   const section = (kind: BracketSection["kind"], title: string, max: number): BracketSection => {
@@ -150,6 +170,7 @@ export function bracketSections(e: BracketEstimate, target: BracketNumber): Brac
   };
   return [
     section("game-changers", "Game Changers", R.gameChangersMax[target]),
+    ...(target === 3 || target === 4 ? [section("fast-mana", "Fast-mana Game Changers", R.fastManaGameChangersMax[target])] : []),
     section("mass-land-denial", "Mass land denial", target >= R.massLandDenialFrom ? Infinity : 0),
     section("extra-turns", "Extra turns", R.extraTurnsMax[target]),
   ];

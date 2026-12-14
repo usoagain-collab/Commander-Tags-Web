@@ -224,10 +224,10 @@ export function BracketPanel({
         <section className="space-y-2 border-t border-foreground/15 pt-4 pb-4 opacity-85">
           <h3 className="eyebrow">What this checks</h3>
           <p>
-            The bracket line above comes only from the rules Wizards of the Coast set for each bracket: Game Changers (their official list), mass land denial, extra turns and two-card combos (from Commander Spellbook, using its own rating of each combo). It reads every card in the commander zone, companion and mainboard, whatever roles or tags you track. Tutors have had no bracket limit since Wizards&apos; October 2025 update (the strongest ones are Game Changers), so they count toward How it plays but never move the bracket.
+            The bracket line above comes only from the rules Wizards of the Coast set for each bracket: Game Changers (their official list, with fast mana counted on its own), mass land denial, extra turns and two-card combos (from Commander Spellbook, using its own rating of each combo). It reads every card in the commander zone, companion and mainboard, whatever roles or tags you track. Tutors have had no bracket limit since Wizards&apos; October 2025 update (the strongest ones are Game Changers), so they count toward How it plays but never move the bracket.
           </p>
           <p>
-            Cards can&apos;t show intent. Whether a deck is 1 or 2, whether a combo comes together early, whether extra turns chain, and whether a deck is cEDH depend on how it&apos;s built to play, so the estimate never claims bracket 5 and says &quot;2 or lower&quot; or &quot;4+&quot; where the cards can&apos;t tell.
+            Cards can&apos;t show intent. Whether a deck is 1 or 2, whether two extra-turn cards are meant to chain, and whether a deck is built for 4 or 5 depend on how it&apos;s built to play, so the estimate says &quot;2 or lower&quot; or &quot;4+&quot; where the cards can&apos;t tell. It says 5 only when the cards break a bracket 4 rule: more than 6 Game Changers, more than 3 fast-mana ones, or mass land denial.
           </p>
           <h3 className="eyebrow pt-2">Brackets are a rough guide</h3>
           <p>
@@ -244,10 +244,14 @@ export function BracketPanel({
             ,{" "}
             <a className="underline" href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025" target="_blank" rel="noreferrer">
               October 2025 update
-            </a>{" "}
-            and{" "}
+            </a>
+            ,{" "}
             <a className="underline" href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026" target="_blank" rel="noreferrer">
               February 2026 update
+            </a>{" "}
+            and{" "}
+            <a className="underline" href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026" target="_blank" rel="noreferrer">
+              December 2026 update
             </a>
             ; combos from{" "}
             <a className="underline" href="https://commanderspellbook.com" target="_blank" rel="noreferrer">

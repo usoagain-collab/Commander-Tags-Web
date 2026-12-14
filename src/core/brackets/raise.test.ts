@@ -62,12 +62,14 @@ describe("raise a stat", () => {
     expect(plan.reason(card("Obscure", 2, [], { edhrec_rank: 9000 }))).toBeNull();
   });
 
-  it("warns on cards strong for a low target, never at 4", () => {
+  it("warns on cards strong for a low target; at 4 only the Game Changer count, never at 5", () => {
     const crypt = card("Mana Crypt", 0, ["mana-rock"], { game_changer: true });
     expect(strongFor(crypt, 3, 1, false)).toEqual(["Fast mana", "Game Changer (2 of 3)"]);
     // Over the limit is candidateIssues' job, not a soft warning.
     expect(strongFor(crypt, 3, 3, false)).toEqual(["Fast mana"]);
-    expect(strongFor(crypt, 4, 0, false)).toEqual([]);
+    expect(strongFor(crypt, 4, 0, false)).toEqual(["Game Changer (1 of 6)"]);
+    expect(strongFor(crypt, 4, 6, false)).toEqual([]);
+    expect(strongFor(crypt, 5, 0, false)).toEqual([]);
     expect(strongFor(card("Sol Ring", 1, ["mana-rock"]), 2, 0, false)).toEqual([]);
     expect(strongFor(card("Vampiric Tutor", 1, ["tutor"]), 2, 0, true)).toEqual(["Cheap tutor"]);
   });
