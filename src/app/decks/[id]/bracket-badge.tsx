@@ -53,6 +53,7 @@ export function BracketBadge({
 /** Short words for a card's badge, e.g. "Game Changer" or "Combo with Thassa's Oracle". */
 export function cardFlag(f: Finding, oracleId: string, nameOf: (id: string) => string) {
   if (f.kind === "game-changers") return "Game Changer";
+  if (f.kind === "fast-mana") return "Fast-mana Game Changer";
   if (f.kind === "mass-land-denial") return "Mass land denial";
   if (f.kind === "extra-turns") return "Extra turn";
   const other = f.cards.find((c) => c !== oracleId);

@@ -1,7 +1,7 @@
 // Refined bracket estimate (v2): a transparent points model on top of v1's floor. v1 only proves a minimum from
 // rule-breaking cards (Game Changers, mass land denial, extra turns, combos). This adds how the deck is likely to
 // play, each part with its own points so the reason is always visible. The result never goes below the floor and
-// never claims 5 (cEDH is intent, not a card list).
+// claims 5 only when the rules floor does (a bracket 4 rule broken; 4 vs 5 is otherwise intent).
 // Bracket rethink (David, Nov 15, 2026), steps 1 and 2: Speed is the heaviest part, 40 of 100, from the turn the
 // deck threatens to win in 1,000 sample games (speed.ts). Five supporting parts share the other 60: Consistency (15),
 // Interaction (15, stax up to 5 of it), Resilience (10), Card quality (10) and Commander (10). Fast mana and combos
@@ -325,7 +325,7 @@ export function estimatePower(input: PowerInput): PowerEstimate {
   const rounded = parts.map((p) => ({ ...p, points: round1(p.points) }));
   const score = Math.round(parts.reduce((s, p) => s + p.points, 0));
   const mapped = POWER.bands.find(([min]) => score >= min)![1];
-  const playsLike = Math.min(4, Math.max(input.estimate.floor, mapped)) as BracketNumber;
+  const playsLike = Math.max(input.estimate.floor, Math.min(4, mapped)) as BracketNumber;
   return { score, playsLike, mapped, parts: rounded, speed, whyNotHigher: whyNotHigher(score, playsLike, mapped, rounded) };
 }
 

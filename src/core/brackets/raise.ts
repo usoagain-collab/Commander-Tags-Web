@@ -139,12 +139,18 @@ const COMMON_FAST_MANA = new Set(["Sol Ring"]);
 
 /**
  * Softer warnings: cards that break no bracket rule but play above a low target (fast mana, free spells, cheap
- * tutors), and a Game Changer that uses up one of bracket 3's three. The hard rules (Game Changers over the limit,
- * combos, extra turns, mass land denial) come from candidateIssues. Nothing here for bracket 4: anything goes.
+ * tutors), and a Game Changer that uses up one of bracket 3's three or bracket 4's six. The hard rules (Game Changers
+ * over the limit, fast-mana Game Changers, combos, extra turns, mass land denial) come from candidateIssues. Bracket 4
+ * gets only the Game Changer count; bracket 5 nothing.
  */
 export function strongFor(card: RaiseCard, target: BracketNumber, gameChangersInDeck: number, isTutor: boolean): string[] {
-  if (target >= 4) return [];
+  if (target >= 5) return [];
   const out: string[] = [];
+  if (target === 4) {
+    const limit4 = BRACKET_RULES.gameChangersMax[4];
+    if (card.game_changer && gameChangersInDeck < limit4) out.push(`Game Changer (${gameChangersInDeck + 1} of ${limit4})`);
+    return out;
+  }
   if (FAST_MANA[card.name] && !COMMON_FAST_MANA.has(card.name)) out.push("Fast mana");
   if (FREE_SPELLS.has(card.name)) out.push("Free spell");
   if (isTutor && card.mana_value <= 2) out.push("Cheap tutor");
