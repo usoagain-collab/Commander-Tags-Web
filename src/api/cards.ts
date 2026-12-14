@@ -109,3 +109,18 @@ export async function insertIfMissing(db: Db, row: Database["public"]["Tables"][
 export async function saveLocalized(db: Db, rows: Database["public"]["Tables"]["localized_printings"]["Insert"][]) {
   return db.from("localized_printings").upsert(rows);
 }
+
+/** The cards whose cheapest TCGplayer price moved most over 7 or 30 days, for the Market movers page. Reads the
+ * nightly `price_trend` (MTGJSON), skips cards that were under `minWas` dollars at the start, paper cards only. */
+export async function movers(db: Db, days: 7 | 30, direction: "up" | "down", minWas: number, limit: number) {
+  const d = days === 7 ? "d7" : "d30";
+  const was = days === 7 ? "was7" : "was30";
+  return db
+    .from("cards")
+    .select("oracle_id, name, released_at, color_identity, type_line, price_trend, image_uris->>normal")
+    .contains("games", ["paper"])
+    .gte(`price_trend->${was}`, minWas)
+    .not(`price_trend->${d}`, "is", null)
+    .order(`price_trend->${d}`, { ascending: direction === "down", nullsFirst: false })
+    .limit(limit);
+}

@@ -5,6 +5,7 @@
 // undo/redo exact, and the same row list is what autosave sends to the database.
 
 import { foilFor, printingImage, printingPrice, type ChosenPrinting } from "./printing";
+import type { SplitPart, Splits } from "./splits";
 import type { PriceTrend, StorePrices } from "./store-prices";
 
 export type Board = "commander" | "main" | "maybe" | "companion";
@@ -68,6 +69,8 @@ export type CategoryChange = { oracle_id: string; board: Board; from: string | n
 export type TagCardChange = { tag_id: string; oracle_id: string; from: boolean; to: boolean };
 /** A row's chosen printing and foil state changing; null = the default printing. */
 export type PrintingChange = { oracle_id: string; board: Board; from: ChosenPrinting | null; to: ChosenPrinting | null };
+/** A row's mixed copies (deck_cards.printing_split) changing; null = every copy in the row's own printing. */
+export type SplitChange = { oracle_id: string; board: Board; from: SplitPart[] | null; to: SplitPart[] | null };
 /** One edit, and one undo step. Card counts, plus any category, My tag or printing changes made with it. */
 export type Change = {
   label: string;
@@ -75,6 +78,8 @@ export type Change = {
   categories?: CategoryChange[];
   tagCards?: TagCardChange[];
   printings?: PrintingChange[];
+  /** Mixed copies (the scanner's later copies in another printing, Dec 12, 2026). */
+  splits?: SplitChange[];
   /** Restoring a version (step 3h): save the current deck as a version with this name before applying. */
   snapshot?: string;
   /** Smart Cutter (C2): a label for the edit and a reason per card, kept in the change log. */
@@ -158,12 +163,26 @@ export function applyPrintings(printings: Printings, change: Change, direction: 
   return next;
 }
 
-/** Everything one save call sends (apply_deck_changes): card counts, categories, My tags, printings. */
+export function applySplits(splits: Splits, change: Change, direction: "forward" | "back" = "forward"): Splits {
+  if (!change.splits?.length) return splits;
+  const next = { ...splits };
+  for (const p of change.splits) {
+    const v = direction === "forward" ? p.to : p.from;
+    const k = entryKey(p.board, p.oracle_id);
+    if (v?.length) next[k] = v;
+    else delete next[k];
+  }
+  return next;
+}
+
+/** Everything one save call sends (apply_deck_changes): card counts, categories, My tags, printings. Mixed copies
+ *  (`splits`) go in a second call right after it (decks.setSplit), so they need no new database function. */
 export type SavePayload = {
   rows: { oracle_id: string; board: Board; quantity: number }[];
   categories: { oracle_id: string; board: Board; category: string | null }[];
   tag_cards: { tag_id: string; oracle_id: string; on: boolean }[];
   printings: { oracle_id: string; board: Board; printing: ChosenPrinting | null }[];
+  splits?: { oracle_id: string; board: Board; split: SplitPart[] | null }[];
   snapshot_name?: string;
   notes?: ChangeNotes;
 };
@@ -174,6 +193,7 @@ export function toSavePayload(change: Change, direction: "forward" | "back" = "f
     categories: (change.categories ?? []).map((c) => ({ oracle_id: c.oracle_id, board: c.board, category: fwd ? c.to : c.from })),
     tag_cards: (change.tagCards ?? []).map((t) => ({ tag_id: t.tag_id, oracle_id: t.oracle_id, on: fwd ? t.to : t.from })),
     printings: (change.printings ?? []).map((p) => ({ oracle_id: p.oracle_id, board: p.board, printing: fwd ? p.to : p.from })),
+    ...(change.splits?.length ? { splits: change.splits.map((p) => ({ oracle_id: p.oracle_id, board: p.board, split: (fwd ? p.to : p.from) ?? null })) } : {}),
     ...(fwd && change.snapshot ? { snapshot_name: change.snapshot } : {}),
     // Undo shows as the opposite change with no label, like any other undo.
     ...(fwd && change.notes ? { notes: change.notes } : {}),
@@ -213,6 +233,18 @@ export function keepPrintings(change: Change, printings: Printings): Change {
     }
   }
   return extra.length ? { ...change, printings: [...(change.printings ?? []), ...extra] } : change;
+}
+
+/** Same for mixed copies: a removed row takes its split with it (undo brings it back). A move doesn't carry it. */
+export function keepSplits(change: Change, splits: Splits): Change {
+  const extra: SplitChange[] = [];
+  const touched = new Set((change.splits ?? []).map((p) => entryKey(p.board, p.oracle_id)));
+  for (const r of change.rows) {
+    const split = splits[entryKey(r.board, r.oracle_id)];
+    if (!split?.length || r.from === 0 || r.to > 0 || touched.has(entryKey(r.board, r.oracle_id))) continue;
+    extra.push({ oracle_id: r.oracle_id, board: r.board, from: split, to: null });
+  }
+  return extra.length ? { ...change, splits: [...(change.splits ?? []), ...extra] } : change;
 }
 
 /** Sets a row's printing and foil state, or (null) goes back to the default printing. */
@@ -258,7 +290,7 @@ export function planTagCards(tagCards: TagCards, tagId: string, tagName: string,
 export function dropTagFromChanges(changes: Change[], tagId: string): Change[] {
   return changes
     .map((c) => (c.tagCards?.some((t) => t.tag_id === tagId) ? { ...c, tagCards: c.tagCards.filter((t) => t.tag_id !== tagId) } : c))
-    .filter((c) => c.rows.length || c.categories?.length || c.tagCards?.length || c.printings?.length);
+    .filter((c) => c.rows.length || c.categories?.length || c.tagCards?.length || c.printings?.length || c.splits?.length);
 }
 
 // ---------- planning edits (checks the rules, returns a Change or a reason it isn't allowed) ----------

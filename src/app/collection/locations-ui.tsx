@@ -14,6 +14,7 @@ import {
   LOCATION_COLORS,
   LOCATION_KINDS,
   NOTE_MAX,
+  PLACE_KINDS,
   POCKETS,
   TEXTURE_LABELS,
   binderPages,
@@ -68,8 +69,11 @@ export function LocationBar({
   onView,
   onNew,
   onDropCards,
+  extra,
   column = false,
 }: {
+  /** Trade binder chips (migration 0072), after the places. */
+  extra?: ReactNode;
   /** In a side column (M5b): one chip per row instead of a sideways-scrolling bar. */
   column?: boolean;
   locations: CollectionLocation[];
@@ -121,6 +125,7 @@ export function LocationBar({
           Unsorted <span className="opacity-60">{unsorted}</span>
         </button>
       )}
+      {extra}
       <button type="button" onClick={onNew} className="flex min-h-11 shrink-0 items-center rounded-full border border-dashed border-foreground/30 px-3 text-sm hover:border-accent hover:text-accent">
         ＋ {locations.length ? "New binder or box" : "Sort into binders and boxes"}
       </button>
@@ -154,7 +159,7 @@ export function NewLocation({ locations, onCreate, onClose }: { locations: Colle
           <input autoFocus value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Blue binder, Trade box…" className="mt-1 min-h-11 w-full rounded-md border border-foreground/20 bg-transparent px-3 font-normal" />
         </label>
         <div role="group" aria-label="Kind" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(Object.keys(LOCATION_KINDS) as LocationKind[]).map((k) => (
+          {PLACE_KINDS.map((k) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`btn min-h-14 flex-col gap-0.5 text-sm ${kind === k ? "border-accent text-accent" : ""}`}>
               <span aria-hidden className="text-lg">
                 {LOCATION_KINDS[k].icon}
@@ -187,7 +192,22 @@ export function coverOf(style: LocationStyle, cards: Record<string, CardSummary>
   return { image, artist: c.printing_id ? c.artist : (card?.artist ?? null), name: card?.name ?? "" };
 }
 
-export function LocationHeader({ loc, cards, copies, value, onCustomize }: { loc: CollectionLocation; cards: Record<string, CardSummary>; copies: number; value: string; onCustomize: () => void }) {
+export function LocationHeader({
+  loc,
+  cards,
+  copies,
+  value,
+  onCustomize,
+  rule,
+}: {
+  loc: CollectionLocation;
+  cards: Record<string, CardSummary>;
+  copies: number;
+  value: string;
+  onCustomize: () => void;
+  /** A trade binder's rule in words. */
+  rule?: string | null;
+}) {
   const cover = coverOf(loc.style, cards);
   return (
     <header className="mt-4 overflow-hidden rounded-xl text-white shadow-lg" style={textureStyle(loc.style.color, loc.style.texture)}>
@@ -201,6 +221,7 @@ export function LocationHeader({ loc, cards, copies, value, onCustomize }: { loc
           </p>
           <h2 className="display text-3xl">{loc.name}</h2>
           {loc.style.note && <p className="mt-0.5 opacity-90">{loc.style.note}</p>}
+          {rule && <p className="mt-0.5 text-sm opacity-90">{rule}</p>}
           <p className="mt-1 text-sm opacity-90">
             {copies} {copies === 1 ? "copy" : "copies"} · about {value}
           </p>
@@ -239,6 +260,8 @@ function Choice<T extends string>({ options, value, onChange }: { options: Recor
 export function CustomizeLocation({
   loc,
   locations,
+  names = locations,
+  onRules,
   cards,
   copies,
   onSave,
@@ -247,7 +270,12 @@ export function CustomizeLocation({
   onClose,
 }: {
   loc: CollectionLocation;
+  /** The chips it is ordered among (places, or trade binders). */
   locations: CollectionLocation[];
+  /** Every binder, box and trade binder, for the name check. */
+  names?: CollectionLocation[];
+  /** A trade binder: opens its rules. */
+  onRules?: () => void;
   cards: Record<string, CardSummary>;
   copies: number;
   onSave: (patch: { name?: string; kind?: LocationKind; style?: Partial<LocationStyle> }) => Promise<string | null>;
@@ -280,7 +308,7 @@ export function CustomizeLocation({
               onChange={(e) => setName(e.target.value)}
               onBlur={() => {
                 if (name.trim() === loc.name) return;
-                const problem = locationNameProblem(name, locations, loc.id);
+                const problem = locationNameProblem(name, names, loc.id);
                 if (problem) return setError(problem);
                 void save({ name });
               }}
@@ -297,9 +325,17 @@ export function CustomizeLocation({
               className="min-h-11 w-full rounded-md border border-foreground/20 bg-transparent px-3"
             />
           </Row>
-          <Row label="Kind">
-            <Choice options={Object.fromEntries(Object.entries(LOCATION_KINDS).map(([k, v]) => [k, `${v.icon} ${v.label}`])) as Record<LocationKind, string>} value={loc.kind} onChange={(kind) => save({ kind })} />
-          </Row>
+          {onRules ? (
+            <Row label="Rules">
+              <button type="button" onClick={onRules} className="btn btn-accent min-h-10 px-3 text-sm">
+                Edit rules
+              </button>
+            </Row>
+          ) : (
+            <Row label="Kind">
+              <Choice options={Object.fromEntries(PLACE_KINDS.map((k) => [k, `${LOCATION_KINDS[k].icon} ${LOCATION_KINDS[k].label}`])) as Record<LocationKind, string>} value={loc.kind} onChange={(kind) => save({ kind })} />
+            </Row>
+          )}
           <Row label="Color">
             {LOCATION_COLORS.map((c) => (
               <button
@@ -373,7 +409,7 @@ export function CustomizeLocation({
           <button
             type="button"
             onClick={() => {
-              if (window.confirm(`Delete ${loc.name}? ${copies ? `Its ${copies} ${copies === 1 ? "copy goes" : "copies go"} to Unsorted; nothing leaves your collection.` : "It's empty."}`)) onDelete();
+              if (window.confirm(`Delete ${loc.name}? ${onRules ? "Your cards stay in your collection, still marked for trade." : copies ? `Its ${copies} ${copies === 1 ? "copy goes" : "copies go"} to Unsorted; nothing leaves your collection.` : "It's empty."}`)) onDelete();
             }}
             className="min-h-11 px-2 text-sm text-red-400 hover:underline"
           >

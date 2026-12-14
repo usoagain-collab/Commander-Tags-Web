@@ -1,7 +1,8 @@
 // Mixed copies of one card (v2): some copies of a row can be other printings or foil, such as 10 Forests with
 // different art. Stored on the row as deck_cards.printing_split (migration 0039): a list of {printing, quantity}.
-// Copies not in the split use the row's own printing (or the default). Editing, undo and autosave are unchanged,
-// since a row is still one card on one board; only display, price and export read the split.
+// Copies not in the split use the row's own printing (or the default). A row is still one card on one board; display,
+// price and export read the split. A split set by hand saves straight away; the deck scanner's split changes ride in
+// a Change (`Change.splits`, Dec 12, 2026), so they undo with the scan.
 import { parseKey, totalPrice, withPrinting, type Board, type CardSummary, type DeckLine, type Entries, type Printings } from "./model";
 import type { ChosenPrinting } from "./printing";
 

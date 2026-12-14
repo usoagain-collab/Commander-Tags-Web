@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { serverApi } from "@/api/server";
 import { joinPlaygroup } from "../../actions";
 
-export const metadata = { title: "Join a playgroup · Deck Genome" };
+export const metadata = { title: "Join a playgroup · Deck Genome", robots: { index: false, follow: false } };
 
 export default async function JoinPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ error?: string }> }) {
   const [{ code }, { error: problem }, api] = await Promise.all([params, searchParams, serverApi()]);

@@ -3,6 +3,7 @@
 // The sign-in card. The page around it is built once and served from the edge (refactor M2, Dec 1, 2026), so the
 // address's ?next, ?error and ?mode are read here in the browser, and a visitor who is already signed in is sent
 // on from here instead of by the server.
+import { CheckinOptIn } from "./checkin-optin";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -54,6 +55,7 @@ export function LoginPanel({ next, signup, error, devLogin }: { next: string; si
           Sign-in didn&apos;t complete. Please try again.
         </p>
       )}
+      {signup && <CheckinOptIn />}
       <SignInButtons next={next} />
       <p className="mt-3 text-xs opacity-75">
         We only use your name, email and picture from Discord or Google. We never post for you or see your password.

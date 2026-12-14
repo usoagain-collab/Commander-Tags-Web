@@ -9,7 +9,7 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <p className="eyebrow">Last updated November 12, 2026</p>
+      <p className="eyebrow">Last updated December 6, 2026</p>
       <h1 className="display text-3xl sm:text-4xl">Privacy</h1>
       <p className="mt-4 text-lg opacity-90">
         Deck Genome is a Commander deck builder. We keep only what it needs to save your decks, and we never sell your data or show ads.
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
               settings, and a profile picture if you upload one.
             </li>
             <li>
-              <strong>Monthly check-in:</strong> once a month we may email you three quick questions about your decks. If you answer, we keep
+              <strong>Monthly check-in:</strong> if you ask for it when you sign up (or turn it on in Settings), we email you three quick questions about your decks once a month. If you answer, we keep
               your scores and note. Turn the email off in Settings or with the link at the bottom of any check-in email.
             </li>
             <li>
@@ -45,6 +45,13 @@ export default function PrivacyPage() {
           <p>
             New decks are public, so anyone can find and open them (read-only). One tap on My decks or under Share makes a deck private, or visible only to people with its link. A shared deck shows
             your name and picture as its builder.
+          </p>
+        </Section>
+        <Section title="Trading">
+          <p>
+            Trading is off until you turn it on. Then signed-in players can see your trade page: your name, picture, the area you entered, your note, the cards you marked for trade and,
+            if you allow it, your wish list. Your other cards, binders and email address stay private. Trade messages are seen only by the two people in the trade. We never handle money or
+            shipping between players.
           </p>
         </Section>
         <Section title="Services we use">
@@ -76,7 +83,7 @@ export default function PrivacyPage() {
         </Section>
         <Section title="Questions">
           <p>
-            Email <a href="mailto:usoagain@gmail.com" className="underline">usoagain@gmail.com</a>, or use the Feedback button at the top of any
+            Email <a href="mailto:hello@deckgenome.com" className="underline">hello@deckgenome.com</a>, or use the Feedback button at the top of any
             page. You don&apos;t need an account to ask, including after you delete one.
           </p>
         </Section>

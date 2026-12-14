@@ -5,7 +5,7 @@
 // collection's Unsorted pile. Each scanned card is its own edit, so Ctrl+Z and the list's Undo both take it back.
 
 import { useState } from "react";
-import { CardScanner, type ScannedPrinting, type ScanOutcome } from "@/components/card-scanner";
+import { CardScanner, type AddHow, type ScannedPrinting, type ScanOutcome } from "@/components/card-scanner";
 import { browserApi } from "@/api/browser";
 import { resolveDrop } from "@/lib/drop/resolve";
 import { foilFor, type ChosenPrinting } from "@/core/deck/printing";
@@ -42,9 +42,11 @@ export function DeckScanPanel({
   });
   const shownBoard: Board = board === "commander" && !canAddCommander ? "main" : board;
 
-  const add = async (p: ScannedPrinting, foil: boolean): Promise<ScanOutcome> => {
+  const add = async (p: ScannedPrinting, foil: boolean, how?: AddHow): Promise<ScanOutcome> => {
     const r = await resolveDrop({ scryfallId: p.id }, api);
     if (!r.ok) return { ok: false, reason: r.reason };
+    // Tokens (Dec 12, 2026: a Punchcard token came in with no card under the camera) only go in when tapped.
+    if (r.token && how?.auto) return { ok: false, reason: `${r.card.name} is a token, so it wasn't added. Tap it below if you meant it.`, unsure: true };
     const printing = r.printing ? { ...r.printing, foil: foilFor(r.printing.finishes, foil) } : undefined;
     const out = onAdd(r.card, shownBoard, printing);
     if (!out.ok) return out;

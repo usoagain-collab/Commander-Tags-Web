@@ -43,7 +43,8 @@ export function BracketBadge({
       }`}
     >
       Bracket {target}
-      <span className="opacity-80">{verdict && ` · ${verdict}`}</span>
+      {/* Phones keep "on target" in the button's name only, so the numbers fit one row (Dec 5, 2026 review). */}
+      <span className={`opacity-80 ${over ? "" : "sr-only sm:not-sr-only"}`}>{verdict && ` · ${verdict}`}</span>
       {over && <TriangleAlert size={13} aria-label="above target" className="ml-1 inline-block align-[-2px]" />}
     </button>
   );
@@ -52,6 +53,7 @@ export function BracketBadge({
 /** Short words for a card's badge, e.g. "Game Changer" or "Combo with Thassa's Oracle". */
 export function cardFlag(f: Finding, oracleId: string, nameOf: (id: string) => string) {
   if (f.kind === "game-changers") return "Game Changer";
+  if (f.kind === "fast-mana") return "Fast-mana Game Changer";
   if (f.kind === "mass-land-denial") return "Mass land denial";
   if (f.kind === "extra-turns") return "Extra turn";
   const other = f.cards.find((c) => c !== oracleId);

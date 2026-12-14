@@ -5,7 +5,7 @@
 // and shows an error with a Retry button, so nothing is silently lost or applied out of order.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browserApi } from "@/api/browser";
-import { sqlNull } from "@/api/db";
+import { sqlNull, type Json } from "@/api/db";
 import type { SavePayload } from "@/core/deck/model";
 
 export type SaveStatus = { state: "saved" | "saving" | "error"; error?: string; pending: number };
@@ -42,6 +42,13 @@ export function useAutosave(deckId: string, local = false, onSaved?: () => void)
       let { error } = await call(true);
       // A database without migration 0034 doesn't know p_notes: save the edit anyway, just without its reasons.
       if (error && next.notes && /p_notes|could not find the function|does not exist/i.test(error.message)) ({ error } = await call(false));
+      // Mixed copies (the scanner's later copies in another printing): one update per row, after the rows exist.
+      // A split saved but its row call failing can't happen (this runs only after that call succeeded); a retry
+      // sends the whole edit again, which is safe since both calls set values rather than add to them.
+      for (const sp of error ? [] : (next.splits ?? [])) {
+        ({ error } = await api.decks.setSplit(deckId, sp.oracle_id, sp.board, sp.split as unknown as Json[] | null));
+        if (error) break;
+      }
       if (error) {
         running.current = false;
         failed.current = true;

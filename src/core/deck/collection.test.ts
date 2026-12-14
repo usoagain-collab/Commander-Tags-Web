@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   csvFields,
+  copiesByCard,
+  spareCopies,
   exportCollectionCsv,
   groupRows,
   mergeImported,
@@ -114,5 +116,20 @@ describe("collection", () => {
     const csv = exportCollectionCsv([{ ...row("a", "p", 2, "foil"), printing_info: info }, row("a", null, 1)], () => "Sol Ring");
     expect(csv.split("\n")).toEqual(["Count,Name,Edition,Collector Number,Foil", '2,"Sol Ring",cmr,"472",foil', '1,"Sol Ring",,,']);
     expect(parseCollection(csv).cards[0]).toMatchObject({ quantity: 2, finish: "foil", set: "cmr", number: "472" });
+  });
+});
+
+describe("spare copies", () => {
+  it("is what you own minus the copies your other decks use", () => {
+    const c = groupRows([row("a", null, 2), row("a", "p1", 1), row("b", null, 1)]);
+    const others = copiesByCard([
+      { oracle_id: "a", quantity: 1 },
+      { oracle_id: "a", quantity: 1 },
+      { oracle_id: "b", quantity: 1 },
+    ]);
+    expect(others.get("a")).toBe(2);
+    expect(spareCopies(c, others, "a")).toBe(1);
+    expect(spareCopies(c, others, "b")).toBe(0);
+    expect(spareCopies(c, others, "c")).toBe(0);
   });
 });

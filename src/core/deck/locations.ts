@@ -5,14 +5,21 @@
 // Pure helpers; the hook is use-locations.ts and the page is src/app/collection/collection-view.tsx.
 import type { OwnedRow } from "./collection";
 import type { CollectionGroup, CollectionSort } from "./collection-view";
+import { readTradeRule, tradeRows, type TradeRule } from "./trade-rules";
 
-export type LocationKind = "binder" | "box" | "deckbox" | "other";
+/** Places hold copies; a trade binder (migration 0072) holds none and shows the copies its rule matches. */
+export type LocationKind = "binder" | "box" | "deckbox" | "other" | "trade";
+export type PlaceKind = Exclude<LocationKind, "trade">;
 export const LOCATION_KINDS: Record<LocationKind, { label: string; icon: string }> = {
   binder: { label: "Binder", icon: "📒" },
   box: { label: "Box", icon: "📦" },
   deckbox: { label: "Deck box", icon: "🗃" },
   other: { label: "Other", icon: "📍" },
+  trade: { label: "Trade binder", icon: "🤝" },
 };
+/** The kinds a place can be (what New binder or box and Customize offer). */
+export const PLACE_KINDS: PlaceKind[] = ["binder", "box", "deckbox", "other"];
+export const isTradeBinder = (l: Pick<CollectionLocation, "kind">) => l.kind === "trade";
 
 /** Binder pages show pockets like a real binder; the rest are the collection's usual views. */
 export type LocationLayout = "pages" | "grid" | "stacks" | "text";
@@ -43,7 +50,15 @@ export type LocationStyle = {
   note: string;
 };
 
-export type CollectionLocation = { id: string; name: string; kind: LocationKind; style: LocationStyle; sort: number };
+export type CollectionLocation = {
+  id: string;
+  name: string;
+  kind: LocationKind;
+  style: LocationStyle;
+  sort: number;
+  /** A trade binder's rule; null for places. */
+  rule: TradeRule | null;
+};
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -56,12 +71,12 @@ export function defaultStyle(kind: LocationKind = "binder", index = 0): Location
   return {
     color: LOCATION_COLORS[index % LOCATION_COLORS.length],
     cover: null,
-    layout: kind === "binder" ? "pages" : "grid",
+    layout: kind === "binder" || kind === "trade" ? "pages" : "grid",
     pockets: "3x3",
     size: "medium",
-    sort: kind === "binder" ? "set" : "name",
+    sort: kind === "binder" ? "set" : kind === "trade" ? "price" : "name",
     group: "none",
-    texture: kind === "binder" ? "leather" : "plain",
+    texture: kind === "binder" || kind === "trade" ? "leather" : "plain",
     note: "",
   };
 }
@@ -100,26 +115,26 @@ export function readLocations(rows: unknown): CollectionLocation[] {
       const r = x as Record<string, unknown>;
       if (typeof r.id !== "string" || typeof r.name !== "string") return [];
       const kind = pick(r.kind, Object.keys(LOCATION_KINDS) as LocationKind[], "other");
-      return [{ id: r.id, name: r.name, kind, style: readLocationStyle(r.style, kind), sort: typeof r.sort === "number" ? r.sort : 0 }];
+      return [{ id: r.id, name: r.name, kind, style: readLocationStyle(r.style, kind), sort: typeof r.sort === "number" ? r.sort : 0, rule: kind === "trade" ? readTradeRule(r.rule) : null }];
     })
     .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
 }
 
 /** Null when the name is fine, else why not. Names are unique per person, ignoring case. */
-export function locationNameProblem(name: string, others: CollectionLocation[], selfId?: string): string | null {
+export function locationNameProblem(name: string, others: Pick<CollectionLocation, "id" | "name">[], selfId?: string): string | null {
   const n = name.trim();
   if (!n) return "Give it a name.";
   if (n.length > NAME_MAX) return `Keep the name to ${NAME_MAX} characters.`;
-  if (n.toLowerCase() === "unsorted" || n.toLowerCase() === "all") return `“${n}” is taken by the collection itself.`;
+  if (["unsorted", "all", "for trade"].includes(n.toLowerCase())) return `“${n}” is taken by the collection itself.`;
   if (others.some((o) => o.id !== selfId && o.name.trim().toLowerCase() === n.toLowerCase())) return "You already have one with that name.";
   return null;
 }
 
-/** "all" = every row, "unsorted" = rows in no location, else one location id. */
+/** "all" = every row, "unsorted" = rows in no location, "trade" = every copy for trade, else one location id. */
 export type LocationView = "all" | "unsorted" | string;
 
 export const rowsIn = (rows: OwnedRow[], view: LocationView) =>
-  view === "all" ? rows : view === "unsorted" ? rows.filter((r) => !r.location_id) : rows.filter((r) => r.location_id === view);
+  view === "all" ? rows : view === "unsorted" ? rows.filter((r) => !r.location_id) : view === "trade" ? tradeRows(rows) : rows.filter((r) => r.location_id === view);
 
 /** Copies per location id ("" = Unsorted). */
 export function copiesByLocation(rows: OwnedRow[]): Map<string, number> {
@@ -129,23 +144,15 @@ export function copiesByLocation(rows: OwnedRow[]): Map<string, number> {
 }
 
 /** The location a new copy goes into while this view is open: the location itself, else Unsorted. */
-export const locationForAdds = (view: LocationView): string | null => (view === "all" || view === "unsorted" ? null : view);
+export const locationForAdds = (view: LocationView, trade: Pick<CollectionLocation, "id">[] = []): string | null =>
+  view === "all" || view === "unsorted" || view === "trade" || trade.some((t) => t.id === view) ? null : view;
 
 /**
  * Moving `count` copies of one row to another location: the source row shrinks (0 deletes it) and the row already
  * at the destination grows. Returns the two quantity changes for useCollection.setMany.
  */
 export function planMove(rows: OwnedRow[], from: OwnedRow, to: string | null, count = from.quantity) {
-  const n = Math.max(0, Math.min(from.quantity, Math.round(count)));
-  if (n === 0 || (from.location_id ?? null) === to) return [];
-  const dest = { ...from, location_id: to };
-  const there = rows.find(
-    (r) => r.oracle_id === from.oracle_id && r.printing_id === from.printing_id && r.finish === from.finish && (r.location_id ?? null) === to,
-  );
-  return [
-    { target: from, quantity: from.quantity - n },
-    { target: dest, quantity: Math.min(9999, (there?.quantity ?? 0) + n) },
-  ];
+  return planMoveCounts(rows, [{ from, n: count }], to);
 }
 
 /** Rows to take copies from when removing `n` copies of a printing without naming a location: Unsorted first. */
@@ -191,20 +198,32 @@ const placeKey = (r: Pick<OwnedRow, "oracle_id" | "printing_id" | "finish">, at:
  * Moving copies to one location (or Unsorted, null) in one save: each move takes `n` copies from its row, and copies
  * landing on the same printing add up (several binders into one, or a row already at the destination). One change
  * per row, so the save never touches a row twice. Moves from the destination itself are skipped.
+ * For-trade marks (migration 0072) travel too: copies not for trade leave first, so a partial move keeps the marks
+ * where they were as far as it can, and any marked copies that do move stay marked at the destination.
  */
 export function planMoveCounts(rows: OwnedRow[], moves: { from: OwnedRow; n: number }[], to: string | null) {
-  const out = new Map<string, { target: OwnedRow; quantity: number }>();
-  const current = (key: string, row: OwnedRow) => out.get(key)?.quantity ?? rows.find((r) => placeKey(r, r.location_id ?? null) === key)?.quantity ?? row.quantity;
+  type Out = { target: OwnedRow; quantity: number; forTrade: number };
+  const out = new Map<string, Out>();
+  const stored = (key: string) => rows.find((r) => placeKey(r, r.location_id ?? null) === key);
   for (const { from, n: asked } of moves) {
     if ((from.location_id ?? null) === to) continue;
     const fromKey = placeKey(from, from.location_id ?? null);
-    const have = current(fromKey, from);
-    const n = Math.max(0, Math.min(have, Math.round(asked)));
+    const src: Out = out.get(fromKey) ?? (() => {
+      const row = stored(fromKey) ?? from;
+      return { target: from, quantity: row.quantity, forTrade: Math.min(row.quantity, row.for_trade ?? 0) };
+    })();
+    const n = Math.max(0, Math.min(src.quantity, Math.round(asked)));
     if (n === 0) continue;
-    out.set(fromKey, { target: out.get(fromKey)?.target ?? from, quantity: have - n });
+    const left = src.quantity - n;
+    const keptTrade = Math.min(src.forTrade, left);
+    out.set(fromKey, { ...src, quantity: left, forTrade: keptTrade });
     const destKey = placeKey(from, to);
-    const there = out.get(destKey) ?? { target: { ...from, location_id: to }, quantity: rows.find((r) => placeKey(r, r.location_id ?? null) === destKey)?.quantity ?? 0 };
-    out.set(destKey, { ...there, quantity: Math.min(9999, there.quantity + n) });
+    const there: Out = out.get(destKey) ?? (() => {
+      const row = stored(destKey);
+      return { target: { ...from, location_id: to }, quantity: row?.quantity ?? 0, forTrade: row?.for_trade ?? 0 };
+    })();
+    const quantity = Math.min(9999, there.quantity + n);
+    out.set(destKey, { ...there, quantity, forTrade: Math.min(quantity, there.forTrade + src.forTrade - keptTrade) });
   }
   return [...out.values()];
 }

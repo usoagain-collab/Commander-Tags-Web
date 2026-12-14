@@ -6,6 +6,7 @@ import { foilFor, hasFoil, printingIdFromImage, printingImage, type ChosenPrinti
 import { fetchPrinting, fetchPrintings } from "@/core/scryfall/printings";
 import { Gem } from "@/components/icons/gem";
 import { Star } from "@/components/icons/star";
+import { VariantLine } from "@/components/printing-variants";
 
 const money = (n: number | null) => (n == null ? null : `$${n.toFixed(2)}`);
 
@@ -168,6 +169,7 @@ export function PrintingPicker({
                   <span className="block opacity-70">
                     {p.set.toUpperCase()} #{p.number}
                   </span>
+                  <VariantLine p={p} />
                   <span className="block tabular-nums opacity-90">
                     {[money(p.usd), (p.usd_foil ?? p.usd_etched) != null ? `foil ${money(p.usd_foil ?? p.usd_etched)}` : hasFoil(p.finishes) ? "foil" : null]
                       .filter(Boolean)

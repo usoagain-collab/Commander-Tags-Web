@@ -30,6 +30,27 @@ export async function mine(db: Db, userId: string, exceptDeck?: string) {
   return q.order("updated_at", { ascending: false });
 }
 
+/** Copies of each card in the signed-in person's other decks (commander, main and companion; maybeboards don't
+ * hold a physical copy). Pages through every row, 1000 at a time. */
+export async function copiesInOtherDecks(db: Db, userId: string, exceptDeck: string) {
+  const out: { oracle_id: string; quantity: number }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("deck_cards")
+      .select("oracle_id, quantity, decks!inner(owner_id)")
+      .eq("decks.owner_id", userId)
+      .neq("deck_id", exceptDeck)
+      .in("board", ["commander", "main", "companion"])
+      .order("deck_id")
+      .order("oracle_id")
+      .order("board")
+      .range(from, from + 999);
+    if (error) return { data: null, error };
+    for (const r of data ?? []) out.push({ oracle_id: r.oracle_id, quantity: r.quantity });
+    if ((data ?? []).length < 1000) return { data: out, error: null };
+  }
+}
+
 /** A deck's card rows with board, copies and manual category. */
 export async function rows(db: Db, deckId: string) {
   return db.from("deck_cards").select("oracle_id, board, quantity, category").eq("deck_id", deckId);

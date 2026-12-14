@@ -6,7 +6,7 @@ import { serverApi } from "@/api/server";
 import { builderName, readCobuildInvite } from "@/core/deck/cobuild";
 import { joinCobuild } from "../../actions";
 
-export const metadata = { title: "Build a deck together · Deck Genome" };
+export const metadata = { title: "Build a deck together · Deck Genome", robots: { index: false, follow: false } };
 
 export default async function CobuildInvitePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ error?: string }> }) {
   const [{ code }, { error: problem }, api] = await Promise.all([params, searchParams, serverApi()]);

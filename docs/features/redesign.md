@@ -39,6 +39,14 @@
     loading skeletons stop pulsing for reduced motion, no `transition-all`, labels on the inputs that only had
     placeholders.
 
+- **Dec 6, 2026, home first screen (David: "show, don't tell, minimal words"):** the genome stripe hero said too little
+  to a new visitor, and scanning and playtesting never showed. Three mockups (live deck window; Scan / Build / Playtest
+  tiles; real-card wall by role) were drawn on the live site; David picked Scan / Build / Playtest. The hero is now a
+  one-line headline ("Commander decks, from binder to table."), the two buttons, and three pictures made of real cards
+  (`src/components/home-hero.tsx`): a phone scanning Sol Ring into a binder, Omo with role bars and a suggestion, and a
+  dealt opening hand (deals in once, off for reduced motion). The "How a deck comes together" steps were dropped: the
+  tiles show the same thing.
+
 ## Still open
 
 - The deck page's first load is about 1 KB over its 200 KB budget (201.5 KB measured in the cloud; main was 200.9

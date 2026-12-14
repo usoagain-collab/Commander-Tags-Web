@@ -7,7 +7,7 @@
 import { priceCard, priceCards, readPriceSource } from "@/core/deck/store-prices";
 import { useEffect, useMemo, useState } from "react";
 import { useTagViewPrefs } from "@/app/decks/[id]/deck-toolbar";
-import { exportCollectionCsv, parseCollection, rowUnitPrice } from "@/core/deck/collection";
+import { rowUnitPrice } from "@/core/deck/collection";
 import {
   collectionItems,
   collectionSections,
@@ -22,7 +22,7 @@ import type { CardSummary } from "@/core/deck/model";
 import { readCardLang } from "@/core/deck/card-language";
 import { printingIdFromImage } from "@/core/deck/printing";
 import { useCollection } from "@/lib/deck/use-collection";
-import type { OwnedTarget } from "@/core/deck/collection";
+import type { OwnedChange, OwnedTarget } from "@/core/deck/collection";
 import { useLocalized } from "@/lib/deck/use-localized";
 import { browserApi } from "@/api/browser";
 import { AddCardBox } from "@/components/add-card-box";
@@ -41,7 +41,11 @@ import {
 import { useLocations } from "@/lib/deck/use-locations";
 import { CollectionSheet } from "./collection-sheet";
 import { BinderPages, CustomizeLocation, LocationHeader, NewLocation, SIZE_COLUMNS, SIZE_STACK } from "./locations-ui";
-import { resolveImport } from "./import-collection";
+import { downloadCsv, importCollection } from "./import-collection";
+import { TradeChips, TradeRuleEditor } from "./trade-ui";
+import { useTradeView } from "./use-trade-view";
+import { describeRule } from "@/core/deck/trade-rules";
+import type { CollectionLocation } from "@/core/deck/locations";
 import { ScanCards } from "./scan-cards";
 import { DropTray, HowMany, MoveMenu, SelectBar } from "./move-ui";
 import { Heading, Tile, Pocket, Stack, TextRow, ImportPanel } from "./collection-parts";
@@ -74,9 +78,11 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const [where, setWhere] = useState<LocationView>("all");
   const [newLocation, setNewLocation] = useState(false);
   const [customizing, setCustomizing] = useState(false);
-  const loc = locations.list.find((l) => l.id === where) ?? null;
-  const view: LocationView = loc || where === "unsorted" ? where : "all";
-  const addTo = locationForAdds(view);
+  // A place or a trade binder (migration 0072); trade binders show the copies their rule matches.
+  const loc = locations.all.find((l) => l.id === where) ?? null;
+  const view: LocationView = loc || where === "unsorted" || (where === "trade" && locations.tradeReady) ? where : "all";
+  const addTo = locationForAdds(view, locations.trade);
+  const [ruleEditor, setRuleEditor] = useState<{ binder?: CollectionLocation } | null>(null);
   const layout: LocationLayout = loc ? loc.style.layout : prefs.view;
   // Inside a binder, view / group / sort belong to that binder; One per card stays one setting for the whole page.
   const shownPrefs: CollectionPrefs = loc ? { ...prefs, view: layout === "pages" ? "grid" : layout, group: layout === "pages" ? "none" : loc.style.group, sort: loc.style.sort } : prefs;
@@ -115,12 +121,13 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
     };
   }, [ids, cards, api]);
 
-  const save = async (changes: { target: OwnedTarget; quantity: number }[]) => {
+  const trade = useTradeView({ collection, locations, cards, priceSource, where: view, setMessage });
+  const save = async (changes: OwnedChange[]) => {
     const failed = await collection.setMany(changes);
     if (failed) setMessage(failed);
   };
 
-  const inView = rowsIn(collection.rows, view);
+  const inView = trade.isTradeView ? trade.viewRows(collection.rows) : rowsIn(collection.rows, view);
   const listed = collectionItems(inView, priceCards(cards, priceSource), prefs.perCard, filter, priceSource).filter((it) => matchesQuery(it, query));
   // Card language (v2): pictures in your language where that printing exists in it.
   const cardLang = readCardLang(tagView);
@@ -130,7 +137,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const ordered = sections.flatMap((s) => s.items);
   const byKey = new Map(ordered.map((it) => [it.key, it]));
   const itemsOf = (keys: string[]) => keys.flatMap((k) => byKey.get(k) ?? []);
-  const mv = useCollectionMoves({ collection, locations, itemsOf, setMessage, setOpen });
+  const mv = useCollectionMoves({ collection, locations, itemsOf, setMessage, setOpen, canMove: !trade.isTradeView });
   const { selecting, setSelecting, selected, setSelected, menu, setMenu, dragging, moveAfterNew, setMoveAfterNew, asking, setAsking, endSelect, closeMenu, selectedItems } = mv;
   const { moveKeys, commitMove, dropOn } = mv;
   const bind = (it: CollectionItem) => ({ ...mv.bind(it), onMouseEnter: () => setHovered(it) });
@@ -148,19 +155,13 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
   const cardWidth = sized ? (liveSize ?? panelLayout.cardSize(sized)) : null;
   const shownCount = sections.reduce((n, s) => n + s.items.length, 0);
 
-  const exportCsv = () => {
-    const url = URL.createObjectURL(new Blob([exportCollectionCsv(known, (id) => cards[id]?.name)], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "deck-genome-collection.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const exportCsv = () => downloadCsv(known, cards);
 
+  const tradeChips = trade.enabled && <TradeChips binders={locations.trade} counts={trade.counts} total={trade.total} view={view} onView={setWhere} onNew={() => setRuleEditor({})} />;
   // The movable panels (M5b). The preview is for a mouse, so phones never get it.
   const panels = collectionPanels({
     summary: { distinct, copies, value, unknownCopies, onUnknown: () => setFilter("unknown") },
-    binders: locations.ready ? { locations: locations.list, counts, total: copies, view, onView: setWhere, onNew: () => setNewLocation(true), onDropCards: dropOn } : null,
+    binders: locations.ready ? { locations: locations.list, counts, total: copies, view, onView: setWhere, onNew: () => setNewLocation(true), onDropCards: dropOn, extra: tradeChips } : null,
     toolbar: {
       prefs: shownPrefs,
       setPrefs,
@@ -242,7 +243,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
       <p className="mt-2 hidden text-xs opacity-60 sm:block">Tip: drag a card image from a Scryfall tab onto this page to add that printing.</p>
 
       <CardDropTarget
-        label={loc ? `Add to ${loc.name}` : "Add to your collection"}
+        label={loc && loc.kind !== "trade" ? `Add to ${loc.name}` : "Add to your collection"}
         hint="Drop it anywhere: one copy of that printing"
         onMessage={setMessage}
         onCard={async (card, printing) => {
@@ -274,30 +275,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
       <ImportPanel
         open={importOpen || (collection.loaded && known.length === 0)}
         onClose={known.length > 0 ? () => setImportOpen(false) : undefined}
-        onImport={async (text, mode) => {
-          const { cards: parsed, skipped } = parseCollection(text);
-          if (parsed.length === 0) return "Nothing to import: paste a collection export or a list like “4 Lightning Bolt”.";
-          if (mode === "replace" && !window.confirm(`Replace your whole collection (${copies} copies) with this import?`)) return null;
-          try {
-            const r = await resolveImport(api, parsed, setMessage);
-            if (mode === "replace") {
-              const failed = await collection.clear();
-              if (failed) return failed;
-            }
-            setMessage("Saving…");
-            const changes = r.rows.map((row) => ({ target: { ...row, location_id: addTo }, quantity: row.quantity + (mode === "add" ? (collection.rowOf({ ...row, location_id: addTo })?.quantity ?? 0) : 0) }));
-            const failed = await collection.setMany(changes);
-            if (failed) return failed;
-            setMessage(null);
-            return (
-              `Imported ${r.copies} ${r.copies === 1 ? "copy" : "copies"}, ${r.printed} with their printing.` +
-              (r.unknown ? ` ${r.unknown} name${r.unknown === 1 ? "" : "s"} not found.` : "") +
-              (skipped ? ` ${skipped} line${skipped === 1 ? "" : "s"} skipped.` : "")
-            );
-          } catch (e) {
-            return (e as Error).message;
-          }
-        }}
+        onImport={(text, mode) => importCollection({ api, text, mode, collection, addTo, copies, setMessage })}
       />
       {message && (
         <p aria-live="polite" className="mt-2 text-sm opacity-85">
@@ -308,10 +286,11 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
       {known.length > 0 && (
         <PanelShell breakpoint="lg" panels={panels} layout={panelLayout.layout} onLayout={panelLayout.setLayout} standardWidths={COLLECTION_DEFAULTS.widths} className="mt-5">
           <NarrowStack breakpoint="lg" panels={panels.filter((p) => p.id !== "preview")} layout={panelLayout.layout} onLayout={panelLayout.setLayout} />
-          {loc && <LocationHeader loc={loc} cards={cards} copies={knownHere.reduce((n, r) => n + r.quantity, 0)} value={money(valueHere)} onCustomize={() => setCustomizing(true)} />}
+          {loc && <LocationHeader loc={loc} cards={cards} copies={knownHere.reduce((n, r) => n + r.quantity, 0)} value={money(valueHere)} onCustomize={() => setCustomizing(true)} rule={loc.rule && describeRule(loc.rule)} />}
+          {view === "trade" && <h2 className="display mt-4 text-2xl">For trade</h2>}
           <p className="mt-2 text-sm opacity-70">
             {shownCount === 0 ? "Nothing matches." : `${shownCount} ${prefs.perCard ? "cards" : "printings"}${shownCount > limit ? `, showing ${limit}` : ""}`}
-            {locations.list.length > 0 && !selecting && (
+            {locations.list.length > 0 && !selecting && !trade.isTradeView && (
               <span className="hidden sm:inline"> · Drag cards onto a binder, right-click one, or use Select to move several.</span>
             )}
           </p>
@@ -372,6 +351,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
           onClose={() => setOpen(null)}
           locations={locations.ready ? locations.list : []}
           addTo={addTo}
+          onTrade={trade.enabled ? trade.setRowTrade : undefined}
           onCover={
             loc
               ? (row) =>
@@ -390,6 +370,8 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
           shown={ordered.length}
           here={selectedItems.length ? placeOf(selectedItems) : undefined}
           locations={locations.list}
+          canMove={!trade.isTradeView}
+          onTrade={trade.enabled ? (on) => void trade.markItems(selectedItems, on) : undefined}
           onAll={() => setSelected(new Set(ordered.map((it) => it.key)))}
           onNone={() => setSelected(new Set())}
           onMove={(to) => void moveKeys([...selected], to)}
@@ -423,6 +405,7 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
           here={placeOf(itemsOf(menu.keys))}
           locations={locations.list}
           onMove={(to) => void moveKeys(menu.keys, to)}
+          onTrade={trade.enabled ? (on) => (setMenu(null), void trade.markItems(itemsOf(menu.keys), on)) : undefined}
           onNew={() => {
             setMoveAfterNew(menu.keys);
             setMenu(null);
@@ -472,7 +455,9 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
       {loc && customizing && (
         <CustomizeLocation
           loc={loc}
-          locations={locations.list}
+          locations={loc.kind === "trade" ? locations.trade : locations.list}
+          names={locations.all}
+          onRules={loc.kind === "trade" ? () => setRuleEditor({ binder: loc }) : undefined}
           cards={cards}
           copies={counts.get(loc.id) ?? 0}
           onSave={(patch) => locations.update(loc.id, patch)}
@@ -486,6 +471,22 @@ export function CollectionView({ userId, savedTagView, initialQuery }: { userId:
             setMessage(`Deleted ${loc.name}.${r ? ` Its ${r} ${r === 1 ? "copy is" : "copies are"} in Unsorted now.` : ""}`);
           }}
           onClose={() => setCustomizing(false)}
+        />
+      )}
+      {ruleEditor && (
+        <TradeRuleEditor
+          binder={ruleEditor.binder}
+          names={locations.all}
+          count={(rule) => trade.countRule(rule, ruleEditor.binder?.id)}
+          onClose={() => setRuleEditor(null)}
+          onSave={async (name, rule) => {
+            const b = ruleEditor.binder;
+            const made = b ? await locations.update(b.id, { name, rule }) : await locations.create(name, "trade", rule);
+            if (typeof made === "string") return made;
+            setRuleEditor(null);
+            if (made) setWhere(made.id);
+            return null;
+          }}
         />
       )}
     </main>

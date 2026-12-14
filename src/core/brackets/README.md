@@ -9,6 +9,7 @@ The Commander bracket estimate. It shows only what the cards prove and never cla
 | `power.ts` | Refined estimate: points model, `bracketRolesOf` (never the deck's own role settings) |
 | `speed.ts` | Speed from 1,000 sample games, `FAST_MANA` amounts |
 | `one-away.ts` | Combos one card away |
+| `raise.ts` | Raise a stat: Suggest picks per How it plays part (`raisePlan`) and softer "may push past" warnings (`strongFor`) |
 
 Tune with `npm run bracket:check` (Omo must stay at 2; precons 85%+ at 2, none at 4). Keep `rules.ts` in step with
 WotC's posts. History: `docs/features/brackets.md`.

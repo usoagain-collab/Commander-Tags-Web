@@ -19,8 +19,11 @@ export type OwnedRow = {
   added_at?: string;
   /** Binder or box (migration 0067); null or missing = Unsorted. */
   location_id?: string | null;
+  /** Copies of this row marked for trade (migration 0072), 0 to quantity; missing = none. Trade binders read it. */
+  for_trade?: number;
 };
-/** Rows by oracle id. */
+/** A save: the row's new quantity (0 deletes) and, when given, how many of its copies are for trade. */
+export type OwnedChange = { target: OwnedTarget; quantity: number; forTrade?: number };
 /** A printing of a card in one finish (and binder, once 0067 has run): what a collection row is about. */
 export type OwnedTarget = Pick<OwnedRow, "oracle_id" | "printing_id" | "finish" | "printing_info" | "location_id">;
 
@@ -41,6 +44,17 @@ export function groupRows(rows: OwnedRow[]): Collection {
 }
 
 export const ownedCopies = (c: Collection, oracleId: string) => (c.get(oracleId) ?? []).reduce((s, r) => s + r.quantity, 0);
+
+/** Copies of each card across rows like `{ oracle_id, quantity }` (your other decks, say). */
+export function copiesByCard(rows: { oracle_id: string; quantity: number }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const r of rows) out.set(r.oracle_id, (out.get(r.oracle_id) ?? 0) + r.quantity);
+  return out;
+}
+
+/** Copies you own that no other deck of yours already uses: owned minus the copies in your other decks. */
+export const spareCopies = (c: Collection, inOtherDecks: Map<string, number>, oracleId: string) =>
+  Math.max(0, ownedCopies(c, oracleId) - (inOtherDecks.get(oracleId) ?? 0));
 
 /**
  * Copies of one exact printing, foil or not (etched counts as foil, as in deck prices), as that printing can be:

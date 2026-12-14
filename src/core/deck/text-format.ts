@@ -316,3 +316,23 @@ export function exportDeck(entries: Entries, cards: Record<string, CardSummary>,
       );
   }
 }
+
+/**
+ * Lines whose name wasn't found but whose set and collector number named a real printing: a card printed under
+ * another name (Final Fantasy, Secret Lair and Universes Within cards, like "Garnet Til Alexandros 17th (FCA) 24").
+ * Returns line name (lower case) -> oracle id of that printing, so the line imports as the real card.
+ */
+export function namesFromPrintings(
+  lines: Pick<ParsedLine, "name" | "set" | "number">[],
+  found: Record<string, unknown>,
+  printingOracle: (set: string, number: string) => string | null | undefined,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of lines) {
+    const key = l.name.toLowerCase();
+    if (found[key] || out[key] || !l.set || !l.number) continue;
+    const oracle = printingOracle(l.set, l.number);
+    if (oracle) out[key] = oracle;
+  }
+  return out;
+}

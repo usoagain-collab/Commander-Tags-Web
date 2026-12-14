@@ -9,7 +9,7 @@ import type { Json } from "@/api/db";
 import { effectivePrintings, entryKey, type Board } from "@/core/deck/model";
 import { withManaValue, type ManaValues } from "@/core/deck/mana-values";
 import { NO_PLAYS, playsToSave, type Plays } from "@/core/tags/plays";
-import type { SplitPart, Splits } from "@/core/deck/splits";
+import type { SplitPart } from "@/core/deck/splits";
 import { pinOwnedPrintings, readOwnedPrintings } from "@/core/deck/owned-printing";
 import { priceCards, pricePrintings, readPriceSource } from "@/core/deck/store-prices";
 import { priceSplits } from "@/core/deck/deck-totals";
@@ -100,20 +100,23 @@ export function useEditorSettings(props: EditorProps, store: DeckStore, ui: Edit
   const collection = useCollection(userId);
   // Suggest from my collection: every card you own, by oracle id (undefined while there's nothing to track).
   const ownedIds = useMemo(() => (collection.tracking ? [...collection.owned.keys()] : undefined), [collection.tracking, collection.owned]);
-  // Mixed copies (v2): saved straight to the row (deck_cards.printing_split), not through Ctrl+Z.
-  const [splits, setSplits] = useState<Splits>(props.initialSplits ?? {});
+  // Mixed copies (v2): kept in the deck store (the scanner's adds change them as undo steps, Dec 12, 2026); a change
+  // made by hand in the card sheet is saved straight to the row (deck_cards.printing_split), not through Ctrl+Z.
+  const { splits } = state;
   const saveSplit = async (board: Board, oracleId: string, parts: SplitPart[]) => {
     const key = entryKey(board, oracleId);
-    const before = splits;
-    setSplits((s) => {
-      const next = { ...s };
-      if (parts.length) next[key] = parts;
+    const before = splits[key] ?? null;
+    const set = (to: SplitPart[] | null) => {
+      const next = { ...store.nowRef.current.splits };
+      if (to?.length) next[key] = to;
       else delete next[key];
-      return next;
-    });
+      store.nowRef.current = { ...store.nowRef.current, splits: next };
+      dispatch({ type: "setSplit", key, parts: to });
+    };
+    set(parts);
     const { error } = await browserApi().decks.setSplit(deck.id, oracleId, board, parts.length ? (parts as unknown as Json[]) : null);
     if (error) {
-      setSplits(before);
+      set(before);
       setNotice(`Couldn't save the printings: ${error.message}`);
     }
   };

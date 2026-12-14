@@ -21,10 +21,12 @@ export const config = {
     "/settings/:path*",
     "/wishlist/:path*",
     "/playgroups/:path*",
+    "/trades/:path*",
+    "/traders/:path*",
     "/admin/:path*",
     "/checkin",
     "/try/save",
     "/auth/:path*",
-    "/api/((?!tag-tree|browse|checkin/stop).*)",
+    "/api/((?!tag-tree|browse|checkin/stop|og).*)",
   ],
 };

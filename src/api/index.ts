@@ -28,6 +28,7 @@ import * as social from "./social";
 import * as storage from "./storage";
 import * as suggest from "./suggest";
 import * as tags from "./tags";
+import * as trades from "./trades";
 import * as wishlist from "./wishlist";
 
 export function makeApi(db: Db) {
@@ -57,6 +58,7 @@ export function makeApi(db: Db) {
     storage: bind(storage, db),
     suggest: bind(suggest, db),
     tags: bind(tags, db),
+    trades: bind(trades, db),
     wishlist: bind(wishlist, db),
   };
 }

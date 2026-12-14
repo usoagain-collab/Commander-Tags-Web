@@ -23,7 +23,7 @@ async function requireUser() {
 export async function createDeck(formData: FormData) {
   const { api, user } = await requireUser();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120) || "Untitled deck";
-  // Target bracket (Phase 5b), 1-5; anything else falls back to the default, 3 (Upgraded).
+  // Target bracket (Phase 5b), 1-5; anything else falls back to the default, 3 (Clash).
   const bracket = Number(formData.get("bracket"));
   const target_bracket = Number.isInteger(bracket) && bracket >= 1 && bracket <= 5 ? bracket : 3;
 

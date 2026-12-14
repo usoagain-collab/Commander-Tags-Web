@@ -104,6 +104,12 @@ describe("refined bracket estimate", () => {
     expect(q.whyNotHigher).toMatch(/more points would make it play like 2; Speed has the most room/);
   });
 
+  it("plays like 5 only when the rules floor is 5 (a bracket 4 rule broken)", () => {
+    const p = estimatePower(base([line("a", 5)], {}, { estimate: { floor: 5, findings: [] } }));
+    expect(p.playsLike).toBe(5);
+    expect(p.whyNotHigher).toBeNull();
+  });
+
   it("finds tutors from card tags alone, whatever the deck's role settings", () => {
     // tutor > tutor-creature; tutor > tutor-land > tutor-land-basic (land tutors are Ramp, not Tutors)
     const t = new TagTree({

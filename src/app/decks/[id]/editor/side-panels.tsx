@@ -2,7 +2,7 @@
 
 // The panels beside the deck (refactor M5a, movable since M5b): Roles, Top tags and My tags. Each reads the editor
 // on its own, so the shared layout shell can put it left, right, above or below the cards, or the phones' fold.
-import { customKey, roleNameFromLabel, withoutBracketTargets, withRoleHidden } from "@/core/tags/role-settings";
+import { customKey, roleNameFromLabel, roleTone, withoutBracketTargets, withRoleHidden } from "@/core/tags/role-settings";
 import { landBaseAbout } from "@/core/deck/land-base-about";
 import { myTagHighlight } from "@/core/tags/my-tags";
 import { mergeOrder } from "@/core/tags/order";
@@ -10,7 +10,7 @@ import { splitKey, themeSettingsToSaved, treeCard } from "@/core/tags/themes";
 import { prettyTag, roleColor } from "@/core/tags/pretty";
 import { shownPanels } from "@/core/layout/panels";
 import type { ShellPanel } from "@/components/panel-layout/types";
-import { RoleProfile, RoleRail } from "../role-profile";
+import { RoleCount, RoleProfile, RoleRail } from "../role-profile";
 import { highlightValue, TopTags } from "../top-tags";
 import { MyTagsPanel } from "../my-tags-ui";
 import { PreviewBody } from "./preview-panel";
@@ -171,6 +171,7 @@ export function useDeckPanels(): ShellPanel[] {
             onHighlightRole={(key) => toggleHighlight(`role:${key}`)}
             onHighlightTag={toggleHighlight}
             onExpand={expand}
+            readOnly={ed.ownerOnly}
           />
         ),
     },
@@ -228,11 +229,16 @@ export function NarrowPanels() {
           <h2 className="display text-lg">What this deck needs</h2>
           <span className="text-[13px] opacity-75">
             {roles.filter((r) => (counts[r.key] ?? 0) >= r.target).length} of {roles.length} roles met
+            {roles.some((r) => roleTone(r.key, counts[r.key] ?? 0, r.target) === "warn") && <span className="text-amber-700 dark:text-amber-400"> · extra lands</span>}
           </span>
         </div>
       )}
       {showRoles && roles.length > 0 && (
-        <ul aria-label="Roles" className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 xl:hidden">
+        <ul
+          aria-label="Roles"
+          // The fade on the right edge says there's more to swipe to (Dec 5, 2026 review: the strip cut off mid-number).
+          className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,#000_80%,transparent)] sm:mx-0 sm:px-0 sm:[mask-image:none] xl:hidden"
+        >
           {/* Design refresh (option E): roles that are short come first, since they're the ones you'd tap. */}
           {[...roles]
             .sort((a, b) => Number((counts[a.key] ?? 0) >= a.target) - Number((counts[b.key] ?? 0) >= b.target))
@@ -249,9 +255,7 @@ export function NarrowPanels() {
                   >
                     <span className="flex justify-between gap-2">
                       <span className="font-medium">{r.name}</span>
-                      <span className={`tabular-nums ${n < r.target ? "text-amber-400" : "text-green-400"}`}>
-                        {n}/{r.target}
-                      </span>
+                      <RoleCount roleKey={r.key} count={n} target={r.target} />
                     </span>
                     <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-foreground/10">
                       <span className="block h-full" style={{ width: `${Math.min(100, r.target ? (n / r.target) * 100 : 100)}%`, background: roleColor(r.name) }} />

@@ -8,6 +8,7 @@ import type { PreviewMode } from "@/lib/tags/layout-prefs";
 const OPTIONS: { value: PreviewMode; name: string; about: string }[] = [
   { value: "beside", name: "Next to the card", about: "Appears right beside the card your mouse is on. The cards use the full width." },
   { value: "float", name: "Far side", about: "Appears while your mouse is on a card, on the far side of the screen. The cards use the full width." },
+  { value: "mouse", name: "Follow the mouse", about: "Appears next to your mouse and moves with it, off to the side so it never covers the pointer." },
   { value: "docked", name: "Docked", about: "A panel of its own with tags you can click, on the right unless you move it (Layout on the deck page)." },
   { value: "off", name: "Off", about: "No preview. The cards use the full width; click a card to see it and its tags." },
 ];

@@ -132,7 +132,13 @@ export function DeckView(props: Props) {
               <ParentHeading parent={b.parent} {...props} />
             </DropZone>
           ) : (
-            <DropZone key={b.section.key} sectionKey={b.section.key} onCardDrop={props.onCardDrop} className={b.section.parent ? "pl-3" : ""}>
+            <DropZone
+              key={b.section.key}
+              sectionKey={b.section.key}
+              onCardDrop={props.onCardDrop}
+              // From md up the banner shows the commander's card, so its own row here would only repeat it (Dec 5, 2026 review).
+              className={b.section.parent ? "pl-3" : b.section.key === "commander" ? "md:hidden" : ""}
+            >
               <Heading section={b.section} {...props} sub={!!b.section.parent} />
               {!props.collapsed.has(b.section.key) && (
                 <ul

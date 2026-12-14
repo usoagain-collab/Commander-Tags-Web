@@ -6,7 +6,6 @@ import { useEffect } from "react";
 import {
   applyChange,
   entryKey,
-  planAdd,
   planBulk,
   planCategory,
   planMove,
@@ -19,6 +18,7 @@ import {
   type Plan,
 } from "@/core/deck/model";
 import { printingPrice, type ChosenPrinting } from "@/core/deck/printing";
+import { planScanAdd, planScanUndo } from "@/core/deck/scan-adds";
 import { isFoilFinish, ownedCopies } from "@/core/deck/collection";
 import { finishFor, infoOf, markOwnedChanges, shownParts, targetFor, type ShownPart } from "@/core/deck/collection-targets";
 import type { MyTag } from "@/core/tags/my-tags";
@@ -149,15 +149,15 @@ export function useEditorSelection(props: EditorProps, store: DeckStore, ui: Edi
       say(to ? `Put ${line.card.name} in ${name}. Ctrl+Z undoes it.` : `${line.card.name} is back to automatic.`);
   };
 
-  // The scanner adds one card at a time from async code, so it reads the latest deck and `run` through refs.
-  const { entriesRef, runRef } = store;
+  // The scanner adds one card at a time from async code, so it plans from the deck as of the last edit (nowRef,
+  // current before the screen redraws) and runs through a ref. Each copy keeps its scanned printing (a later copy in
+  // another printing goes into the row's mixed copies), and its takeback is one copy less on the deck as it is then,
+  // from that same printing (Dec 12, 2026: a stale count once took two Mountains out).
+  const { nowRef, runRef } = store;
   const addScanned = (card: CardSummary, board: Board, printing: ChosenPrinting | undefined): ScanOutcome => {
-    const now = entriesRef.current;
-    const plan = planAdd(now, card, board);
+    const plan = planScanAdd(nowRef.current, card, board, printing);
     if (!plan.ok) return { ok: false, reason: plan.reason };
-    const pinned =
-      printing && !now[entryKey(board, card.oracle_id)] ? { ...plan, change: { ...plan.change, printings: [{ oracle_id: card.oracle_id, board, from: null, to: printing }] } } : plan;
-    if (!runRef.current(pinned, card)) return { ok: false, reason: `Couldn't add ${card.name}.` };
+    if (!runRef.current(plan, card)) return { ok: false, reason: `Couldn't add ${card.name}.` };
     flash(card.oracle_id);
     const where = printing ? ` (${printing.set.toUpperCase()} ${printing.number}${printing.foil ? ", foil" : ""})` : "";
     return {
@@ -165,9 +165,9 @@ export function useEditorSelection(props: EditorProps, store: DeckStore, ui: Edi
       label: `${card.name}${where} to the ${BOARD_LABELS[board].toLowerCase()}`,
       price: (printing ? printingPrice(printing) : null) ?? card.price_usd,
       undo: async () => {
-        const cur = entriesRef.current[entryKey(board, card.oracle_id)] ?? 0;
-        if (!cur) return null;
-        return runRef.current(planSetQuantity(entriesRef.current, card, board, cur - 1), card) ? null : `Couldn't take ${card.name} back out.`;
+        const back = planScanUndo(nowRef.current, card, board, printing);
+        if (!back.ok) return null;
+        return runRef.current(back, card) ? null : `Couldn't take ${card.name} back out.`;
       },
     };
   };

@@ -25,7 +25,7 @@ import { useTagAutocomplete } from "./tag-autocomplete";
 import { type ScryfallCard, type ScryfallList, oracleIdOf, imageOf, type Props, FetchNewCard } from "./card-search-parts";
 import { ArrowUpDown } from "@/components/icons/arrow-up-down";
 
-export function CardSearch({ entries, identity, commanderName, onAdd, onPreview, onOpen, hideInDeck, onHideInDeck, withBanned, onWithBanned, initialText, initialLabel, wording = [], wish, dismissed, ownedOf, priceSource = "tcgplayer" }: Props) {
+export function CardSearch({ entries, identity, commanderName, onAdd, onPreview, onOpen, hideInDeck, onHideInDeck, withBanned, onWithBanned, initialText, initialLabel, wording = [], wish, dismissed, ownedOf, loadInOtherDecks, priceSource = "tcgplayer" }: Props) {
   const api = browserApi();
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(initialText ?? "");
@@ -172,9 +172,20 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
     return !!id && inDeck(id) > 0;
   };
   const [onlyOwned, setOnlyOwned] = useState(false);
+  // "Not already in another deck" (Dec 6, 2026): copies you own minus the copies your other decks use.
+  const [freeOnly, setFreeOnly] = useState(false);
+  const [inOtherDecks, setInOtherDecks] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (!onlyOwned || !freeOnly || inOtherDecks || !loadInOtherDecks) return;
+    let live = true;
+    loadInOtherDecks().then((m) => live && setInOtherDecks(m), () => live && setFreeOnly(false));
+    return () => {
+      live = false;
+    };
+  }, [onlyOwned, freeOnly, inOtherDecks, loadInOtherDecks]);
   const isOwned = (sf: ScryfallCard) => {
     const id = oracleIdOf(sf);
-    return !!id && !!ownedOf && ownedOf(id) > 0;
+    return !!id && !!ownedOf && ownedOf(id) - (freeOnly && inOtherDecks ? (inOtherDecks.get(id) ?? 0) : 0) > 0;
   };
   const [showDismissed, setShowDismissed] = useState(false);
   const isDismissed = (sf: ScryfallCard) => {
@@ -197,7 +208,7 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
         ? [{ text: `Showing ${plural(nDismissed)} you marked Not for this deck`, action: { label: "Hide", onClick: () => setShowDismissed(false) } }]
         : []),
     ...(nInDeck ? [{ text: `${plural(nInDeck)} already in your deck`, action: { label: "Show", onClick: () => onHideInDeck(false) } }] : []),
-    ...(nUnowned ? [{ text: `${plural(nUnowned)} you don't own`, action: { label: "Show", onClick: () => setOnlyOwned(false) } }] : []),
+    ...(nUnowned ? [{ text: freeOnly ? `${plural(nUnowned)} you don't own or already use in another deck` : `${plural(nUnowned)} you don't own`, action: { label: "Show", onClick: () => setOnlyOwned(false) } }] : []),
   ];
 
   // The cards the sheet steps through: results we've matched to our data, in screen order.
@@ -352,6 +363,12 @@ export function CardSearch({ entries, identity, commanderName, onAdd, onPreview,
           <label className="flex min-h-9 items-center gap-1.5" title="Only cards in your collection">
             <input type="checkbox" checked={onlyOwned} onChange={(e) => setOnlyOwned(e.target.checked)} />
             Hide cards I don&apos;t own
+          </label>
+        )}
+        {ownedOf && onlyOwned && loadInOtherDecks && (
+          <label className="flex min-h-9 items-center gap-1.5" title="Also hide cards whose copies your other decks already use">
+            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} />
+            {freeOnly && !inOtherDecks ? "Checking your decks…" : "Not already in another deck"}
           </label>
         )}
       </div>

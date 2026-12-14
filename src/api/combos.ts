@@ -12,3 +12,9 @@ export async function within(db: Db, ids: string[]) {
 export async function touching(db: Db, side: "card_a" | "card_b", ids: string[]) {
   return db.from("combos").select(COLUMNS).eq("requires", 0).in(side, ids).order("popularity", { ascending: false, nullsFirst: false }).limit(400);
 }
+
+/** Three-card combos needing nothing else that hold at least one of `ids`, most played first, 1000 at most (migration
+ * 0074; errors until it has run). */
+export async function triosTouching(db: Db, ids: string[]) {
+  return db.rpc("combo_trios_touching", { p_ids: ids });
+}

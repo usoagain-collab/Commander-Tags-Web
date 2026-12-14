@@ -10,16 +10,21 @@ export function HeaderButton({
   active,
   disabled,
   title,
+  label,
+  className = "",
   children,
 }: {
   onClick: () => void;
   active?: boolean;
   disabled?: boolean;
   title?: string;
+  /** The button's name when it shows only an icon on some screens. */
+  label?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <button onClick={onClick} disabled={disabled} title={title} aria-pressed={active} className="btn">
+    <button onClick={onClick} disabled={disabled} title={title} aria-label={label} aria-pressed={active} className={`btn ${className}`}>
       {children}
     </button>
   );

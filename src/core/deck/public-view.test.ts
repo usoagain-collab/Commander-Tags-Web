@@ -8,6 +8,8 @@ describe("publicViewRewrite", () => {
     expect(publicViewRewrite(`/decks/${ID}`, [])).toBe(`/decks/${ID}/view`);
     expect(publicViewRewrite(`/decks/${ID}/`, ["dg-theme", "dg-look"])).toBe(`/decks/${ID}/view`);
     expect(publicViewRewrite(`/decks/${ID.toUpperCase()}`, [])).toBe(`/decks/${ID}/view`);
+    expect(publicViewRewrite(`/decks/${ID}/playtest`, [])).toBe(`/decks/${ID}/playtest/view`);
+    expect(publicViewRewrite(`/decks/${ID}/playtest`, ["sb-abc-auth-token"])).toBeNull();
   });
 
   it("keeps anyone with a sign-in cookie on the per-visitor page", () => {
@@ -17,7 +19,7 @@ describe("publicViewRewrite", () => {
   });
 
   it("leaves every other page alone", () => {
-    for (const path of ["/decks", `/decks/${ID}/playtest`, `/decks/${ID}/view`, `/decks/${ID}/table`, "/decks/not-a-uuid", `/x/decks/${ID}`]) {
+    for (const path of ["/decks", `/decks/${ID}/playtest/view`, `/decks/${ID}/view`, `/decks/${ID}/table`, "/decks/not-a-uuid", `/x/decks/${ID}`]) {
       expect(publicViewRewrite(path, [])).toBeNull();
     }
   });

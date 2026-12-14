@@ -56,6 +56,8 @@ export type GameState = {
   tokensMade?: number;
   /** The library's top card is shown face up (Courser of Kruphix, Future Sight…), until turned back down. */
   topRevealed?: boolean;
+  /** Opening-hand pins (Dec 6, 2026): one copy of each of these cards starts in every opening hand, mulligans too. */
+  pinned?: string[];
   seed: number;
 };
 
@@ -107,7 +109,7 @@ export const inLandRow = (inst: Instance) => !inst.faceDown && (inst.flipped && 
 // ---------- starting a game ----------
 
 /** Shuffles the deck, puts the commander(s) in the command zone and draws 7. */
-export function newGame(deck: DeckCard[], seed: number, freeMulligan = true): GameState {
+export function newGame(deck: DeckCard[], seed: number, freeMulligan = true, pinned: string[] = []): GameState {
   const cards: Record<string, Instance> = {};
   const library: string[] = [];
   const command: string[] = [];
@@ -133,16 +135,40 @@ export function newGame(deck: DeckCard[], seed: number, freeMulligan = true): Ga
     mulligans: 0,
     toBottom: 0,
     freeMulligan,
+    ...(pinned.length ? { pinned } : {}),
     seed: s,
   };
-  return draw(state, 7);
+  return dealOpening(state);
+}
+
+/** Draws an opening 7 from a library that already holds the hand: pinned cards first (one copy each, while the
+ * library has one), then the rest from the top. */
+function dealOpening(state: GameState): GameState {
+  const library = [...state.zones.library];
+  const hand: string[] = [];
+  for (const oracleId of state.pinned ?? []) {
+    if (hand.length >= 7) break;
+    const at = library.findIndex((iid) => state.cards[iid].oracleId === oracleId);
+    if (at >= 0) hand.push(...library.splice(at, 1));
+  }
+  return draw({ ...state, zones: { ...state.zones, library, hand } }, 7 - hand.length);
+}
+
+/** Pins or unpins cards for the opening hand and deals a fresh 7 (same mulligan count). Only while choosing. */
+export function setPinned(state: GameState, pinned: string[]): GameState {
+  if (state.stage !== "mulligan") return state;
+  const [lib, s] = shuffled([...state.zones.library, ...state.zones.hand], state.seed);
+  const next = { ...state, zones: { ...state.zones, library: lib, hand: [] }, seed: s };
+  if (pinned.length) next.pinned = pinned;
+  else delete next.pinned;
+  return dealOpening(next);
 }
 
 /** London mulligan: shuffle the hand back and draw a new 7. */
 export function mulligan(state: GameState): GameState {
   if (state.stage !== "mulligan") return state;
   const [lib, s] = shuffled([...state.zones.library, ...state.zones.hand], state.seed);
-  return draw({ ...state, zones: { ...state.zones, library: lib, hand: [] }, seed: s, mulligans: state.mulligans + 1 }, 7);
+  return dealOpening({ ...state, zones: { ...state.zones, library: lib, hand: [] }, seed: s, mulligans: state.mulligans + 1 });
 }
 
 /** How many cards a kept hand puts on the bottom (the first mulligan is free in multiplayer, rule 103.5c). */

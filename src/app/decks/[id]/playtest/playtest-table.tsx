@@ -33,7 +33,8 @@ import {
   type Zone,
 } from "@/core/playtest/game";
 import { TopBar, CardMenu, ShortcutSheet } from "./table-menus";
-import { MulliganDialog, ZoneViewer, LibrarySearch, ScryDialog, MillDialog, TokenPicker } from "./table-dialogs";
+import { ZoneViewer, LibrarySearch, ScryDialog, MillDialog, TokenPicker } from "./table-dialogs";
+import { MulliganDialog } from "./mulligan-dialog";
 import { CommandZone, LibraryZone, PileZone, Battlefield, HoverPreview, Hand } from "./table-zones";
 
 const storageKey = (deckId: string) => `playtest:${deckId}`;
@@ -119,7 +120,7 @@ export function PlaytestTable({ deck, cards, tokens, canFlag, playerName }: Prop
   const clearPreview = useCallback(() => setPreview(null), []);
   // Multiplayer (v2): a shared table by room code; each player runs their own game.
   const room = useRoom(game, { name: playerName || "Player", deck: deck.name });
-  const restart = () => setGame((g) => newGame(cards, Date.now() >>> 0, g?.freeMulligan ?? true));
+  const restart = () => setGame((g) => newGame(cards, Date.now() >>> 0, g?.freeMulligan ?? true, g?.pinned));
 
   // Keys for the common actions (6d adds the rest and a help sheet).
   useEffect(() => {

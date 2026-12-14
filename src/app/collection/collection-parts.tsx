@@ -17,6 +17,7 @@ import { Check } from "@/components/icons/check";
 import { SquareCheck } from "@/components/icons/square-check";
 import { Gem } from "@/components/icons/gem";
 import { X } from "@/components/icons/x";
+import { ArrowLeftRight } from "@/components/icons/arrow-left-right";
 
 export function Toolbar({
   prefs,
@@ -149,6 +150,12 @@ export function Badges({ item, selected }: { item: CollectionItem; selected?: bo
         </>
       )}
       {item.quantity > 1 && <span className="pointer-events-none absolute right-1.5 top-[7%] rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white">×{item.quantity}</span>}
+      {item.rows.some((r) => (r.for_trade ?? 0) > 0) && (
+        <span title="For trade" className="pointer-events-none absolute bottom-[8%] left-1.5 flex items-center gap-0.5 rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white">
+          <ArrowLeftRight size={12} aria-hidden />
+          {item.rows.reduce((n, r) => n + Math.min(r.quantity, r.for_trade ?? 0), 0)}
+        </span>
+      )}
       {!item.rows.some((r) => r.printing_id) && (
         <span title="Printing unknown" className="pointer-events-none absolute left-1.5 top-[7%] rounded bg-orange-600 px-1.5 py-0.5 text-xs font-semibold text-white">
           ?

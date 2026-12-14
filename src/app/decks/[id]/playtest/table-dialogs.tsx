@@ -1,7 +1,7 @@
 "use client";
 
 // The desktop table's dialogs: opening hand, zone viewer, library search, scry, mill, tokens (split from playtest-table.tsx, refactor M5a).
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { tokenImage, type DeckToken } from "@/lib/deck/tokens";
 import { CardPicture, tableName } from "./card-picture";
 import {
@@ -10,116 +10,15 @@ import {
   resolveScry,
   topCards,
   type ScryChoice,
-  bottomCount,
-  keep,
   move,
-  mulligan,
   shuffleLibrary,
   type GameState,
   type Instance,
   type Zone,
 } from "@/core/playtest/game";
 import { CardView } from "./table-zones";
-import { X } from "@/components/icons/x";
 
 // ---------- dialogs ----------
-
-export function MulliganDialog({
-  game,
-  update,
-  card,
-  onInspect,
-}: {
-  game: GameState;
-  update: (fn: (g: GameState) => GameState) => void;
-  card: (iid: string) => Instance;
-  onInspect?: (iid: string) => void;
-}) {
-  const cost = bottomCount(game.mulligans + 1, game.freeMulligan);
-  const lands = game.zones.hand.filter((iid) => card(iid).land).length;
-  // Closing (the ✕, a click outside, or Esc) keeps this hand, like Keep (friend test: there was no way out).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && update(keep);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [update]);
-  return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 ${onInspect ? "p-2" : "p-6"}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Opening hand"
-      // On a phone a stray tap beside the cards shouldn't decide the hand: the buttons do that.
-      onClick={onInspect ? undefined : () => update(keep)}
-    >
-      <div className={`relative max-h-full w-full max-w-5xl overflow-y-auto rounded-2xl bg-background shadow-xl ${onInspect ? "p-3" : "p-5"}`} onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          onClick={() => update(keep)}
-          title="Close and keep this hand"
-          aria-label="Close and keep this hand"
-          className={`absolute right-2 top-2 flex items-center justify-center rounded-md opacity-70 hover:bg-foreground/10 hover:opacity-100 ${onInspect ? "h-11 w-11" : "h-9 w-9"}`}
-        >
-          <X size={18} />
-        </button>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 pr-10">
-          <h2 className="text-lg font-semibold">
-            Opening hand{game.mulligans > 0 && ` (mulligan ${game.mulligans})`}: {lands} {lands === 1 ? "land" : "lands"}
-          </h2>
-          <label className={`flex items-center gap-2 text-sm ${onInspect ? "min-h-11" : ""}`}>
-            <input
-              type="checkbox"
-              className={onInspect ? "h-5 w-5" : ""}
-              checked={game.freeMulligan}
-              onChange={(e) => update((g) => ({ ...g, freeMulligan: e.target.checked }))}
-            />
-            First mulligan is free (multiplayer rule)
-          </label>
-        </div>
-        <div className={onInspect ? "mt-3 grid grid-cols-4 gap-1.5" : "mt-4 flex flex-wrap justify-center gap-2"}>
-          {game.zones.hand.map((iid) => {
-            const c = card(iid);
-            if (onInspect)
-              return (
-                <button key={iid} type="button" onClick={() => onInspect(iid)} aria-label={`See ${c.name}`}>
-                  {c.image ? (
-                    <img src={c.image} alt="" draggable={false} className="w-full rounded-[4.75%/3.5%] shadow" />
-                  ) : (
-                    <span className="flex aspect-[63/88] w-full items-center justify-center rounded-lg border p-1 text-center text-[11px]">{c.name}</span>
-                  )}
-                </button>
-              );
-            return c.image ? (
-              <img key={iid} src={c.image} alt={c.name} className="w-[130px] rounded-[4.75%/3.5%] shadow" />
-            ) : (
-              <span key={iid} className="flex aspect-[63/88] w-[130px] items-center justify-center rounded-lg border p-2 text-center text-xs">
-                {c.name}
-              </span>
-            );
-          })}
-        </div>
-        <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-          <p className="mr-auto text-sm opacity-70">
-            {bottomCount(game.mulligans, game.freeMulligan) > 0
-              ? `Keeping puts ${bottomCount(game.mulligans, game.freeMulligan)} on the bottom.`
-              : "Keeping this hand costs nothing."}{" "}
-            Closing also keeps your hand.
-          </p>
-          <button
-            type="button"
-            onClick={() => update(mulligan)}
-            className="min-h-11 rounded-lg border border-foreground/20 px-4 hover:bg-foreground/10"
-          >
-            Mulligan{cost > 0 ? ` (then ${cost} to the bottom)` : " (free)"}
-          </button>
-          <button type="button" onClick={() => update(keep)} className="min-h-11 rounded-lg bg-accent px-5 font-medium text-accent-ink">
-            Keep
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /** Graveyard or exile, all cards, each with quick moves (and draggable to any zone). */
 export function ZoneViewer({

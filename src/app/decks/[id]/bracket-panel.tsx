@@ -6,9 +6,11 @@ import { useState } from "react";
 import { bracketSections, estimateLabel, overTarget, type BracketEstimate, type Finding } from "@/core/brackets/evaluate";
 import { BRACKETS, COMBO_TAG_NAMES, type BracketNumber } from "@/core/brackets/rules";
 import type { CardSummary, DeckLine } from "@/core/deck/model";
-import { useCombosOneAway } from "@/lib/brackets/use-one-away";
+import { NearCombos } from "./near-combos";
 import { GlassOverlay } from "./glass-overlay";
-import { bandWords, type PowerEstimate } from "@/core/brackets/power";
+import { bandWords, type PowerEstimate, type PowerPart } from "@/core/brackets/power";
+import { canRaise } from "@/core/brackets/raise";
+import { DnaIcon } from "@/components/icons/dna";
 import { SPEED, turnWords } from "@/core/brackets/speed";
 import { ExternalLink } from "@/components/icons/external-link";
 import { TriangleAlert } from "@/components/icons/triangle-alert";
@@ -31,7 +33,10 @@ export function BracketPanel({
   identity = null,
   maybeIds,
   onAddToMaybe,
+  onRaise,
 }: {
+  /** Raise a stat: opens Suggest with picks that add to one How it plays part; absent on decks you can't edit. */
+  onRaise?: (key: string) => void;
   /** The commander's colors, so "Combos one card away" only offers cards the deck can play. */
   identity?: Set<string> | null;
   /** Cards already on the maybeboard. */
@@ -54,11 +59,6 @@ export function BracketPanel({
   onClose: () => void;
 }) {
   const lineOf = new Map(lines.map((l) => [l.card.oracle_id, l]));
-  const oneAway = useCombosOneAway(
-    lines.map((l) => l.card.oracle_id),
-    identity,
-    true,
-  );
   const linesIn = (ids: string[]) => ids.flatMap((id) => lineOf.get(id) ?? []);
   const combos = estimate?.findings.filter((f) => f.combo) ?? [];
   const over = estimate ? estimate.floor > target : false;
@@ -116,7 +116,7 @@ export function BracketPanel({
           {comboError && <p className="mt-1 text-amber-400">{comboError}</p>}
         </section>
 
-        {power && <HowItPlays power={power} floor={estimate?.floor ?? 1} target={target} linesIn={linesIn} onOpenCard={onOpenCard} />}
+        {power && <HowItPlays power={power} floor={estimate?.floor ?? 1} target={target} linesIn={linesIn} onOpenCard={onOpenCard} onRaise={onRaise} />}
 
         {estimate &&
           bracketSections(estimate, target).map((s) => {
@@ -219,63 +219,15 @@ export function BracketPanel({
           </section>
         )}
 
-        {(oneAway.groups.length > 0 || oneAway.error) && (
-          <section>
-            <SectionHeading title="Combos one card away" count={oneAway.groups.length} note="Two-card combos you have half of" over={false} />
-            <p className="mb-2 opacity-80">
-              Each card here would finish a two-card combo with a card already in your deck. Adding one makes the combo real, which can raise your bracket, so they go to the maybeboard first.
-            </p>
-            {oneAway.error && <p className="mb-2 text-amber-700 dark:text-amber-400">{oneAway.error}</p>}
-            <ul className="grid gap-2 lg:grid-cols-2">
-              {oneAway.groups.map((g) => {
-                const card = oneAway.cards.get(g.missing);
-                if (!card) return null;
-                const onMaybe = maybeIds?.has(g.missing);
-                return (
-                  <li key={g.missing} className="panel flex items-start gap-3 p-3">
-                    <div className="w-16 shrink-0">
-                      {card.image_normal ? (
-                        <img src={card.image_normal} alt={card.name} loading="lazy" width={244} height={340} className="w-full rounded-[5%/3.6%]" />
-                      ) : (
-                        <span className="flex aspect-[63/88] items-center justify-center rounded-lg border border-foreground/20 p-1 text-center text-xs">{card.name}</span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium">{card.name}</p>
-                      <ul className="mt-1 space-y-1 opacity-85">
-                        {g.combos.slice(0, 3).map(({ combo, have }) => (
-                          <li key={combo.id}>
-                            with {lineOf.get(have)?.card.name ?? "a card in your deck"}: {combo.results.slice(0, 2).join(" · ") || "Combo"} ·{" "}
-                            <a href={`https://commanderspellbook.com/combo/${combo.id}/`} target="_blank" rel="noreferrer" className="underline opacity-80 hover:opacity-100">
-                              How <ExternalLink size={12} aria-hidden className="inline-block align-[-1px]" />
-                            </a>
-                          </li>
-                        ))}
-                        {g.combos.length > 3 && <li className="opacity-70">and {g.combos.length - 3} more</li>}
-                      </ul>
-                      {onAddToMaybe &&
-                        (onMaybe ? (
-                          <p className="mt-2 text-xs opacity-70">On your maybeboard</p>
-                        ) : (
-                          <button type="button" onClick={() => onAddToMaybe(card)} className="btn mt-2">
-                            + Add to maybeboard
-                          </button>
-                        ))}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        <NearCombos lines={lines} identity={identity} maybeIds={maybeIds} onAddToMaybe={onAddToMaybe} />
 
         <section className="space-y-2 border-t border-foreground/15 pt-4 pb-4 opacity-85">
           <h3 className="eyebrow">What this checks</h3>
           <p>
-            The bracket line above comes only from the rules Wizards of the Coast set for each bracket: Game Changers (their official list), mass land denial, extra turns and two-card combos (from Commander Spellbook, using its own rating of each combo). It reads every card in the commander zone, companion and mainboard, whatever roles or tags you track. Tutors have had no bracket limit since Wizards&apos; October 2025 update (the strongest ones are Game Changers), so they count toward How it plays but never move the bracket.
+            The bracket line above comes only from the rules Wizards of the Coast set for each bracket: Game Changers (their official list, with fast mana counted on its own), mass land denial, extra turns and two-card combos (from Commander Spellbook, using its own rating of each combo). It reads every card in the commander zone, companion and mainboard, whatever roles or tags you track. Tutors have had no bracket limit since Wizards&apos; October 2025 update (the strongest ones are Game Changers), so they count toward How it plays but never move the bracket.
           </p>
           <p>
-            Cards can&apos;t show intent. Whether a deck is 1 or 2, whether a combo comes together early, whether extra turns chain, and whether a deck is cEDH depend on how it&apos;s built to play, so the estimate never claims bracket 5 and says &quot;2 or lower&quot; or &quot;4+&quot; where the cards can&apos;t tell.
+            Cards can&apos;t show intent. Whether a deck is 1 or 2, whether two extra-turn cards are meant to chain, and whether a deck is built for 4 or 5 depend on how it&apos;s built to play, so the estimate says &quot;2 or lower&quot; or &quot;4+&quot; where the cards can&apos;t tell. It says 5 only when the cards break a bracket 4 rule: more than 6 Game Changers, more than 3 fast-mana ones, or mass land denial.
           </p>
           <h3 className="eyebrow pt-2">Brackets are a rough guide</h3>
           <p>
@@ -292,10 +244,14 @@ export function BracketPanel({
             ,{" "}
             <a className="underline" href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025" target="_blank" rel="noreferrer">
               October 2025 update
-            </a>{" "}
-            and{" "}
+            </a>
+            ,{" "}
             <a className="underline" href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026" target="_blank" rel="noreferrer">
               February 2026 update
+            </a>{" "}
+            and{" "}
+            <a className="underline" href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026" target="_blank" rel="noreferrer">
+              December 2026 update
             </a>
             ; combos from{" "}
             <a className="underline" href="https://commanderspellbook.com" target="_blank" rel="noreferrer">
@@ -347,7 +303,9 @@ function HowItPlays({
   target,
   linesIn,
   onOpenCard,
+  onRaise,
 }: {
+  onRaise?: (key: string) => void;
   power: PowerEstimate;
   floor: BracketNumber;
   target: BracketNumber;
@@ -392,9 +350,9 @@ function HowItPlays({
               <button
                 type="button"
                 onClick={() => setOpen(open === p.key ? null : p.key)}
-                disabled={p.cards.length === 0}
+                disabled={p.cards.length === 0 && !(onRaise && canRaise(p.key))}
                 aria-expanded={open === p.key}
-                className={`block w-full rounded-lg border px-3 py-2 text-left ${open === p.key ? "border-accent" : "border-foreground/15"} ${p.cards.length ? "hover:bg-foreground/5" : "cursor-default"}`}
+                className={`block w-full rounded-lg border px-3 py-2 text-left ${open === p.key ? "border-accent" : "border-foreground/15"} ${p.cards.length || (onRaise && canRaise(p.key)) ? "hover:bg-foreground/5" : "cursor-default"}`}
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="font-medium">{p.label}</span>
@@ -410,6 +368,7 @@ function HowItPlays({
             </li>
           ))}
         </ul>
+        {shown && <RaiseRow part={shown} onRaise={onRaise} />}
         {shown && (
           <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
             {linesIn(shown.cards).map((l) => (
@@ -423,5 +382,26 @@ function HowItPlays({
         )}
       </div>
     </section>
+  );
+}
+
+/** Above an open tile's cards: what they are and, for a part new cards can raise, the way to Suggest. */
+function RaiseRow({ part, onRaise }: { part: PowerPart; onRaise?: (key: string) => void }) {
+  const raisable = canRaise(part.key);
+  const full = part.points >= part.max;
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-foreground/10 pt-3">
+      <p className="opacity-80">
+        {part.cards.length ? `${part.label}: the cards behind it.` : `No cards add to ${part.label} yet.`}
+        {!raisable && " Only the commander itself sets this."}
+        {raisable && full && " Already full points, so new cards won't raise the score."}
+      </p>
+      {raisable && onRaise && (
+        <button type="button" onClick={() => onRaise(part.key)} className="btn btn-accent min-h-11">
+          <DnaIcon size={16} aria-hidden className="mr-1.5 inline-block align-[-3px]" />
+          Suggest cards to raise {part.label}
+        </button>
+      )}
+    </div>
   );
 }

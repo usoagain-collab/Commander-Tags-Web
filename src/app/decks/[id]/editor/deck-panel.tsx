@@ -15,6 +15,11 @@ import { CardSizeSlider } from "@/components/panel-layout/card-size-slider";
 import { useEditor } from "./context";
 import { useDeckPanels } from "./side-panels";
 import { HeaderButton, SaveIndicator } from "./bits";
+import { Plus } from "@/components/icons/plus";
+import { Dices } from "@/components/icons/dices";
+import { SquareCheck } from "@/components/icons/square-check";
+import { Undo2 } from "@/components/icons/undo-2";
+import { Redo2 } from "@/components/icons/redo-2";
 
 /** What Visual grid and Stacks look like on automatic, so the size slider starts there. */
 const AUTO_SIZE = { grid: 150, stacks: 190 } as const;
@@ -32,7 +37,7 @@ function LayoutTools() {
     <>
       {sized && (
         <CardSizeSlider
-          className="hidden sm:flex"
+          // Phones too (Dec 5, 2026 review): two cards a row made 100 cards about 50 screens long.
           value={ed.cardSize(sized)}
           auto={AUTO_SIZE[sized]}
           onLive={ed.setLiveSize}
@@ -77,7 +82,8 @@ export function CommanderPicker() {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <button type="button" onClick={() => setPanel("spin")} className="btn min-h-11" title="Five random commanders to choose from">
-          🎲 Spin the wheel
+          <Dices size={16} strokeWidth={2} aria-hidden />
+          Spin the wheel
         </button>
         <button type="button" onClick={() => setPanel("import")} className="min-h-10 px-2 text-sm underline opacity-85 hover:opacity-100">
           Or import a list you already have
@@ -135,13 +141,30 @@ export function DeckPanel() {
               title="Select several cards to move, tag or remove them at once (or Ctrl/Shift-click cards)"
               className="btn"
             >
-              {selecting ? "Done" : "Select"}
+              {selecting ? (
+                "Done"
+              ) : (
+                <>
+                  <SquareCheck size={16} strokeWidth={2} aria-hidden className="sm:hidden" />
+                  <span className="sr-only sm:not-sr-only">Select</span>
+                </>
+              )}
             </button>
-            <HeaderButton onClick={ed.undo} disabled={state.past.length === 0} title="Undo (Ctrl+Z)">
-              Undo
+            {/* Add stays in reach while scrolling: it jumps back to the quick add box (Dec 5, 2026 review). */}
+            {commanders.length > 0 && (
+              <HeaderButton onClick={() => ed.quickAdd.current?.focus()} title="Add a card by name (or press /)" label="Add a card">
+                <Plus size={16} strokeWidth={2} aria-hidden />
+                <span className="hidden xl:inline">Add</span>
+              </HeaderButton>
+            )}
+            {/* Icons only below xl, so the toolbar fits on one row on a laptop. */}
+            <HeaderButton onClick={ed.undo} disabled={state.past.length === 0} title="Undo (Ctrl+Z)" label="Undo">
+              <Undo2 size={16} strokeWidth={2} aria-hidden />
+              <span className="hidden xl:inline">Undo</span>
             </HeaderButton>
-            <HeaderButton onClick={ed.redo} disabled={state.future.length === 0} title="Redo (Ctrl+Shift+Z)">
-              Redo
+            <HeaderButton onClick={ed.redo} disabled={state.future.length === 0} title="Redo (Ctrl+Shift+Z)" label="Redo">
+              <Redo2 size={16} strokeWidth={2} aria-hidden />
+              <span className="hidden xl:inline">Redo</span>
             </HeaderButton>
             <SaveIndicator status={ed.status} onRetry={ed.retry} />
           </div>

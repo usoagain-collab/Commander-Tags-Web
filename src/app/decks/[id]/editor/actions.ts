@@ -24,6 +24,7 @@ import { withoutBracketTargets } from "@/core/tags/role-settings";
 import type { MyTag } from "@/core/tags/my-tags";
 import type { ThemeTag } from "@/core/tags/themes";
 import type { ChosenPrinting } from "@/core/deck/printing";
+import { planUseOwnedPrintings } from "@/core/deck/owned-printing";
 import { belowTargetText, belowTargetWarning } from "@/core/cutter/below-target";
 import { browserApi } from "@/api/browser";
 import type { SuggestSource } from "../suggest-panel";
@@ -88,6 +89,16 @@ export function useEditorActions(props: EditorProps, store: DeckStore, ui: Edito
     commit(prepare({ ...plan.change, notes: { label: "Smart Cutter", cards: notes } }, false), adds.map((a) => a.card));
     say(`${label}.${skipped.length ? ` Skipped ${skipped.length}: ${skipped[0]}` : ""} Ctrl+Z undoes it.`, true);
     return true;
+  };
+
+  /** More › Use printings I own (Dec 6, 2026): every card you own switches to a printing from your collection, one Ctrl+Z. */
+  const switchToOwned = () => {
+    if (!set.collection.loaded) return say("Your collection is still loading. Try again in a moment.");
+    const plan = planUseOwnedPrintings(data.deckLines, store.state.printings, set.splits, cards, set.collection.owned);
+    if (!plan.ok) return say(plan.reason);
+    commit(prepare(plan.change, false));
+    ui.setPanel(null);
+    say(`${plan.change.label}. Ctrl+Z undoes it.`, true);
   };
 
   /** A whole import is one change: one save call, one undo step. */
@@ -252,6 +263,7 @@ export function useEditorActions(props: EditorProps, store: DeckStore, ui: Edito
     applyCuts,
     applyImport,
     applyLandBase,
+    switchToOwned,
     openSuggest,
     suggestForRole,
     openSearch,

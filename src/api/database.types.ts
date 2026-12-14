@@ -511,6 +511,7 @@ export type Database = {
         Row: {
           added_at: string
           finish: string
+          for_trade: number
           id: string
           location_id: string | null
           oracle_id: string
@@ -524,6 +525,7 @@ export type Database = {
         Insert: {
           added_at?: string
           finish?: string
+          for_trade?: number
           id?: string
           location_id?: string | null
           oracle_id: string
@@ -536,6 +538,7 @@ export type Database = {
         Update: {
           added_at?: string
           finish?: string
+          for_trade?: number
           id?: string
           location_id?: string | null
           oracle_id?: string
@@ -583,6 +586,7 @@ export type Database = {
           kind: string
           name: string
           owner_id: string
+          rule: Json | null
           sort: number
           style: NonNullable<Json>
           updated_at: string
@@ -594,6 +598,7 @@ export type Database = {
           kind?: string
           name: string
           owner_id?: string
+          rule?: Json | null
           sort?: number
           style?: NonNullable<Json>
           updated_at?: string
@@ -604,6 +609,7 @@ export type Database = {
           kind?: string
           name?: string
           owner_id?: string
+          rule?: Json | null
           sort?: number
           style?: NonNullable<Json>
           updated_at?: string
@@ -617,6 +623,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      combo_trios: {
+        Row: {
+          bracket_tag: string | null
+          cards: string[]
+          id: string
+          popularity: number | null
+          requires: number
+          results: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          bracket_tag?: string | null
+          cards: string[]
+          id: string
+          popularity?: number | null
+          requires?: number
+          results?: string[]
+        }
+        Update: {
+          bracket_tag?: string | null
+          cards?: string[]
+          id?: string
+          popularity?: number | null
+          requires?: number
+          results?: string[]
+        }
+        Relationships: []
       }
       combos: {
         Row: {
@@ -1622,6 +1656,7 @@ export type Database = {
           id: string
           tag_view: NonNullable<Json>
           theme: string
+          trade_emails: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -1637,6 +1672,7 @@ export type Database = {
           id: string
           tag_view?: NonNullable<Json>
           theme?: string
+          trade_emails?: boolean
           updated_at?: string
         }
         Update: {
@@ -1651,6 +1687,7 @@ export type Database = {
           id?: string
           tag_view?: NonNullable<Json>
           theme?: string
+          trade_emails?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -1732,6 +1769,340 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      trade_blocks: {
+        Row: {
+          blocked_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          blocked_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_blocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_events: {
+        Row: {
+          author_id: string | null
+          body: string | null
+          created_at: string
+          id: number
+          kind: string
+          trade_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body?: string | null
+          created_at?: string
+          id?: never
+          kind: string
+          trade_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string | null
+          created_at?: string
+          id?: never
+          kind?: string
+          trade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_events_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_events_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_items: {
+        Row: {
+          finish: string
+          from_id: string
+          id: string
+          oracle_id: string
+          printing_id: string | null
+          printing_info: Json | null
+          quantity: number
+          trade_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          finish?: string
+          from_id: string
+          id?: string
+          oracle_id: string
+          printing_id?: string | null
+          printing_info?: Json | null
+          quantity: number
+          trade_id: string
+        }
+        Update: {
+          finish?: string
+          from_id?: string
+          id?: string
+          oracle_id?: string
+          printing_id?: string | null
+          printing_info?: Json | null
+          quantity?: number
+          trade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_items_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_items_oracle_id_fkey"
+            columns: ["oracle_id"]
+            isOneToOne: false
+            referencedRelation: "card_summaries"
+            referencedColumns: ["oracle_id"]
+          },
+          {
+            foreignKeyName: "trade_items_oracle_id_fkey"
+            columns: ["oracle_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["oracle_id"]
+          },
+          {
+            foreignKeyName: "trade_items_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_notifications: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          read_at: string | null
+          trade_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          kind: string
+          read_at?: string | null
+          trade_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          kind?: string
+          read_at?: string | null
+          trade_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_notifications_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_profiles: {
+        Row: {
+          area: string | null
+          created_at: string
+          listed: boolean
+          note: string | null
+          show_wants: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string | null
+          created_at?: string
+          listed?: boolean
+          note?: string | null
+          show_wants?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          area?: string | null
+          created_at?: string
+          listed?: boolean
+          note?: string | null
+          show_wants?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_reports: {
+        Row: {
+          created_at: string
+          id: number
+          reason: string
+          reported_id: string | null
+          reporter_id: string | null
+          trade_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          reason: string
+          reported_id?: string | null
+          reporter_id?: string | null
+          trade_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          reason?: string
+          reported_id?: string | null
+          reporter_id?: string | null
+          trade_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_reports_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trades: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          id: string
+          proposer_id: string
+          proposer_received: boolean
+          recipient_id: string
+          recipient_received: boolean
+          status: string
+          turn_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          proposer_id: string
+          proposer_received?: boolean
+          recipient_id: string
+          recipient_received?: boolean
+          status?: string
+          turn_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          proposer_id?: string
+          proposer_received?: boolean
+          recipient_id?: string
+          recipient_received?: boolean
+          status?: string
+          turn_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_proposer_id_fkey"
+            columns: ["proposer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trades_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trades_turn_id_fkey"
+            columns: ["turn_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_tag_cards: {
         Row: {
@@ -1951,6 +2322,10 @@ export type Database = {
         Args: { p_body: string; p_deck: string }
         Returns: string
       }
+      answer_trade: {
+        Args: { p_action: string; p_id: string; p_message?: string }
+        Returns: string
+      }
       apply_deck_changes: {
         Args: {
           p_categories?: Json
@@ -1966,6 +2341,10 @@ export type Database = {
       art_tag_ancestry: { Args: { slugs: string[] }; Returns: Json }
       art_tags_for_illustrations: { Args: { p_ids: string[] }; Returns: Json }
       avatar_url_ok: { Args: { u: string }; Returns: boolean }
+      block_trader: {
+        Args: { p_on: boolean; p_user: string }
+        Returns: boolean
+      }
       can_edit_deck: { Args: { p_deck: string }; Returns: boolean }
       card_tags_for: { Args: { oracle_ids: string[] }; Returns: Json }
       cards_with_wording: {
@@ -1980,6 +2359,7 @@ export type Database = {
         Returns: undefined
       }
       cobuild_invite: { Args: { p_code: string }; Returns: Json }
+      combo_trios_touching: { Args: { p_ids: string[] }; Returns: Json }
       combos_within: { Args: { p_ids: string[] }; Returns: Json }
       commander_status: {
         Args: {
@@ -1989,6 +2369,11 @@ export type Database = {
           >
         }
         Returns: string
+      }
+      complete_trade: { Args: { p_id: string }; Returns: undefined }
+      counter_trade: {
+        Args: { p_id: string; p_items: Json; p_message: string }
+        Returns: boolean
       }
       create_playgroup: { Args: { p_name: string }; Returns: string }
       decide_deck_suggestion: {
@@ -2074,6 +2459,9 @@ export type Database = {
       my_cobuild_decks: { Args: Record<PropertyKey, never>; Returns: Json }
       my_playgroups: { Args: Record<PropertyKey, never>; Returns: Json }
       my_tags_for: { Args: { p_deck: string }; Returns: Json }
+      my_trade_blocks: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_trade_profile: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_trades: { Args: Record<PropertyKey, never>; Returns: Json }
       normalize_card_name: { Args: { t: string }; Returns: string }
       oracle_norm: {
         Args: { p_name: string; p_text: string; p_type: string }
@@ -2085,8 +2473,16 @@ export type Database = {
       playgroup_view: { Args: { p_id: string }; Returns: Json }
       precon_list: { Args: Record<PropertyKey, never>; Returns: Json }
       precon_list_live: { Args: Record<PropertyKey, never>; Returns: Json }
+      propose_trade: {
+        Args: { p_items: Json; p_message: string; p_to: string }
+        Returns: string
+      }
       refresh_card_pool: { Args: Record<PropertyKey, never>; Returns: number }
       refresh_prepared: { Args: Record<PropertyKey, never>; Returns: Json }
+      report_trader: {
+        Args: { p_reason: string; p_trade: string; p_user: string }
+        Returns: boolean
+      }
       resolve_card_names: { Args: { names: string[] }; Returns: Json }
       search_cards: {
         Args: {
@@ -2132,6 +2528,16 @@ export type Database = {
         Args: { p_deck: string; p_on: boolean }
         Returns: number
       }
+      set_trade_profile: {
+        Args: {
+          p_area: string
+          p_listed: boolean
+          p_note: string
+          p_on: boolean
+          p_show_wants: boolean
+        }
+        Returns: boolean
+      }
       shared_deck: { Args: { p_id: string }; Returns: Json }
       snapshot_deck: {
         Args: { p_deck: string; p_kind?: string; p_name?: string }
@@ -2159,6 +2565,34 @@ export type Database = {
         Returns: Json
       }
       tokens_for: { Args: { p_ids: string[] }; Returns: Json }
+      trade_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      trade_copies: {
+        Args: {
+          p_finish: string
+          p_for_trade: boolean
+          p_oracle: string
+          p_printing: string
+          p_user: string
+        }
+        Returns: number
+      }
+      trade_note: {
+        Args: {
+          p_author: string
+          p_body: string
+          p_kind: string
+          p_trade: string
+        }
+        Returns: undefined
+      }
+      trade_set_items: {
+        Args: { p_items: Json; p_me: string; p_them: string; p_trade: string }
+        Returns: undefined
+      }
+      trade_unread: { Args: Record<PropertyKey, never>; Returns: number }
+      trade_view: { Args: { p_id: string }; Returns: Json }
+      trader_view: { Args: { p_user: string }; Returns: Json }
+      traders_list: { Args: Record<PropertyKey, never>; Returns: Json }
       withdraw_deck_suggestion: { Args: { p_id: string }; Returns: boolean }
       wording_pool: {
         Args: {

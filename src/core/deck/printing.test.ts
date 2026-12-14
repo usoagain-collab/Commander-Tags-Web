@@ -13,7 +13,7 @@ import {
   type CardSummary,
   type Change,
 } from "./model";
-import { foilFor, foilMarker, printingIdFromImage, printingImage, printingPrice, type ChosenPrinting } from "./printing";
+import { foilFor, foilMarker, foilName, printingIdFromImage, printingImage, printingPrice, variantLabels, type ChosenPrinting } from "./printing";
 import { diffDecks, planRestore, readSnapshot } from "./versions";
 import { exportDeck, parseDeckText, planImport } from "./text-format";
 import { chosenIllustrations } from "@/core/deck/model";
@@ -81,6 +81,26 @@ describe("printing basics", () => {
       false,
     );
     expect(p).toMatchObject({ number: "263", illustration_id: "face", usd: null, usd_foil: 2.5, foil: true });
+  });
+});
+
+describe("printing variants", () => {
+  it("labels prerelease and surge foil printings from Scryfall", () => {
+    const pre = toPrinting({ id: ID, set: "pblb", set_name: "Bloomburrow Promos", collector_number: "12s", finishes: ["foil"], promo_types: ["prerelease", "datestamped"] }, false);
+    expect(variantLabels(pre)).toEqual(["Prerelease"]);
+    const surge = toPrinting({ id: ID, set: "pip", set_name: "Fallout", collector_number: "531", finishes: ["foil"], promo_types: ["surgefoil"], frame_effects: ["legendary"], border_color: "borderless" }, false);
+    expect(surge.variants).toEqual(["surgefoil", "borderless"]);
+    expect(variantLabels(surge)).toEqual(["Surge foil", "Borderless"]);
+    expect(foilName(surge)).toBe("surge foil");
+    expect(foilName({ finishes: ["nonfoil", "foil"] })).toBe("foil");
+    expect(foilName({ finishes: ["etched"] })).toBe("etched");
+  });
+
+  it("guesses promo-set stamps from the collector number when no variants are known", () => {
+    expect(variantLabels({ set: "pneo", number: "45s" })).toEqual(["Prerelease"]);
+    expect(variantLabels({ set: "pneo", number: "45p" })).toEqual(["Promo pack"]);
+    expect(variantLabels({ set: "neo", number: "45" })).toEqual([]);
+    expect(variantLabels({ set: "plst", number: "C21-12" })).toEqual([]);
   });
 });
 

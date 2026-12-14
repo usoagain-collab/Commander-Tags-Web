@@ -10,6 +10,7 @@ import {
   roleNameFromLabel,
   roleStatus,
   statusText,
+  roleTone,
   withoutBracketTargets,
 } from "./role-settings";
 
@@ -97,6 +98,10 @@ describe("counts and status", () => {
   it("describes under / met / over like the spec's bars", () => {
     expect([roleStatus(3, 5), roleStatus(5, 5), roleStatus(7, 5)]).toEqual(["under", "met", "over"]);
     expect([statusText(3, 5), statusText(5, 5), statusText(7, 5)]).toEqual(["need 2", "on target", "+2"]);
+  });
+
+  it("warns only for lands well over target", () => {
+    expect([roleTone("ramp", 27, 10), roleTone("lands", 39, 37), roleTone("lands", 40, 37), roleTone("lands", 30, 37)]).toEqual(["over", "over", "warn", "under"]);
   });
 
   it("makes a readable role name from a tag label", () => {

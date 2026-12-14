@@ -1,7 +1,8 @@
 "use client";
 
 // Find cards (Nov 11, 2026): one drawer with the Suggested and Search tabs. Loaded only when opened (refactor M5a).
-import { ownedCopies } from "@/core/deck/collection";
+import { browserApi } from "@/api/browser";
+import { copiesByCard, ownedCopies } from "@/core/deck/collection";
 import { themeGroups, type PoolCard } from "@/core/suggest/score";
 import { isLand } from "@/core/tags/roles";
 import { cardKeys } from "@/core/tags/themes";
@@ -9,6 +10,23 @@ import { FindCards } from "../find-cards";
 import { CardSearch } from "../card-search";
 import { SuggestPanel } from "../suggest-panel";
 import { useEditor } from "./context";
+
+// Kept for the visit: your other decks don't change while this page is open.
+let otherDecks: { key: string; copies: Promise<Map<string, number>> } | null = null;
+function loadInOtherDecks(userId: string, deckId: string) {
+  const key = `${userId}|${deckId}`;
+  if (otherDecks?.key !== key) {
+    const copies = browserApi()
+      .decks.copiesInOtherDecks(userId, deckId)
+      .then(({ data, error }) => {
+        if (error) throw error;
+        return copiesByCard(data ?? []);
+      });
+    copies.catch(() => (otherDecks = null));
+    otherDecks = { key, copies };
+  }
+  return otherDecks.copies;
+}
 
 export default function FindDrawer() {
   const ed = useEditor();
@@ -56,6 +74,7 @@ export default function FindDrawer() {
             dismissed={{ has: (id) => dismissed.dismissed.has(id), toggle: (card) => ed.toggleDismissed(card) }}
             wish={wish}
             ownedOf={collection.tracking ? (id) => ownedCopies(collection.owned, id) : undefined}
+            loadInOtherDecks={userId ? () => loadInOtherDecks(userId, ed.deck.id) : undefined}
           />
         </div>
         {suggestFor && suggestShown && (

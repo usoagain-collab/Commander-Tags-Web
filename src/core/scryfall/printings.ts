@@ -1,6 +1,6 @@
 // A card's printings, fetched live from Scryfall when the picker opens: storing every printing would not fit the
 // free database (docs/features/data-and-hosting.md, Data layer). Remembered for the rest of the visit.
-import { foilFor, type ChosenPrinting } from "@/core/deck/printing";
+import { foilFor, variantCodes, type ChosenPrinting } from "@/core/deck/printing";
 
 export type ScryfallPrint = {
   id: string;
@@ -8,10 +8,17 @@ export type ScryfallPrint = {
   set: string;
   set_name: string;
   collector_number: string;
+  /** Scryfall's set type (expansion, commander, token, memorabilia, ...) and the card's layout and type line. */
+  set_type?: string;
+  layout?: string;
+  type_line?: string;
   released_at?: string;
   illustration_id?: string;
   artist?: string;
   finishes?: string[];
+  promo_types?: string[];
+  frame_effects?: string[];
+  border_color?: string;
   prices?: { usd?: string | null; usd_foil?: string | null; usd_etched?: string | null };
   card_faces?: { oracle_id?: string; illustration_id?: string; artist?: string; image_uris?: Record<string, string> }[];
   image_uris?: Record<string, string>;
@@ -39,6 +46,7 @@ export function toPrinting(c: ScryfallPrint, foil: boolean): ChosenPrinting {
     foil: foilFor(finishes, foil),
     image_v: imageVersionOf(c),
     artist: c.artist ?? c.card_faces?.[0]?.artist ?? null,
+    variants: variantCodes(c),
   };
 }
 
@@ -117,4 +125,34 @@ export async function fetchPrintingsById(ids: string[]) {
     for (const c of body.data) found.set(c.id, { printing: toPrinting(c, false), oracleId: oracleIdOf(c) });
   }
   return found;
+}
+
+// Rarities for trade binder rules (Dec 6, 2026): collection rows don't store a printing's rarity, so rules that ask
+// for one look it up here, once per printing per visit. Unknown printings ask by card ("o:" + oracle id) and get
+// Scryfall's default printing.
+const rarities = new Map<string, string>();
+
+/** Rarity by key (a printing id, or "o:" + oracle id); fetches only keys not seen yet this visit. */
+export async function fetchRarities(keys: string[]): Promise<Map<string, string>> {
+  const missing = [...new Set(keys)].filter((k) => !rarities.has(k));
+  for (let i = 0; i < missing.length; i += 75) {
+    if (i) await new Promise((r) => setTimeout(r, 550)); // 2 collection requests a second at most
+    const batch = missing.slice(i, i + 75);
+    const res = await fetch("https://api.scryfall.com/cards/collection", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ identifiers: batch.map((k) => (k.startsWith("o:") ? { oracle_id: k.slice(2) } : { id: k })) }),
+    });
+    if (!res.ok) throw new Error(`Scryfall returned ${res.status}`);
+    const body = (await res.json()) as { data: (ScryfallPrint & { rarity?: string })[] };
+    for (const c of body.data) {
+      if (!c.rarity) continue;
+      rarities.set(c.id, c.rarity);
+      const o = oracleIdOf(c);
+      if (o && batch.includes(`o:${o}`)) rarities.set(`o:${o}`, c.rarity);
+    }
+    // Not found (a printing Scryfall dropped): remember as unknown so it isn't asked again.
+    for (const k of batch) if (!rarities.has(k)) rarities.set(k, "");
+  }
+  return new Map([...new Set(keys)].map((k) => [k, rarities.get(k) ?? ""]));
 }

@@ -43,6 +43,8 @@ export type Props = {
   dismissed?: { has: (oracleId: string) => boolean; toggle: (card: CardSummary) => void };
   /** Collection tracking (v2): copies you own of a card, when you track a collection. */
   ownedOf?: (oracleId: string) => number;
+  /** Copies of each card in your other decks, for "Not already in another deck" (loaded on first use). */
+  loadInOtherDecks?: () => Promise<Map<string, number>>;
   onPreview: (card: CardSummary | null) => void;
   /** Opens the card sheet on one result; Prev / Next step through `list`. */
   onOpen: (list: CardSummary[], index: number) => void;

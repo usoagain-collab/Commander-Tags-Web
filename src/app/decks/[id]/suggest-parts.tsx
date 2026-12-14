@@ -11,6 +11,7 @@ import type { Board, CardSummary } from "@/core/deck/model";
 import { type ScoreContext } from "@/core/suggest/score";
 import { type EvaluateInput } from "@/core/brackets/evaluate";
 import { type WordingPlan } from "@/core/search/wording-pairs";
+import type { RaisePlan } from "@/core/brackets/raise";
 import { TriangleAlert } from "@/components/icons/triangle-alert";
 
 /** The cards marked Not for this deck, each with Bring back (opened from the hidden-cards note). */
@@ -53,6 +54,8 @@ export function WhyLines({
   target,
   why,
   sayWhy,
+  raises,
+  soft = [],
 }: {
   row: Scored;
   why: string;
@@ -61,9 +64,18 @@ export function WhyLines({
   above: string[];
   target: BracketNumber;
   roleNames: Record<string, string>;
+  /** Raise a stat: what this card adds ("Cheap ramp"), and softer warnings for a low target. */
+  raises?: { label: string; reason: string } | null;
+  soft?: string[];
 }) {
   return (
     <>
+      {raises && (
+        <p className="text-[13px]">
+          <span className="font-medium text-accent">Raises {raises.label}</span>
+          <span className="block opacity-80">{raises.reason}</span>
+        </p>
+      )}
       {row.shared.length > 0 && (
         <p className="text-[13px] font-medium text-accent" title={`Fit ${Math.round(row.fit * 100)} of 100. Played ${Math.round(row.pop * 100)} of 100.`}>
           Shares {row.shared.length} of your themes
@@ -86,6 +98,12 @@ export function WhyLines({
         <p key={a} className="mt-1 rounded bg-amber-400/20 px-1.5 py-0.5 text-[11px] text-amber-800 dark:text-amber-300">
           <TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />
           Above bracket {target}: {a}
+        </p>
+      ))}
+      {soft.map((a) => (
+        <p key={a} className="mt-1 rounded bg-amber-400/20 px-1.5 py-0.5 text-[11px] text-amber-800 dark:text-amber-300">
+          <TriangleAlert size={12} aria-hidden className="mr-1 inline-block align-[-2px]" />
+          May push past bracket {target}: {a}
         </p>
       ))}
       <div className="mt-1 flex flex-wrap gap-1">
@@ -222,6 +240,8 @@ export type SuggestSource = {
   landsShort?: number;
   /** Overall Suggest (v2): phrases from the commander's wording and what feeds it, for the Wording matches row. */
   wording?: WordingPlan;
+  /** Raise a stat (Dec 6, 2026): picks that add to one "How it plays" part, from the Bracket screen. */
+  raise?: RaisePlan;
 };
 
 export type Props = {

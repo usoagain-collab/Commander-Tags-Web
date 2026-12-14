@@ -38,7 +38,7 @@ A Commander (EDH) deck builder where **Scryfall Tagger tags drive everything**: 
 ## Budgets and checks
 
 - Deck editor JavaScript at or under **200 KB gzipped** (`npm run perf:check -- --bundle` after a build). No screen file over **500 lines**: split into `*-parts`, `*-sections` siblings.
-- Edge-cached pages (home, Guide, Terms, Privacy, Login, Try, Precons, Browse, Commander pages) must stay `○` or `●` in `npm run build`. They read public data through `anonApi()` and never read cookies.
+- Edge-cached pages (home, Guide, Terms, Privacy, Login, Try, Precons, Browse, Market, Commander pages) must stay `○` or `●` in `npm run build`. They read public data through `anonApi()` and never read cookies.
 - **Middleware runs only on listed paths** (`src/middleware.ts` matcher). A new page or route that reads the user must be added there; `src/middleware-matcher.test.ts` fails otherwise.
 - No database read in the root layout: theme, name and picture come from the `dg-theme` / `dg-look` cookies (`src/lib/look/`).
 - The design check (`.github/workflows/design-check.yml`, local `node scripts/design-check/run.mjs --base origin/main`) fails new critical findings.
@@ -116,6 +116,7 @@ CI on every PR (`.github/workflows/ci.yml`): lint + typecheck, site tests, engin
 | Rules engine | `docs/features/rules-engine.md` plus `docs/engine-*.md`, `docs/card-language.md` |
 | Printings, prices, card language | `docs/features/printings-and-prices.md` |
 | Collection, binders | `docs/features/collection.md` |
+| Trading between players | `docs/features/trading.md` |
 | Scanner | `docs/features/scanner.md` plus `docs/scanner-model-spec.md`, `ml/README.md` |
 | Sharing, social, precons, browse | `docs/features/sharing-and-social.md` |
 | Accounts, admin, email, legal | `docs/features/site-and-accounts.md` |
